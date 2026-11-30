@@ -762,8 +762,9 @@ test("the surface layer links a Terraform resource through its SDK package to AP
   assert.equal(zdx.match, "product");
   assert.ok(zdx.api.includes("/v1/alerts/ongoing") && zdx.sdk_python.alerts.methods.length && !zdx.terraform.length);
   // A legacy operation an SDK calls and the spec lacks is listed with its callers; a product with no captured spec lists none.
-  const [zpa] = lookupSurface(ROOT, "zpa");
-  assert.deepEqual(zpa.legacy_not_in_spec["GET /mgmtconfig/v1/admin/customers/{customerId}/apiKeys"], { sdk_go: ["api_keys"], sdk_python: ["api_keys"] });
+  // (ZPA's spec gained its apiKeys operations in the 2026-11 refreshes, so the example is ZIA's.)
+  const [zia] = lookupSurface(ROOT, "zia");
+  assert.deepEqual(zia.legacy_not_in_spec["GET /apps/search"], { sdk_go: ["apptotal"], sdk_python: ["apptotal"] });
   const [zwa] = lookupSurface(ROOT, "zwa");
   assert.equal(zwa.legacy_not_in_spec, undefined);
 });
