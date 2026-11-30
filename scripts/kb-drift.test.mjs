@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { bySubject, driftReview, pinReview, renameSweep, renames } from "./kb-drift.mjs";
+import { bySubject, driftReview, markdown, pinReview, renameSweep, renames } from "./kb-drift.mjs";
 import { buildGraph, loadPublic } from "./kb-lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,6 +65,26 @@ test("a page that moved keeps its quotes; evidence pointing at its old address i
   const [page] = driftReview(buildGraph(loadPublic(root)), report);
   const byClaim = Object.fromEntries(page.evidence.map((e) => [e.where.match(/(quoted|address)/)[1], e.state]));
   assert.deepEqual(byClaim, { quoted: "untouched", address: "broken" });
+});
+
+test("a page kept as it was because it was served another page's text lists the claims citing it as suspect", () => {
+  const root = repo({
+    "references/_meta/sources.json": { schema_version: 1, sources: { "zscaler-help": { kind: "capture", root: "vendor/zscaler-help", rank: 5, title: "Help" } } },
+    "vendor/zscaler-help/page.json": {
+      schema_version: 1, kind: "help-article", title: "Page", source: { url: "https://help.zscaler.com/zia/page", node: "1", revision: "3" },
+      captured_at: "2026-10-18", blocks: [{ text: "Rules stop at the first match." }],
+    },
+    "references/zia/zia.example.json": {
+      schema_version: 1, id: "zia.example", title: "Example",
+      claims: { cited: { statement: "S.", tier: "A", evidence: [{ source: "zscaler-help", path: "page.json", quotes: ["Rules stop at the first match."] }] } },
+    },
+  });
+  const message = "the page fetched for it has the text of other.json (Other), a different page; the capture is kept as it was";
+  const pages = driftReview(buildGraph(loadPublic(root)), { pages: [{ file: "page.json", status: "suspect", message }] });
+  assert.deepEqual(pages[0].evidence.map((e) => e.state), ["suspect"]);
+  const md = markdown(pages);
+  assert.match(md, /## page\.json \(suspect\)\n\nthe page fetched for it has the text of other\.json/);
+  assert.match(md, /\*\*suspect\*\*\n\n.*zia\.example/);
 });
 
 test("a moved submodule pin sorts the evidence citing changed files into broken, in-change and untouched", () => {

@@ -401,3 +401,32 @@ def test_an_index_keeps_the_articles_of_nested_subcategories(monkeypatch):
     pg = help_capture.page("https://help.zscaler.com/secure-ai-users/ai-guard-users")
     assert pg["categories"] == [{"title": "AI Guard for Users", "articles": [], "children": [
         {"title": "Getting Started", "articles": [{"nid": "9", "title": "AI Guard API", "url": "/secure-ai-users/ai-guard-api", "view_type": "article"}]}]}]
+
+
+def test_a_drifted_page_that_has_another_pages_text_is_kept_as_it_was(tmp_path, monkeypatch, capsys):
+    import json as _json
+
+    import help_capture
+
+    title, blocks = render(ARTICLE)
+    help_capture.write(tmp_path / "aws.json", document(title, "https://help.zscaler.com/zia/aws", blocks, "12", "34", "2026-10-18"))
+    other = ARTICLE.replace("Silently drops the request.", "Sends the request on to the GCP group.")
+    gcp_title, gcp_blocks = render(other)
+    gcp = document("GCP managed instance groups", "https://help.zscaler.com/zia/gcp", gcp_blocks, "13", "40", "2026-10-18")
+    help_capture.write(tmp_path / "gcp.json", gcp)
+    before = (tmp_path / "gcp.json").read_text()
+    monkeypatch.setattr(help_capture, "HELP", tmp_path)
+    monkeypatch.setattr(help_capture, "FOREIGN_MIN", 100)  # the test page is shorter than a real one
+
+    # The site now serves the AWS page's text at the GCP address, under the GCP page's revision.
+    def page(url):
+        if url.endswith("/gcp"):
+            return {"kind": "help-article", "url": url, "nid": "13", "rev": "41", "html": ARTICLE}
+        return {"kind": "help-article", "url": url, "nid": "12", "rev": "34", "html": ARTICLE}
+
+    monkeypatch.setattr(help_capture, "page", page)
+    help_capture.check([], replace=True, as_json=True)
+    pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
+    assert pages["gcp.json"]["status"] == "suspect"
+    assert "aws.json" in pages["gcp.json"]["message"]
+    assert (tmp_path / "gcp.json").read_text() == before, "the capture is kept as it was"
