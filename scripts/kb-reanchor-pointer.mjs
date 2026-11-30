@@ -9,7 +9,7 @@
 //   - the one key of a content map whose media type changed ("*/*" become "application/json").
 // Any other key must be spelled as it was: a property or parameter name is a fact a claim states. And where the
 // pointer is into an operation (".../paths/<path>/<method>/..."), the operation is also looked up by its `operationId`
-// in the old documents, newest first, and found by that id in the new one, wherever its path went.
+// in the old documents (newest first, as kb-reanchor gives them), and found by that id in the new one, wherever its path went.
 //
 // A candidate is taken only when the entry, with it, passes the gate (kb-lib's anchorIn): the pointer resolves, is
 // keyed (no array index), every `expect` member is the same as before and every `expect_absent` member is still absent.
@@ -63,7 +63,7 @@ function byOperation(steps, oldDocs, newDoc, out) {
   if (at === -1) return;
   const head = steps.slice(0, at + 1);
   const opPointer = `/${steps.slice(0, at + 3).join("/")}`;
-  for (const old of [...oldDocs].reverse()) {
+  for (const old of oldDocs) {
     const id = resolvePointer(old, opPointer)?.operationId;
     if (!id) continue;
     const paths = resolvePointer(newDoc, `/${head.join("/")}`);
@@ -88,7 +88,7 @@ const params = (k) => k.match(/\{[^}]*\}/g) ?? [];
 
 /**
  * The keys a move respelled that `statement` names: a path the statement quotes (or its last two or more segments),
- * or a path parameter the new path no longer has; and the key the pointer ends at, if it was respelled.
+ * or a path parameter the new path no longer has, with or without its braces; and the key the pointer ends at, if it was respelled.
  */
 export function respelled(oldPointer, newPointer, statement = "") {
   const a = oldPointer.split("/").slice(1).map(dec);
@@ -99,15 +99,15 @@ export function respelled(oldPointer, newPointer, statement = "") {
     if (i === a.length - 1) return out.push(k);
     const segs = k.split("/");
     const tails = segs.map((_, j) => segs.slice(j).join("/")).filter((t) => t.split("/").filter(Boolean).length >= 2 && !b[i].includes(t));
-    const gone = params(k).filter((p) => !params(b[i]).includes(p));
+    const gone = params(k).filter((p) => !params(b[i]).includes(p)).flatMap((p) => [p, p.slice(1, -1)]);
     if ([...tails, ...gone].some((t) => statement.includes(t))) out.push(k);
   });
   return out;
 }
 
 /**
- * A repair for one broken pointer citation `ev`, from the source's new text and its old documents (the base version
- * first, then later ones; any may be null), with the statement it supports: { verdict, new_pointer?, detail, got?,
+ * A repair for one broken pointer citation `ev`, from the source's new text and its old documents (newest first, the
+ * base version last; any may be null), with the statement it supports: { verdict, new_pointer?, detail, got?,
  * want? }. `verdict` is "valid" (the pointer moved and pins and says the same), "value changed", "ambiguous" or "gone".
  */
 export function repointEntry(ev, newText, oldDocs, statement = "") {

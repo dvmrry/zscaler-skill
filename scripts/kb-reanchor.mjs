@@ -899,10 +899,10 @@ export function pointerWorklist(g, base, only) {
     if (!sources.has(file)) {
       const show = (ref) => parse(tryRead(() => execFileSync("git", ["-C", g.root, "show", `${ref}:${file}`], GIT)));
       const newText = tryRead(() => fs.readFileSync(path.join(g.root, file), "utf8"));
-      sources.set(file, { newText, oldDocs: newText === null ? [] : [show(base), ...laterCommits(g.root, base, file).map(show)] });
+      // Newest first: a later commit on the branch may already have moved the entry, and git log lists newest first.
+      sources.set(file, { newText, oldDocs: newText === null ? [] : [...laterCommits(g.root, base, file).map(show), show(base)] });
     }
     const { newText, oldDocs } = sources.get(file);
-    if (newText === null || parse(newText) === null) continue;
     const position = node.kind === "divergence" ? node.data.positions.findIndex((p) => p.evidence === ev) : undefined;
     out.push({
       node, position, ev, newText, oldDocs,
@@ -922,7 +922,10 @@ export function pointerWorklist(g, base, only) {
  * LEFT when nothing stands for it or more than one place does.
  */
 export function pointerDecision(u) {
-  const r = repointEntry(u.ev, u.newText, u.oldDocs, [u.statement, u.context].filter(Boolean).join("\n"));
+  const readable = u.newText != null && tryRead(() => JSON.parse(u.newText)) != null;
+  const r = readable
+    ? repointEntry(u.ev, u.newText, u.oldDocs, [u.statement, u.context].filter(Boolean).join("\n"))
+    : { verdict: "gone", detail: "the source file is missing or is not JSON" };
   const verdict = r.verdict === "valid" ? "valid" : r.verdict === "value changed" ? CHANGED : LEFT;
   return {
     quote: 1, action: "repoint", pointer: true, old: u.ev.pointer, verdict, detail: r.detail, reason: r.detail,
@@ -1064,7 +1067,7 @@ export function reportMarkdown(results) {
   const out = [
     "## Re-anchored quotes",
     "",
-    `${results.length} statement(s): ${s.valid} quote(s) re-anchored, ${s.review} of them to check; ${s.held} statement(s) held for review; ${s.left - s.changed} quote(s) or pointer(s) with no counterpart in the new source; ${s.changed} pointer(s) whose target's pinned value changed; ${s.unsupported} quote(s) no longer supported by their source; ${s.suggested} repair(s) left as suggestions because their evidence entry still fails; ${s.rejected} rejected.`,
+    `${s.claims} statement(s): ${s.valid} quote(s) re-anchored, ${s.review} of them to check; ${s.held} statement(s) held for review; ${s.left - s.changed} quote(s) or pointer(s) with no counterpart in the new source; ${s.changed} pointer(s) whose target's pinned value changed; ${s.unsupported} quote(s) no longer supported by their source; ${s.suggested} repair(s) left as suggestions because their evidence entry still fails; ${s.rejected} rejected.`,
     "",
   ];
   if (s.held) out.push("A **held** statement was not written: the page changed something it may rely on. Its quotes stay broken until a reviewer checks it, restates it in the run's JSON (`restated`) if the page changed what it says, and applies it with `node scripts/kb-reanchor.mjs --apply <file.json>`.", "");

@@ -69,6 +69,7 @@ test("a move that respells a path parameter the statement names is for a person,
   const named = repointEntry(ev(p, { operationId: "getHost" }), text, [OLD], "`GET /host/{host_id}` returns one host.");
   assert.deepEqual([named.verdict, named.new_pointer], ["value changed", "/paths/~1host~1{hostId}/get"]);
   assert.match(named.detail, /respelled `\/host\/\{host_id\}`/);
+  assert.equal(repointEntry(ev(p, { operationId: "getHost" }), text, [OLD], "Takes the host_id path parameter.").verdict, "value changed", "named without its braces too");
   assert.equal(repointEntry(ev(p, { operationId: "getHost" }), text, [OLD], "The host operation is read-only.").verdict, "valid");
 });
 
@@ -85,6 +86,22 @@ test("a target with nothing to stand for it is gone, and two equally good places
   twins.paths["/Twin/A"] = twins.paths["/twin/a"];
   const r = repointEntry(ev("/paths/~1TWIN~1A/get", { operationId: "twinA" }), JSON.stringify(twins), [OLD]);
   assert.equal(r.verdict, "ambiguous");
+});
+
+test("an operation is looked up in the newest old document that has one at the pointer", () => {
+  const at = (id) => ({ paths: { "/a": { get: { operationId: id } } } });
+  const now = JSON.stringify({ paths: { "/x": { get: { operationId: "getA", summary: "S" } }, "/y": { get: { operationId: "getOther", summary: "S" } } } });
+  const r = repointEntry(ev("/paths/~1a/get", { summary: "S" }), now, [at("getA"), at("getOther")]);
+  assert.deepEqual([r.verdict, r.new_pointer], ["valid", "/paths/~1x/get"]);
+});
+
+test("a pointer into a source that is missing or not JSON is left for a person", async () => {
+  const { LEFT, pointerDecision } = await import("./kb-reanchor.mjs");
+  const node = { id: "zpa.x:p", kind: "claim", data: { statement: "S.", evidence: [] } };
+  for (const newText of [null, "not json"]) {
+    const d = pointerDecision({ node, ev: ev("/paths", {}), newText, oldDocs: [], slot: "evidence", ei: 0 });
+    assert.deepEqual([d.verdict, d.detail], [LEFT, "the source file is missing or is not JSON"]);
+  }
 });
 
 test("an old document that lacks the pointer is passed over for the next one", () => {
