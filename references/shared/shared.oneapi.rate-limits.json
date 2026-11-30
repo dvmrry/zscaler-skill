@@ -306,7 +306,7 @@
       ]
     },
     "go-client-limiters": {
-      "statement": "The Go SDK's OneAPI client throttles on the client side with a limiter per service: ZIA and ZTW, each at 20 GET and 10 POST/PUT/DELETE calls per 10 seconds. At v3.8.55 both had hourly caps of 950 GET, 950 POST/PUT and 380 DELETE per method; at v3.8.58 ZIA's hourly caps are per endpoint (method plus path, IDs normalized) at 950 GET, 380 POST/PUT and 380 DELETE, while ZTW keeps the per-method 950, 950 and 380. ZPA has 20 GET and 10 POST/PUT/DELETE calls per 10 seconds. ZCC and ZDX each get a limiter built as `NewRateLimiter(100, 3, 3600, 86400)`, whose arguments set 100 GET calls per 3,600 seconds and 3 POST/PUT/DELETE calls per 86,400 seconds whatever the path; its comment says 'downloadDevices: 3 per day', but `DownloadDevices` sends a GET. ZIdentity paths (prefix `ziam`), `/admin` paths and any path no service prefix matches use a default limiter, `NewRateLimiter(2, 1, 1, 1)`.",
+      "statement": "The Go SDK's OneAPI client throttles on the client side with a limiter per service. At v3.8.55 ZIA and ZTW each had 20 GET and 10 POST/PUT/DELETE calls per 10 seconds and hourly caps of 950 GET, 950 POST/PUT and 380 DELETE per method; at v3.8.58 ZIA's hourly caps were per endpoint (method plus path, IDs normalized) at 950 GET, 380 POST/PUT and 380 DELETE, while ZTW kept the per-method 950, 950 and 380. From v3.8.61 ZIA, and from v3.8.62 ZTW, are paced per method and resource URI with the ZIA limits: for most resources 2 GET and 1 POST/PUT/DELETE per second and 1,000 GET and 400 write requests per hour, with stricter limits on some resources. Each method on each resource has its own budget, ZTW requests do not count against ZIA's, and a request the API rejects with 429 does not count against the hourly budget. ZPA has 20 GET and 10 POST/PUT/DELETE calls per 10 seconds. ZCC and ZDX each get a limiter built as `NewRateLimiter(100, 3, 3600, 86400)`, whose arguments set 100 GET calls per 3,600 seconds and 3 POST/PUT/DELETE calls per 86,400 seconds whatever the path; its comment says 'downloadDevices: 3 per day', but `DownloadDevices` sends a GET. ZIdentity paths (prefix `ziam`), `/admin` paths and any path no service prefix matches use a default limiter, `NewRateLimiter(2, 1, 1, 1)`.",
       "tier": "A",
       "evidence": [
         {
@@ -326,7 +326,7 @@
           "path": "zscaler/oneapiclient.go",
           "at": [
             "v3.8.58",
-            "HEAD"
+            "v3.8.60"
           ],
           "quotes": [
             "ziaRateLimiter := rl.NewRateLimiterWithEndpointHourly(",
@@ -335,6 +335,54 @@
             "// endpoint (method + path, IDs normalized), with safety buffers.",
             "// ZTW uses same limits as ZIA",
             "ztwRateLimiter := rl.NewRateLimiterWithHourly( 20, 10, 10, 10, 950, 950, 380, )"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/oneapiclient.go",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "ziaRateLimiter := rl.NewZIAEndpointRateLimiter()",
+            "ztwRateLimiter := rl.NewZTWEndpointRateLimiter()",
+            "// ZTW runs on the same platform as ZIA and uses the same limits, per method",
+            "// Summary): GET 2/sec and 1000/hr, POST/PUT/DELETE 1/sec and 400/hr for",
+            "Each method on each resource is paced and",
+            "budgets: a ZTW request does not count against the ZIA limits."
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "ratelimiter/ztw_limits.go",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "return NewEndpointRateLimiter(ZTWPathPrefix, ZIADefaultLimits(), ZIAEndpointRules())"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "ZIA: rate limits are now applied per method and resource, as listed in the ZIA API Rate Limit Summary.",
+            "A request the API rejects with `429` no longer counts against the hourly budget."
+          ],
+          "after": "# 3.8.61 (November 19, 2026)"
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "# 3.8.62 (November 20, 2026)",
+            "ZTW: rate limits are now applied per method and resource, with the same limits as ZIA."
           ]
         },
         {
