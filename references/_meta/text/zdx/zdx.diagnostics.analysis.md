@@ -3,7 +3,7 @@ Also called: start_analysis; get_analysis; CreateAnalysis; score analysis; zdx a
 
 A score analysis is an asynchronous job: one call starts it and returns an ID, and another reads its progress and result. The endpoints and client functions are generated (`node scripts/kb.mjs surface zdx`).
 
-**The contract.** The contract's analysis start takes `device_id`, `app_id` and `t0` (required) and `t1`, all int64 integers, for a score analysis of an app between t0 and t1, and answers with `analysis_id`, the ID used to track progress and get the result, and a `status`. [zdx.diagnostics.analysis:contract-start] Reading an analysis returns `analysis_id`, `status`, `err_msg` and a `result` holding `issue`, `confidence`, `message` and `times`, the time points where the issue is seen. [zdx.diagnostics.analysis:contract-result] The OneAPI Postman collection's Start Score Analysis request sends `deviceid` (a quoted string), `appid` (filled from `{{appID}}`), `t0` and `t1`. [zdx.diagnostics.analysis:postman-start-body] Its keys differ from the contract's [divergence:zdx.diagnostics.analysis:postman-body-keys].
+**The contract.** The contract's analysis start takes `device_id`, `app_id` and `t0` (required) and `t1`, all int64 integers, for a score analysis of an app between t0 and t1, and answers with `analysis_id`, the ID used to track progress and get the result, and a `status`. [zdx.diagnostics.analysis:contract-start] Reading an analysis returns `analysis_id`, `status`, `err_msg` and a `result` holding `issue`, `confidence`, `message` and `times`, the time points where the issue is seen. [zdx.diagnostics.analysis:contract-result] The OneAPI Postman collection's Start Score Analysis request (`POST {{ZDXBaseUrl}}/v1/analysis`) sends an empty JSON body, `{}`. [zdx.diagnostics.analysis:postman-start-body]
 
 **Python.** The Python `start_analysis` sends its keyword arguments as the body and builds its result as a `DeviceApplicationAnalysis`, which reads only `device_id`, `app_id`, `t0` and `t1`. [zdx.diagnostics.analysis:python-start] So the object the Python `start_analysis` returns carries none of the `analysis_id` and `status` the contract's start response holds, and the ID needed to poll the job has to be read from the raw response. [zdx.diagnostics.analysis:python-start-loses-id] The Python `get_analysis` returns a one-element list holding `form_response_body` applied to the response body, with no model class around it; for a JSON object body `form_response_body` builds and returns a dict. [zdx.diagnostics.analysis:python-get-raw]
 
@@ -14,12 +14,6 @@ What to check:
 
 Inferred, not quoted (say so when an answer rests on one):
 - [zdx.diagnostics.analysis:python-start-loses-id] Tier B: Follows from the model's attribute list against the contract's response fields; not observed against a live tenant.
-
-Sources disagree (name both sides):
-- The analysis start body's ID keys: the contract requires `device_id` and `app_id`; the Postman example sends `deviceid` and `appid`. [divergence:zdx.diagnostics.analysis:postman-body-keys]
-  - api-specs: `device_id`, `app_id` and `t0` are required.
-  - api-specs: The Postman start body names the IDs `deviceid` and `appid`.
-  Impact: A request copied from the collection lacks two keys the contract marks required; no source says whether the API accepts the unseparated names.
 
 Area: zdx.diagnostics, its subjects in references/_meta/spine/zdx/zdx.diagnostics.json
 

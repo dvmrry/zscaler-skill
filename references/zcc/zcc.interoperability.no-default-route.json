@@ -295,7 +295,7 @@
       ]
     },
     "scenario-1-local-proxy": {
-      "statement": "Scenario 1: after enrollment, the app forwards Internet & SaaS HTTP/HTTPS using Tunnel with Local Proxy (TWLP/Z-Tunnel 1.0) and Private Access traffic using M-Tunnels to the Zscaler GVIP. The vendor's forwarding profile PAC sends 1.2.3.4 and *.prod.zpath.net to the GVIP at port 80 and everything else to ${ZAPP_LOCAL_PROXY}. The forwarding profile uses a Predefined Trusted Networks condition, which cannot be added with any other conditions, to detect the no-default-route environment; On-Trusted is Tunnel with Local Proxy, with Proxy Action Type Enforce and the PAC URL Location set to the forwarding profile's PAC URL. In the vendor's example Off-Trusted is Tunnel with Z-Tunnel 2.0 and Redirect Web Traffic to Zscaler Client Connector Listening Proxy enabled, and no PAC URL is required for an Off-Trusted Network.",
+      "statement": "Scenario 1: after enrollment, the app forwards Internet & SaaS HTTP/HTTPS using Tunnel with Local Proxy (TWLP/Z-Tunnel 1.0) and Private Access traffic using M-Tunnels to the Zscaler GVIP. The vendor's forwarding profile PAC sends 1.2.3.4 and *.prod.zpath.net to the GVIP at port 80 and everything else to ${ZAPP_LOCAL_PROXY}. The forwarding profile uses a Predefined Trusted Networks condition, which cannot be added with any other conditions, to detect the no-default-route environment; On-Trusted is Tunnel with Local Proxy, with Proxy Action Type Enforce, PAC URL selected and the Custom PAC URL set to the forwarding profile's PAC URL. In the vendor's example Off-Trusted is Tunnel with Z-Tunnel 2.0 and Redirect Web Traffic to Zscaler Client Connector Listening Proxy enabled, and no PAC URL is required for an Off-Trusted Network.",
       "tier": "A",
       "evidence": [
         {
@@ -307,14 +307,14 @@
             "function FindProxyForURL(url, host) { if ((dnsDomainIs(host, \"1.2.3.4\")) || (shExpMatch(host, \"*.prod.zpath.net\"))) return \"PROXY 185.46.212.88:80\"; return \"PROXY ${ZAPP_LOCAL_PROXY}\"; }",
             "The Predefined Trusted Networks condition cannot be added with any other conditions.",
             "This allows Zscaler Client Connector to detect when it is in a no-default-route environment.",
-            "For On-Trusted Network, select Tunnel with Local Proxy.",
-            "Under Configure System Proxy Settings, for Proxy Action Type, select Enforce.",
-            "Select PAC URL Location and choose PAC URL.",
+            "In the Forwarding Profile Action for ZIA section, for On-Trusted Network, select Tunnel with Local Proxy.",
+            "Expand Configure System Proxy Settings, then for Proxy Action Type, select Enforce.",
+            "Select PAC URL.",
             "For Custom PAC URL, enter the PAC URL for the forwarding profile.",
-            "For Off-Trusted Network, choose Tunnel.",
+            "For Off-Trusted Network, unselect Same as \"On-Trusted Network\", then select Tunnel.",
             "For Tunnel version selection, select Z-Tunnel 2.0.",
             "Zscaler supports all forwarding mechanism for off-trusted network users. The following example uses Z-Tunnel 2.0.",
-            "Under Advanced Z-Tunnel 2.0 Configuration, enable Redirect Web Traffic to Zscaler Client Connector Listening Proxy.",
+            "Expand Advanced Z-Tunnel 2.0 Configuration, then enable Redirect Web Traffic to Zscaler Client Connector Listening Proxy.",
             "A PAC URL is not required for an Off-Trusted Network."
           ]
         }

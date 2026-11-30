@@ -5,7 +5,7 @@ Which applications a profile can be created for depends on whether you ask the c
 
 **Console.** The Help form offers fifteen cloud applications: Amazon Web Services, ChatGPT, Claude, Docusign, Dropbox, GitHub, Google, Google Cloud Platform, IBM SmartCloud, Microsoft Login Services, Slack, Webex Login Services, YouTube, Zoho Login Services and Zoom. [zia.tenant-profiles.applications:help-app-list]
 
-**API.** The API `appType` accepts sixteen values: YOUTUBE, GOOGLE, MSLOGINSERVICES, SLACK, BOX, FACEBOOK, AWS, DROPBOX, WEBEX_LOGIN_SERVICES, AMAZON_S3, ZOHO_LOGIN_SERVICES, GOOGLE_CLOUD_PLATFORM, ZOOM, IBMSMARTCLOUD, GITHUB and CHATGPT_AI. The Go SDK declares the field as `AppType string` and the Terraform provider schema declares `app_type` as `schema.TypeString`; the Python model reads it from `appType`. [zia.tenant-profiles.applications:api-app-enum] No API `appType` value exists for Claude or Docusign, so an API, SDK or Terraform client cannot name them in the sixteen-value list. Do not infer `CLAUDE_AI` or `DOCUSIGN` from the Help labels. [zia.tenant-profiles.applications:no-claude-docusign-token] The two application lists disagree [divergence:zia.tenant-profiles.applications:help-vs-api-apps].
+**API.** The API `appType` accepts seventeen values: YOUTUBE, GOOGLE, MSLOGINSERVICES, SLACK, BOX, FACEBOOK, AWS, DROPBOX, WEBEX_LOGIN_SERVICES, AMAZON_S3, ZOHO_LOGIN_SERVICES, GOOGLE_CLOUD_PLATFORM, ZOOM, IBMSMARTCLOUD, GITHUB, CHATGPT_AI and CLAUDE_AI. The Go SDK declares the field as `AppType string` and the Terraform provider schema declares `app_type` as `schema.TypeString`; the Python model reads it from `appType`. [zia.tenant-profiles.applications:api-app-enum] No API `appType` value exists for Docusign, so an API, SDK or Terraform client cannot name it in the seventeen-value list. Do not infer `DOCUSIGN` from the Help label. [zia.tenant-profiles.applications:no-docusign-token] The two application lists disagree [divergence:zia.tenant-profiles.applications:help-vs-api-apps].
 
 **What a profile identifies.** The Help form asks for a different identifier per application: AWS account IDs; ChatGPT and Claude workspace IDs; Docusign account IDs; Dropbox team IDs; GitHub enterprise slug; Google domains; Google Cloud Platform allowed organization IDs; IBM account IDs; Microsoft Tenant Directory ID with tenants (Version 1) or Tenant Directory ID:Policy ID (Version 2); Slack Workspace ID and Allowed Workspace IDs; Webex tenants; Zoho ID; Zoom policy label; and for YouTube category, channel or school IDs. [zia.tenant-profiles.applications:identifier-per-app]
 
@@ -17,13 +17,13 @@ What to check:
 1. The item type token for an application not covered here, read from an existing profile with the read-only zscalerctl list.
 
 Inferred, not quoted (say so when an answer rests on one):
-- [zia.tenant-profiles.applications:no-claude-docusign-token] Tier B: Absence from the captured OpenAPI enum and the SDK docstring list. A newer API version may add them.
+- [zia.tenant-profiles.applications:no-docusign-token] Tier B: Absence from the captured OpenAPI enum. A newer API version may add it.
 
 Sources disagree (name both sides):
 - Which applications a tenant profile can be created for [divergence:zia.tenant-profiles.applications:help-vs-api-apps]
   - zscaler-help: The Help form offers Claude and Docusign, and does not mention Box, Facebook or Amazon S3.
-  - api-specs: The API enum has BOX, FACEBOOK and AMAZON_S3, and no Claude or Docusign value.
-  Impact: An automation built from the API enum cannot create the Claude or Docusign profiles the console offers, and a console-only reading hides three API values (BOX, FACEBOOK, AMAZON_S3) that may still be live.
+  - api-specs: The API enum has BOX, FACEBOOK, AMAZON_S3 and CLAUDE_AI, and no Docusign value.
+  Impact: An automation built from the API enum cannot create the Docusign profile the console offers, and a console-only reading hides three API values (BOX, FACEBOOK, AMAZON_S3) that may still be live.
 
 Not known (open gaps):
 - Which itemType token each application's profile uses [gap:zia.tenant-profiles.applications:item-type-per-app] (data gap): filled by live; run `zscalerctl zia tenancy-restriction-profiles list`; settled by tenant-data or operator-experience. Blocks: writing a profile for any application other than Microsoft without trial and error

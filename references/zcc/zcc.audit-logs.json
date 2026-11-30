@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "zcc.audit-logs",
-  "title": "Client Connector audit logs in the Admin Console: what is recorded, retention, columns, actions, categories and filters",
+  "title": "Client Connector audit logs in the Admin Console: what is recorded, retention, columns, actions and search",
   "aliases": [
     "zcc audit logs",
     "client connector audit log",
@@ -37,15 +37,15 @@
     },
     {
       "label": "What each record shows.",
-      "text": "{{columns}} {{result}} {{config-diff}}"
+      "text": "{{columns}} {{config-diff}}"
     },
     {
-      "label": "Actions, categories and sub-categories.",
-      "text": "{{actions}} {{categories}} {{subcategories}} No sub-category is listed for Linux app profiles, Device Groups, Partner Devices or Deception settings {{gap:missing-subcategories}}."
+      "label": "Actions.",
+      "text": "{{actions}} The page no longer lists the categories and sub-categories {{gap:category-subcategory-lists}}."
     },
     {
       "label": "Filtering and export.",
-      "text": "{{filters-search-export}} The export format and the time zone of the timestamps are not stated {{gap:export-format}}."
+      "text": "{{filters-search-export}} The export format and the time zone of the timestamps are not stated {{gap:export-format}}. How the Result column is shown and which filter dimensions exist are not stated {{gap:result-and-filter-details}}."
     },
     {
       "label": "Open.",
@@ -54,7 +54,7 @@
   ],
   "checks": [
     {
-      "do": "Where to look for a Client Connector configuration change: the Audit Logs page's Mobile Administration entries, filtered by action, category, sub-category and result, within the stored period.",
+      "do": "Where to look for a Client Connector configuration change: the Audit Logs page's Mobile Administration entries, searched by resource, admin ID or client IP address, within the stored period.",
       "uses": [
         "page",
         "retention",
@@ -62,16 +62,15 @@
       ]
     },
     {
-      "do": "Before concluding that nothing changed a setting, whether the area is among the listed sub-categories.",
+      "do": "Before concluding that nothing changed a setting, whether the category and sub-category of the area are known, since the page no longer lists them.",
       "uses": [
-        "subcategories",
-        "missing-subcategories"
+        "category-subcategory-lists"
       ]
     }
   ],
   "claims": {
     "what-is-recorded": {
-      "statement": "Zscaler records the login name and IP address of every admin who logs in to the Admin Console and changes policies or configuration settings; the audit log shows each admin's login and logout record and any configuration changes they completed.",
+      "statement": "Zscaler records the login name and IP address of every admin who logs in to the Admin Console and changes policies or configuration settings; the audit log shows each admin's login and logout record and any actions they performed (configuration or policy changes).",
       "tier": "A",
       "evidence": [
         {
@@ -98,178 +97,84 @@
       ]
     },
     "page": {
-      "statement": "The Client Connector admin audit records are viewed and filtered under Data Explorer > Audit Logs > Mobile Administration.",
+      "statement": "The Client Connector Audit Logs page, where admin audit records are viewed, is under Data Explorer > Audit Logs > Mobile Administration.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zcc-about-audit-logs.json",
           "quotes": [
-            "To view and filter admin audit log records, from the navigation menu, go to Data Explorer > Audit Logs > Mobile Administration."
+            "On the Audit Logs page (Data Explorer > Audit Logs > Mobile Administration), you can do the following:"
           ]
         }
       ]
     },
     "columns": {
-      "statement": "Each audit record shows Timestamp (the local time of the admin's last login or logout), Action (what the admin did), Category (where in the Admin Console the action was performed), Sub-Category (the location within the category), Resource (the location within the subcategory), Admin ID (the admin's login ID), Client IP (the admin's source IP address) and Result (the outcome).",
+      "statement": "Each audit record shows Timestamp (the local time of the admin's last login or logout), Action, Category (the module in which the action was performed), Subcategory (the specific section in the module), Resource (the specific configuration item associated with the action), Admin ID (the admin's login ID), Client IP (the source IP address of the client) and Result (the outcome of the action performed by the admin).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zcc-about-audit-logs.json",
           "quotes": [
-            "Timestamp: The local time of the admin’s last login or last logout.",
-            "Action: The action performed by the admin.",
-            "Category: A location in the Zscaler Admin Console where the action was performed.",
-            "Sub-Category: The specific location within a category.",
-            "Resource: The specific location within a subcategory.",
-            "Admin ID: The admin’s login ID.",
-            "Client IP: The source IP address for the admin.",
-            "Result: The outcome of an action."
+            "Timestamp: The local time of the admin's last login or last logout.",
+            "Action: The action (create, delete, sign in, sign out, and update) performed by the admin.",
+            "Category: The module in which the action was performed.",
+            "Subcategory: The specific section in the module.",
+            "Resource: The specific configuration item associated with the action performed by the admin.",
+            "Admin ID: The admin's login ID.",
+            "Client IP: The source IP address of the client.",
+            "Result: The outcome of the action performed by the admin."
           ]
         }
       ]
     },
     "actions": {
-      "statement": "The page lists the potential actions as Create, Delete, Sign In, Sign Out and Update.",
+      "statement": "The Action column covers create, delete, sign in, sign out and update.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zcc-about-audit-logs.json",
-          "after": "List of all potential actions",
           "quotes": [
-            "- Create",
-            "- Delete",
-            "- Sign In",
-            "- Sign Out",
-            "- Update"
+            "Action: The action (create, delete, sign in, sign out, and update) performed by the admin."
           ]
         }
       ]
     },
     "config-diff": {
-      "statement": "Configuration changes can be seen for each action, with visual differences between the pre- and post-configuration state: additions and deletions, and updates.",
+      "statement": "The configuration changes for each action can be viewed, and the configuration before and after a change compared: updates show modifications to existing configurations, and additions and deletions show configuration items that were added or deleted.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zcc-about-audit-logs.json",
           "quotes": [
-            "You can also see configuration changes for each action",
-            "You can view visual differences between pre- and post-configuration changes:",
-            "View additions and deletions by clicking the icon.",
-            "View updates by clicking the icon."
-          ]
-        }
-      ]
-    },
-    "categories": {
-      "statement": "The page lists the potential categories as Activate Policy, App Profiles, Device Overview, Device Posture, Forwarding Profile, IdP User Agent, Login, Trusted Networks, Zscaler Client Connector IdP, Zscaler Client Connector Notifications, Zscaler Client Connector Store, Zscaler Client Connector Support and Zscaler Service Entitlement.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zcc-about-audit-logs.json",
-          "after": "List of all potential categories",
-          "quotes": [
-            "- Activate Policy",
-            "- App Profiles",
-            "- Device Overview",
-            "- Device Posture",
-            "- Forwarding Profile",
-            "- IdP User Agent",
-            "    - Login",
-            "- Trusted Networks",
-            "- Zscaler Client Connector IdP",
-            "- Zscaler Client Connector Notifications",
-            "- Zscaler Client Connector Store",
-            "- Zscaler Client Connector Support",
-            "- Zscaler Service Entitlement"
-          ]
-        }
-      ]
-    },
-    "subcategories": {
-      "statement": "The page lists the potential sub-categories as Activate Policy, Advanced Configuration, Android App Profiles, App Fail Open, App Supportability, AUP Settings, Device Cleanup, Device Posture, End Point Integration, Export Enrolled Devices, Force Remove Device, Forwarding Profile, IdP User Agent, iOS App Profiles, Login, macOS App Profiles, Reminder Notification Settings, Soft Remove Device, System Tray Notification Settings, Traceroute Policy, Trusted Networks, Update Applications, User Privacy, Windows App Profiles, ZPA Service Entitlement and Zscaler Client Connector IdP.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zcc-about-audit-logs.json",
-          "after": "List of all potential subcategories",
-          "quotes": [
-            "- Activate Policy",
-            "- Advanced Configuration",
-            "- Android App Profiles",
-            "- App Fail Open",
-            "- App Supportability",
-            "- AUP Settings",
-            "- Device Cleanup",
-            "- Device Posture",
-            "- End Point Integration",
-            "- Export Enrolled Devices",
-            "- Force Remove Device",
-            "- Forwarding Profile",
-            "- IdP User Agent",
-            "- iOS App Profiles",
-            "    - Login",
-            "- macOS App Profiles",
-            "- Reminder Notification Settings",
-            "- Soft Remove Device",
-            "- System Tray Notification Settings",
-            "- Traceroute Policy",
-            "- Trusted Networks",
-            "- Update Applications",
-            "- User Privacy",
-            "- Windows App Profiles",
-            "- ZPA Service Entitlement",
-            "- Zscaler Client Connector IdP"
-          ]
-        }
-      ]
-    },
-    "result": {
-      "statement": "A successful action shows as a green circle with a check mark and a failed one as a red circle with an X.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zcc-about-audit-logs.json",
-          "quotes": [
-            "If the action was a success, it will show as a green circle with a check mark inside.",
-            "If the action was a failure, it will show as a red circle with an X inside."
+            "View the configuration changes for each action.",
+            "Compare the configuration before and after a change:",
+            "View updates: Displays modifications to existing configurations.",
+            "View additions and deletions: Displays configuration items that were added or deleted."
           ]
         }
       ]
     },
     "filters-search-export": {
-      "statement": "The Audit Logs page filters by time range, action, category, subcategory and result, searches entries by Client IP, Resource or Admin ID, and exports the entries.",
+      "statement": "The Audit Logs page searches records by resource, admin ID or client IP address, exports them, and applies filters to show specific records.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zcc-about-audit-logs.json",
           "quotes": [
-            "You can filter the table by time range, action, category, subcategory, and result by selecting the appropriate option from the drop-down menus.",
-            "You can use the Search option to search for audit entries based on Client IP, Resource, or Admin ID.",
-            "You can also use the Export option to export the audit entries."
+            "Search for audit log records by resource, admin ID, or client IP address.",
+            "Export audit log records.",
+            "Apply filters to view specific information."
           ]
         }
       ]
     }
   },
   "gaps": {
-    "missing-subcategories": {
-      "kind": "semantic",
-      "title": "Sub-categories for Linux app profiles, Device Groups, Partner Devices and Deception settings",
-      "status": "open",
-      "detail": "The page's sub-category list names Windows, macOS, iOS and Android app profiles but no Linux app profiles, and no Device Groups, Partner Devices or Deception sub-category. Whether changes to those areas are recorded, and under which sub-category, is not stated.",
-      "resolves_with": [
-        "lab-test",
-        "source-read"
-      ]
-    },
     "export-format": {
       "kind": "semantic",
       "title": "Export format and timestamp time zone of the Client Connector audit log",
@@ -298,6 +203,26 @@
       "resolves_with": [
         "support-ticket",
         "lab-test"
+      ]
+    },
+    "category-subcategory-lists": {
+      "kind": "semantic",
+      "title": "The Client Connector audit log's lists of categories and sub-categories",
+      "status": "open",
+      "detail": "The page no longer lists the potential categories or sub-categories. Unverified former statement: \"The page lists the potential categories as Activate Policy, App Profiles, Device Overview, Device Posture, Forwarding Profile, IdP User Agent, Login, Trusted Networks, Zscaler Client Connector IdP, Zscaler Client Connector Notifications, Zscaler Client Connector Store, Zscaler Client Connector Support and Zscaler Service Entitlement.\" and \"The page lists the potential sub-categories as Activate Policy, Advanced Configuration, Android App Profiles, App Fail Open, App Supportability, AUP Settings, Device Cleanup, Device Posture, End Point Integration, Export Enrolled Devices, Force Remove Device, Forwarding Profile, IdP User Agent, iOS App Profiles, Login, macOS App Profiles, Reminder Notification Settings, Soft Remove Device, System Tray Notification Settings, Traceroute Policy, Trusted Networks, Update Applications, User Privacy, Windows App Profiles, ZPA Service Entitlement and Zscaler Client Connector IdP.\" Which categories and sub-categories exist, and whether Linux app profiles, Device Groups, Partner Devices and Deception settings are covered, is settled by the Audit Logs page in the Admin Console.",
+      "resolves_with": [
+        "lab-test",
+        "source-read"
+      ]
+    },
+    "result-and-filter-details": {
+      "kind": "semantic",
+      "title": "How the audit log shows Result and which filter dimensions it offers",
+      "status": "open",
+      "detail": "The page no longer says how the Result column is displayed or which dimensions the filters cover. Unverified former statements: \"A successful action shows as a green circle with a check mark and a failed one as a red circle with an X.\" and \"The Audit Logs page filters by time range, action, category, subcategory and result.\" The Audit Logs page in the Admin Console settles both.",
+      "resolves_with": [
+        "lab-test",
+        "source-read"
       ]
     }
   }

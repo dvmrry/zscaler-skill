@@ -187,7 +187,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post",
           "expect": {
-            "description": "Add a new policy rule for a given policy."
+            "operationId": "Add a new policy rule for a given policy."
           }
         },
         {
@@ -203,7 +203,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post",
           "expect": {
-            "description": "Adds a new policy rule for the specified policy set."
+            "operationId": "Adds a new policy rule for the specified policy set."
           }
         },
         {
@@ -219,7 +219,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule~1{ruleId}/get",
           "expect": {
-            "description": "Gets the rule in a policy for the specified ID."
+            "operationId": "Gets the rule in a policy for the specified ID."
           }
         },
         {
@@ -227,7 +227,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule~1{ruleId}/delete",
           "expect": {
-            "description": "Deletes the rule in a policy for the specified ID."
+            "operationId": "Deletes the rule in a policy for the specified ID."
           }
         },
         {
@@ -243,7 +243,7 @@
       "conditions": "The second sentence was corrected: the contract also has a v1 POST and a v1 PUT, so only GET and DELETE are v1-only. That the v2 single-rule path has only PUT, and v1 has no other single-rule method, is read from the method lists of the two paths."
     },
     "lookups-use-v1-paths": {
-      "statement": "`GetPolicyByApplication` and `GetPolicyCount` live in the v2 Go package but build v1 paths (`policySet/rules/policyType/{type}/application/{id}` and `.../count`), and the Python SDK's matching methods also call the v1 base endpoint. The OpenAPI document has neither path.",
+      "statement": "`GetPolicyByApplication` and `GetPolicyCount` live in the v2 Go package but build v1 paths (`policySet/rules/policyType/{type}/application/{id}` and `.../count`), and the Python SDK's matching methods also call the v1 base endpoint. The OpenAPI document now lists both paths under v1.",
       "tier": "A",
       "evidence": [
         {
@@ -279,15 +279,21 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/mgmtconfig/v1/admin/customers/{customerId}/policySet/rules/policyType/{policyType}/count",
-            "/mgmtconfig/v1/admin/customers/{customerId}/policySet/rules/policyType/{policyType}/application/{applicationId}",
-            "/mgmtconfig/v1/admin/customers/{customerId}/policySet/rules/policyType/{policyType}/application/{id}"
-          ]
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1rules~1policyType~1{policyType}~1application~1{applicationId}/get",
+          "expect": {
+            "operationId": "Policy Set Rule Resource Get Policy Rules By App ID And Page"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1rules~1policyType~1{policyType}~1count/get",
+          "expect": {
+            "operationId": "Policy Set Rule Resource Get Policy Rules Count By Policy Type"
+          }
         }
       ],
-      "conditions": "The OpenAPI document has no policySet/rules/policyType/{type}/count or /application/{id} path, so their server-side contract is not in the pinned spec."
+      "conditions": "The pinned OpenAPI document now lists both policySet/rules/policyType/{policyType}/application/{applicationId} and policySet/rules/policyType/{policyType}/count under v1, so their server-side contract is in the pinned spec."
     },
     "v2-struct-serialization": {
       "statement": "The v2 Go package has a response struct and a request struct for a rule, and their tags differ. On the response struct `conditions`, `appServerGroups`, `appConnectorGroups`, `serviceEdgeGroups`, `microtenantId` and `credentialPool` have no `omitempty`. On the request struct `conditions` and `credentialPool` do have it, while `appServerGroups`, `appConnectorGroups`, `serviceEdgeGroups`, `microtenantId` and `devicePostureFailureNotificationEnabled` do not.",
@@ -443,17 +449,22 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post/requestBody/content/application~1json/schema/properties/conditions/items/properties/operands/items/properties/entryValues",
           "expect": {
-            "type": "array",
-            "items": {
-              "properties": {
-                "lhs": {
-                  "type": "string"
-                },
-                "rhs": {
-                  "type": "string"
-                }
+            "type": "array"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post/requestBody/content/application~1json/schema/properties/conditions/items/properties/operands/items/properties/entryValues/items",
+          "expect": {
+            "title": "LhsRhsValueResource",
+            "properties": {
+              "lhs": {
+                "type": "string"
               },
-              "title": "LhsRhsValueResource"
+              "rhs": {
+                "type": "string"
+              }
             }
           }
         },
@@ -931,7 +942,7 @@
       "conditions": "Provider-level effects (unmanaged rules, several rules with that name) are in zpa.terraform.rule-order."
     },
     "bulk-reorder-api-text": {
-      "statement": "The OpenAPI document describes the bulk reorder as 'Execute this API only once to reorder the rules', takes the new order as an array of rule ids, and answers 204.",
+      "statement": "The OpenAPI document describes the bulk reorder as a call to execute only once to reorder the rules, takes the new order as an array of rule ids, and answers 204.",
       "tier": "A",
       "evidence": [
         {
@@ -939,7 +950,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1reorder/put",
           "expect": {
-            "description": "Bulk reorders all the rules in a policy set. Execute this API only once to reorder the rules"
+            "description": "<p>Reorders all the rules in the specified policy set for the specified customer. The request body is an array of rule IDs in the desired order, and this API should be executed only once to reorder the rules.</p>"
           }
         },
         {
@@ -947,7 +958,10 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1reorder/put/requestBody/content/application~1json/schema",
           "expect": {
-            "description": "The new order of rule IDs for the rules in the policy set.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
             "type": "array"
           }
         },
@@ -1048,15 +1062,34 @@
       "conditions": "The effect of coerce_ids=False was added to the statement from the helper's own docstring in zscaler/utils.py, replacing the earlier note that it was read from the call sites only."
     },
     "contract-capability-values-described": {
-      "statement": "The OpenAPI document describes the privileged capabilities list as taking CLIPBOARD_COPY, CLIPBOARD_PASTE, FILE_DOWNLOAD, FILE_UPLOAD, INSPECT_FILE_DOWNLOAD, INSPECT_FILE_UPLOAD, MONITOR_SESSION, RECORD_SESSION and SHARE_SESSION.",
+      "statement": "The legacy API page on configuring privileged policies lists CLIPBOARD_COPY, CLIPBOARD_PASTE, FILE_DOWNLOAD, FILE_UPLOAD, INSPECT_FILE_DOWNLOAD, INSPECT_FILE_UPLOAD, MONITOR_SESSION, RECORD_SESSION and SHARE_SESSION as the supported values of `capabilities` in the v2 create-rule body, while the OpenAPI document types that body's privilegedCapabilities.capabilities only as an array of strings.",
       "tier": "A",
       "evidence": [
         {
+          "source": "zscaler-help",
+          "path": "legacy-api-configuring-privileged-policies-using-api.json",
+          "quotes": [
+            "CLIPBOARD_COPY: Indicates the PRA Clipboard Copy function.",
+            "CLIPBOARD_PASTE: Indicates the PRA Clipboard Paste function.",
+            "FILE_DOWNLOAD: Indicates the PRA File Transfer capabilities that enable the File Download function.",
+            "FILE_UPLOAD: Indicates the PRA File Transfer capabilities that enable the File Upload function.",
+            "INSPECT_FILE_DOWNLOAD: Inspects the file via ZIA sandbox (if you have set up the ZIA cloud and the Integrations settings) and downloads the file following the inspection.",
+            "INSPECT_FILE_UPLOAD: Inspects the file via ZIA sandbox (if you have set up the ZIA cloud and the Integrations settings) and uploads the file following the inspection.",
+            "MONITOR_SESSION: Indicates the PRA Monitoring Capabilities to enable the PRA Session Monitoring function.",
+            "RECORD_SESSION: Indicates the PRA Session Recording capabilities to enable PRA Session Recording.",
+            "SHARE_SESSION: Indicates the PRA Session Control and Monitoring capabilities to enable PRA Session Monitoring."
+          ],
+          "after": "capabilities: The type of capabilities for the privileged policy. This field must be passed in the request body when creating a privileged capabilities policy. The supported values are:"
+        },
+        {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1policyType~1{policyType}/get/responses/200/content/*~1*/schema/properties/rules/items/properties/privilegedCapabilities/properties/capabilities",
+          "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post/requestBody/content/application~1json/schema/properties/privilegedCapabilities/properties/capabilities",
           "expect": {
-            "description": "Indicates the type of capabilities for the privileged policy. The supported values are:</p><ul><li><code>CLIPBOARD_COPY</code>: Indicates the PRA Clipboard Paste function.<li><code>CLIPBOARD_PASTE</code>: Indicates the PRA Clipboard Copy function.<li><code>FILE_DOWNLOAD</code>: Indicates the PRA File Transfer capabilities that enable the File Download function.</li><li><code>FILE_UPLOAD</code>: Indicates the PRA File Transfer capabilities that enables the File Upload function.</li><li><code>INSPECT_FILE_DOWNLOAD</code>: Inspects the file via ZIA sandbox (if you have set up the ZIA cloud and the Integrations settings) and downloads the file following the inspection.</li><li><code>INSPECT_FILE_UPLOAD</code>: Inspects the file via ZIA sandbox (if you have set up the ZIA cloud and the Integrations settings) and uploads the file following the inspection.</li><li><code>MONITOR_SESSION</code>: Indicates the PRA Monitoring Capabilities to enable the PRA Session Monitoring function.</li><li><code>RECORD_SESSION</code>: Indicates the PRA Monitoring Capabilities to enable the PRA Session Recording function.</li><li><code>SHARE_SESSION</code>: Indicates the PRA Session Control and Monitoring capabilities to enable PRA Session Monitoring.</li>"
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         }
       ],
@@ -1145,6 +1178,8 @@
               "APP",
               "APP_GROUP",
               "LOCATION",
+              "EXTRANET_LOCATION",
+              "EXTRANET_LOCATION_GROUP",
               "WORKLOAD_TAG_GROUP",
               "SAML",
               "POSTURE",
@@ -1163,7 +1198,14 @@
               "USER_PORTAL",
               "RISK_FACTOR_TYPE",
               "PRIVILEGE_PORTAL",
-              "AAE_PROFILE"
+              "AAE_PROFILE",
+              "CHROME_POSTURE_PROFILE",
+              "ZSDK_DEVICE_PROFILE",
+              "IAM_IDP_ID",
+              "B2B_PARTNER_APP",
+              "ENTITY_TAG_VAL",
+              "ENTITY_TAG_GRP",
+              "B2B_APP"
             ]
           }
         },

@@ -38,7 +38,7 @@
     },
     {
       "label": "Cloud posture and AI products.",
-      "text": "{{dspm-scan}} {{zpc-scan}} {{ai-infra-def}} {{ai-platform-def}} {{ai-guard}} {{ai-scan-def}}"
+      "text": "{{dspm-scan}} What the vulnerability scan covers on virtual machines is unverified {{gap:dspm-vm-scan}}. {{zpc-scan}} {{ai-infra-def}} {{ai-platform-def}} {{ai-guard}} {{ai-scan-def}}"
     },
     {
       "label": "Agentic SecOps and exposure products.",
@@ -233,18 +233,22 @@
       ]
     },
     "dspm-scan": {
-      "statement": "DSPM processes cloud configuration data, CSP activity audit logs and cloud user directory information; subject to configuration and enablement it also scans and classifies cloud data stores (raw data is not saved, only static metadata) and scans CSP-hosted VM OS drives for installed packages and CVEs.",
+      "statement": "For Zscaler-hosted and Outpost (hybrid) deployments, DSPM processes cloud configuration data, CSP activity audit logs, connector logs and cloud user directory information; subject to configuration and enablement it also scans and classifies cloud data stores (raw data is not saved, only metadata) and scans data systems for security vulnerabilities.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "logs-fair-use-dspm-logs.json",
           "quotes": [
-            "Cloud configuration data, Cloud Service Provider (CSP) activity audit logs, and cloud user directory information are processed",
-            "Raw data is not saved, only static metadata is stored and reported.",
-            "CSP-hosted virtual machines operating system drive is scanned for installed packages and vulnerabilities (CVEs).",
-            "Data residing in cloud data stores such as databases, storage services and data volumes (disks) is scanned and classified.",
-            "subject to customer configuration and enablement"
+            "For Zscaler-hosted and Outpost (hybrid) deployments of DSPM, logs include:",
+            "- Cloud configuration data",
+            "- Cloud Service Provider (CSP) activity audit logs",
+            "- Connector logs",
+            "- Cloud user directory information",
+            "subject to your configuration and enablement",
+            "Data residing in cloud data stores such as databases, storage services, and data volumes (disks) is scanned and classified.",
+            "Raw data is not saved, only metadata is stored and reported.",
+            "Data systems are scanned for security vulnerabilities, and information about any discovered security vulnerabilities is stored."
           ]
         }
       ]
@@ -756,5 +760,15 @@
       ]
     }
   },
-  "gaps": {}
+  "gaps": {
+    "dspm-vm-scan": {
+      "kind": "semantic",
+      "title": "Whether DSPM scans VM operating system drives for installed packages and CVEs",
+      "status": "open",
+      "detail": "The DSPM logs page (logs-fair-use-dspm-logs.json) no longer says that CSP-hosted virtual machine operating system drives are scanned for installed packages and vulnerabilities (CVEs); it says data systems are scanned for security vulnerabilities. Unverified former statement: \"scans CSP-hosted VM OS drives for installed packages and CVEs\". Read the DSPM scanning documentation to settle what a vulnerability scan covers.",
+      "resolves_with": [
+        "source-read"
+      ]
+    }
+  }
 }

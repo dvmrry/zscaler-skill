@@ -44,7 +44,7 @@
       "heading": "The two references disagree"
     },
     {
-      "text": "The legacy group reference has bulk release-channel and VM-status operations, [[cloud-connector.upgrades:release-channel-api]] and [[cloud-connector.upgrades:vm-status-api]], and an upgrade-metrics read, [[cloud-connector.upgrades.monitoring:upgrade-metrics]]; how the console uses them is in [[cloud-connector.upgrades:group-actions]]. The OneAPI contract has none of those three operations and has its own per-VM status and upgrade-schedule operations instead {{divergence:upgrade-operations}}."
+      "text": "The legacy group reference has bulk release-channel and VM-status operations, [[cloud-connector.upgrades:release-channel-api]] and [[cloud-connector.upgrades:vm-status-api]], and an upgrade-metrics read, [[cloud-connector.upgrades.monitoring:upgrade-metrics]]; how the console uses them is in [[cloud-connector.upgrades:group-actions]]. The OneAPI contract has the release-channel and upgrade-metrics operations but not the bulk VM-status one, and has its own per-VM status and upgrade-schedule operations as well {{divergence:upgrade-operations}}."
     },
     {
       "text": "The Go SDK has no function for the bulk operations: [[cloud-connector.sdk-go.coverage:bulk-vm-ops-not-in-go]]. Whether any operation upgrades a connector immediately is open in [[cloud-connector.upgrades:upgrade-now]]."
@@ -52,7 +52,7 @@
   ],
   "checks": [
     {
-      "do": "Which reference a script was written against before debugging a 404 on an EC group upgrade call: the legacy reference's bulk paths are absent from the OneAPI contract, and the contract's per-VM and schedule paths are absent from the legacy reference.",
+      "do": "Which reference a script was written against before debugging a 404 on an EC group upgrade call: the legacy reference's bulk VM-status path is absent from the OneAPI contract, and the contract's per-VM and schedule paths are absent from the legacy reference.",
       "uses": [
         "upgrade-operations"
       ]
@@ -60,7 +60,7 @@
   ],
   "divergences": {
     "upgrade-operations": {
-      "summary": "Which group and VM upgrade operations exist: the legacy reference's bulk calls or the OneAPI contract's per-VM and schedule calls.",
+      "summary": "Which group and VM upgrade operations exist: the legacy reference's three bulk calls, or the OneAPI contract, which has the bulk release-channel and upgrade-metrics calls but not the bulk VM-status call, and adds per-VM and schedule calls.",
       "positions": [
         {
           "says": "The legacy reference has bulk release-channel, bulk VM-status and upgrade-metrics operations.",
@@ -86,20 +86,40 @@
           }
         },
         {
-          "says": "The OneAPI contract has none of those three paths.",
+          "says": "The OneAPI contract has the bulk release-channel PUT.",
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
+            "pointer": "/paths/~1ecgroup~1releaseChannel/put",
+            "expect": {
+              "description": "Updates the release channels for Cloud Connector VMs in bulk."
+            }
+          }
+        },
+        {
+          "says": "The OneAPI contract has the upgrade-metrics GET.",
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
+            "pointer": "/paths/~1ecgroup~1vmUpgradeMetrics/get",
+            "expect": {
+              "description": "Retrieves the Cloud Connector VMs release channel and scheduled upgrade metrics."
+            }
+          }
+        },
+        {
+          "says": "The OneAPI contract has no bulk VM-status path.",
           "evidence": {
             "source": "api-specs",
             "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
             "pointer": "/paths",
             "expect_absent": [
-              "/ecgroup/releaseChannel",
-              "/ecgroup/vmStatus",
-              "/ecgroup/vmUpgradeMetrics"
+              "/ecgroup/vmStatus"
             ]
           }
         },
         {
-          "says": "The OneAPI contract instead has a PUT that updates the scheduled upgrade time and a per-VM PUT that changes one VM's status to `ENABLE` or `DISABLE` in the path.",
+          "says": "The OneAPI contract also has a PUT that updates the scheduled upgrade time and a per-VM PUT that changes one VM's status to `ENABLE` or `DISABLE` in the path.",
           "evidence": {
             "source": "api-specs",
             "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
@@ -139,7 +159,7 @@
           }
         }
       ],
-      "impact": "The generated surface follows the OneAPI contract, so the bulk release-channel and VM-status calls do not appear there. Which set the live API serves on each host is not shown; a script should be tested against the host it will run on."
+      "impact": "The generated surface follows the OneAPI contract, so the bulk VM-status call does not appear there. Which set the live API serves on each host is not shown; a script should be tested against the host it will run on."
     }
   }
 }

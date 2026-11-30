@@ -14,7 +14,7 @@ Two approvals with the same emails and applications are indistinguishable to the
 
 Whether the module can pick between approvals that differ only by window is open [gap:zpa.pra.tooling:approval-identity-windows].
 
-Whether the credential-pool endpoints the SDKs call are a supported API surface is open [Whether the undocumented waap-pra-config credential-pool endpoints are a supported API surface](kb:zpa.api.pra-wire:credential-pool-not-in-contract).
+Whether the credential-pool endpoints the SDKs call are a supported API surface is open [Whether the waap-pra-config credential-pool endpoints are a supported API surface](kb:zpa.api.pra-wire:credential-pool-not-in-contract).
 
 What to check:
 1. Whether a pool-exhaustion investigation can read which credentials the pool holds through the pool-info operation.

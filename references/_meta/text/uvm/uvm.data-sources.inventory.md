@@ -36,7 +36,7 @@ See [UVM data sources: shared connector facts, availability, and the Jira, Zscal
 
 **ServiceNow Assets and Users.** The ServiceNow Assets stream has four related-data checkboxes (Applications, Application Services (Discovered), Business Applications, IT Services); without Service Mapping any of the four can be selected, and with Service Mapping configured only one of Applications or Application Services, with Business Applications only together with Application Services. [uvm.data-sources.inventory:sn-app-data] The related-data checkbox named for Application Services and the one named in the troubleshooting steps differ [divergence:uvm.data-sources.inventory:sn-service-data-checkbox]. The ServiceNow Users stream has an Include User's Related Group checkbox that retrieves the related group for each retrieved user. [uvm.data-sources.inventory:sn-users-group]
 
-**ServiceNow Generic.** The ServiceNow Generic page takes the name of the table to retrieve from ServiceNow and the list of fields retrieved from the table, and a value of true includes a record in a domain that the ServiceNow user is not configured to access while false excludes it. [uvm.data-sources.inventory:sng-fields]
+**ServiceNow Generic.** The ServiceNow Generic page takes the name of the table to retrieve from ServiceNow, a query that filters the data to ingest, and the list of fields retrieved from the table. [uvm.data-sources.inventory:sng-fields] Whether the connector still has a setting for records in a domain the ServiceNow user cannot access is open [gap:uvm.data-sources.inventory:sng-domain-records].
 
 What to check:
 1. Which ServiceNow related-data checkbox the Service Mapping troubleshooting step refers to, since the checkbox list and the troubleshooting steps name different checkboxes.
@@ -51,6 +51,9 @@ Sources disagree (name both sides):
   - zscaler-help: The stream list describes the Datto Alerts stream as having an option to include muted open alerts.
   - zscaler-help: The Include Muted Alerts filter text says the filter is available in the Datto Devices stream.
   Impact: The page does not say which of the two Datto streams the Include Muted Alerts checkbox applies to.
+
+Not known (open gaps):
+- ServiceNow Generic handling of records in a domain the ServiceNow user cannot access [gap:uvm.data-sources.inventory:sng-domain-records]: settled by source-read
 
 Area: uvm.data-sources, its subjects in references/_meta/spine/uvm/uvm.data-sources.json
 

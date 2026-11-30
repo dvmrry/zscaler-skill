@@ -43,7 +43,7 @@ Both `UpdateRule` functions guard only the empty-conditions branch with `policyS
 
 `UpdateWeightedLoadBalancerConfig` is declared to return the configuration but sends the PUT with a nil response target and returns `nil, resp, nil` on success, so a caller that uses the returned object gets nil. [zpa.sdk-go.service-defects:weighted-lb-update-returns-nil-object]
 
-The OpenAPI associationType enum is ASSISTANT_GRP, NP_ASSISTANT_GRP, BROKER_GRP, SITE_CONTROLLER_GRP, EXPORTER_GRP. It includes ASSISTANT_GRP, BROKER_GRP, SITE_CONTROLLER_GRP and EXPORTER_GRP, which the SDK's fixed list does not contain, and it omits CONNECTOR_GRP and SERVICE_EDGE_GRP, which the SDK probes and the provider accepts. The parameter description names CONNECTOR_GRP, NP_ASSISTANT_GRP and SERVICE_EDGE_GRP. [zpa.sdk-go.service-defects:openapi-association-enum-includes-unprobed-types] So the enum does not settle whether provisioning keys are stored under SITE_CONTROLLER_GRP or EXPORTER_GRP [gap:zpa.sdk-go.service-defects:provisioning-key-association-types].
+The OpenAPI associationType path parameter is a plain string with no enum, and its description names CONNECTOR_GRP, NP_ASSISTANT_GRP and SERVICE_EDGE_GRP. The provider also accepts SITE_CONTROLLER_GRP and EXPORTER_GRP, which the SDK's fixed list does not contain. [zpa.sdk-go.service-defects:openapi-association-enum-includes-unprobed-types] So the specification does not settle whether provisioning keys are stored under SITE_CONTROLLER_GRP or EXPORTER_GRP [gap:zpa.sdk-go.service-defects:provisioning-key-association-types].
 
 What to check:
 1. Whether a key of one of the two unprobed association types must be managed, by creating it in Terraform, or left unmanaged.

@@ -511,7 +511,7 @@
       "conditions": "The AWS absence rests on the group module's main.tf containing no ignore_changes; a text search of the AWS repository found ignore_changes only in the ASG module and two example main.tf files, not in the group module."
     },
     "group-flag-defaults": {
-      "statement": "In the Python SDK model, an App Connector group built from a response that omits praEnabled, wafDisabled, lssAppConnectorGroup or the three tcpQuickAck flags reads each as False, while a group built with no response at all reads lssAppConnectorGroup as None; the OpenAPI document describes wafDisabled as AppProtection being disabled for the group and lssAppConnectorGroup as the group being configured to stream logs to a log receiver.",
+      "statement": "In the Python SDK model, an App Connector group built from a response that omits praEnabled, wafDisabled, lssAppConnectorGroup or the three tcpQuickAck flags reads each as False, while a group built with no response at all reads lssAppConnectorGroup as None; the legacy API page for App Connector group management describes wafDisabled as AppProtection being disabled for the group and lssAppConnectorGroup as the group being configured to stream logs to a log receiver.",
       "tier": "A",
       "evidence": [
         {
@@ -544,17 +544,17 @@
           ]
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/put/requestBody/content/application~1json/schema/properties/wafDisabled",
+          "source": "zscaler-help",
+          "path": "legacy-api-app-connector-group-management.json",
+          "pointer": "/spec/components/schemas/AppConnectorGroup/properties/wafDisabled",
           "expect": {
             "description": "Whether or not AppProtection is disabled for the App Connector group."
           }
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/put/requestBody/content/application~1json/schema/properties/lssAppConnectorGroup",
+          "source": "zscaler-help",
+          "path": "legacy-api-app-connector-group-management.json",
+          "pointer": "/spec/components/schemas/AppConnectorGroup/properties/lssAppConnectorGroup",
           "expect": {
             "description": "Whether or not the App Connector group is configured to stream logs to a log receiver."
           }
@@ -562,16 +562,27 @@
       ]
     },
     "tcp-quick-ack-same-value": {
-      "statement": "The API reference says the tcpQuickAckApp, tcpQuickAckAssistant and tcpQuickAckReadAssistant fields must all share the same value, and the Terraform documentation repeats it for the three arguments.",
+      "statement": "The legacy API page for App Connector group management says the tcpQuickAckApp, tcpQuickAckAssistant and tcpQuickAckReadAssistant fields must all share the same value, the OpenAPI document gives tcpQuickAckApp no description, and the Terraform documentation repeats the rule for the three arguments.",
       "tier": "A",
       "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-app-connector-group-management.json",
+          "pointer": "/spec/components/schemas/AppConnectorGroup/properties/tcpQuickAckApp",
+          "expect": {
+            "description": "Whether TCP Quick Acknowledgement is enabled or disabled for the application. The <code>tcpQuickAckApp</code>, <code>tcpQuickAckAssistant</code>, and <code>tcpQuickAckReadAssistant</code> fields must share all the same values."
+          }
+        },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/put/requestBody/content/application~1json/schema/properties/tcpQuickAckApp",
           "expect": {
-            "description": "Whether TCP Quick Acknowledgement is enabled or disabled for the application. The <code>tcpQuickAckApp</code>, <code>tcpQuickAckAssistant</code>, and <code>tcpQuickAckReadAssistant</code> fields must share all the same values."
-          }
+            "type": "boolean"
+          },
+          "expect_absent": [
+            "description"
+          ]
         },
         {
           "source": "tf-zpa",
@@ -673,23 +684,31 @@
       ]
     },
     "latitude-longitude-string": {
-      "statement": "An App Connector Group's `latitude` is a string in the OpenAPI document, the Go struct and the Terraform schema. The provider's ValidateLatitude checks the parsed value is in -90..90; a value that does not parse is rejected. The connector-level latitude in the same response is a read-only double.",
+      "statement": "An App Connector Group's `latitude` is a string in the OpenAPI document, the Go struct and the Terraform schema. The provider's ValidateLatitude checks the parsed value is in -90..90; a value that does not parse is rejected. The connector-level latitude in the same response is a double, which the legacy API page for App Connector group management describes as read only.",
       "conditions": "Rewritten for v4.4.15. Up to v4.4.14 ValidateLatitude discarded the ParseFloat error, so a non-numeric string parsed as 0 and passed; v4.4.15 checks the error and rejects it (v4.4.15 changed zpa/utils.go; the changelog does not list it). The error text is quoted below.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/get/responses/200/content/*~1*/schema/properties/latitude",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/get/responses/200/content/application~1json/schema/properties/latitude",
           "expect": {
-            "type": "string",
-            "description": "The latitude of the App Connector group."
+            "type": "string"
           }
         },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/get/responses/200/content/*~1*/schema/properties/connectors/items/properties/latitude",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup~1{appConnectorGroupId}/get/responses/200/content/application~1json/schema/properties/connectors/items/properties/latitude",
+          "expect": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-app-connector-group-management.json",
+          "pointer": "/spec/components/schemas/Connector/properties/latitude",
           "expect": {
             "format": "double",
             "type": "number",

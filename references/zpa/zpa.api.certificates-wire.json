@@ -90,7 +90,7 @@
       ]
     },
     {
-      "do": "Whether a Browser Access certificate update is attempted through Python, since the Go SDK and the API document have no such operation.",
+      "do": "Whether a Browser Access certificate update is attempted through Python, since the Go SDK has no such operation and the API document lists a put only in its current version.",
       "uses": [
         "ba-update-asymmetry",
         "ba-certificate-put-valid"
@@ -556,7 +556,7 @@
       ]
     },
     "ba-issued-list-deprecated-path": {
-      "statement": "The OpenAPI document marks GET clientlessCertificate/issued as deprecated; its whole description is \"Gets all issued certificates for the specified customer. This API will be deprecated in a future release.\", naming no replacement, and the document also lists GET certificate/issued with the same response schema; the Go SDK and the Python SDK still call the clientlessCertificate/issued path.",
+      "statement": "The OpenAPI document marks GET clientlessCertificate/issued as deprecated; its description says it gets all issued certificates for the specified customer through the clientless certificate endpoint and that \"This API will be deprecated in a future release\", naming no replacement, and the document also lists GET certificate/issued with the same response schema; the Go SDK and the Python SDK still call the clientlessCertificate/issued path.",
       "tier": "A",
       "evidence": [
         {
@@ -565,7 +565,7 @@
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1clientlessCertificate~1issued/get",
           "expect": {
             "deprecated": true,
-            "description": "Gets all issued certificates for the specified customer. This API will be deprecated in a future release.",
+            "description": "<p>Gets all issued certificates for the specified customer through the clientless certificate endpoint. This API will be deprecated in a future release. Supports the <code>search</code>, <code>page</code>, and <code>pagesize</code> query parameters to filter and paginate the results.</p>",
             "operationId": "Get All Issued Certs"
           }
         },
@@ -583,8 +583,9 @@
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1clientlessCertificate~1issued/get/responses/200",
           "expect": {
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
+                  "description": "<p>Represents a paginated response containing a <code>list</code> of <code>Certificate</code> objects, along with paging fields such as <code>totalPages</code> and <code>totalCount</code>. Also includes a <code>message</code> field.</p>",
                   "properties": {
                     "currentCount": {
                       "format": "int64",
@@ -592,6 +593,7 @@
                     },
                     "list": {
                       "items": {
+                        "description": "<p>Represents a certificate, with the required <code>name</code> and <code>certificate</code> and an optional <code>description</code>. It is used to create and retrieve certificates.</p>",
                         "properties": {
                           "cName": {
                             "type": "string"
@@ -638,7 +640,16 @@
                           "name": {
                             "type": "string"
                           },
+                          "nameWithoutTrim": {
+                            "type": "string"
+                          },
                           "publicKey": {
+                            "type": "string"
+                          },
+                          "readOnly": {
+                            "type": "boolean"
+                          },
+                          "restrictionType": {
                             "type": "string"
                           },
                           "san": {
@@ -660,15 +671,22 @@
                           "validToInEpochSec": {
                             "format": "int64",
                             "type": "integer"
+                          },
+                          "zscalerManaged": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
-                          "certificate",
-                          "name"
+                          "name",
+                          "certificate"
                         ],
-                        "title": "Certificate"
+                        "title": "Certificate",
+                        "type": "object"
                       },
                       "type": "array"
+                    },
+                    "message": {
+                      "type": "string"
                     },
                     "totalCount": {
                       "format": "int64",
@@ -679,10 +697,12 @@
                       "type": "integer"
                     }
                   },
-                  "title": "PageListBACertificate"
+                  "title": "PageListCertificate",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "OK"
           }
         },
         {
@@ -691,8 +711,9 @@
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1certificate~1issued/get/responses/200",
           "expect": {
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
+                  "description": "<p>Represents a paginated response containing a <code>list</code> of <code>Certificate</code> objects, along with paging fields such as <code>totalPages</code> and <code>totalCount</code>. Also includes a <code>message</code> field.</p>",
                   "properties": {
                     "currentCount": {
                       "format": "int64",
@@ -700,6 +721,7 @@
                     },
                     "list": {
                       "items": {
+                        "description": "<p>Represents a certificate, with the required <code>name</code> and <code>certificate</code> and an optional <code>description</code>. It is used to create and retrieve certificates.</p>",
                         "properties": {
                           "cName": {
                             "type": "string"
@@ -746,7 +768,16 @@
                           "name": {
                             "type": "string"
                           },
+                          "nameWithoutTrim": {
+                            "type": "string"
+                          },
                           "publicKey": {
+                            "type": "string"
+                          },
+                          "readOnly": {
+                            "type": "boolean"
+                          },
+                          "restrictionType": {
                             "type": "string"
                           },
                           "san": {
@@ -768,15 +799,22 @@
                           "validToInEpochSec": {
                             "format": "int64",
                             "type": "integer"
+                          },
+                          "zscalerManaged": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
-                          "certificate",
-                          "name"
+                          "name",
+                          "certificate"
                         ],
-                        "title": "Certificate"
+                        "title": "Certificate",
+                        "type": "object"
                       },
                       "type": "array"
+                    },
+                    "message": {
+                      "type": "string"
                     },
                     "totalCount": {
                       "format": "int64",
@@ -787,10 +825,12 @@
                       "type": "integer"
                     }
                   },
-                  "title": "PageListBACertificate"
+                  "title": "PageListCertificate",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "OK"
           },
           "note": "the same response content as the deprecated clientlessCertificate/issued operation"
         },
@@ -870,7 +910,7 @@
       ]
     },
     "ba-update-asymmetry": {
-      "statement": "The Go SDK has no Update for BaCertificate, and the OpenAPI document lists only get and delete on certificate/{certificateId}; the Python SDK's update_certificate sends a PUT to certificate/{certificate_id}.",
+      "statement": "The Go SDK has no Update for BaCertificate, and the OpenAPI document now lists put as well as get and delete on certificate/{certificateId}; the Python SDK's update_certificate sends a PUT to certificate/{certificate_id}.",
       "tier": "A",
       "evidence": [
         {
@@ -888,16 +928,10 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1certificate~1{certificateId}",
-          "expect_absent": [
-            "put",
-            "post",
-            "patch",
-            "head",
-            "options",
-            "trace"
-          ],
-          "note": "the path object holds only get and delete: every other HTTP method is absent"
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1certificate~1{certificateId}/put",
+          "expect": {
+            "operationId": "Certificate Resource Update Certificate"
+          }
         },
         {
           "source": "api-specs",
@@ -988,7 +1022,7 @@
       "former_ids": [
         "zpa-25"
       ],
-      "detail": "Unverified legacy statement: the Python update_certificate calls PUT on certificate/{certificate_id} although neither the Go SDK nor the OpenAPI document has one, so it is unverified whether the server accepts it.",
+      "detail": "Unverified legacy statement: the Python update_certificate calls PUT on certificate/{certificate_id} although the Go SDK has no such operation; the OpenAPI document now lists a put on that path, but it is unverified whether the server accepts the Python call.",
       "blocks": "telling whether Python-side Browser Access certificate updates can work",
       "resolves_with": [
         "lab-test"
@@ -1060,16 +1094,21 @@
           "evidence": {
             "source": "api-specs",
             "path": "automate-zscaler/openapi/zpa.openapi.json",
-            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1enrollmentCert~1{enrollmentCertId}/get/responses/200/content/*~1*/schema/properties/clientCertType",
+            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1enrollmentCert~1{enrollmentCertId}/get/responses/200/content/application~1json/schema/properties/clientCertType",
             "expect": {
               "description": "Read only property. Applicable only for GET calls, ignored in PUT/POST calls.",
-              "enum": [
-                "ZAPP_CLIENT",
-                "ISOLATION_CLIENT",
-                "NONE",
-                "APP_PROTECTION"
-              ],
-              "type": "string"
+              "allOf": [
+                {
+                  "enum": [
+                    "ZAPP_CLIENT",
+                    "ISOLATION_CLIENT",
+                    "NONE",
+                    "APP_PROTECTION"
+                  ],
+                  "title": "ClientCertTypeEnum",
+                  "type": "string"
+                }
+              ]
             }
           }
         },

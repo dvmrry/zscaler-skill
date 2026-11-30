@@ -86,7 +86,7 @@
     },
     {
       "label": "ServiceNow Generic.",
-      "text": "{{sng-fields}}"
+      "text": "{{sng-fields}} Whether the connector still has a setting for records in a domain the ServiceNow user cannot access is open {{gap:sng-domain-records}}."
     }
   ],
   "checks": [
@@ -685,7 +685,7 @@
       ]
     },
     "sng-fields": {
-      "statement": "The ServiceNow Generic page takes the name of the table to retrieve from ServiceNow and the list of fields retrieved from the table, and a value of true includes a record in a domain that the ServiceNow user is not configured to access while false excludes it.",
+      "statement": "The ServiceNow Generic page takes the name of the table to retrieve from ServiceNow, a query that filters the data to ingest, and the list of fields retrieved from the table.",
       "tier": "A",
       "evidence": [
         {
@@ -693,8 +693,8 @@
           "path": "uvm-configuring-servicenow-generic-connector.json",
           "quotes": [
             "The name of the table you want to retrieve from ServiceNow.",
-            "The list of fields retrieved from the table.",
-            "Enter true to include the record even if it is in a domain that the ServiceNow user is not configured to access. Enter false to exclude the record if it is in a domain that the ServiceNow user is not configured to access."
+            "The query that filters the data you want to ingest from ServiceNow.",
+            "The list of fields retrieved from the table."
           ]
         }
       ]
@@ -782,6 +782,17 @@
         }
       ],
       "impact": "The page does not say which of the two Datto streams the Include Muted Alerts checkbox applies to."
+    }
+  },
+  "gaps": {
+    "sng-domain-records": {
+      "kind": "semantic",
+      "title": "ServiceNow Generic handling of records in a domain the ServiceNow user cannot access",
+      "status": "open",
+      "detail": "The ServiceNow Generic connector page no longer describes a setting for including or excluding records in a domain that the ServiceNow user is not configured to access. Unverified former statement: \"a value of true includes a record in a domain that the ServiceNow user is not configured to access while false excludes it.\" The connector's setup page in the Agentic SecOps Platform settles whether the setting still exists.",
+      "resolves_with": [
+        "source-read"
+      ]
     }
   }
 }

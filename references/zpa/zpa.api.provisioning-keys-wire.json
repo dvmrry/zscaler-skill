@@ -41,7 +41,7 @@
       "heading": "Writes"
     },
     {
-      "text": "Setting `enabled` to false is dropped by the Go request tag: [[shared.sdk-go.zero-value-writes]]. {{update-returns-no-body}} The usage fields differ in type and name between the contract and Go {{divergence:usage-count-type}}."
+      "text": "Setting `enabled` to false is dropped by the Go request tag: [[shared.sdk-go.zero-value-writes]]. {{update-returns-no-body}} The usage fields differ in type between the contract and Go {{divergence:usage-count-type}}."
     },
     {
       "heading": "Python SDK"
@@ -104,7 +104,7 @@
       ]
     },
     "api-association-type-description-and-enum": {
-      "statement": "The OpenAPI associationType parameter documents the supported values as CONNECTOR_GRP, NP_ASSISTANT_GRP and SERVICE_EDGE_GRP in its description, while its enum lists ASSISTANT_GRP, NP_ASSISTANT_GRP, BROKER_GRP, SITE_CONTROLLER_GRP and EXPORTER_GRP.",
+      "statement": "The OpenAPI associationType parameter documents the supported values as CONNECTOR_GRP, NP_ASSISTANT_GRP and SERVICE_EDGE_GRP in its description, and its schema is now a plain string with no enum.",
       "tier": "A",
       "evidence": [
         {
@@ -120,13 +120,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey/get/parameters/[name=associationType]/schema",
           "expect": {
-            "enum": [
-              "ASSISTANT_GRP",
-              "NP_ASSISTANT_GRP",
-              "BROKER_GRP",
-              "SITE_CONTROLLER_GRP",
-              "EXPORTER_GRP"
-            ]
+            "type": "string"
           }
         }
       ]
@@ -223,21 +217,26 @@
       ]
     },
     "update-returns-no-body": {
-      "statement": "The OpenAPI document lists only a 204 response for a provisioning key PUT; the Go Update decodes nothing, and the Python update_provisioning_key returns a stub holding only the key ID when the body is empty.",
+      "statement": "The OpenAPI document lists a 204 No Content response for a provisioning key PUT and no 200, 201 or 202 response; the Go Update decodes nothing, and the Python update_provisioning_key returns a stub holding only the key ID when the body is empty.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey~1{provisioningKeyId}/put",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey~1{provisioningKeyId}/put/responses/204",
           "expect": {
-            "operationId": "Updates the Provisioning Key details for the specified ID.",
-            "responses": {
-              "204": {
-                "description": "No Content"
-              }
-            }
+            "description": "No Content"
           }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey~1{provisioningKeyId}/put/responses",
+          "expect_absent": [
+            "200",
+            "201",
+            "202"
+          ]
         },
         {
           "source": "sdk-go",
@@ -300,7 +299,7 @@
       "impact": "A caller of the by-component lookup cannot tell from the sources whether to pass a group ID or an individual connector or service edge ID."
     },
     "usage-count-type": {
-      "summary": "The type and name of a provisioning key's usage fields: the OpenAPI document types usageCount and its cap maxUsageCount as integers, while the Go SDK types usageCount and a cap named maxUsage as strings.",
+      "summary": "The type of a provisioning key's usage fields: the OpenAPI document types usageCount and its cap maxUsage as integers, while the Go SDK types usageCount and a cap with the same name, maxUsage, as strings.",
       "positions": [
         {
           "says": "The contract's provisioning key GET response types usageCount as an integer.",
@@ -314,11 +313,11 @@
           }
         },
         {
-          "says": "The same contract schema (titled Nonce) names the usage cap maxUsageCount and types it as an integer; it has no maxUsage.",
+          "says": "The same contract schema (titled ProvisioningKey) names the usage cap maxUsage and types it as an integer; it has no maxUsageCount.",
           "evidence": {
             "source": "api-specs",
             "path": "automate-zscaler/openapi/zpa.openapi.json",
-            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey~1{provisioningKeyId}/get/responses/200/content/application~1json/schema/properties/maxUsageCount",
+            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey~1{provisioningKeyId}/get/responses/200/content/application~1json/schema/properties/maxUsage",
             "expect": {
               "type": "integer"
             }
@@ -336,7 +335,7 @@
           }
         }
       ],
-      "impact": "The contract's provisioning key object (cloudName, id, maxUsageCount, name, nonceAssociationType, nonceValue, scopeId, usageCount) is a different shape from the SDK object, so it does not settle what the API sends for maxUsage. A Go decode of a bare integer usageCount into the string field fails; the live response is not captured. The SDK and MCP types of maxUsage are in [[zpa.app-connectors.provisioning-key-tooling:max-usage-types]]."
+      "impact": "The contract's provisioning key object (ProvisioningKey) now names the same two fields as the SDK object but types them as integers, so it does not settle what the API sends for maxUsage. A Go decode of a bare integer usageCount into the string field fails; the live response is not captured. The SDK and MCP types of maxUsage are in [[zpa.app-connectors.provisioning-key-tooling:max-usage-types]]."
     }
   }
 }

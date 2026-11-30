@@ -127,13 +127,67 @@
       "conditions": "Tally over the capture of 2026-09-07: `jq -c '[.paths[][] | objects | .parameters[]? | select(.name==\"microtenantId\") | .description] | group_by(.) | map(length)' automate-zscaler/openapi/zpa.openapi.json` counts 116 `microtenantId` parameters: 83 carry this description word for word, 11 the federation text of omitted-scope-defaults-default, 5 a text that passes 0 for the Default Microtenant and null for all customers, 5 'Default value is 0 and get data from Default microtenant.', 3 an identifier-only text and 9 no description."
     },
     "omitted-scope-defaults-default": {
-      "statement": "The ZPA API reference for the application federation and tenant federation operations (`application/federate`, `application/host/{host_id}` and the `tenant-federation` paths) says that if you are within a Microtenant you must pass `microtenantId` to retrieve that Microtenant's data, and that a create or update that omits it takes effect in the Default Microtenant.",
+      "statement": "In the ZPA API reference, six application and tenant federation operations (`application/federate` and the `tenant-federation`, `tenant-federation/approval`, `tenant-federation/partners`, `tenant-federation/token` and `tenant-federation/token/verify` paths) carry a second `microtenantId` declaration whose description says that if you are within a Microtenant you must pass `microtenantId` to retrieve that Microtenant's data, and that a create or update that omits it takes effect in the Default Microtenant. The help site's legacy API reference gives the same description for `application/host/{host_id}` and the four `tenant-federation/{federation_id}` operations.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1application~1federate/put/parameters/[name=microtenantId]",
+          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1application~1federate/put/x-zscaler-duplicate-parameters/[name=microtenantId]",
+          "expect": {
+            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+            "in": "query"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation/get/x-zscaler-duplicate-parameters/[name=microtenantId]",
+          "expect": {
+            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+            "in": "query"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1approval/put/x-zscaler-duplicate-parameters/[name=microtenantId]",
+          "expect": {
+            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+            "in": "query"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1partners/get/x-zscaler-duplicate-parameters/[name=microtenantId]",
+          "expect": {
+            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+            "in": "query"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1token/post/x-zscaler-duplicate-parameters/[name=microtenantId]",
+          "expect": {
+            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+            "in": "query"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1token~1verify/post/x-zscaler-duplicate-parameters/[name=microtenantId]",
+          "expect": {
+            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+            "in": "query"
+          }
+        },
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-federate-applications.json",
+          "pointer": "/spec/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1application~1host~1{host_id}/get/parameters/[name=microtenantId]",
           "expect": {
             "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
             "in": "query",
@@ -141,9 +195,9 @@
           }
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1application~1host~1{host_id}/get/parameters/[name=microtenantId]",
+          "source": "zscaler-help",
+          "path": "legacy-api-partner-federation-provisioning.json",
+          "pointer": "/spec/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}/delete/parameters/[name=microtenantId]",
           "expect": {
             "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
             "in": "query",
@@ -151,9 +205,9 @@
           }
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation/get/parameters/[name=microtenantId]",
+          "source": "zscaler-help",
+          "path": "legacy-api-partner-federation-provisioning.json",
+          "pointer": "/spec/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}~1federation-state~1{status}/put/parameters/[name=microtenantId]",
           "expect": {
             "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
             "in": "query",
@@ -161,9 +215,9 @@
           }
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1approval/put/parameters/[name=microtenantId]",
+          "source": "zscaler-help",
+          "path": "legacy-api-partner-federation-provisioning.json",
+          "pointer": "/spec/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}~1notes/put/parameters/[name=microtenantId]",
           "expect": {
             "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
             "in": "query",
@@ -171,69 +225,9 @@
           }
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1partners/get/parameters/[name=microtenantId]",
-          "expect": {
-            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
-            "in": "query",
-            "required": false
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1token/post/parameters/[name=microtenantId]",
-          "expect": {
-            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
-            "in": "query",
-            "required": false
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1token~1verify/post/parameters/[name=microtenantId]",
-          "expect": {
-            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
-            "in": "query",
-            "required": false
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}/delete/parameters/[name=microtenantId]",
-          "expect": {
-            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
-            "in": "query",
-            "required": false
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}~1federation-state~1{status}/put/parameters/[name=microtenantId]",
-          "expect": {
-            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
-            "in": "query",
-            "required": false
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}~1notes/put/parameters/[name=microtenantId]",
-          "expect": {
-            "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
-            "in": "query",
-            "required": false
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}~1provisioning-state~1{status}/put/parameters/[name=microtenantId]",
+          "source": "zscaler-help",
+          "path": "legacy-api-partner-federation-provisioning.json",
+          "pointer": "/spec/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1tenant-federation~1{federation_id}~1provisioning-state~1{status}/put/parameters/[name=microtenantId]",
           "expect": {
             "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
             "in": "query",
@@ -241,7 +235,7 @@
           }
         }
       ],
-      "conditions": "Tally over the capture of 2026-09-07: `jq -r '.paths | to_entries[] | .key as $p | .value | to_entries[] | select(.value | objects | [.parameters[]? | select(.name==\"microtenantId\") | .description // \"\" | startswith(\"The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant\")] | any) | \"\\(.key) \\($p)\"' automate-zscaler/openapi/zpa.openapi.json` returns the eleven operations cited and no others; the B2B guest policy operation (`policySet/rules/policyType/GLOBAL_POLICY/guest/{guest_id}`) carries the shorter description of scope-param-values."
+      "conditions": "Tally over the current capture: the long description occurs in zpa.openapi.json only in the x-zscaler-duplicate-parameters entries of the six operations cited (and their Postman extras); each operation's first microtenantId declaration, and the application/host/{hostId} and tenant-federation/{federationId} operations, carry the shorter description of scope-param-values. The other five citations are the legacy federate-applications and partner-federation-provisioning reference pages, whose path parameters are still named host_id and federation_id."
     },
     "add-method-builds-no-scope": {
       "statement": "`add_microtenant` sends its keyword arguments as the request body and builds no `microtenantId` query parameter itself, and the OpenAPI create operation declares only the customer ID parameter.",
@@ -281,7 +275,6 @@
             "parameters": [
               {
                 "description": "The unique identifier of the ZPA tenant.",
-                "explode": false,
                 "in": "path",
                 "name": "customerId",
                 "required": true,
@@ -304,7 +297,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1microtenants~1search/post/requestBody/content/application~1json/schema",
           "expect": {
-            "title": "FilterAndSortDto"
+            "title": "FilterAndSort"
           }
         },
         {
@@ -331,7 +324,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1microtenants~1search/post/requestBody/content/application~1json/schema/properties/pageBy",
           "expect": {
-            "title": "PaginationDto"
+            "title": "Pagination"
           }
         },
         {
@@ -410,14 +403,6 @@
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1credential~1{id}~1move/post/parameters/[name=microtenantId]",
           "expect": {
             "description": "The unique identifier of the microtenant of ZPA tenant. For Default microtenant 0 should be passed and for Customer data microtenant should be null."
-          }
-        },
-        {
-          "source": "api-specs",
-          "path": "oneapi-postman-collection.json",
-          "pointer": "/item/[name=Zscaler Private Access (ZPA)]/item/[name=Privileged Credential Management]/item/[name=Move Privileged credential from one microtenant to another microtenant]/request/url/query/[key=targetMicrotenantId]",
-          "expect": {
-            "description": "The unique identifier of the microtenant of ZPA tenant. For Default microtenant 0 should be passed."
           }
         }
       ]

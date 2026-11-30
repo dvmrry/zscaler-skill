@@ -418,7 +418,7 @@
       ]
     },
     "scan-info-members": {
-      "statement": "The Go SDK reads scan information as the tenant name, tenant ID, SaaS application, an integer `scanAction`, and a `scanInfo` object with `cur_scan_start_time`, `prev_scan_end_time` and `scan_reset_num`; the OpenAPI document declares `scanInfo` as an object with no members.",
+      "statement": "The Go SDK reads scan information as the tenant name, tenant ID, SaaS application, an integer `scanAction`, and a `scanInfo` object with `cur_scan_start_time`, `prev_scan_end_time` and `scan_reset_num`; the OpenAPI document declares the same three members on `scanInfo`, each an int64 integer.",
       "tier": "A",
       "evidence": [
         {
@@ -448,8 +448,34 @@
           "pointer": "/paths/~1casbTenant~1scanInfo/get/responses/200/content/application~1json/schema/items/properties/scanInfo",
           "expect": {
             "description": "The scan configuration information",
-            "properties": {},
             "type": "object"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1casbTenant~1scanInfo/get/responses/200/content/application~1json/schema/items/properties/scanInfo/properties/cur_scan_start_time",
+          "expect": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1casbTenant~1scanInfo/get/responses/200/content/application~1json/schema/items/properties/scanInfo/properties/prev_scan_end_time",
+          "expect": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1casbTenant~1scanInfo/get/responses/200/content/application~1json/schema/items/properties/scanInfo/properties/scan_reset_num",
+          "expect": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       ]

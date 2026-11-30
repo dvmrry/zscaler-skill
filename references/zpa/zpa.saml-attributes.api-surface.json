@@ -26,7 +26,7 @@
   ],
   "prose": [
     {
-      "text": "The SAML attribute API is documented as read-only, while the SDKs also write."
+      "text": "The help article and the legacy API overview document the SAML attribute API as read-only, while the captured specification and the SDKs also write."
     },
     {
       "label": "Documented calls.",
@@ -94,7 +94,7 @@
       ]
     },
     "read-endpoints": {
-      "statement": "The documented SAML attribute calls are three GETs in the saml-attr-controller: one attribute by ID on the v1 path, all attributes by page on the v2 path, and all attributes of one IdP on the v2 IdP path.",
+      "statement": "The help article documents three SAML attribute calls, all GETs in the saml-attr-controller: one attribute by ID on the v1 path, all attributes by page on the v2 path, and all attributes of one IdP on the v2 IdP path; the captured specification defines the same three GET operations.",
       "tier": "A",
       "evidence": [
         {
@@ -111,7 +111,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get",
           "expect": {
-            "description": "Gets the SAML attribute details for the specified ID."
+            "operationId": "Gets the SAML attribute details for the specified ID."
           }
         },
         {
@@ -119,7 +119,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1samlAttribute/get",
           "expect": {
-            "description": "Get all SAML attributes by page."
+            "operationId": "Get All Attributes By Page"
           }
         },
         {
@@ -127,14 +127,14 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1samlAttribute~1idp~1{idpId}/get",
           "expect": {
-            "description": "Gets all SAML attributes configured for the specified ID."
+            "operationId": "Get All Attributes By Idp Id And Page"
           }
         }
       ],
-      "conditions": "Absence claim: `grep -o '\"/mgmtconfig/[^\"]*samlAttribute[^\"]*\": {' automate-zscaler/openapi/zpa.openapi.json` over the capture of 2026-09-07 returns the three paths above, and each defines only a `get` operation; `grep -o -E 'Send a [A-Z]+ request' obtaining-saml-attribute-details-using-api.json` over the capture of 2026-10-18 returns five matches, all \"Send a GET request\": the three endpoints and the paginated forms of the two v2 paths."
+      "conditions": "Absence claim: `grep -o -E 'Send a [A-Z]+ request' obtaining-saml-attribute-details-using-api.json` over the capture of 2026-10-18 returns five matches, all \"Send a GET request\": the three endpoints and the paginated forms of the two v2 paths."
     },
     "spec-get-only": {
-      "statement": "The captured API specification has no create, update or delete operation for SAML attributes: its three samlAttribute paths each define only a get.",
+      "statement": "The captured API specification defines a get for each of the three SAML attribute read paths (by ID, by page and by IdP), and also a post on the v1 samlAttribute path and a put and a delete on the v1 samlAttribute/{attrId} path.",
       "tier": "B",
       "evidence": [
         {
@@ -142,7 +142,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get",
           "expect": {
-            "description": "Gets the SAML attribute details for the specified ID."
+            "operationId": "Gets the SAML attribute details for the specified ID."
           }
         },
         {
@@ -150,7 +150,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1samlAttribute/get",
           "expect": {
-            "description": "Get all SAML attributes by page."
+            "operationId": "Get All Attributes By Page"
           }
         },
         {
@@ -158,11 +158,35 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1samlAttribute~1idp~1{idpId}/get",
           "expect": {
-            "description": "Gets all SAML attributes configured for the specified ID."
+            "operationId": "Get All Attributes By Idp Id And Page"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute/post",
+          "expect": {
+            "operationId": "SAML Attribute Resource Create SAML Attribute"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/put",
+          "expect": {
+            "operationId": "SAML Attribute Resource Update SAML Attribute"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/delete",
+          "expect": {
+            "operationId": "SAML Attribute Resource Delete SAML Attribute"
           }
         }
       ],
-      "conditions": "Absence claim from a search: in zpa.openapi.json the paths containing samlAttribute are these three and each has only a get member; the OneAPI Postman collection's SAML Attribute Controller folder lists the same three GET requests."
+      "conditions": "Search: in zpa.openapi.json the paths containing samlAttribute are these four, defining get on the three read paths, post on the v1 collection path, and put and delete on the v1 samlAttribute/{attrId} path; the OneAPI Postman collection's SAML Attributes folder lists the same six requests."
     },
     "sdks-write": {
       "statement": "The Python SDK's SAMLAttributesAPI sends a POST (add_saml_attribute), a PUT (update_saml_attribute) and a DELETE (delete_saml_attribute) against samlAttribute on the /zpa/mgmtconfig/v1 path, and the Go SDK's samlattribute package has Create, Update and Delete on the same v1 path.",
@@ -244,17 +268,17 @@
       ]
     },
     "model-fields": {
-      "statement": "A SAML attribute object has name, samlName (a string of at most 128 characters), idpId, idpName, userAttribute (boolean) and delta (string) besides its ID and audit fields, and name, samlName and idpId are required.",
+      "statement": "A SAML attribute object has name, samlName (string), idpId, idpName, userAttribute (boolean), delta (string), nameWithoutTrim (string) and syncVersion (integer) besides its ID and audit fields, and name, samlName and idpId are required. The current specification sets no maximum length on samlName; the help site's legacy API reference gives it a maximum of 128 characters.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get/responses/200/content/*~1*/schema",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get/responses/200/content/application~1json/schema",
           "expect": {
             "required": [
-              "idpId",
               "name",
+              "idpId",
               "samlName"
             ],
             "title": "SamlAttribute"
@@ -263,10 +287,21 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get/responses/200/content/*~1*/schema/properties/samlName",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get/responses/200/content/application~1json/schema/properties/samlName",
+          "expect": {
+            "type": "string"
+          },
+          "expect_absent": [
+            "maxLength"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-saml-attributes.json",
+          "pointer": "/spec/components/schemas/SamlAttribute/properties/samlName",
           "expect": {
             "type": "string",
-            "maxLength": 128
+            "maxLength": "128"
           }
         },
         {
@@ -321,6 +356,23 @@
               "format": "int32",
               "type": "integer"
             }
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get/responses/200/content/application~1json/schema/properties/nameWithoutTrim",
+          "expect": {
+            "type": "string"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1samlAttribute~1{attrId}/get/responses/200/content/application~1json/schema/properties/syncVersion",
+          "expect": {
+            "format": "int64",
+            "type": "integer"
           }
         }
       ]
@@ -403,7 +455,7 @@
           "says": "The Python SDK has an add operation that sends a POST to the samlAttribute path; it also has update and delete."
         }
       ],
-      "impact": "Automation that mirrors the specification finds only reads; an SDK or provider that writes SAML attributes relies on endpoints the documentation does not list, and whether ZPA accepts them is not shown by the sources."
+      "impact": "Automation that mirrors the help article or the legacy overview finds only reads; an SDK or provider that writes SAML attributes relies on endpoints those pages do not list (the captured specification lists them), and whether ZPA accepts them is not shown by the sources."
     },
     "data-source-idp-required": {
       "summary": "Whether the zpa_saml_attribute data source needs an IdP name or ID.",
@@ -439,7 +491,7 @@
       "kind": "semantic",
       "title": "Whether ZPA accepts SAML attribute create, update and delete calls",
       "status": "open",
-      "detail": "The SDKs send them; the documentation and specification list only reads. Send a create, update and delete for a test attribute in a scratch tenant and record the responses.",
+      "detail": "The SDKs send them and the captured specification lists them, while the legacy overview and the help article list only reads. Send a create, update and delete for a test attribute in a scratch tenant and record the responses.",
       "resolves_with": [
         "lab-test"
       ],

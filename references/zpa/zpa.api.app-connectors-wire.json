@@ -428,7 +428,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1versionProfile/get/responses/200",
           "expect": {
-            "description": "Successful response"
+            "description": "The request has succeeded."
           }
         }
       ]
@@ -594,7 +594,7 @@
       ]
     },
     "list-params": {
-      "statement": "The OpenAPI connector list takes search, page, pagesize, sortBy, sortDir and microtenantId, with a default page size of 20 and a maximum of 500; the App Connector group list takes the same paging parameters but scopeId instead of sort parameters.",
+      "statement": "The OpenAPI connector list takes search, page, pagesize, sortBy, sortDir and microtenantId, with a default page size of 20 and a maximum of 500; the App Connector group list takes the same paging parameters and microtenantId, with no sort or scopeId parameter.",
       "tier": "A",
       "evidence": [
         {
@@ -660,9 +660,10 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup/get/parameters/[name=scopeId]",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1appConnectorGroup/get/parameters/[name=microtenantId]",
           "expect": {
-            "name": "scopeId"
+            "name": "microtenantId",
+            "in": "query"
           }
         },
         {
@@ -672,16 +673,8 @@
           "expect": {
             "parameters": [
               {
-                "description": "The unique identifier of the ZPA tenant.",
-                "in": "path",
-                "name": "customerId",
-                "required": true,
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              {
                 "description": "The search string used to support search by features and fields for the API.",
+                "explode": false,
                 "in": "query",
                 "name": "search",
                 "required": false,
@@ -691,38 +684,50 @@
               },
               {
                 "description": "Specifies the page number.",
+                "explode": false,
                 "in": "query",
                 "name": "page",
                 "required": false,
                 "schema": {
+                  "format": "int32",
                   "type": "integer"
                 }
               },
               {
                 "description": "Specifies the page size. If not provided, the default page size is 20. The max page size is 500.",
+                "explode": false,
                 "in": "query",
                 "name": "pagesize",
                 "required": false,
                 "schema": {
-                  "type": "integer"
-                }
-              },
-              {
-                "in": "query",
-                "name": "scopeId",
-                "required": false,
-                "schema": {
+                  "format": "int32",
                   "type": "integer"
                 }
               },
               {
                 "description": "The unique identifier of the microtenant of ZPA tenant. For Default microtenant 0 should be passed and for Customer data microtenant should be null.",
+                "explode": false,
                 "in": "query",
-                "name": "microtenantId"
+                "name": "microtenantId",
+                "required": false,
+                "schema": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              {
+                "description": "The unique identifier of the ZPA tenant.",
+                "in": "path",
+                "name": "customerId",
+                "required": true,
+                "schema": {
+                  "format": "int64",
+                  "type": "integer"
+                }
               }
             ]
           },
-          "note": "the group list's complete parameters: customerId, search, page, pagesize, scopeId, microtenantId; no sortBy or sortDir"
+          "note": "the group list's complete parameters: search, page, pagesize, microtenantId, customerId; no sortBy, sortDir or scopeId"
         }
       ],
       "conditions": "The absence of sortBy on the group list is read from its parameter list in the OpenAPI document. The Go SDK's own default page size is covered in shared.sdk-go.list-pagination."

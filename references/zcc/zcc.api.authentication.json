@@ -93,7 +93,7 @@
       ]
     },
     {
-      "do": "Whether a request copied from the Postman \"Zscaler Client Connector\" folder went out with a doubled `/papi/public` in its URL.",
+      "do": "Whether the login request copied from the Postman \"Zscaler Client Connector\" folder went out with a doubled `/papi` prefix in its URL.",
       "uses": [
         "postman-doubled-prefix"
       ]
@@ -384,7 +384,7 @@
       ]
     },
     "postman-doubled-prefix": {
-      "statement": "The collection's second ZCC folder, \"Zscaler Client Connector\", writes the contract's full paths after the same variable, as in `{{ZCCBaseUrl}}/papi/public/v1/getDevices` and `{{ZCCBaseUrl}}/papi/auth/v1/login`; with the collection's own `ZCCBaseUrl` these resolve to `https://api.zsapi.net/zcc/papi/public/papi/public/v1/getDevices`, a doubled `/papi/public` that matches neither the contract server plus path (`https://api.zsapi.net/zcc` + `/papi/public/v1/getDevices`) nor the \"Client Connector\" folder's form.",
+      "statement": "The collection's second ZCC folder, \"Zscaler Client Connector\", has a login request that writes the contract's full path after the same variable, `{{ZCCBaseUrl}}/papi/auth/v1/login`; with the collection's own `ZCCBaseUrl` this resolves to `https://api.zsapi.net/zcc/papi/public/papi/auth/v1/login`, a doubled `/papi` prefix that matches neither the contract server plus path (`https://api.zsapi.net/zcc` + `/papi/auth/v1/login`) nor the form of the other requests, which use `{{ZCCBaseUrl}}/v1/...` as the \"Client Connector\" folder does.",
       "tier": "B",
       "evidence": [
         {
@@ -392,8 +392,8 @@
           "path": "oneapi-postman-collection.json",
           "quotes": [
             "\"name\": \"Zscaler Client Connector\"",
-            "\"raw\": \"{{ZCCBaseUrl}}/papi/public/v1/getDevices\"",
             "\"raw\": \"{{ZCCBaseUrl}}/papi/auth/v1/login\"",
+            "\"raw\": \"{{ZCCBaseUrl}}/v1/getCompanyInfo\"",
             "\"value\": \"{{oneAPIBaseUrl}}/zcc/papi/public\""
           ]
         },
@@ -408,16 +408,16 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zcc.openapi.json",
-          "pointer": "/paths/~1papi~1public~1v1~1getDevices/get",
+          "pointer": "/paths/~1papi~1auth~1v1~1login/post",
           "expect": {
-            "operationId": "Lists all enrolled devices of your organization and their basic details"
+            "operationId": "Authenticates and obtains a JSON Web Token (JWT)"
           }
         }
       ],
       "derived_from": [
         "zcc.api.authentication:postman-base-url"
       ],
-      "conditions": "The resolved URL is computed by substituting the collection-level variables as defined; a Postman environment that overrides `ZCCBaseUrl` (for example to `https://api.zsapi.net/zcc`) would make this folder's URLs correct and the other folder's wrong. Neither form was sent to the gateway."
+      "conditions": "The resolved URL is computed by substituting the collection-level variables as defined; a Postman environment that overrides `ZCCBaseUrl` (for example to `https://api.zsapi.net/zcc`) would make the login URL correct and the other requests' URLs wrong. Neither form was sent to the gateway."
     }
   },
   "divergences": {
