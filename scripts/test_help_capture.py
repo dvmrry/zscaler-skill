@@ -430,3 +430,45 @@ def test_a_drifted_page_that_has_another_pages_text_is_kept_as_it_was(tmp_path, 
     assert pages["gcp.json"]["status"] == "suspect"
     assert "aws.json" in pages["gcp.json"]["message"]
     assert (tmp_path / "gcp.json").read_text() == before, "the capture is kept as it was"
+
+
+def test_two_drifted_pages_served_one_text_are_both_kept_and_a_named_run_compares_every_capture(tmp_path, monkeypatch, capsys):
+    import json as _json
+
+    import help_capture
+
+    def setup():
+        for f in tmp_path.glob("*.json"):
+            f.unlink()
+        aws_title, aws_blocks = render(ARTICLE)
+        help_capture.write(tmp_path / "aws.json", document(aws_title, "https://help.zscaler.com/zia/aws", aws_blocks, "12", "34", "2026-10-18"))
+        _, gcp_blocks = render(ARTICLE.replace("Silently drops the request.", "Sends the request on to the GCP group."))
+        help_capture.write(tmp_path / "gcp.json", document("GCP managed instance groups", "https://help.zscaler.com/zia/gcp", gcp_blocks, "13", "40", "2026-10-18"))
+        return {f.name: f.read_text() for f in tmp_path.glob("*.json")}
+
+    monkeypatch.setattr(help_capture, "HELP", tmp_path)
+    monkeypatch.setattr(help_capture, "FOREIGN_MIN", 100)
+    updated = ARTICLE.replace("Silently drops the request.", "Drops the request and logs it.")
+
+    # The AWS page was updated, and the GCP address serves that new AWS text: neither capture can be trusted.
+    def both(url):
+        nid, rev = ("13", "41") if url.endswith("/gcp") else ("12", "35")
+        return {"kind": "help-article", "url": url, "nid": nid, "rev": rev, "html": updated}
+
+    before = setup()
+    monkeypatch.setattr(help_capture, "page", both)
+    help_capture.check([], replace=True, as_json=True)
+    pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
+    assert [pages["aws.json"]["status"], pages["gcp.json"]["status"]] == ["suspect", "suspect"]
+    assert {f.name: f.read_text() for f in tmp_path.glob("*.json")} == before, "neither page is rewritten"
+
+    # A run that names only the GCP page still finds the AWS capture on disk whose text it was served.
+    def gcp_only(url):
+        return {"kind": "help-article", "url": url, "nid": "13", "rev": "41", "html": ARTICLE}
+
+    before = setup()
+    monkeypatch.setattr(help_capture, "page", gcp_only)
+    help_capture.check(["gcp.json"], replace=True, as_json=True)
+    pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
+    assert pages["gcp.json"]["status"] == "suspect" and "aws.json" in pages["gcp.json"]["message"]
+    assert (tmp_path / "gcp.json").read_text() == before["gcp.json"]

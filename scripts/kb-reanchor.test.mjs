@@ -60,7 +60,7 @@ test("the prompt carries the claim's other quotes, so a restatement keeps what t
 
 test("the report lists each decision and a restated statement before and after", () => {
   const md = reportMarkdown([{ id: "a.b:c", statement: "Old.", restated: "New.", decisions: [{ action: "replace_and_restate", verdict: "valid", old: "x", new_quote: "y", reason: "renamed" }] }]);
-  assert.match(md, /1 statement\(s\): 1 quote\(s\) re-anchored, 0 of them to check; 0 statement\(s\) held for review; 0 quote\(s\) with no counterpart on the new page; 0 quote\(s\) no longer supported/);
+  assert.match(md, /1 statement\(s\): 1 quote\(s\) re-anchored, 0 of them to check; 0 statement\(s\) held for review; 0 quote\(s\) or pointer\(s\) with no counterpart in the new source; 0 pointer\(s\) whose target's pinned value changed; 0 quote\(s\) no longer supported/);
   assert.match(md, /Statement was: Old\.[\s\S]*Statement now: New\./);
 });
 

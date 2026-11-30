@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { repointEntry } from "./kb-reanchor-pointer.mjs";
 
@@ -61,6 +64,20 @@ test("a member pinned absent must still be absent at the new place", () => {
   assert.equal(repointEntry(ev(p, { title: "Host" }, { expect_absent: ["description"] }), JSON.stringify(withDescription), [OLD]).verdict, "value changed");
 });
 
+test("a move that respells a path parameter the statement names is for a person, though it pins the same values", () => {
+  const p = "/paths/~1host~1{host_id}/get";
+  const named = repointEntry(ev(p, { operationId: "getHost" }), text, [OLD], "`GET /host/{host_id}` returns one host.");
+  assert.deepEqual([named.verdict, named.new_pointer], ["value changed", "/paths/~1host~1{hostId}/get"]);
+  assert.match(named.detail, /respelled `\/host\/\{host_id\}`/);
+  assert.equal(repointEntry(ev(p, { operationId: "getHost" }), text, [OLD], "The host operation is read-only.").verdict, "valid");
+});
+
+test("only a path is matched loosely: a property whose name changed case is not followed", () => {
+  const spec = { components: { schemas: { User: { properties: { username: { type: "string" } } } } } };
+  const r = repointEntry(ev("/components/schemas/User/properties/userName", { type: "string" }), JSON.stringify(spec), []);
+  assert.equal(r.verdict, "gone");
+});
+
 test("a target with nothing to stand for it is gone, and two equally good places are ambiguous", () => {
   assert.equal(repointEntry(ev("/paths/~1removed/get", { operationId: "x" }), text, [OLD]).verdict, "gone");
   // Two new paths that differ only by case would both match; the walk takes neither.
@@ -83,16 +100,25 @@ test("a pointer repair is a decision that survives --json and --apply, and only 
   const d = pointerDecision({ node, ev: entry, newText: text, oldDocs: [OLD], slot: "evidence", ei: 0 });
   assert.deepEqual([d.action, d.verdict, d.old, d.new_pointer], ["repoint", "valid", "/paths/~1host~1{host_id}/get", "/paths/~1host~1{hostId}/get"]);
   // Through --json and back: the decision finds its entry by the old pointer, and applying it moves the pointer.
-  const [r] = replay({ nodes: new Map([[node.id, node]]) }, JSON.parse(JSON.stringify(resultsJson([{ id: node.id, statement: "S.", decisions: [d] }]))));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "kb-repoint-"));
+  fs.writeFileSync(path.join(root, "x.json"), text);
+  const graph = (n) => ({ root, sources: { sources: { "api-specs": { kind: "capture", root: "." } } }, nodes: new Map([[n.id, n]]) });
+  const [r] = replay(graph(node), JSON.parse(JSON.stringify(resultsJson([{ id: node.id, statement: "S.", decisions: [d] }]))));
   applyDecisions(r.decisions);
   assert.equal(entry.pointer, "/paths/~1host~1{hostId}/get");
-  assert.equal(replay({ nodes: new Map([[node.id, node]]) }, [{ id: node.id, decisions: [{ ...d, evidence: undefined }] }])[0].decisions[0].verdict, "stale", "once moved, the old pointer is gone from the entry");
+  assert.equal(replay(graph(node), [{ id: node.id, decisions: [{ ...d, evidence: undefined }] }])[0].decisions[0].verdict, "stale", "once moved, the old pointer is gone from the entry");
   // A changed value and a vanished target are not written, and are counted apart from rejections.
   const changed = pointerDecision({ node, ev: ev("/paths/~1posture~1{id}/get/responses/200/content/*~1*/schema/properties/platform", { type: "array", items: { type: "string" } }), newText: text, oldDocs: [OLD], slot: "evidence", ei: 0 });
   const gone = pointerDecision({ node, ev: ev("/paths/~1removed/get", { operationId: "x" }), newText: text, oldDocs: [OLD], slot: "evidence", ei: 0 });
   assert.deepEqual([changed.verdict, gone.verdict, changed.new_pointer, typeof changed.moved_to], [CHANGED, LEFT, undefined, "string"]);
-  const s = summary([{ id: "a", decisions: [d, changed, gone] }]);
-  assert.deepEqual([s.valid, s.changed, s.left, s.rejected], [1, 1, 1, 0]);
+  const s = summary([{ id: "a", decisions: [d] }, { id: "a", decisions: [changed] }, { id: "a", decisions: [gone] }]);
+  assert.deepEqual([s.claims, s.valid, s.changed, s.left, s.rejected], [1, 1, 1, 2, 0], "a value change is left for a person, and one claim's pointers are one claim");
+  // A reviewer who marks a value change valid without a pointer that passes gets nothing written.
+  const before = { ...entry, pointer: "/paths/~1host~1{hostId}/get" };
+  const [flipped] = replay(graph({ ...node, data: { statement: "S.", evidence: [before] } }), [{ id: node.id, decisions: [{ ...changed, evidence: undefined, old: before.pointer, verdict: "valid" }] }]);
+  assert.equal(flipped.decisions[0].verdict, "rejected");
+  applyDecisions(flipped.decisions);
+  assert.equal(before.pointer, "/paths/~1host~1{hostId}/get");
 });
 
 test("the report shows a pointer's move, and for a changed value what it pinned and what is there now", async () => {
@@ -110,6 +136,7 @@ test("the request's temperature is 0.1 unless set, and can be left out for a mod
   assert.equal(requestBody("m", undefined, "s", []).temperature, 0.1, "the default is unchanged");
   assert.equal(requestBody("m", "0.4", "s", []).temperature, 0.4);
   assert.equal("temperature" in requestBody("m", "omit", "s", []), false);
+  assert.throws(() => requestBody("m", "warm", "s", []), /KB_MODEL_TEMPERATURE is "warm"/);
   assert.deepEqual(requestBody("m", "omit", "sys", [{ role: "user", content: "q" }]).messages, [{ role: "system", content: "sys" }, { role: "user", content: "q" }]);
 });
 

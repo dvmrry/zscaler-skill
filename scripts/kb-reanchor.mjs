@@ -26,10 +26,11 @@
 //
 // A pointer citation into a capture (an OpenAPI spec, a page's embedded spec, the Postman collection) that no longer
 // resolves, or pins a value that changed, is repaired with no model (kb-reanchor-pointer.mjs): its target is followed
-// to where it moved (a media type, a renamed path parameter, an operation found by its operationId), and the new
-// pointer is written only when every value the entry pins is the same there. A changed value (**value changed**), more
-// than one place (**ambiguous**) or nothing to stand for it (**no counterpart**) is for a person: the report gives
-// what the entry pinned and what is there now.
+// to where it moved (a media type, a path respelled or with renamed parameters, an operation found by its
+// operationId), and the new pointer is written only when every value the entry pins is the same there and the
+// statement names no key the move respelled. A changed value or a respelled name (**value changed**), or nothing, or
+// more than one place, to stand for it (**no counterpart**, with the reason) is for a person: the report gives what
+// the entry pinned and what is there now. The last line's `left` counts both kinds, `changed` the first.
 //
 // Any other statement (one citing a pinned file, or a capture that is not a page, such as the Postman collection or a
 // Markdown file) needs a model, which is asked for one decision per broken quote:
@@ -679,6 +680,7 @@ const SYSTEM =
  */
 export function requestBody(model, temperature, system, messages) {
   const t = temperature === undefined || temperature === "" ? 0.1 : temperature === "omit" ? undefined : Number(temperature);
+  if (Number.isNaN(t)) throw new Error(`KB_MODEL_TEMPERATURE is ${JSON.stringify(temperature)}: give a number, or omit to leave it out`);
   return { model, ...(t === undefined ? {} : { temperature: t }), max_tokens: 6000, messages: [{ role: "system", content: system }, ...messages] };
 }
 
@@ -906,6 +908,7 @@ export function pointerWorklist(g, base, only) {
       node, position, ev, newText, oldDocs,
       label: position === undefined ? node.id : `${node.id} positions[${position}]`,
       statement: position === undefined ? node.data.statement : node.data.positions[position].says,
+      context: position === undefined ? undefined : node.data.summary,
       slot: position === undefined ? "evidence" : "positions",
       ei: position === undefined ? node.data.evidence.indexOf(ev) : position,
     });
@@ -919,7 +922,7 @@ export function pointerWorklist(g, base, only) {
  * LEFT when nothing stands for it or more than one place does.
  */
 export function pointerDecision(u) {
-  const r = repointEntry(u.ev, u.newText, u.oldDocs);
+  const r = repointEntry(u.ev, u.newText, u.oldDocs, [u.statement, u.context].filter(Boolean).join("\n"));
   const verdict = r.verdict === "valid" ? "valid" : r.verdict === "value changed" ? CHANGED : LEFT;
   return {
     quote: 1, action: "repoint", pointer: true, old: u.ev.pointer, verdict, detail: r.detail, reason: r.detail,
@@ -931,6 +934,14 @@ export function pointerDecision(u) {
 
 /** The evidence entry a decision is about: a claim's evidence[ei], or a divergence's positions[ei].evidence. */
 const entryOf = (node, d) => (d.slot === "positions" ? node.data.positions?.[d.ei]?.evidence : node.data.evidence?.[d.ei]);
+
+/** Whether `evidence`, with its pointer set to `pointer`, passes the gate on its source as it is on disk. */
+function repointPasses(g, evidence, pointer) {
+  if (typeof pointer !== "string") return false;
+  const src = g.sources?.sources?.[evidence.source];
+  const text = src && tryRead(() => fs.readFileSync(path.join(g.root, src.root, evidence.path), "utf8"));
+  return typeof text === "string" && !anchorIn(text, { ...evidence, pointer }, "").errors.length;
+}
 
 /**
  * A reviewed run's decisions, re-attached to the statements they are about so they can be applied without asking the
@@ -947,7 +958,10 @@ export function replay(g, results) {
     const decisions = r.decisions.map((d) => {
       const evidence = entryOf(node, d);
       const present = evidence && (d.pointer ? evidence.pointer === d.old : d.anchor ? evidence.after === d.old : evidence.quotes?.includes(d.old));
-      return present ? { ...d, evidence } : { ...d, verdict: d.verdict === "valid" ? "stale" : d.verdict };
+      if (!present) return { ...d, verdict: d.verdict === "valid" ? "stale" : d.verdict };
+      // A repoint a reviewer marked valid is written only to a pointer that passes the gate on the source as it is.
+      if (d.pointer && d.verdict === "valid" && !repointPasses(g, evidence, d.new_pointer)) return { ...d, evidence, verdict: "rejected", detail: `the new pointer ${d.new_pointer ?? "(none)"} does not pass the gate on the source as it is now` };
+      return { ...d, evidence };
     });
     out.push({ ...r, node, decisions });
   }
@@ -970,7 +984,7 @@ export function applyDecisions(decisions) {
   for (const d of decisions) {
     if (d.verdict !== "valid" || d.action === "old_version" || pinned.has(d.evidence)) continue;
     if (d.action === "repoint") {
-      d.evidence.pointer = d.new_pointer;
+      if (typeof d.new_pointer === "string") d.evidence.pointer = d.new_pointer;
       continue;
     }
     if (d.anchor) d.evidence.after = d.new_quote;
@@ -1029,13 +1043,14 @@ export function summary(results, subjects = []) {
   const all = results.flatMap((r) => r.decisions);
   const n = (list, v) => list.filter((d) => d.verdict === v).length;
   return {
-    claims: results.length,
+    claims: new Set(results.map((r) => `${r.id} ${r.position ?? ""}`)).size,
     valid: n(applied, "valid"),
     review: applied.filter((d) => d.verdict === "valid" && d.review).length,
     held: results.filter((r) => r.held).length,
     unsupported: n(all, "unsupported"),
     suggested: n(all, STAYS_BROKEN),
-    left: n(all, LEFT),
+    // Left for a person: a quote or pointer with no counterpart, and a pointer whose pinned value changed (`changed`).
+    left: n(all, LEFT) + n(all, CHANGED),
     changed: n(all, CHANGED),
     rejected: all.filter((d) => !STANDS.has(d.verdict)).length,
     errors: results.filter((r) => r.error).length,
@@ -1049,7 +1064,7 @@ export function reportMarkdown(results) {
   const out = [
     "## Re-anchored quotes",
     "",
-    `${results.length} statement(s): ${s.valid} quote(s) re-anchored, ${s.review} of them to check; ${s.held} statement(s) held for review; ${s.left} quote(s) with no counterpart on the new page; ${s.unsupported} quote(s) no longer supported by their source; ${s.suggested} repair(s) left as suggestions because their evidence entry still fails; ${s.rejected} rejected.`,
+    `${results.length} statement(s): ${s.valid} quote(s) re-anchored, ${s.review} of them to check; ${s.held} statement(s) held for review; ${s.left - s.changed} quote(s) or pointer(s) with no counterpart in the new source; ${s.changed} pointer(s) whose target's pinned value changed; ${s.unsupported} quote(s) no longer supported by their source; ${s.suggested} repair(s) left as suggestions because their evidence entry still fails; ${s.rejected} rejected.`,
     "",
   ];
   if (s.held) out.push("A **held** statement was not written: the page changed something it may rely on. Its quotes stay broken until a reviewer checks it, restates it in the run's JSON (`restated`) if the page changed what it says, and applies it with `node scripts/kb-reanchor.mjs --apply <file.json>`.", "");

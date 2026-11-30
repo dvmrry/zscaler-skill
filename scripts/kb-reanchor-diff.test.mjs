@@ -112,7 +112,7 @@ test("a quote whose sentence was rewritten past recognition, or removed, has no 
   assert.match(d.reason, /nothing on the new page is like the old sentence/);
   const s = summary([{ id: "a", decisions: [d] }]);
   assert.deepEqual([s.left, s.rejected, s.unsupported], [1, 0, 0], "no counterpart is neither a rejection nor a claim the source no longer supports");
-  assert.match(reportMarkdown([{ id: "a", statement: "x", decisions: [d] }]), /1 quote\(s\) with no counterpart on the new page/);
+  assert.match(reportMarkdown([{ id: "a", statement: "x", decisions: [d] }]), /1 quote\(s\) or pointer\(s\) with no counterpart in the new source/);
 });
 
 test("a no-counterpart quote is listed with the page's most similar sentences", () => {

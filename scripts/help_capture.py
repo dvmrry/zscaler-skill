@@ -703,22 +703,24 @@ PROGRESS_EVERY = 250
 FOREIGN_MIN = 200
 
 
-def foreign_text(fresh: dict, name: str, title: str | None, docs: list, rewrites: list) -> str | None:
+def foreign_text(fresh: dict, name: str, title: str | None, final: dict, titles: dict) -> str | None:
     """The other capture whose text a freshly fetched page has, though it is another page; None when it has none.
 
     The help site has served one page's text at another's address (refresh #360's GCP autoscaling capture held the AWS
     page's text under the GCP title). The vendor's own copies of one page under two products share a title, so the
     page is another one when its title differs from this page's `title` as it was captured before; the fetched
-    title can be the other page's too. Other captures are compared as the run would leave them.
+    title can be the other page's too. `final` is every capture as the run would leave it, by file name: the ones
+    on disk, with every page the run fetched in place of its capture, so two drifted pages that now share their text
+    find each other, and both are held. Each is known by `titles`, its title as captured before, since a page served
+    another's text can carry that page's title too.
     """
     text = content(fresh)
     if len(text) < FOREIGN_MIN:
         return None
-    final = {path.name: doc for path, doc in docs}
-    final.update({path.name: doc for path, doc in filter(None, rewrites)})
     for other, doc in final.items():
-        if other != name and doc.get("title") != title and content(doc) == text:
-            return f"{other} ({doc.get('title')})"
+        known = titles.get(other, doc.get("title"))
+        if other != name and known != title and content(doc) == text:
+            return f"{other} ({known})"
     return None
 
 
@@ -741,6 +743,7 @@ def check(names: list[str], replace: bool, as_json: bool = False) -> int:
     rewrites: list[tuple[Path, dict]] = []
     say = (lambda *_: None) if as_json else print
     docs = []
+    fetched: dict[str, tuple[dict, dict, str | None]] = {}  # each drifted page: its report entry, the fetch, its old title
     for path in [HELP / n for n in names] or sorted(HELP.glob("*.json")):
         doc = read(path)
         if doc:
@@ -789,9 +792,10 @@ def check(names: list[str], replace: bool, as_json: bool = False) -> int:
         say(f"DRIFT {path.name}" + (f" (revision {revs['from']} -> {revs['to']})" if revs else ""))
         if not as_json:
             sys.stdout.write(delta["diff"])
+        fresh = with_aliases(build(pg), src["url"], *src.get("aliases", []))
+        fetched[path.name] = (report[-1], fresh, doc.get("title"))
         if replace:
-            rewrites.append((path, with_aliases(build(pg), src["url"], *src.get("aliases", []))))
-            report[-1]["_rewrite"] = len(rewrites) - 1
+            rewrites.append((path, fresh))
     if docs:
         progress(len(docs))
     # A page the site would not serve when it was captured another way waits in the static-captures register
@@ -804,18 +808,23 @@ def check(names: list[str], replace: bool, as_json: bool = False) -> int:
         drifted += 1
         report.append({"file": name, "status": "returned", "message": f"serves again: help_capture.py recapture {name}"})
         say(f"BACK  {name}: {entry['url']} serves again; recapture it")
-    for entry in report:
-        if "_rewrite" not in entry:
-            continue
-        i = entry.pop("_rewrite")
-        name = rewrites[i][0].name
-        other = foreign_text(rewrites[i][1], name, next(d.get("title") for p, d in docs if p.name == name), docs, rewrites)
-        if other:
-            # The site served another page's text under this page's address: keep the capture as it was.
+    # A drifted page that now has another capture's text was served the wrong page: it is kept as it was. Every
+    # capture is compared, named in this run or not, as the run would leave it, and every page is settled before
+    # any rewrite is dropped.
+    if fetched:
+        final = {path.name: doc for path, doc in docs}
+        if names:
+            final.update({p.name: d for p in sorted(HELP.glob("*.json")) if p.name not in final and (d := read(p))})
+        titles = {name: doc.get("title") for name, doc in final.items()}
+        final.update({path.name: doc for path, doc in rewrites})
+        final.update({name: fresh for name, (_, fresh, _) in fetched.items()})
+        suspect = {name: other for name, (_, fresh, title) in fetched.items() if (other := foreign_text(fresh, name, title, final, titles))}
+        for name, other in suspect.items():
+            entry = fetched[name][0]
             entry.update(status="suspect", message=f"the page fetched for it has the text of {other}, a different page; the capture is kept as it was")
-            say(f"SUSPECT {rewrites[i][0].name}: {entry['message']}")
-            rewrites[i] = None
-    for path, fresh in filter(None, rewrites):
+            say(f"SUSPECT {name}: {entry['message']}")
+        rewrites = [(path, doc) for path, doc in rewrites if path.name not in suspect]
+    for path, fresh in rewrites:
         write(path, fresh)
         say(f"replaced {path.name}")
     if as_json:
