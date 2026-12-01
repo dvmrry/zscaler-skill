@@ -4,7 +4,7 @@ Former IDs: shared-39
 
 ## ZPA provisioning keys
 
-The enrollment key is in the object a read returns ([Both SDK models carry the provisioningKey value in the key object, so the secret is returned by a read, not only at creation.](kb:zpa.app-connectors.provisioning-key-tooling:key-readable-on-get)), and the Terraform provider keeps it in state ([The provisioning_key value is stored in Terraform state even though the attribute is marked sensitive; the doc says the ZPA API returns it in clear text and advises an encrypted remote backend, max_usage limits and ip_acl.](kb:zpa.terraform.resource-constraints:provisioning-key-in-state)). The contract's read schema has no `provisioningKey` member at all, only an undescribed `nonceValue` [divergence:shared.secret-surfaces.revealed:provisioning-key-field-name].
+The enrollment key is in the object a read returns ([Both SDK models carry the provisioningKey value in the key object, so the secret is returned by a read, not only at creation.](kb:zpa.app-connectors.provisioning-key-tooling:key-readable-on-get)), and the Terraform provider keeps it in state ([The provisioning_key value is stored in Terraform state even though the attribute is marked sensitive; the doc says the ZPA API returns it in clear text and advises an encrypted remote backend, max_usage limits and ip_acl.](kb:zpa.terraform.resource-constraints:provisioning-key-in-state)). The contract's GET provisioningKey/{id} response has a `provisioningKey` string member, the name the Go SDK reads the key from, and no `nonceValue` member. [shared.secret-surfaces.revealed:provisioning-key-field-name]
 
 ## Cloud Connector (ZTW) provisioning
 
@@ -32,12 +32,6 @@ What to check:
 Inferred, not quoted (say so when an answer rests on one):
 - [shared.secret-surfaces.revealed:zpa-api-keys-no-contract] Tier B: Absence from a search: the paths of automate-zscaler/openapi/zpa.openapi.json were searched at the pin for "apiKeys" and "api-keys"; none matched.
 - [shared.secret-surfaces.revealed:zms-reads-return-secrets] Tier B: Rests on the SDK's query selection sets; whether the server redacts these fields for read-only API roles is not shown by any source.
-
-Sources disagree (name both sides):
-- The contract's schema for reading a ZPA provisioning key has no `provisioningKey` member, while the Go SDK and the Terraform provider read the key from `provisioningKey`; the contract's only candidate is an undescribed `nonceValue`, and no source says the two are the same field. [divergence:shared.secret-surfaces.revealed:provisioning-key-field-name]
-  - api-specs: The contract's GET provisioningKey/{id} response has a `nonceValue` string and no `provisioningKey` member.
-  - sdk-go: The Go SDK reads the key from `provisioningKey`, which the Terraform provider stores in state.
-  Impact: A client built from the contract alone finds no provisioning key member in the read response; the SDK naming is what consumers read today, and whether nonceValue carries the same value is unknown.
 
 Not known (open gaps):
 - Whether ZPA reads return populated secrets for API keys, PRA credentials and enrollment certificates [gap:shared.secret-surfaces.revealed:zpa-shared-model-secrets]: settled by tenant-data or lab-test. Blocks: deciding whether a read-only client that can reach these objects can obtain credentials

@@ -67,7 +67,7 @@
   ],
   "prose": [
     {
-      "text": "Endpoint DLP is not a flag on an inline DLP rule. It is several management families, and the evidence for them is client code and Terraform, not the vendor contract. Rules in both cases reference engines ([[zia.dlp.engines]]); dictionary support differs, see [[zia.dlp.dictionaries]]."
+      "text": "Endpoint DLP is not a flag on an inline DLP rule. It is several management families, and the evidence for them in this subject is client code and Terraform; the vendor contract lists their paths too. Rules in both cases reference engines ([[zia.dlp.engines]]); dictionary support differs, see [[zia.dlp.dictionaries]]."
     },
     {
       "text": "{{families}} {{release-note-sub-rules}} {{resource-channels}}"
@@ -76,7 +76,7 @@
       "text": "The console and enforcement behaviour of Endpoint DLP is in [[zia.dlp.endpoint-enforcement]], [[zia.dlp.endpoint-rules]], [[zia.dlp.endpoint-resources]], [[zia.dlp.endpoint-settings]] and [[zia.dlp.endpoint-sensitive-information]]."
     },
     {
-      "text": "{{outside-automate-capture}} Whether a tenant is entitled to Endpoint DLP is open {{gap:tenant-entitlement}}."
+      "text": "{{in-automate-capture}} Whether a tenant is entitled to Endpoint DLP is open {{gap:tenant-entitlement}}."
     },
     {
       "label": "SDK behavior.",
@@ -376,21 +376,57 @@
         }
       ]
     },
-    "outside-automate-capture": {
-      "statement": "The Endpoint DLP families are outside the current Automate API capture, so their fields cannot be checked against the vendor contract; the capture's divergence report lists the Go SDK and Terraform as their official surfaces.",
+    "in-automate-capture": {
+      "statement": "The Endpoint DLP families are in the current Automate API capture: its OpenAPI file lists paths for rules (`/endPointDlpRules`), applications (`/endPointApplications`), custom applications (`/endPointApplications/customApps`), application groups (`/endPointApplicationGroups`), resources (`/dlpEndpointResource`) and resource groups (`/endPointDlpResourceGroups`).",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
-          "path": "automate-zscaler/zia-divergences.md",
-          "quotes": [
-            "Official client/provider families that cannot yet be reconciled field by field because no corresponding operation is mapped in the current Automate capture:",
-            "| `endpoint_dlp_rules` | `/zia/api/v1/endPointDlpRules` | `go`, `tf` |",
-            "| family | API path family | official surfaces |",
-            "| `endpoint_custom_applications` | `/zia/api/v1/endPointApplications/customApps` | `go`, `tf` |",
-            "| `endpoint_application_groups` | `/zia/api/v1/endPointApplicationGroups` | `go`, `tf` |",
-            "| `endpoint_dlp_resources` | `/zia/api/v1/dlpEndpointResource`<br>`/zia/api/v1/endPointDlpResourceGroups` | `go`, `tf` |"
-          ]
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1endPointDlpRules/get",
+          "expect": {
+            "operationId": "Endpoint DLP Rules Resource Get Endpoint DLP Rules"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1endPointApplications/get",
+          "expect": {
+            "operationId": "End Point Application Resource Get Applications"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1endPointApplications~1customApps/get",
+          "expect": {
+            "operationId": "End Point Application Resource Get Custom Applications"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1endPointApplicationGroups/get",
+          "expect": {
+            "operationId": "End Point Application Group Resource Get Endpoint Application Groups"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1dlpEndpointResource/post",
+          "expect": {
+            "operationId": "Endpoint Resource Add DLP Endpoint Resource"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1endPointDlpResourceGroups/post",
+          "expect": {
+            "operationId": "Endpoint DLP Resource Groups Resource Create Resource Group"
+          }
         }
       ],
       "gaps": [

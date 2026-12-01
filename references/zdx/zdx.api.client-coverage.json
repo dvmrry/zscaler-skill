@@ -287,19 +287,29 @@
       "conditions": "The quoted fields are the whole `GetDevicesFilters` struct, and the embedded `GetFromToFilters` has no MAC or IPv4 field at the pin. How Python sends these names is in zdx.sdk-python.request-shaping."
     },
     "postman-scope": {
-      "statement": "The OneAPI Postman collection's ZDX requests cover the reports on applications, users and devices (with their web and cloud-path probes and call quality), deep traces, score analysis, alerts, software inventory, and the administration and active-geolocation reads. It has no request for the contract's configuration, snapshot or sign-in operations, nor for its application score, device events, device health metrics or deep-trace events reads.",
+      "statement": "The OneAPI Postman collection's ZDX requests cover every operation in the contract's OpenAPI file, including its configuration, snapshot and sign-in operations and its application score, device events, device health metrics and deep-trace events reads.",
       "tier": "B",
-      "conditions": "Found by listing every collection request whose URL starts with {{ZDXBaseUrl}} (38 requests) and matching each against the contract's paths with the /v1 prefix removed (129 operations in the OpenAPI file): every collection request matches a contract path, and the contract operations named here match no collection request.",
+      "conditions": "Found by listing every collection request whose URL starts with {{ZDXBaseUrl}} (148 requests, 148 distinct method and path pairs) and matching each against the contract's paths as written, with the same parameter names (148 operations in the OpenAPI file; the collection's paths now carry the contract's `/v1` prefix): every contract operation has a collection request and every collection request matches a contract operation.",
       "evidence": [
         {
           "source": "api-specs",
           "path": "oneapi-postman-collection.json",
           "quotes": [
-            "\"raw\": \"{{ZDXBaseUrl}}/active_geo\"",
-            "{{ZDXBaseUrl}}/devices/{{deviceID}}/deeptraces/{{trace_id}}/top-processes",
-            "{{ZDXBaseUrl}}/alerts/historical",
-            "{{ZDXBaseUrl}}/inventory/software/{{software_key}}"
+            "\"raw\": \"{{ZDXBaseUrl}}/v1/oauth/token\",",
+            "\"raw\": \"{{ZDXBaseUrl}}/snapshot/user\",",
+            "\"raw\": \"{{ZDXBaseUrl}}/v1/apps/:id/score\",",
+            "\"raw\": \"{{ZDXBaseUrl}}/v1/devices/:id/events\",",
+            "\"raw\": \"{{ZDXBaseUrl}}/v1/devices/:id/health-metrics\",",
+            "\"raw\": \"{{ZDXBaseUrl}}/v1/devices/:id/deeptraces/:traceId/events\","
           ]
+        },
+        {
+          "source": "api-specs",
+          "path": "oneapi-postman-collection.json",
+          "quotes": [
+            "\"raw\": \"{{ZDXBaseUrl}}/v1/config/applications\","
+          ],
+          "after": "\"name\": \"Create Application\","
         },
         {
           "source": "api-specs",

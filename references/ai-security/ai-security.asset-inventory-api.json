@@ -33,7 +33,7 @@
   ],
   "prose": [
     {
-      "text": "The AI Infrastructure part of the AI Security API lists the AI assets and issues Zscaler's scanners have discovered: agents, code repositories, data stores, guardrails, identities, MCP servers and their tools, workloads and issues. Its paths, filters and response fields are generated: run `node scripts/kb.mjs surface aisec` and read `vendor/zscaler-api-specs/automate-zscaler/openapi/ai-security.openapi.json`."
+      "text": "The AI Infrastructure part of the AI Security API lists the AI assets and issues Zscaler's scanners have discovered: agents, gateways, guardrails, MCP servers and their tools, models, code repositories, data stores, software libraries, workloads, identities and issues, plus DLP dictionaries, DLP engines and document types. Its paths, filters and response fields are generated: run `node scripts/kb.mjs surface aisec` and read `vendor/zscaler-api-specs/automate-zscaler/openapi/ai-security.openapi.json`."
     },
     {
       "label": "What it is.",
@@ -122,7 +122,7 @@
       ]
     },
     "read-only": {
-      "statement": "All 17 AI Infrastructure operations are GET operations, one per path; the API lists and reads assets and issues.",
+      "statement": "All 34 AI Infrastructure operations are GET operations, one per path; the API lists and reads assets, resources, identities and issues, and lists DLP dictionaries, DLP engines and document types.",
       "tier": "A",
       "evidence": [
         {
@@ -130,7 +130,7 @@
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/info/x-zscaler-source-info/[title=AI Infrastructure]",
           "expect": {
-            "operation_count": 17
+            "operation_count": 34
           }
         },
         {
@@ -152,17 +152,65 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1assets~1identities/get",
+          "pointer": "/paths/~1v1~1assets~1agents~1{id}~1sensitivedatafindings/get",
           "expect": {
-            "operationId": "Identities List Identities"
+            "operationId": "Agents List Agent Findings"
           }
         },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1assets~1identities~1{id}/get",
+          "pointer": "/paths/~1v1~1assets~1agents~1{id}~1tools/get",
           "expect": {
-            "operationId": "Identities Get Identity"
+            "operationId": "Agents Get Agent Tools"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways/get",
+          "expect": {
+            "operationId": "Gateways List Gateways"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways~1{id}/get",
+          "expect": {
+            "operationId": "Gateways Get Gateway"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways~1{id}~1policies/get",
+          "expect": {
+            "operationId": "Gateways List Gateway Policies"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways~1{id}~1targets/get",
+          "expect": {
+            "operationId": "Gateways List Gateway Targets"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1guardrails/get",
+          "expect": {
+            "operationId": "Guardrails List Guardrails"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1guardrails~1{id}/get",
+          "expect": {
+            "operationId": "Guardrails Get Guardrail"
           }
         },
         {
@@ -184,9 +232,81 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1mcpservers~1{id}~1resources/get",
+          "expect": {
+            "operationId": "Mcp Servers Get Mcp Server Resources"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/paths/~1v1~1assets~1mcpservers~1{id}~1tools/get",
           "expect": {
             "operationId": "Mcp Servers Get Mcp Server Tools"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1models/get",
+          "expect": {
+            "operationId": "Models List Models"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1models~1{id}/get",
+          "expect": {
+            "operationId": "Models Get Model"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1models~1{id}~1usagedata/get",
+          "expect": {
+            "operationId": "Models List Model Usage Data"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1dlp-dictionaries/get",
+          "expect": {
+            "operationId": "DLP Dictionaries List DLP Dictionaries"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1dlp-engines/get",
+          "expect": {
+            "operationId": "DLP Engines List DLP Engines"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1document-types/get",
+          "expect": {
+            "operationId": "Document Types List Document Types"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1identities/get",
+          "expect": {
+            "operationId": "Identities List Identities"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1identities~1{id}/get",
+          "expect": {
+            "operationId": "Identities Get Identity"
           }
         },
         {
@@ -240,17 +360,25 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1resources~1guardrails/get",
+          "pointer": "/paths/~1v1~1resources~1datastores~1{id}~1sensitivedatafindings/get",
           "expect": {
-            "operationId": "Guardrails List Guardrails"
+            "operationId": "Datastores List Datastore Findings"
           }
         },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1resources~1guardrails~1{id}/get",
+          "pointer": "/paths/~1v1~1resources~1softwarelibraries/get",
           "expect": {
-            "operationId": "Guardrails Get Guardrail"
+            "operationId": "Software Libraries List Software Libraries"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1resources~1softwarelibraries~1{name}/get",
+          "expect": {
+            "operationId": "Software Libraries Get Software Library"
           }
         },
         {
@@ -267,6 +395,14 @@
           "pointer": "/paths/~1v1~1resources~1workloads~1{id}/get",
           "expect": {
             "operationId": "Workloads Get Workload"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1resources~1workloads~1{id}~1sensitivedatafindings/get",
+          "expect": {
+            "operationId": "Workloads List Workload Findings"
           }
         },
         {
@@ -294,7 +430,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1assets~1identities",
+          "pointer": "/paths/~1v1~1assets~1agents~1{id}~1sensitivedatafindings",
           "expect_absent": [
             "post",
             "put",
@@ -305,7 +441,73 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1assets~1identities~1{id}",
+          "pointer": "/paths/~1v1~1assets~1agents~1{id}~1tools",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways~1{id}",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways~1{id}~1policies",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1gateways~1{id}~1targets",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1guardrails",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1guardrails~1{id}",
           "expect_absent": [
             "post",
             "put",
@@ -338,7 +540,106 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1mcpservers~1{id}~1resources",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/paths/~1v1~1assets~1mcpservers~1{id}~1tools",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1models",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1models~1{id}",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1models~1{id}~1usagedata",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1dlp-dictionaries",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1dlp-engines",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1document-types",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1identities",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1identities~1{id}",
           "expect_absent": [
             "post",
             "put",
@@ -415,7 +716,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1resources~1guardrails",
+          "pointer": "/paths/~1v1~1resources~1datastores~1{id}~1sensitivedatafindings",
           "expect_absent": [
             "post",
             "put",
@@ -426,7 +727,18 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
-          "pointer": "/paths/~1v1~1resources~1guardrails~1{id}",
+          "pointer": "/paths/~1v1~1resources~1softwarelibraries",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1resources~1softwarelibraries~1{name}",
           "expect_absent": [
             "post",
             "put",
@@ -449,6 +761,17 @@
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/paths/~1v1~1resources~1workloads~1{id}",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1resources~1workloads~1{id}~1sensitivedatafindings",
           "expect_absent": [
             "post",
             "put",
@@ -574,7 +897,10 @@
       "title": "Whether API keys and bearer tokens are one authentication mechanism for the AI Security API",
       "status": "open",
       "detail": "One help page says all API access is authenticated via API keys issued through the Authentication Service (ZID) platform; another says every endpoint requires a bearer token issued by Authentication Service. The bearer token issued from Authentication Service client credentials is documented in [[shared.oneapi.authentication]]. Neither page says how a key relates to the token, and the key-creation steps are not on the captured page.",
-      "resolves_with": ["source-read", "lab-test"],
+      "resolves_with": [
+        "source-read",
+        "lab-test"
+      ],
       "evidence": [
         {
           "source": "zscaler-help",

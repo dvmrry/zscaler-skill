@@ -48,7 +48,7 @@
     },
     {
       "label": "API.",
-      "text": "{{api-app-enum}} {{no-claude-docusign-token}} The two application lists disagree {{divergence:help-vs-api-apps}}."
+      "text": "{{api-app-enum}} {{no-docusign-token}} The two application lists disagree {{divergence:help-vs-api-apps}}."
     },
     {
       "label": "What a profile identifies.",
@@ -101,7 +101,7 @@
       ]
     },
     "api-app-enum": {
-      "statement": "The API `appType` accepts sixteen values: YOUTUBE, GOOGLE, MSLOGINSERVICES, SLACK, BOX, FACEBOOK, AWS, DROPBOX, WEBEX_LOGIN_SERVICES, AMAZON_S3, ZOHO_LOGIN_SERVICES, GOOGLE_CLOUD_PLATFORM, ZOOM, IBMSMARTCLOUD, GITHUB and CHATGPT_AI. The Go SDK declares the field as `AppType string` and the Terraform provider schema declares `app_type` as `schema.TypeString`; the Python model reads it from `appType`.",
+      "statement": "The API `appType` accepts seventeen values: YOUTUBE, GOOGLE, MSLOGINSERVICES, SLACK, BOX, FACEBOOK, AWS, DROPBOX, WEBEX_LOGIN_SERVICES, AMAZON_S3, ZOHO_LOGIN_SERVICES, GOOGLE_CLOUD_PLATFORM, ZOOM, IBMSMARTCLOUD, GITHUB, CHATGPT_AI and CLAUDE_AI. The Go SDK declares the field as `AppType string` and the Terraform provider schema declares `app_type` as `schema.TypeString`; the Python model reads it from `appType`.",
       "tier": "A",
       "evidence": [
         {
@@ -126,7 +126,8 @@
               "ZOOM",
               "IBMSMARTCLOUD",
               "GITHUB",
-              "CHATGPT_AI"
+              "CHATGPT_AI",
+              "CLAUDE_AI"
             ]
           }
         },
@@ -167,42 +168,10 @@
           ]
         }
       ],
+      "conditions": "The seventeen values are the contract's enum. The Python SDK's docstring list at its pin still ends at `CHATGPT_AI` and does not name `CLAUDE_AI`.",
       "binds": [
         "zia/tenancy-restriction-profiles#appType"
       ]
-    },
-    "no-claude-docusign-token": {
-      "statement": "No API `appType` value exists for Claude or Docusign, so an API, SDK or Terraform client cannot name them in the sixteen-value list. Do not infer `CLAUDE_AI` or `DOCUSIGN` from the Help labels.",
-      "tier": "B",
-      "evidence": [
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zia.openapi.json",
-          "pointer": "/paths/~1tenancyRestrictionProfile/post/requestBody/content/application~1json/schema/properties/appType",
-          "expect": {
-            "type": "string",
-            "enum": [
-              "YOUTUBE",
-              "GOOGLE",
-              "MSLOGINSERVICES",
-              "SLACK",
-              "BOX",
-              "FACEBOOK",
-              "AWS",
-              "DROPBOX",
-              "WEBEX_LOGIN_SERVICES",
-              "AMAZON_S3",
-              "ZOHO_LOGIN_SERVICES",
-              "GOOGLE_CLOUD_PLATFORM",
-              "ZOOM",
-              "IBMSMARTCLOUD",
-              "GITHUB",
-              "CHATGPT_AI"
-            ]
-          }
-        }
-      ],
-      "conditions": "Absence from the captured OpenAPI enum and the SDK docstring list. A newer API version may add them."
     },
     "identifier-per-app": {
       "statement": "The Help form asks for a different identifier per application: AWS account IDs; ChatGPT and Claude workspace IDs; Docusign account IDs; Dropbox team IDs; GitHub enterprise slug; Google domains; Google Cloud Platform allowed organization IDs; IBM account IDs; Microsoft Tenant Directory ID with tenants (Version 1) or Tenant Directory ID:Policy ID (Version 2); Slack Workspace ID and Allowed Workspace IDs; Webex tenants; Zoho ID; Zoom policy label; and for YouTube category, channel or school IDs.",
@@ -324,6 +293,40 @@
       "gaps": [
         "item-type-per-app"
       ]
+    },
+    "no-docusign-token": {
+      "statement": "No API `appType` value exists for Docusign, so an API, SDK or Terraform client cannot name it in the seventeen-value list. Do not infer `DOCUSIGN` from the Help label.",
+      "tier": "B",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1tenancyRestrictionProfile/post/requestBody/content/application~1json/schema/properties/appType",
+          "expect": {
+            "type": "string",
+            "enum": [
+              "YOUTUBE",
+              "GOOGLE",
+              "MSLOGINSERVICES",
+              "SLACK",
+              "BOX",
+              "FACEBOOK",
+              "AWS",
+              "DROPBOX",
+              "WEBEX_LOGIN_SERVICES",
+              "AMAZON_S3",
+              "ZOHO_LOGIN_SERVICES",
+              "GOOGLE_CLOUD_PLATFORM",
+              "ZOOM",
+              "IBMSMARTCLOUD",
+              "GITHUB",
+              "CHATGPT_AI",
+              "CLAUDE_AI"
+            ]
+          }
+        }
+      ],
+      "conditions": "Absence from the captured OpenAPI enum. A newer API version may add it."
     }
   },
   "divergences": {
@@ -364,14 +367,15 @@
                 "ZOOM",
                 "IBMSMARTCLOUD",
                 "GITHUB",
-                "CHATGPT_AI"
+                "CHATGPT_AI",
+                "CLAUDE_AI"
               ]
             }
           },
-          "says": "The API enum has BOX, FACEBOOK and AMAZON_S3, and no Claude or Docusign value."
+          "says": "The API enum has BOX, FACEBOOK, AMAZON_S3 and CLAUDE_AI, and no Docusign value."
         }
       ],
-      "impact": "An automation built from the API enum cannot create the Claude or Docusign profiles the console offers, and a console-only reading hides three API values (BOX, FACEBOOK, AMAZON_S3) that may still be live."
+      "impact": "An automation built from the API enum cannot create the Docusign profile the console offers, and a console-only reading hides three API values (BOX, FACEBOOK, AMAZON_S3) that may still be live."
     }
   },
   "gaps": {

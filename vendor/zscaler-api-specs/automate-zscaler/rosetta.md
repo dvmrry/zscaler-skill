@@ -19,174 +19,11 @@ generator: "scripts/automate-capture/rosetta.py"
 - `ro!` — readonly/computed treatment disagrees
 - `type` — contract-vs-Go primitive type drift
 
-## Contract change radar
-
-This section carries true operation additions/removals, route corrections, and field-level body drift from the latest Automate snapshot comparison into the cross-surface view. Schema annotations and product titles are public-documentation metadata; their drift does not by itself establish a feature launch, endpoint availability, or tenant entitlement.
-
-| product | publication | current/previous ops | added | removed | route Δ | route-key Δ | schema Δ | schema annotation Δ | product metadata Δ | request +/−/Δ | response +/−/Δ |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ai-security` | `current-public-route-table` | 114/108 | 10 | 4 | 0 | 0 | 7 | 6 | 0 | 0/0/0 | 58/10/10 |
-| `aiguard` | `current-public-route-table` | 47/47 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `easm` | `current-public-route-table` | 11/11 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
-| `event-monitoring` | `current-public-route-table` | 15/15 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `urbac` | `current-public-route-table` | 6/0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `zcc` | `current-public-route-table` | 50/54 | 0 | 4 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
-| `zcell` | `current-public-route-table` | 36/36 | 1 | 1 | 0 | 24 | 10 | 1 | 1 | 1/0/1 | 8/1/1 |
-| `zcloudconnector` | `current-public-route-table` | 165/165 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
-| `zdx` | `current-public-route-table` | 148/148 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
-| `zia` | `current-public-route-table` | 469/471 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
-| `zid` | `current-public-route-table` | 31/31 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `zpa` | `current-public-route-table` | 220/208 | 12 | 0 | 0 | 0 | 8 | 0 | 1 | 0/0/0 | 0/0/0 |
-
-### `ai-security` changes
-
-- Schema: `GET /v1/assets/identities/{id}` — `response_schema` +22 −1 Δ2; schema titles Δ11.
-- Schema: `GET /v1/assets/identities` — `query_params` +6 −0 Δ1; `response_schema` +8 −1 Δ2; schema titles Δ3.
-- Schema: `GET /v1/assets/mcpservers/{id}` — `response_schema` +25 −3 Δ2; schema titles Δ14.
-- Schema: `GET /v1/assets/mcpservers/{id}/tools` — `query_params` +4 −0 Δ0.
-- Schema: `GET /v1/assets/mcpservers` — `query_params` +2 −0 Δ2; `response_schema` +1 −3 Δ2; schema titles Δ1.
-- Schema: `GET /v1/issues/{id}` — `response_schema` +1 −1 Δ1; schema titles Δ2.
-- Schema: `GET /v1/issues` — `query_params` +4 −0 Δ2; `response_schema` +1 −1 Δ1; schema titles Δ3.
-- Removed from capture: `GET /v1/assets/datastores/{id}` (`ai-security/aisecurity/v1-assets-datastores/datastores-get-datastore`).
-- Removed from capture: `GET /v1/assets/datastores` (`ai-security/aisecurity/v1-assets-datastores/datastores-list-datastores`).
-- Removed from capture: `GET /v1/assets/workloads/{id}` (`ai-security/aisecurity/v1-assets-workloads/workloads-get-workload`).
-- Removed from capture: `GET /v1/assets/workloads` (`ai-security/aisecurity/v1-assets-workloads/workloads-list-workloads`).
-- Added: `GET /v1/assets/agents/{id}` (`ai-security/aisecurity/v1-assets-agents/agents-get-agent`).
-- Added: `GET /v1/assets/agents` (`ai-security/aisecurity/v1-assets-agents/agents-list-agents`).
-- Added: `GET /v1/resources/coderepositories/{id}` (`ai-security/aisecurity/v1-resources-coderepositories/code-repositories-get-code-repository`).
-- Added: `GET /v1/resources/coderepositories` (`ai-security/aisecurity/v1-resources-coderepositories/code-repositories-list-code-repositories`).
-- Added: `GET /v1/resources/datastores/{id}` (`ai-security/aisecurity/v1-resources-datastores/datastores-get-datastore`).
-- Added: `GET /v1/resources/datastores` (`ai-security/aisecurity/v1-resources-datastores/datastores-list-datastores`).
-- Added: `GET /v1/resources/guardrails/{id}` (`ai-security/aisecurity/v1-resources-guardrails/guardrails-get-guardrail`).
-- Added: `GET /v1/resources/guardrails` (`ai-security/aisecurity/v1-resources-guardrails/guardrails-list-guardrails`).
-- Added: `GET /v1/resources/workloads/{id}` (`ai-security/aisecurity/v1-resources-workloads/workloads-get-workload`).
-- Added: `GET /v1/resources/workloads` (`ai-security/aisecurity/v1-resources-workloads/workloads-list-workloads`).
-
-### `aiguard` changes
-
-- Route: `POST /v1/detections/policies/{id}/disable` → `POST /v1/detections/policies/{id}:disable`.
-- Route: `POST /v1/detections/policies/{id}/enable` → `POST /v1/detections/policies/{id}:enable`.
-- Route: `GET /v1/detections/policies/{id}/referential-check` → `GET /v1/detections/policies/{id}:referential-check`.
-- Route: `GET /v1/llm-application-credentials/{id}/referential-check` → `GET /v1/llm-application-credentials/{id}:referential-check`.
-- Route: `POST /v1/llm-application-credentials/{id}/regenerate` → `POST /v1/llm-application-credentials/{id}:regenerate`.
-- Route: `GET /v1/llm-applications/{id}/referential-check` → `GET /v1/llm-applications/{id}:referential-check`.
-- Route: `GET /v1/llm-provider-credentials/{id}/referential-check` → `GET /v1/llm-provider-credentials/{id}:referential-check`.
-- Route: `GET /v1/llm-providers/{id}/referential-check` → `GET /v1/llm-providers/{id}:referential-check`.
-
-### `easm` changes
-
-- Product metadata `title`: `Zscaler External Attack Surface Management API` → `External Attack Surface Management API`.
-
-### `event-monitoring` changes
-
-- Route: `POST /subscriptions/channels/sns/verify` → `POST /subscriptions/channels/sns:verify`.
-
-### `urbac` changes
-
-- Added: `POST /v1/auditlog/query` (`urbac/auditlogs/audit-log-resource-search-logs`).
-- Added: `POST /v1/roles` (`urbac/roles/urbac-resource-create-role`).
-- Added: `DELETE /v1/roles/{roleId}` (`urbac/roles/urbac-resource-delete-role`).
-- Added: `GET /v1/roles/{roleId}` (`urbac/roles/urbac-resource-get-role`).
-- Added: `POST /v1/roles/query` (`urbac/roles/urbac-resource-get-roles`).
-- Added: `PUT /v1/roles/{roleId}` (`urbac/roles/urbac-resource-update-role`).
-
-### `zcc` changes
-
-- Product metadata `title`: `Zscaler Client Connector API` → `Client Connector API`.
-- Removed from capture: `DELETE /papi/cred/v1/delete` (`zcc/credential-controller/deletes-api-credentials-for-the-company`).
-- Removed from capture: `GET /papi/cred/v1/getList` (`zcc/credential-controller/gets-the-list-of-api-credentials`).
-- Removed from capture: `POST /papi/cred/v1/save` (`zcc/credential-controller/saves-api-credentials-for-the-company`).
-- Removed from capture: `PUT /papi/cred/v1/update` (`zcc/credential-controller/updates-api-credentials-for-the-company`).
-
-### `zcell` changes
-
-- Product metadata `title`: `Zscaler Cellular API` → `Cellular API`.
-- Schema: `POST /api/v1/network-events/{id}/search/startTime/{startTime}/endTime/{endTime}` — `response_schema` +8 −0 Δ0.
-- Schema: `GET /api/v1/customers/{id}/sim-location-groups` — `query_params` +0 −0 Δ2.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-delete-policy` → `zcell/anomaly-policies/anomaly-policy-resource-delete-policy`; method/path unchanged.
-- Route-key rename: `zcell/customer-data-handling/customer-resource-get-by-zs-tid` → `zcell/customer-management/customer-resource-get-by-zs-tid`; method/path unchanged.
-- Schema: `GET /api/v1/customers/{id}` — `response_schema` +0 −0 Δ1; schema titles Δ12.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-get-all-anomaly-policies` → `zcell/anomaly-policies/anomaly-policy-resource-get-all-anomaly-policies`; method/path unchanged.
-- Schema: `GET /api/v1/customers/{id}/anomaly-policy` — `query_params` +0 −0 Δ2.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-get-anomaly-policy-logs` → `zcell/anomaly-policies/anomaly-policy-resource-get-anomaly-policy-logs`; method/path unchanged.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-get-violated-iccids` → `zcell/anomaly-policies/anomaly-policy-resource-get-violated-iccids`; method/path unchanged.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-get-violation-details-by-iccid` → `zcell/anomaly-policies/anomaly-policy-resource-get-violation-details-by-iccid`; method/path unchanged.
-- Schema: `GET /api/v1/customers/{id}/anomaly-policy/{policyId}/violations/{iccid}` — `query_params` +0 −0 Δ2.
-- Route-key rename: `zcell/customer-region-handling/region-resource-get-assigned-regions-by-zs-tid` → `zcell/customer-regions/region-resource-get-assigned-regions-by-zs-tid`; method/path unchanged.
-- Route-key rename: `zcell/customer-region-handling/region-resource-get-region-operational-status-by-zs-tid` → `zcell/customer-regions/region-resource-get-region-operational-status-by-zs-tid`; method/path unchanged.
-- Route-key rename: `zcell/sim-handling/sim-resource-get-sim-details-by-icc-id` → `zcell/sim-management/sim-resource-get-sim-details-by-icc-id`; method/path unchanged.
-- Route-key rename: `zcell/tag-handling/tag-resource-get-all-tags` → `zcell/tag-management/tag-resource-get-all-tags`; method/path unchanged.
-- Schema: `GET /api/v1/customers/{id}/tag` — `query_params` +0 −0 Δ2; `response_schema` +0 −1 Δ0.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-update-policy` → `zcell/anomaly-policies/anomaly-policy-resource-update-policy`; method/path unchanged.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-update-policy-status` → `zcell/anomaly-policies/anomaly-policy-resource-update-policy-status`; method/path unchanged.
-- Route-key rename: `zcell/sim-handling/sim-resource-assign-tag` → `zcell/sim-management/sim-resource-assign-tag`; method/path unchanged.
-- Route-key rename: `zcell/sim-handling/sim-resource-lock-sims` → `zcell/sim-management/sim-resource-lock-sims`; method/path unchanged.
-- Schema: `PATCH /api/v1/customers/{id}/sims/lock` — `request_body` +1 −0 Δ1.
-- Route-key rename: `zcell/sim-handling/sim-resource-update-sim-status` → `zcell/sim-management/sim-resource-update-sim-status`; method/path unchanged.
-- Route-key rename: `zcell/sim-handling/sim-resource-assign-esim` → `zcell/sim-management/sim-resource-assign-esim`; method/path unchanged.
-- Route-key rename: `zcell/sim-handling/sim-resource-refresh-esim-state` → `zcell/sim-management/sim-resource-refresh-esim-state`; method/path unchanged.
-- Route-key rename: `zcell/audit-data-handling/audit-resource-get-audit-log` → `zcell/audit-logs/audit-resource-get-audit-log`; method/path unchanged.
-- Schema: `POST /api/v1/audit/customers/{id}/search` — `query_params` +0 −0 Δ2.
-- Route-key rename: `zcell/anomaly-policy/anomaly-policy-resource-create-policy` → `zcell/anomaly-policies/anomaly-policy-resource-create-policy`; method/path unchanged.
-- Route-key rename: `zcell/sim-handling/sim-resource-download-sims-csv` → `zcell/sim-management/sim-resource-download-sims-csv`; method/path unchanged.
-- Schema: `POST /api/v1/customers/{id}/sims/download` — `query_params` +0 −0 Δ2.
-- Route-key rename: `zcell/sim-handling/sim-resource-get-all-sims` → `zcell/sim-management/sim-resource-get-all-sims`; method/path unchanged.
-- Schema: `POST /api/v1/customers/{id}/sims/search` — `query_params` +0 −0 Δ2.
-- Route-key rename: `zcell/tag-handling/tag-resource-create-tag` → `zcell/tag-management/tag-resource-create-tag`; method/path unchanged.
-- Route-key rename: `zcell/customer-data-handling/customer-resource-activate-customer` → `zcell/customer-management/customer-resource-activate-customer`; method/path unchanged.
-- Route-key rename: `zcell/customer-region-handling/region-resource-deploy-regions` → `zcell/customer-regions/region-resource-deploy-regions`; method/path unchanged.
-- Removed from capture: `GET /api/v1/audit/metadata` (`zcell/audit-data-handling/audit-resource-get-audit-metadata`).
-- Added: `GET /api/v1/customers/{id}/sims/{iccid}/tower-locations` (`zcell/sim-management/sim-resource-get-tower-location-history`).
-
-### `zcloudconnector` changes
-
-- Product metadata `title`: `Zscaler Cloud & Branch Connector API` → `Cloud & Branch Connector API`.
-
-### `zdx` changes
-
-- Product metadata `title` values: removed `Zscaler Digital Experience API`; retained `Digital Experience API`; current operation distribution `Digital Experience API`=148.
-
-### `zia` changes
-
-- Product metadata `title`: `Zscaler Internet Access API` → `Internet Access API`.
-- Removed from capture: `POST /zscsb/submit` (`zia/sandbox-submission-api/submit-file`).
-- Removed from capture: `POST /zscsb/discan` (`zia/sandbox-submission-api/submit-file-for-scan`).
-
-### `zid` changes
-
-- Route: `POST /users/{id}/setskipmfa` → `POST /users/{id}:setskipmfa`.
-- Route: `POST /users/{id}/resetpassword` → `POST /users/{id}:resetpassword`.
-- Route: `PUT /users/{id}/updatepassword` → `PUT /users/{id}:updatepassword`.
-
-### `zpa` changes
-
-- Product metadata `title`: `Zscaler Private Access API` → `Private Access API`.
-- Schema: `GET /mgmtconfig/v1/admin/customers/{customerId}/appConnectorGroup` — `query_params` +1 −0 Δ0.
-- Schema: `POST /mgmtconfig/v1/admin/customers/{customerId}/associationType/{associationType}/provisioningKey` — `query_params` +1 −0 Δ0.
-- Schema: `DELETE /mgmtconfig/v1/admin/customers/{customerId}/associationType/{associationType}/provisioningKey/{provisioningKeyId}` — `query_params` +1 −0 Δ0.
-- Schema: `GET /mgmtconfig/v1/admin/customers/{customerId}/associationType/{associationType}/provisioningKey` — `query_params` +1 −0 Δ0.
-- Schema: `GET /mgmtconfig/v1/admin/customers/{customerId}/associationType/{associationType}/provisioningKey/{provisioningKeyId}` — `query_params` +1 −0 Δ0.
-- Schema: `PUT /mgmtconfig/v1/admin/customers/{customerId}/associationType/{associationType}/provisioningKey/{provisioningKeyId}` — `query_params` +1 −0 Δ0.
-- Schema: `GET /mgmtconfig/v1/admin/customers/{customerId}/serviceEdgeGroup` — `query_params` +1 −0 Δ0.
-- Schema: `GET /mgmtconfig/v1/admin/customers/{customerId}/visible/versionProfiles` — `query_params` +3 −0 Δ0.
-- Added: `PUT /mgmtconfig/v1/customers/{customerId}/application/federate` (`zpa/federate-applications/federate-application`).
-- Added: `GET /mgmtconfig/v1/customers/{customerId}/application/host/{host_id}` (`zpa/federate-applications/get-federated-applications-from-host`).
-- Added: `POST /mgmtconfig/v1/customers/{customerId}/tenant-federation/token` (`zpa/partner-federation-provisioning/create-federation-token`).
-- Added: `DELETE /mgmtconfig/v1/customers/{customerId}/tenant-federation/{federation_id}` (`zpa/partner-federation-provisioning/delete-provisioning`).
-- Added: `GET /mgmtconfig/v1/customers/{customerId}/tenant-federation/partners` (`zpa/partner-federation-provisioning/get-active-federation-partners`).
-- Added: `GET /mgmtconfig/v1/customers/{customerId}/tenant-federation` (`zpa/partner-federation-provisioning/get-provisionings`).
-- Added: `PUT /mgmtconfig/v1/customers/{customerId}/tenant-federation/approval` (`zpa/partner-federation-provisioning/request-approval`).
-- Added: `PUT /mgmtconfig/v1/customers/{customerId}/tenant-federation/{federation_id}/federation-state/{status}` (`zpa/partner-federation-provisioning/update-federation-state`).
-- Added: `PUT /mgmtconfig/v1/customers/{customerId}/tenant-federation/{federation_id}/notes` (`zpa/partner-federation-provisioning/update-notes`).
-- Added: `PUT /mgmtconfig/v1/customers/{customerId}/tenant-federation/{federation_id}/provisioning-state/{status}` (`zpa/partner-federation-provisioning/update-provisioning-state`).
-- Added: `POST /mgmtconfig/v1/customers/{customerId}/tenant-federation/token/verify` (`zpa/partner-federation-provisioning/verify-token`).
-- Added: `GET /mgmtconfig/v1/customers/{customerId}/policySet/rules/policyType/GLOBAL_POLICY/guest/{guest_id}` (`zpa/policies-for-b2b-federation/get-partner-policy-rules-on-federated-apps`).
-
 ## Boundaries
 
 - Postman: reference-only; not a constraint-bearing reconciliation leg.
 - Contract-only products:
-  - `ai-security` (AI Security): 114 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
+  - `ai-security` (AI Security): 131 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `aiguard` (AI Guard): 47 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `bi` (Business Insights): 10 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `easm` (EASM): 11 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
@@ -195,14 +32,6 @@ This section carries true operation additions/removals, route corrections, and f
   - `zdx` (ZDX): 148 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `zid` (Zidentity): 31 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
 - Official client/provider families outside the captured Automate contract:
-  - `zia.endpoint_application_catalog`: `/zia/api/v1/endPointApplications`; surfaces: `go`, `tf`.
-  - `zia.endpoint_custom_applications`: `/zia/api/v1/endPointApplications/customApps`; surfaces: `go`, `tf`.
-  - `zia.endpoint_application_groups`: `/zia/api/v1/endPointApplicationGroups`; surfaces: `go`, `tf`.
-  - `zia.endpoint_dlp_resources`: `/zia/api/v1/dlpEndpointResource`, `/zia/api/v1/endPointDlpResourceGroups`; surfaces: `go`, `tf`.
-  - `zia.endpoint_dlp_rules`: `/zia/api/v1/endPointDlpRules`; surfaces: `go`, `tf`.
-  - `zia.outbound_email_dlp`: `/zia/api/v1/emailDlpRules`; surfaces: `go`, `tf`.
-  - `zia.dns_application_groups`: `/zia/api/v1/dnsApplicationGroups`; surfaces: `go`, `tf`.
-  - `zia.eun_templates_and_status`: `/zia/api/v1/eunTemplate`, `/zia/api/v1/userConfirmation`; surfaces: `go`, `tf`.
   - `zia.ips_categories`: `/zia/api/v1/ipsCategories`; surfaces: `go`.
 
 ## ZCC
@@ -716,7 +545,7 @@ This section carries true operation additions/removals, route corrections, and f
 
 | field | description | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `apiSessionTimeout` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `apiSessionTimeout` | Specifies the idle timeout duration for public API-initiated sessions. You can configure this field to any value ranging from 5 minutes to 20 minutes. The default value is 5 minutes. | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `authBypassApps` | Cloud applications that are exempted from cookie authenticatio | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `authBypassUrlCategories` | URL categories that are exempted from cookie authentication | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `authBypassUrls` | Custom URLs that are exempted from cookie authentication for users | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -1002,7 +831,7 @@ This section carries true operation additions/removals, route corrections, and f
 | field | description | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `accessControl` | Access privilege of this rule based on the admin's Role Based Authorization (RBA) state | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `action` | The configured action for the policy rule | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `action` | The configured action for the policy rule | ✓ | ✓ | ✓ | **✓ enum≠** | **✓ enum≠** | **—** |
 | `auditor` | This is an immutable reference to an entity that mainly consists of id and name | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `auditorNotification` | This is an immutable reference to an entity that mainly consists of id and name | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `bucketOwner` | A user who inspect their buckets for sensitive data. When you choose a user, their buckets are available in the Buckets field. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -1031,6 +860,8 @@ This section carries true operation additions/removals, route corrections, and f
 | `excludedDomainProfileIds` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
 | `excludedDomainProfiles` | Name-ID pairs of domain profiles excluded in the criteria for the rule | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `externalAuditorEmail` | Email address of the external auditor to whom the DLP email alerts are sent | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `fileSharingExpiryTime` | Specifies the custom expiration period, in epoch format. This field is applicable when you select <b>OFLCASB_LINK_EXPIRY_TIME_PERIOD_CUSTOM_DATE</b> in the <b>fileSharingExpiryTimeType</b> field. | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `fileSharingExpiryTimeType` | Selects the file sharing expiration period | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `fileTypes` | File types for which the rule is applied. If not set, the rule is applied across all file types. | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | **—** |
 | `groups` | Name-ID pairs of groups for which the rule is applied. If not set, the rule is applied for all groups. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `id` | System-generated identifier for the SaaS Security Data at Rest Scanning DLP rule | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -1372,10 +1203,11 @@ This section carries true operation additions/removals, route corrections, and f
 | `dnsRuleRequestTypes` | DNS request types to which the rule applies | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `ednsEcsObject` | This is an immutable reference to an entity that mainly consists of id and name | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `enabled` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `endPointApplicationGroups` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `endPointApplications` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `endPointApplicationGroups` | The endpoint application tags to which the rule applies | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `endPointApplicationThreatLevels` | The threat levels of endpoint applications to which the rule applies | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `endPointApplications` | The endpoint applications to which the rule applies | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `eunTemplateId` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `excludeContextShieldEndPoint` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `excludeContextShieldEndPoint` | A true value indicates that the selected endpoint applications and tags are excluded from the rule. A false value indicates that they are included. | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `groups` | The user groups to which the rule applies | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `id` | Unique identifier generated for the rule | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `isDefaultRuleName` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
@@ -1427,10 +1259,11 @@ This section carries true operation additions/removals, route corrections, and f
 | `devices` | <p>Name-ID pairs of devices for which rule must be applied. Specifies  devices that are managed using Zscaler Client Connector. If no value is set, this field is ignored during the policy evaluation.</p>  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableFullLogging` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enabled` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `endPointApplicationGroups` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `endPointApplications` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `endPointApplicationGroups` | The endpoint application tags to which the rule applies | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `endPointApplicationThreatLevels` | The threat levels of endpoint applications to which the rule applies | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `endPointApplications` | The endpoint applications to which the rule applies | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `eunTemplateId` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `excludeContextShieldEndPoint` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `excludeContextShieldEndPoint` | A true value indicates that the selected endpoint applications and tags are excluded from the rule. A false value indicates that they are included. | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `excludeSrcCountries` | Indicates whether the countries specified in the sourceCountries field are included or excluded from the rule. A true value denotes that the specified source countries are excluded from the rule. A false value denotes that the rule is applied to the source countries if there is a match.  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `groups` | The groups to which the Firewall Filtering policy rule applies | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `id` | Unique identifier for the Firewall Filtering policy rule | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -1675,10 +1508,10 @@ This section carries true operation additions/removals, route corrections, and f
 | `sslScanEnabled` | <p>This parameter was deprecated and no longer has an effect on SSL policy. It remains supported in the API payload in order to maintain backwards compatibility with existing scripts, but it will be removed in future.</p><p>Enable SSL Inspection. Set to true in order to apply your SSL Inspection policy to HTTPS traffic in the location and inspect HTTPS transactions for data leakage, malicious content, and viruses. </p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `state` |  | **—** | ✓ | ✓ | ✓ | **—** | **—** |
 | `staticLocationGroups` |  | **—** | ✓ | ✓ | ✓ | **—** | **—** |
-| `subLocAccIds` |  | **—** | ✓ | ✓ | ✓ | **—** | **—** |
-| `subLocScope` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
-| `subLocScopeEnabled` |  | **—** | ✓ | ✓ | **—** | ✓ | **—** |
-| `subLocScopeValues` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
+| `subLocAccIds` | Specifies one or more Amazon Web Services (AWS) account IDs. These AWS accounts are associated with the parent location of this sublocation created in the Zscaler Cloud & Branch Connector Admin Portal. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `subLocScope` | <p>Defines a scope for the sublocation from the available types to segregate workload traffic from a single sublocation to apply different Cloud Connector and ZIA security policies. This field is only available for the <b>Workload</b> traffic type sublocations whose parent locations are associated with Amazon Web Services (AWS) Cloud Connector groups. To learn about the different scope types supported, see <a href="https://help.zscaler.com/zia/configuring-sublocations" target="_blank">Configuring Sublocations</a>.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `subLocScopeEnabled` | <p>Indicates whether defining scopes is allowed for this sublocation. Sublocation scopes are available only for the <b>Workload</b> traffic type sublocations whose parent locations are associated with Amazon Web Services (AWS) Cloud Connector groups. This is a read-only field. To learn more, see <a href="https://help.zscaler.com/zia/configuring-sublocations" target="_blank">Configuring Sublocations</a>.</p> | ✓ | ✓ | ✓ | **—** | ✓ | **—** |
+| `subLocScopeValues` | Specifies values for the selected sublocation scope type | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `surrogateIP` | <p>Enable Surrogate IP. When set to true, users are mapped to internal device IP addresses. .</p> | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `surrogateIPEnforcedForKnownBrowsers` | <p>Enforce Surrogate IP for Known Browsers. When set to true, IP Surrogate is enforced for all known browsers. </p> | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `surrogateIp` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
@@ -1907,7 +1740,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `deviceGroups` | The list of device groups to which the rule applies. This field is applicable for devices that are managed using Zscaler Client Connector. If no value is set, this field is ignored during the policy evaluation. | ✓ | ✓ | **—** | **—** | **—** | **—** |
 | `devices` | The list of devices to which the rule applies. This field specifies devices that are managed using Zscaler Client Connector. If no value is set, this field is ignored during the policy evaluation. | ✓ | ✓ | **—** | **—** | **—** | **—** |
 | `enabled` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `fileTypes` | The file types to which the rule applies | ✓ | ✓ | ✓ | **✓ req enum1** | **✓ req enum≠** | **—** |
+| `fileTypes` | The file types to which the rule applies | ✓ | ✓ | ✓ | **✓ req enum1** | **✓ req** | **—** |
 | `firstTimeEnable` | A Boolean value indicating whether a First-Time Action is specifically configured for the rule. The First-Time Action takes place when users download unknown files. The action to be applied is specified using the firstTimeOperation field. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `firstTimeOperation` | The action that must take place when users download unknown files for the first time | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `groups` | The user groups to which the rule applies | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -1957,8 +1790,9 @@ This section carries true operation additions/removals, route corrections, and f
 | `deviceTrustLevels` | List of device trust levels for which the rule must be applied. While the High Trust, Medium Trust, or Low Trust evaluation is applicable only to Zscaler Client Connector traffic, Unknown evaluation applies to all traffic. The trust levels are assigned to the devices based on your posture configurations in the Zscaler Client Connector Portal. If no value is set, this field is ignored during the policy evaluation. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `devices` | Name-ID pairs of devices for which the rule is applied | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enabled` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `endPointApplicationGroups` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `endPointApplications` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `endPointApplicationGroups` | The endpoint application tags to which the rule applies | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `endPointApplicationThreatLevels` | The threat levels of endpoint applications to which the rule applies | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `endPointApplications` | The endpoint applications to which the rule applies | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `groups` | Name-ID pairs of groups for which the rule is applied. If not set, rule is applied for all groups. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `id` | System generated identifier for the SSL inspection rule | ✓ ro | ✓ | ✓ | **✓ ro** | ✓ | **—** |
 | `labels` | Name-ID pairs of rule labels associated with the rule | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -2023,13 +1857,13 @@ This section carries true operation additions/removals, route corrections, and f
 | `keywords` | <p>Custom keywords associated to a URL category. Up to 2048 custom keywords can be added per organization across all categories (including bandwidth classes).</p> | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `keywordsRetainingParentCategory` | <p>Retained custom keywords from the parent URL category that is associated to a URL category. Up to 2048 retained parent keywords can be added per organization across all categories (including bandwidth classes).</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `name` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
-| `regexPatterns` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
-| `regexPatternsRetainingParentCategory` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
+| `regexPatterns` | <p>Regex patterns associated with this custom category to support full or partial matches with URLs. Multiple patterns can be added to a category. A pattern must be between 3 and 255 characters, and a maximum of 256 patterns can be added across all categories. To learn more about regex pattern specifications, see <a href="https://help.zscaler.com/zia/configuring-custom-url-categories" target="_blank">Configuring Custom URL Categories</a>.</p><p><b>Note</b>: This field is applicable only when <b>Regex</b> is selected for <b>urlType</b>.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `regexPatternsRetainingParentCategory` | <p>This field specifies regex patterns for URLs that must be covered by policies directly referencing this custom category as well as by policies referencing its parent URL category (e.g., Corporate Marketing). Multiple patterns can be added to a category. A pattern must be between 3 and 255 characters, and a maximum of 256 patterns can be added across all categories.To learn more about regex pattern specifications, see <a href="https://help.zscaler.com/zia/configuring-custom-url-categories" target="_blank">Configuring Custom URL Categories</a>.</p><p><b>Note</b>: This field is applicable only when <b>Regex</b> is selected for <b>urlType</b>.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `scopes` | Scope of the custom categories. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `superCategory` | Super Category of the URL category. This field is required when creating custom URL categories. | ✓ | ✓ | ✓ | **✓ enum1** | **✓ enum1** | ✓ |
 | `type` | Type of the custom categories. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `urlKeywordCounts` | URL and keyword counts for the URL category. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `urlType` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
+| `urlType` | <p>Specifies the type of URL match, such as using exact URLs or regex patterns. For regex, the patterns can be specified using the <b>regexPatterns</b> and <b>regexPatternsRetainingParentCategory</b> fields. For exact URLs, specify the required URLs, keywords, or IP ranges using the appropriate fields.</p><p><b>Note</b>: To enable the Regex feature, contact Zscaler Support.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `urls` | <p>Custom URLs to add to a URL category. Up to 25,000 custom URLs can be added per organization across all categories (including bandwidth classes).</p> | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `urlsRetainingParentCategoryCount` | The number of custom URLs associated to the URL category, that also need to be retained under the original parent category. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `val` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
@@ -2046,18 +1880,18 @@ This section carries true operation additions/removals, route corrections, and f
 | `enableCIPACompliance` | A Boolean value indicating if the predefined CIPA Compliance Rule is enabled or not. . | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `enableChatGptPrompt` | A Boolean value indicating if the use of generative AI prompts with ChatGPT by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableCipaCompliance` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `enableClaudePrompt` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `enableClaudePrompt` | A Boolean value indicating if the use of generative AI prompts with Claude by users should be categorized and logged | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `enableCreativeCommonsSearchResults` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `enableDeepSeekPrompt` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `enableDeepSeekPrompt` | A Boolean value indicating if the use of generative AI prompts with DeepSeek by users should be categorized and logged | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `enableDynamicContentCat` | A Boolean value that indicates if dynamic categorization of URLs by analyzing content of uncategorized websites using AI/ML tools is enabled or not. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableGeminiPrompt` | A Boolean value indicating if the use of generative AI prompts with Google Gemini by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `enableGoogleAIPrompt` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `enableGrammarlyPrompt` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `enableGrokPrompt` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `enableGoogleAIPrompt` | A Boolean value indicating whether the use of generative AI prompts with Google AI by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `enableGrammarlyPrompt` | A Boolean value indicating whether the use of generative AI prompts with Grammarly by users should be categorized and logged | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `enableGrokPrompt` | A Boolean value indicating if the use of generative AI prompts with Grok by users should be categorized and logged | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `enableMetaPrompt` | A Boolean value indicating if the use of generative AI prompts with Meta AI by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableMicrosoftCoPilotPrompt` | A Boolean value indicating if the use of generative AI prompts with Microsoft Copilot by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `enableMicrosoftCopilotPrompt` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `enableMistralAIPrompt` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
+| `enableMistralAIPrompt` | A Boolean value indicating if the use of generative AI prompts with Mistral by users should be categorized and logged | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `enableMsftO365` | <p>A Boolean value indicating if the Zscaler service is allowed to permit secure local breakout for Office 365 traffic automatically without any manual configuration needed. Enabling this option turns off SSL Interception for all Office 365 destinations as per Microsoft's recommendation. If you want to continue using existing granular controls for Office 365, disable this option and enable preexisting configuration. .</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableNewlyRegisteredDomains` | A Boolean value indicating whether newly registered and observed domains that are identified within hours of going live are allowed or blocked | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableOffice365` | <p>A Boolean value that enables or disables Microsoft Office 365 configuration. If you want to continue using existing granular controls for Office 365, then it is recommended to turn off the <b>enableMsftO365</b> option and enable this option instead. This is a legacy option used for backward compatibility.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -2065,13 +1899,13 @@ This section carries true operation additions/removals, route corrections, and f
 | `enablePerPlexityPrompt` | A Boolean value indicating if the use of generative AI prompts with Perplexity by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `enablePerplexityPrompt` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
 | `enablePoePrompt` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `enableQuillbotAIPrompt` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `enableQuillbotAIPrompt` | A Boolean value indicating whether the use of generative AI prompts with QuillBot by users should be categorized and logged | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `enableUcaasLogMeIn` | A Boolean value indicating if the Zscaler service is allowed to automatically permit secure local breakout for GoTo traffic, without any manual configuration needed. When enabled, this option turns off SSL interception for all GoTo destinations. To continue using existing granular controls for GoTo traffic, disable this option and enable Cloud Application and Firewall Network Application policies accordingly. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableUcaasRingCentral` | A Boolean value indicating if the Zscaler service is allowed to automatically permit secure local breakout for RingCentral traffic, without any manual configuration needed. When enabled, this option turns off SSL interception for all RingCentral destinations. To continue using existing granular controls for RingCentral traffic, disable this option and enable Cloud Application and Firewall Network Application policies accordingly. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableUcaasTalkdesk` | A Boolean value indicating if the Zscaler service is allowed to automatically permit secure local breakout for Talkdesk traffic, with minimal or no manual configuration needed. When enabled, this option turns off SSL interception for all Talkdesk destinations. To continue using existing granular controls for Talkdesk traffic, disable this option and enable Cloud Application, DNS, and Firewall Network Application policies accordingly. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableUcaasWebex` | A Boolean value indicating if the Zscaler service is allowed to automatically permit secure local breakout for Webex traffic, without any manual configuration needed. When enabled, this option turns off SSL interception for all Webex destinations. To continue using existing granular controls for Webex traffic, disable this option and enable Cloud Application and Firewall Network Application policies accordingly. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enableUcaasZoom` | A Boolean value indicating if the Zscaler service is allowed to automatically permit secure local breakout for Zoom traffic, without any manual configuration needed. When enabled, this option turns off SSL interception for all Zoom destinations. To continue using existing granular controls for Zoom traffic, disable this option and enable Cloud Application and Firewall Network Application policies accordingly. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `enableWriterPrompt` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `enableWriterPrompt` | A Boolean value indicating if the use of generative AI prompts with WRITER by users should be categorized and logged | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `enforceSafeSearch` | <p>A Boolean value that indicates whether only safe content must be returned for web, image, and video search. Safe search is supported for specific search engines and other platforms.</p><p><b>Note</b>:  must be enabled for this option. .</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `safeSearchApps` | A list of applications for which the SafeSearch enforcement applies. You cannot modify this field when the enforceSafeSearch field is disabled. | ✓ | ✓ | **—** | **✓ enum1** | **—** | **—** |
 | `zveloDbLookupDisabled` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
@@ -2120,7 +1954,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `state` | Rule State | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `timeQuota` | Time quota in minutes, after which the URL Filtering rule is applied. If not set, no quota is enforced. If a policy rule action is set to 'BLOCK', this field is not applicable. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `timeWindows` | Name-ID pairs of time interval during which rule must be enforced. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `urlCategories` | <p>List of URL categories for which rule is be applied.</p> | ✓ | ✓ | ✓ | **✓ enum1** | **✓ enum1** | **—** |
+| `urlCategories` | <p>List of URL categories for which rule is be applied.</p> | ✓ | ✓ | ✓ | **✓ req enum1** | **✓ enum1** | **—** |
 | `urlCategories2` | <p>List of URL categories for which rule is applied.</p><p><b>Note</b>: The urlCategories and urlCategories2 parameters are connected with a logical <code>AND</code> operator so that the URL Filtering policy rules are triggered when it matches the selected categories in both the URL Categories fields. .</p> | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `userAgentTypes` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
 | `userRiskScoreLevels` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -2202,61 +2036,61 @@ This section carries true operation additions/removals, route corrections, and f
 
 ### `app_connector_group`
 
-`GET /zpa/mgmtconfig/v1/admin/customers/{customerId}/appConnectorGroup/{appConnectorGroupId}`
+`POST /zpa/mgmtconfig/v1/admin/customers/{customerId}/appConnectorGroup`
 
 | field | description | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `city` | The city of the App Connector group. | ✓ | **—** | ✓ | **—** | **—** | **—** |
-| `cityCountry` | The city and country of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `connectorGroupType` | Indicates if the App Connector group is an App Connector (APP) or Network Connector (NP). | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `city` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
+| `cityCountry` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `connectorGroupType` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `connectorIds` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
 | `connectors` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `countryCode` | The country code of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `creationTime` | The time the App Connector group is created. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `dcHostingInfo` | Indicates the host data center information using a maximum of 64 characters. The Data Center Hosting information is used for the Quarterly Business Review Insights. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `description` | The description of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `dnsQueryType` | Whether IPv4, IPv6, or both, are enabled for DNS resolution of all applications in the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `enabled` | Whether or not this App Connector group is enabled. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `enrollmentCertId` |  | **—** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `countryCode` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `dcHostingInfo` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `description` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `dnsQueryType` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `enabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `enrollmentCertId` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | ✓ |
 | `enrollmentCertName` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
-| `geoLocationId` | The unique identifier of the geographic location. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `id` | The unique identifier of the App Connector group. | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `ipAcl` | The IP Access List (IP ACL) to allow App Connectors on a specific IP address or subnet. | ✓ | **—** | ✓ | **—** | **—** | **—** |
-| `latitude` | The latitude of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `location` | The location of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `longitude` | The longitude of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `lssAppConnectorGroup` | Whether or not the App Connector group is configured to stream logs to a log receiver. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `microtenantId` | The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `microtenantName` | The name of the Microtenant. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedBy` | The unique identifier of the tenant who modified the App Connector group. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `modifiedTime` | The time the App Connector group is modified. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `name` | The name of the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `nameWithoutTrim` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `npAssistantGroup` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `overrideVersionProfile` | Whether or not the default version profile of the App Connector group is applied. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `geoLocationId` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `id` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `ipAcl` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
+| `latitude` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `location` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `longitude` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `lssAppConnectorGroup` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `microtenantId` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `microtenantName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `name` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `nameWithoutTrim` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `npAssistantGroup` | <p>Represents a network connector group. It contains fields such as <code>appConnectorGroupId</code> and <code>mtu</code>, along with its LAN subnets and external router mappings.</p> | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `overrideVersionProfile` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `praEnabled` | praEnabled | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `privateCloudId` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `readOnly` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `restrictionType` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `privateCloudId` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
+| `readOnly` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `restrictionType` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `serverGroupIds` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
 | `serverGroups` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `siteId` | The unique identifier of the Private Cloud to which this App Connector group belongs to. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `siteName` | The name of the Private Cloud. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `tcpQuickAckApp` | Whether TCP Quick Acknowledgement is enabled or disabled for the application. The <code>tcpQuickAckApp</code>, <code>tcpQuickAckAssistant</code>, and <code>tcpQuickAckReadAssistant</code> fields must share all the same values. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `tcpQuickAckAssistant` | Whether TCP Quick Acknowledgement is enabled or disabled for the application. The <code>tcpQuickAckApp</code>, <code>tcpQuickAckAssistant</code>, and <code>tcpQuickAckReadAssistant</code> fields must share all the same values. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `tcpQuickAckReadAssistant` | Whether TCP Quick Acknowledgement is enabled or disabled for the application. The <code>tcpQuickAckApp</code>, <code>tcpQuickAckAssistant</code>, and <code>tcpQuickAckReadAssistant</code> fields must share all the same values. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `upgradeDay` | Indicates the day the App Connectors in this group attempt to update to a newer version of the software. | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | ✓ |
+| `siteId` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `siteName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `tcpQuickAckApp` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `tcpQuickAckAssistant` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `tcpQuickAckReadAssistant` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `upgradeDay` |  | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | ✓ |
 | `upgradePriority` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | **—** | ✓ | **—** | **—** | **—** |
-| `upgradeTimeInSecs` | App Connectors in this group attempt to update to a newer version of the software during this specified time. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `upgradeTimeInSecs` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `useInDrMode` | use_in_dr_mode | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `userCodes` |  | **—** | **—** | **—** | ✓ | ✓ | **—** |
-| `version` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `version` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `versionProfile` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
-| `versionProfileId` | The unique identifier of the version profile. | ✓ | **✓ type** | ✓ | ✓ | **✓ enum1** | **—** |
-| `versionProfileName` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ ro | ✓ | ✓ | **✓ enum1 ro** | **—** | **—** |
+| `versionProfileId` |  | ✓ | **✓ type** | ✓ | ✓ | **✓ enum1** | **—** |
+| `versionProfileName` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | ✓ | ✓ | **✓ enum1** | **—** | **—** |
 | `versionProfileVisibilityScope` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `wafDisabled` | Whether or not AppProtection is disabled for the App Connector group. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `zscalerManaged` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `wafDisabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `zscalerManaged` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 
 ### `application_segment`
 
@@ -2264,19 +2098,19 @@ This section carries true operation additions/removals, route corrections, and f
 
 | field | description | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `adpEnabled` | adpEnabled | ✓ | ✓ | ✓ | **—** | ✓ | **—** |
+| `adpEnabled` | adp_enabled | ✓ | ✓ | ✓ | **—** | ✓ | **—** |
 | `advanced` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
-| `apiProtectionEnabled` | apiProtectionEnabled | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `apiProtectionEnabled` | api_protection_enabled | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `appRecommendationId` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
 | `applicationGroup` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
 | `applications` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `autoAppProtectEnabled` | autoAppProtectEnabled | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `autoAppProtectEnabled` | auto_app_protect_enabled | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `bypassOnReauth` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `bypassType` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `clientlessApps` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `commonAppsDto` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
+| `commonAppsDto` | <p>Contains the application configuration lists used when provisioning applications, such as <code>appsConfig</code> and the deleted Browser Access, Inspection and PRA application lists.</p> | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `configSpace` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `creationTime` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `defaultIdleTimeout` |  | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `defaultMaxAge` |  | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `description` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -2284,14 +2118,14 @@ This section carries true operation additions/removals, route corrections, and f
 | `doubleEncrypt` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `enabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `extranetEnabled` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `fqdnDnsCheck` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `guestDetails` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `hbrEnabled` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `fqdnDnsCheck` | fqdn_dns_check | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `guestDetails` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `hbrEnabled` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `healthCheckType` |  | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | **—** |
 | `healthReporting` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `icmpAccessType` |  | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | **—** |
-| `id` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ ro | ✓ | ✓ | **✓ ro** | ✓ | **—** |
-| `inconsistentConfigDetails` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `id` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `inconsistentConfigDetails` | <p>Contains lists of configuration items found to be inconsistent, grouped by type such as <code>application</code>, <code>segmentGroup</code>, <code>serverGroup</code> and <code>appConnectorGroup</code>.</p> | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `inspectTrafficWithZia` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `inspectionApps` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `ipAnchored` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
@@ -2300,24 +2134,24 @@ This section carries true operation additions/removals, route corrections, and f
 | `matchStyle` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `microtenantId` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
 | `microtenantName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedBy` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedTime` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `name` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `passiveHealthEnabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `policyStyle` |  | **—** | ✓ | ✓ | ✓ | ✓ | **—** |
+| `policyStyle` |  | ✓ | ✓ | ✓ | **✓ enum1** | **✓ enum1** | **—** |
 | `praApps` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
-| `readOnly` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `restrictionType` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `readOnly` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `restrictionType` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `segmentGroupId` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `segmentGroupName` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `selectConnectorCloseToApp` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `serverGroupIds` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
 | `serverGroups` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `shareToMicrotenants` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `sharedMicrotenantDetails` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `stickyEntity` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `stickyGroup` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `tags` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `sharedMicrotenantDetails` | <p>Contains the microtenant sharing details of an application. Includes <code>sharedToMicrotenants</code> and <code>sharedFromMicrotenant</code>.</p> | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `stickyEntity` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `stickyGroup` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `tags` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `tcpKeepAlive` |  | ✓ | **✓ type** | ✓ | **✓ enum1** | ✓ | **—** |
 | `tcpPortRange` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `tcpPortRanges` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -2327,8 +2161,8 @@ This section carries true operation additions/removals, route corrections, and f
 | `udpProtocols` |  | ✓ | **—** | **—** | **—** | **✓ enum≠** | **—** |
 | `useInDrMode` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 | `weightedLoadBalancing` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `zpnErId` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `zscalerManaged` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `zpnErId` | <p>Represents an extranet resource with the required <code>ziaErId</code>, <code>ziaErName</code>, <code>ziaCloud</code> and <code>ziaOrgId</code>. It is used within Server Groups and applications.</p> | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `zscalerManaged` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 
 ### `application_server`
 
@@ -2337,6 +2171,7 @@ This section carries true operation additions/removals, route corrections, and f
 | field | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- |
 | `address` | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `appServerGroupAssociations` | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `appServerGroupIds` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `configSpace` | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `creationTime` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
@@ -2348,6 +2183,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `modifiedBy` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `modifiedTime` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `name` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `nameWithoutTrim` | ✓ | **—** | **—** | **—** | **—** | **—** |
 
 ### `ba_certificate`
 
@@ -2369,12 +2205,16 @@ This section carries true operation additions/removals, route corrections, and f
 | `modifiedBy` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `name` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `nameWithoutTrim` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `publicKey` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `readOnly` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `restrictionType` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `san` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `serialNo` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `status` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `validFromInEpochSec` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `validToInEpochSec` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `zscalerManaged` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 
 ### `emergency_access`
 
@@ -2391,7 +2231,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `lastLoginTime` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `lastName` | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
 | `updateEnabled` | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `userId` | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `userId` | ✓ ro | ✓ | ✓ | **✓ ro** | **—** | **—** |
 | `userStatus` | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 
 ### `inspection_custom_control`
@@ -2403,7 +2243,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `action` | The action of the custom control. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `actionValue` | Denotes the action. Supports any string. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `associatedInspectionProfileNames` | The names of the AppProtection profiles. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `controlException` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
+| `controlException` | <p>Contains the exceptions configured for an inspection control. It includes <code>variables</code>, <code>domains</code> and <code>paths</code> along with a <code>version</code>.</p> | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `controlNumber` | The AppProtection control number. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `controlRuleJson` | The AppProtection control rule. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `controlType` | The control type of the custom control. | ✓ | ✓ | ✓ | **✓ enum≠** | **—** | **—** |
@@ -2415,6 +2255,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `modifiedBy` | The unique identifier of the tenant who modified the custom control. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `modifiedTime` | The time the custom control is modified. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `name` | The name of the custom control. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `nameWithoutTrim` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `paranoiaLevel` | The OWASP Predefined Paranoia Level. To learn more, see <a href="https://help.zscaler.com/zpa/configuring-appprotection-profiles#paranoia-execution" target= _blank>Configuring AppProtection Profiles</a>. | ✓ | **✓ type** | ✓ | ✓ | **—** | **—** |
 | `protocolType` | The protocol type of the custom control. | ✓ | ✓ | ✓ | **✓ enum≠** | **—** | **—** |
 | `rules` | The rules of the custom controls applied as conditions. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
@@ -2428,7 +2269,7 @@ This section carries true operation additions/removals, route corrections, and f
 
 | field | description | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `apiDiscoveryEnabled` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `apiDiscoveryEnabled` |  | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `apiProfile` | If set to true, API protection provides inspection of API traffic by flagging transactions that include security violations. To learn more, see <a href="https://help.zscaler.com/zpa/about-api-protection-controls">About API Protection Controls</a>. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `checkControlDeploymentStatus` | Indicates whether or not the service needs to perform additional validations. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `commonGlobalOverrideActionsConfig` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
@@ -2438,83 +2279,88 @@ This section carries true operation additions/removals, route corrections, and f
 | `description` | The description of the application. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `exceptionsVersion` | The control exception version. To learn more, see <a href="https://help.zscaler.com/zpa/configuring-appprotection-profiles-using-api">Configuring AppProtection Profiles Using API</a>. | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `globalControlActions` | The actions of the predefined, custom, or override controls. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `hasRecommendedOwaspControls` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `hasRecommendedThreatlabzControls` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `id` | The unique identifier of the application. | ✓ | **✓ type** | ✓ | ✓ | **—** | **—** |
 | `incarnationNumber` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `modifiedBy` | The unique identifier of the tenant who modified the AppProtection profile. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `modifiedTime` | The time the AppProtection profile is modified. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `name` | The name of the application. | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
+| `nameWithoutTrim` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `overrideAction` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
 | `paranoiaLevel` | The OWASP Predefined Paranoia Level. To learn more, see <a href="https://help.zscaler.com/zpa/configuring-appprotection-profiles#paranoia-execution" target= _blank>Configuring AppProtection Profiles</a>. | ✓ | **✓ type** | ✓ | **✓ req** | **—** | **—** |
 | `predefinedADPControls` | The predefined Active Directory controls. To learn more, see <a href="https://help.zscaler.com/zpa/about-active-directory-controls">About Active Directory Controls</a>. | ✓ | **—** | ✓ | **—** | **—** | **—** |
 | `predefinedApiControls` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `predefinedControls` | The predefined controls. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `predefinedControlsVersion` | The protocol for the AppProtection application. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `profileSource` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `threatlabzControls` | The ThreatLabZ predefined controls. To learn more, see <a href="https://help.zscaler.com/zpa/about-threatlabz-controls">About ThreatLabZ Controls</a>. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `websocketControls` | The WebSocket controls. To learn more, see <a href="https://help.zscaler.com/zpa/about-websocket-controls">About WebSocket Controls</a>. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `zsDefinedControlChoice` | Indicates the user's choice for the ThreatLabZ Controls. The supported values are<ul><li><code>ALL</code>: Zscaler handles the ThreatLabZ Controls for the AppProtection profile.<li><code>SPECIFIC</code>: User handles the ThreatLabZ Controls for the AppProtection profile.</ul> | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 
 ### `lss_config`
 
-`GET /zpa/mgmtconfig/v2/admin/customers/{customerId}/lssConfig/{lssId}`
+`POST /zpa/mgmtconfig/v2/admin/customers/{customerId}/lssConfig`
 
-| field | contract | go | python | tf | ansible | mcp |
-| --- | --- | --- | --- | --- | --- | --- |
-| `appConnectorGroupIds` | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `conditions` | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `config` | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `connectorGroups` | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `id` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `inconsistentConfigDetails` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `name` | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `policyRule` | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `policyRuleResource` | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `policySetId` | **—** | **—** | ✓ | **—** | **—** | **—** |
+| field | description | contract | go | python | tf | ansible | mcp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `appConnectorGroupIds` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
+| `conditions` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `config` | <p>Represents a Log Streaming Service (LSS) configuration entity. It contains fields such as <code>id</code>, <code>name</code> and <code>microtenantId</code>.</p> | ✓ | ✓ | ✓ | **✓ req** | **✓ req** | **—** |
+| `connectorGroups` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `id` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `inconsistentConfigDetails` | <p>Contains lists of configuration items found to be inconsistent, grouped by type such as <code>application</code>, <code>segmentGroup</code>, <code>serverGroup</code> and <code>appConnectorGroup</code>.</p> | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `name` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `policyRule` | <p>Represents a version 2 policy rule in a policy set. Contains <code>name</code>, <code>policyType</code>, <code>operator</code>, and <code>action</code> (all required); used by the v2 policy rule create call.</p> | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `policyRuleResource` | <p>Represents a version 2 policy rule resource. Contains <code>name</code> and <code>action</code> (required) and is used as the body of the v2 policy rule create and update calls.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `policySetId` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
 
 ### `pra_approval`
 
 `POST /zpa/mgmtconfig/v1/admin/customers/{customerId}/approval`
 
-| field | contract | go | python | tf | ansible | mcp |
-| --- | --- | --- | --- | --- | --- | --- |
-| `applicationIds` | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `applications` | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
-| `creationTime` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `days` | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `emailIds` | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `endTime` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `endTimeCron` | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `id` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `microtenantId` | ✓ | **✓ type** | **—** | ✓ | ✓ | **—** |
-| `microtenantName` | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `modifiedBy` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
-| `modifiedTime` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `startTime` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `startTimeCron` | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `status` | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `timeZone` | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `workingHours` | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| field | description | contract | go | python | tf | ansible | mcp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `applicationIds` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
+| `applications` |  | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `days` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `emailIds` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `endTime` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `endTimeCron` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `id` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `microtenantId` |  | ✓ | **✓ type** | **—** | ✓ | ✓ | **—** |
+| `microtenantName` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `startTime` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `startTimeCron` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `status` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `timeZone` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
+| `workingHours` | <p>Defines the work hours for a privileged approval. Contains fields such as <code>startTime</code>, <code>endTime</code>, <code>days</code> and <code>timeZone</code>.</p> | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
 
 ### `pra_console`
 
 `POST /zpa/mgmtconfig/v1/admin/customers/{customerId}/praConsole`
 
-| field | contract | go | python | tf | ansible | mcp |
-| --- | --- | --- | --- | --- | --- | --- |
-| `creationTime` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `description` | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `enabled` | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `iconText` | ✓ | ✓ | **—** | ✓ | ✓ | **—** |
-| `id` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `inconsistentConfigDetails` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `microtenantId` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `microtenantName` | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedBy` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `modifiedTime` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `name` | ✓ | ✓ | ✓ | **✓ req** | ✓ | **—** |
-| `praApplication` | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
-| `praApplicationId` | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `praPortalIds` | **—** | **—** | **—** | **—** | ✓ | **—** |
-| `praPortals` | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
+| field | description | contract | go | python | tf | ansible | mcp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `description` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `enabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `iconText` |  | ✓ | ✓ | **—** | ✓ | ✓ | **—** |
+| `id` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `inconsistentConfigDetails` | <p>Contains lists of configuration items found to be inconsistent, grouped by type such as <code>application</code>, <code>segmentGroup</code>, <code>serverGroup</code> and <code>appConnectorGroup</code>.</p> | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `microtenantId` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `microtenantName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `name` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | **—** |
+| `nameWithoutTrim` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `praApplication` | <p>Represents a PRA application used by a PRA console. Contains <code>name</code> and <code>domain</code> (required), <code>enabled</code>, and microtenant details.</p> | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
+| `praApplicationId` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
+| `praPortalIds` |  | **—** | **—** | **—** | **—** | ✓ | **—** |
+| `praPortals` |  | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
 
 ### `pra_credential`
 
@@ -2532,6 +2378,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `modifiedBy` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `modifiedTime` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `name` | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `nameWithoutTrim` | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `passphrase` | ✓ | ✓ | **—** | ✓ | ✓ | **—** |
 | `password` | ✓ | ✓ | **—** | ✓ | ✓ | ✓ |
 | `privateKey` | ✓ | ✓ | **—** | ✓ | ✓ | ✓ |
@@ -2548,7 +2395,7 @@ This section carries true operation additions/removals, route corrections, and f
 | field | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- |
 | `action` | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `approvalReviewers` | **—** | ✓ | ✓ | ✓ | **—** | **—** |
+| `approvalReviewers` | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `cName` | **—** | ✓ | **—** | **—** | **—** | **—** |
 | `certManagedByZsRadio` | **—** | ✓ | **—** | **—** | **—** | **—** |
 | `certificateId` | ✓ | **✓ type** | ✓ | ✓ | ✓ | ✓ |
@@ -2571,6 +2418,7 @@ This section carries true operation additions/removals, route corrections, and f
 | `modifiedBy` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `modifiedTime` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `name` | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `nameWithoutTrim` | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `objectType` | **—** | ✓ | **—** | **—** | **—** | **—** |
 | `restrictedEntity` | **—** | ✓ | **—** | **—** | **—** | **—** |
 | `scopeName` | **—** | ✓ | **—** | **—** | **—** | **—** |
@@ -2583,40 +2431,37 @@ This section carries true operation additions/removals, route corrections, and f
 
 `POST /zpa/mgmtconfig/v1/admin/customers/{customerId}/associationType/{associationType}/provisioningKey`
 
-| field | contract | go | python | tf | ansible | mcp |
-| --- | --- | --- | --- | --- | --- | --- |
-| `appConnectorGroupId` | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `appConnectorGroupName` | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `associationType` | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `cloudName` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `componentId` | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `creationTime` | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `description` | **—** | **—** | **—** | **—** | **—** | ✓ |
-| `enabled` | **—** | ✓ | ✓ | ✓ | **—** | **—** |
-| `enrollmentCertId` | **—** | ✓ | ✓ | ✓ | **—** | ✓ |
-| `enrollmentCertName` | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `expirationInEpochSec` | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `id` | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `ipAcl` | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `keyType` | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `maxUsage` | **—** | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `maxUsageCount` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `microtenantId` | **—** | ✓ | **—** | ✓ | ✓ | **—** |
-| `microtenantName` | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `modifiedBy` | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedTime` | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `name` | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
-| `nonceAssociationType` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `nonceValue` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `provisioningKey` | **—** | ✓ | ✓ | ✓ | **—** | **—** |
-| `readOnly` | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `restrictionType` | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `scopeId` | ✓ | **—** | **—** | **—** | **—** | **—** |
-| `uiConfig` | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `usageCount` | ✓ | **✓ type** | ✓ | ✓ | **—** | **—** |
-| `zcomponentId` | **—** | ✓ | ✓ | ✓ | **—** | **—** |
-| `zcomponentName` | **—** | ✓ | ✓ | ✓ | **—** | **—** |
-| `zscalerManaged` | **—** | ✓ | **—** | **—** | **—** | **—** |
+| field | description | contract | go | python | tf | ansible | mcp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `appConnectorGroupId` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `appConnectorGroupName` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `associationType` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
+| `componentId` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `description` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
+| `enabled` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `enrollmentCertId` |  | ✓ | **✓ type** | ✓ | ✓ | **—** | ✓ |
+| `enrollmentCertName` | Read only property. Applicable only for GET calls, ignored in PUT/POST calls. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `expirationInEpochSec` |  | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
+| `exportable` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `id` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `ipAcl` |  | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `keyType` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
+| `maxUsage` |  | ✓ | **✓ type** | ✓ | **✓ req** | ✓ | ✓ |
+| `microtenantId` |  | ✓ | **✓ type** | **—** | ✓ | ✓ | **—** |
+| `microtenantName` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `name` |  | ✓ | ✓ | ✓ | ✓ | **✓ req** | ✓ |
+| `nameWithoutTrim` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `provisioningKey` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `readOnly` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
+| `restrictionType` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
+| `uiConfig` |  | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `usageCount` | defaults to 0 | ✓ | **✓ type** | ✓ | ✓ | **—** | **—** |
+| `zcomponentId` |  | ✓ | **✓ type** | ✓ | **✓ req** | **—** | **—** |
+| `zcomponentName` | Read only property. Applicable only for GET calls, ignored in PUT/POST calls. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `zscalerManaged` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
 
 ### `segment_group`
 
@@ -2638,10 +2483,14 @@ This section carries true operation additions/removals, route corrections, and f
 | `modifiedBy` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `modifiedTime` | ✓ | **✓ type** | **—** | **—** | **—** | **—** |
 | `name` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `nameWithoutTrim` | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `policyMigrated` | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `readOnly` | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `restrictionType` | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `sharedMicrotenantIds` | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `skipDetailedAppInfo` | **—** | **—** | ✓ | **—** | **—** | **—** |
 | `tcpKeepAliveEnabled` | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `zscalerManaged` | ✓ | **—** | **—** | **—** | **—** | **—** |
 
 ### `server_group`
 
@@ -2653,74 +2502,76 @@ This section carries true operation additions/removals, route corrections, and f
 | `appConnectorGroups` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `applications` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `configSpace` |  | ✓ | ✓ | ✓ | **✓ req** | **—** | **—** |
-| `creationTime` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `description` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `dynamicDiscovery` | Defaults to false. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `enabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `extranetDTO` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `extranetDTO` | <p>Represents an extranet entry linking a ZIA extranet resource and a ZPN one, using <code>ziaErName</code> and <code>zpnErId</code>, with location group and location details. It is used within policy rules.</p> | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
 | `extranetEnabled` | Defaults to false. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `id` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ ro | ✓ | ✓ | **✓ ro** | ✓ | **—** |
-| `inconsistentConfigDetails` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `id` |  | ✓ ro | ✓ | ✓ | **✓ ro** | ✓ | **—** |
+| `inconsistentConfigDetails` | <p>Contains lists of configuration items found to be inconsistent, grouped by type such as <code>application</code>, <code>segmentGroup</code>, <code>serverGroup</code> and <code>appConnectorGroup</code>.</p> | ✓ | **—** | **—** | **—** | **—** | **—** |
 | `ipAnchored` |  | ✓ | ✓ | ✓ | ✓ | **—** | ✓ |
 | `microtenantId` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
 | `microtenantName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedBy` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedTime` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
 | `name` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `readOnly` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
-| `restrictionType` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `readOnly` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `restrictionType` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `serverIds` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
 | `servers` |  | ✓ | ✓ | **—** | ✓ | **—** | **—** |
 | `weight` |  | **—** | **—** | ✓ | **—** | **—** | **—** |
-| `zscalerManaged` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `zscalerManaged` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 
 ### `service_edge_group`
 
-`GET /zpa/mgmtconfig/v1/admin/customers/{customerId}/serviceEdgeGroup/{serviceEdgeGroupId}`
+`POST /zpa/mgmtconfig/v1/admin/customers/{customerId}/serviceEdgeGroup`
 
 | field | description | contract | go | python | tf | ansible | mcp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `altCloud` | The alternative cloud of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `city` | The city of the ZPA Private Service Edge group. | ✓ | ✓ | **—** | ✓ | **—** | **—** |
-| `cityCountry` | The city and country of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `countryCode` | The country code of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `creationTime` | The time the ZPA Private Service Edge group is created. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `description` | The description of the ZPA Private Service Edge. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `enabled` | Whether or not this ZPA Private Service Edge group is enabled. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `enrollmentCertId` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `exclusiveForBusinessContinuity` |  | **—** | ✓ | **—** | ✓ | **—** | **—** |
-| `geoLocationId` | The unique identifier for the geographic location of the ZPA Private Service Edge. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `graceDistanceEnabled` | If enabled, allows ZPA Private Service Edge groups within the specified distance to be prioritized over a closer ZPA Public Service Edge. To learn more, see <a href="https://help.zscaler.com/zpa/configuring-redirection-policies-using-api" target= _blank>Configuring Redirection Policies Using API</a>. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `graceDistanceValue` | Indicates the maximum distance in miles or kilometers to ZPA Private Service Edge groups that would override a ZPA Public Service Edge. To learn more, see <a href="https://help.zscaler.com/zpa/configuring-redirection-policies-using-api" target= _blank>Configuring Redirection Policies Using API</a>. | ✓ | **✓ type** | ✓ | ✓ | ✓ | ✓ |
-| `graceDistanceValueUnit` | Indicates the grace distance unit of measure in miles or kilometers. This value is only required if <code>graceDistanceEnabled</code> is set to <code>true</code>. To learn more, see <a href="https://help.zscaler.com/zpa/configuring-redirection-policies-using-api" target= _blank>Configuring Redirection Policies Using API</a>. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `id` | The unique identifier of the ZPA Private Service Edge group. | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `isPublic` | Whether or not the ZPA Private Service Edge group is public. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `latitude` | The latitude of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `location` | The location of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `longitude` | The longitude of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `microtenantId` | The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
-| `microtenantName` | The name of the Microtenant. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `modifiedBy` | The unique identifier of the tenant who modified the ZPA Private Service Edge group. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `modifiedTime` | The time the ZPA Private Service Edge group is modified. | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
-| `name` | The name of the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `nameWithoutTrim` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
+| `altCloud` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `city` |  | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `cityCountry` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `countryCode` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `creationTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `description` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `enabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `enrollmentCertId` |  | ✓ | **✓ type** | ✓ | ✓ | **—** | **—** |
+| `exclusiveForBusinessContinuity` |  | ✓ | ✓ | **—** | ✓ | **—** | **—** |
+| `geoLocationId` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `graceDistanceEnabled` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `graceDistanceValue` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | ✓ |
+| `graceDistanceValueUnit` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `id` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `isPublic` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `latitude` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `location` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `longitude` |  | ✓ | ✓ | ✓ | **✓ req** | ✓ | ✓ |
+| `microtenantId` |  | ✓ | **✓ type** | ✓ | ✓ | ✓ | **—** |
+| `microtenantName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `modifiedBy` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `modifiedTime` |  | ✓ | **✓ type** | ✓ | **—** | **—** | **—** |
+| `name` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `nameWithoutTrim` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
 | `objectType` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `overrideVersionProfile` | Whether or not the default version profile of the ZPA Private Service Edge group is applied or overridden. By default, this is set to <code>false</code>. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `readOnly` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
+| `overrideVersionProfile` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `privateCloudId` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `readOnly` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
 | `restrictedEntity` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
-| `restrictionType` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
+| `restrictionType` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |
 | `scopeName` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
 | `serviceEdgeIds` |  | **—** | **—** | **—** | **—** | **—** | ✓ |
-| `serviceEdges` | The list of the ZPA Private Service Edges in the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `siteId` | The unique identifier of the Private Cloud to which this ZPA Private Service Edge group belongs to. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
-| `siteName` | The name of the Private Cloud. | ✓ | ✓ | ✓ | **—** | **—** | **—** |
+| `serviceEdges` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `siteId` |  | **—** | ✓ | ✓ | **—** | **—** | **—** |
+| `siteName` |  | ✓ | ✓ | ✓ | **—** | **—** | **—** |
 | `trustedNetworkIds` |  | **—** | **—** | **—** | **—** | ✓ | ✓ |
-| `trustedNetworks` | The list of trusted networks in the ZPA Private Service Edge group. | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
-| `upgradeDay` | Indicates the day the ZPA Private Service Edges in this group attempt to update to a newer version of the software. | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | ✓ |
+| `trustedNetworks` |  | ✓ | ✓ | ✓ | ✓ | **—** | **—** |
+| `upgradeDay` |  | ✓ | ✓ | ✓ | ✓ | **✓ enum1** | ✓ |
 | `upgradePriority` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | **—** | ✓ | **—** | **—** | **—** |
-| `upgradeTimeInSecs` | Indicates the time in seconds that the Private Service Edges in this group attempt to update to a newer version of the software. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `useInDrMode` | Whether or not the ZPA Private Service Edge group is designated for disaster recovery. | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
-| `versionProfileId` | The unique identifier of the version profile. | ✓ | **✓ type** | ✓ | ✓ | **✓ enum1** | ✓ |
-| `versionProfileName` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ ro | ✓ | ✓ | **✓ enum1 ro** | **—** | ✓ |
-| `versionProfileVisibilityScope` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ ro | ✓ | ✓ | **✓ enum1 ro** | **—** | **—** |
-| `zscalerManaged` |  | **—** | ✓ | **—** | **—** | **—** | **—** |
+| `upgradeTimeInSecs` |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `useInDrMode` |  | ✓ | ✓ | ✓ | ✓ | ✓ | **—** |
+| `version` |  | ✓ | **—** | **—** | **—** | **—** | **—** |
+| `versionProfileId` |  | ✓ | **✓ type** | ✓ | ✓ | **✓ enum1** | ✓ |
+| `versionProfileName` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | ✓ | ✓ | **✓ enum1** | **—** | ✓ |
+| `versionProfileVisibilityScope` | Only applicable for a GET request. Ignored in PUT/POST/DELETE requests. | ✓ | ✓ | ✓ | **✓ enum1** | **—** | **—** |
+| `zscalerManaged` |  | ✓ | ✓ | **—** | **—** | **—** | **—** |

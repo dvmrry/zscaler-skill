@@ -38,7 +38,7 @@
     },
     {
       "label": "Partner configuration.",
-      "text": "{{partner-configuration}} {{authorization-expiry}}"
+      "text": "The event grid partner configuration and its authorization are not settled {{gap:partner-configuration}} {{gap:authorization-expiry}}."
     },
     {
       "label": "The account.",
@@ -46,15 +46,15 @@
     },
     {
       "label": "Event grid and storage queues.",
-      "text": "{{event-grid}} {{storage-queue}} {{post-config}}"
+      "text": "The console's Event Grid and storage queue tabs and the mandatory post-configuration are not settled {{gap:event-grid}} {{gap:storage-queue}} {{gap:post-config}}."
     },
     {
       "label": "Account details.",
-      "text": "{{supported-regions}} {{policy-attributes}} {{inventory-counts}} {{permissions}} {{event-grid-status}}"
+      "text": "{{supported-regions}} {{policy-attributes}} {{inventory-counts}} {{permissions}} {{gap:event-grid-status}}"
     },
     {
       "label": "Not settled.",
-      "text": "No polling interval is given {{gap:polling-interval}}. The custom role JSON is printed without a comma {{gap:role-json-comma}}, the westus region cannot be isolated in the list {{gap:westus-entry}}, and the system topic's Terraform template is not captured {{gap:system-topic-terraform}}. API, SDK and Terraform coverage of Azure accounts is tracked in [[cloud-connector.api.partner-integrations-wire]]."
+      "text": "No polling interval is given {{gap:polling-interval}}. The custom role JSON is printed without a comma {{gap:role-json-comma}}, the westus region cannot be isolated in the list {{gap:westus-entry}}, and the system topic's Terraform template is not captured here {{gap:system-topic-terraform}}. API, SDK and Terraform coverage of Azure accounts is tracked in [[cloud-connector.api.partner-integrations-wire]]."
     }
   ],
   "checks": [
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "do": "Whether the managed identity, resource group, storage account and IAM roles exist before the account is added, and whether the region is supported.",
+      "do": "Whether the managed identity and IAM roles exist before the account is added, and whether the region is supported.",
       "uses": [
         "prerequisites",
         "iam-role",
@@ -73,21 +73,7 @@
       ]
     },
     {
-      "do": "When the event grid is used, whether Zscaler authorized the partner configuration before onboarding and whether it expired before Zscaler created the partner topic and destination.",
-      "uses": [
-        "partner-configuration",
-        "authorization-expiry"
-      ]
-    },
-    {
-      "do": "When the event grid is used, whether the partner topic and destination were activated in every region and the system topic was created, since both are mandatory post-configuration.",
-      "uses": [
-        "post-config",
-        "event-grid-status"
-      ]
-    },
-    {
-      "do": "Whether the account's Permission shows Allowed for each subscription after Refresh, and the discovery service status.",
+      "do": "Whether the account's subscription Status shows Allowed for each subscription after Refresh, and the discovery service status.",
       "uses": [
         "permissions",
         "inventory-counts"
@@ -109,7 +95,7 @@
       ]
     },
     "prerequisites": {
-      "statement": "Before an Azure account is added, the managed identity must be updated with the Cloud Connectors to be deployed, IAM roles and permissions configured, the region verified as supported, a resource group created to host the account's event grid topic, and a storage account created in which Cloud Connector creates storage queues (the Cloud Connector requires one).",
+      "statement": "Before an Azure account is added, the managed identity must be updated with the Cloud Connectors to be deployed, IAM roles and permissions configured, and the region verified as supported.",
       "tier": "A",
       "evidence": [
         {
@@ -117,40 +103,8 @@
           "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
           "quotes": [
             "Ensure that the managed identity is updated with the list of Cloud Connectors you want to deploy.",
-            "Create a resource group in Azure where your event grid topic for your Azure account is hosted.",
-            "Create a storage account for Cloud Connector to create storage queues to receive messages from the event grid. The Cloud Connector requires a storage account.",
             "Configure your IAM roles and permissions in Azure.",
             "Verify that your region is supported."
-          ]
-        }
-      ]
-    },
-    "partner-configuration": {
-      "statement": "To distribute tags through the event grid, an Azure partner configuration must be created and Zscaler must authorize it before onboarding; Zscaler is currently added as a non-verified partner, with partner registration ID ad8a5905-16a9-48f8-9f1e-30d750625b8e.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
-          "quotes": [
-            "If you are using the event grid to distribute tags, create a partner configuration in Azure. For security reasons, Zscaler must authorize the partner configuration prior to onboarding.",
-            "Currently, you must add Zscaler as a non-verified partner.",
-            "Partner registration ID: Enter ad8a5905-16a9-48f8-9f1e-30d750625b8e."
-          ]
-        }
-      ]
-    },
-    "authorization-expiry": {
-      "statement": "After the partner authorization expires, the Zscaler service cannot create a partner topic or partner destination in the tenant, but a partner topic or destination it already created remains operational; when the same user creates the authorization in Azure and the Azure account in the Admin Console, Zscaler recommends a 7-day expiration.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
-          "quotes": [
-            "After expiry, this authorization is invalid, and the Zscaler service cannot create a partner topic or partner destination in your tenant.",
-            "If the authorization expires after the Zscaler service has created the partner topic or partner destination in your tenant, the partner topic or partner destination remains operational.",
-            "If the same user creates the authorization in Azure and the Azure account in the Zscaler Admin Console, Zscaler recommends setting the authorization expiration to 7 days as no coordination is required."
           ]
         }
       ]
@@ -208,65 +162,6 @@
           "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
           "quotes": [
             "Namespace (Optional): Enter a namespace to limit the IP addresses sent to the Cloud Connector. This ensures that duplicate IP addresses do not map incorrectly."
-          ]
-        }
-      ]
-    },
-    "event-grid": {
-      "statement": "The event grid is optional and depends on storage account creation in Azure; Zscaler creates event grid topics in the regions selected there to be notified of real-time tag updates, and the service can only attempt to create a partner topic and partner destination after the Resource Group and Subscription ID are provided.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
-          "quotes": [
-            "The event grid topics are used to notify the Zscaler service of real-time tag updates to ensure that real-time tag mapping updates in the Zscaler service.",
-            "The event grid is optional and depends on storage account creation in Azure.",
-            "Regions: Select the regions where you want Zscaler to create the event grid topics."
-          ]
-        },
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
-          "after": "Resource Groups: Select a resource group where Zscaler creates an instance of the partner topic and partner destination.",
-          "quotes": [
-            "The Zscaler service can only attempt to create a partner topic and a partner destination after you provide the Resource Group and Subscription ID."
-          ]
-        }
-      ]
-    },
-    "storage-queue": {
-      "statement": "For each region selected on the Event Grid tab, a subscription and storage account are chosen, in which the Cloud Connector creates a storage queue for the event grid; an optional prefix names the queue.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
-          "quotes": [
-            "Regions: All regions selected on the Event Grid tab are listed. Select a subscription and storage account for each region.",
-            "Storage Account: Select a storage account where the Cloud Connector creates a storage queue for the event grid.",
-            "Prefix: (Optional) Enter a prefix to name and create a storage queue."
-          ]
-        }
-      ]
-    },
-    "post-config": {
-      "statement": "When the event grid is used, post-configuration is mandatory: the partner topic and/or partner destination must be activated in the resource group of every region, and a system topic must be created manually or with the Terraform template, with topic type Azure Resource Notifications - Resource Management events (only one per subscription), Cloud Event Schema v1.0, the Resource Created or Updated event type, a Partner Destination endpoint, and a Global location that is selected by default and cannot be changed.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-configuring-workload-discovery-service-microsoft-azure-accounts.json",
-          "quotes": [
-            "If you are using the event grid, the following post-configuration requirements are mandatory.",
-            "You must go to the resource group for every region you are activating and activate the partner topic and/or partner destination in that region.",
-            "Topic Types: From the drop-down menu, select Azure Resource Notifications - Resource Management events.",
-            "Only one system topic can be created per subscription.",
-            "Event Schema: From the drop-down menu, select Cloud Event Schema v1.0.",
-            "In the Event Types section, from the Filter to Event Types drop-down menu, select the Resource Created or Updated checkbox.",
-            "You can either manually create the system topic or use the Terraform template.",
-            "Endpoint Type: From the drop-down menu, select Partner Destination.",
-            "Location: Global is selected by default and you cannot change it."
           ]
         }
       ]
@@ -339,31 +234,15 @@
       ]
     },
     "permissions": {
-      "statement": "The permission status of the Azure account is Pending, Allowed or Denied and updates when Refresh is clicked; Last Sync is the last time the account was refreshed and is Pending if it was never refreshed.",
+      "statement": "The subscription status of the Azure account is Pending, Allowed or Denied and updates when Refresh is clicked; Last Sync is the last time the account was refreshed and is Pending if it was never refreshed.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zero-trust-cloud-analyzing-microsoft-azure-account-details.json",
           "quotes": [
-            "Permission: The permission status of the Azure account (i.e., Pending, Allowed, or Denied). When you click Refresh, the state of the permission updates.",
+            "Status: The subscription status of the Azure account (i.e., Pending, Allowed, or Denied). When you click Refresh, the state of the subscription updates.",
             "Last Sync: The last time the Azure account was refreshed. If you have never refreshed the account, it is Pending."
-          ]
-        }
-      ]
-    },
-    "event-grid-status": {
-      "statement": "The workload discovery service communicates through API calls and a publish-subscribe mechanism based on the event grid and storage queue; the event grid list shows each topic and destination status as Activated, Created or Unavailable, and the messages a partner destination has received since its creation.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-analyzing-microsoft-azure-account-details.json",
-          "quotes": [
-            "The workload discovery service communicates through API calls and a publish-subscribe mechanism based on the event grid and storage queue.",
-            "Topic Status: The topic status of the Azure account (i.e., Activated, Created, or Unavailable).",
-            "Destination Status: The destination status of the Azure account (i.e., Activated, Created, or Unavailable).",
-            "Received Messages: The number of messages that the partner destination has received since the creation of this destination."
           ]
         }
       ]
@@ -440,6 +319,60 @@
       "status": "open",
       "detail": "The page says the system topic can be created manually or with the Terraform template, but the template itself is not captured.",
       "blocks": "describing what the template creates",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
+    "partner-configuration": {
+      "kind": "semantic",
+      "title": "Azure partner configuration and Zscaler authorization for the event grid",
+      "status": "open",
+      "detail": "The refreshed the Azure workload discovery onboarding page no longer says an Azure partner configuration, Zscaler's authorization of it before onboarding, the non-verified partner setting and the partner registration ID. Unverified former statement: \"To distribute tags through the event grid, an Azure partner configuration must be created and Zscaler must authorize it before onboarding; Zscaler is currently added as a non-verified partner, with partner registration ID ad8a5905-16a9-48f8-9f1e-30d750625b8e.\" The current legacy partner-integrations API spec still describes event grid partner topic and destination status fields, and the Cloud Connector deployment templates page describes the ztags_standalone template, but neither restates this console procedure; re-read the vendor page or confirm in a lab.",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
+    "authorization-expiry": {
+      "kind": "semantic",
+      "title": "Effect of the Azure partner authorization expiring",
+      "status": "open",
+      "detail": "The refreshed the Azure workload discovery onboarding page no longer says what happens when the partner authorization expires, or the recommended 7-day expiration. Unverified former statement: \"After the partner authorization expires, the Zscaler service cannot create a partner topic or partner destination in the tenant, but a partner topic or destination it already created remains operational; when the same user creates the authorization in Azure and the Azure account in the Admin Console, Zscaler recommends a 7-day expiration.\" The current legacy partner-integrations API spec still describes event grid partner topic and destination status fields, and the Cloud Connector deployment templates page describes the ztags_standalone template, but neither restates this console procedure; re-read the vendor page or confirm in a lab.",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
+    "event-grid": {
+      "kind": "semantic",
+      "title": "The Event Grid tab of the Azure account: regions, resource groups and partner topic creation",
+      "status": "open",
+      "detail": "The refreshed the Azure workload discovery onboarding page no longer says the Event Grid tab, the event grid being optional, or the Resource Group and Subscription ID needed before the partner topic and destination are created. Unverified former statement: \"The event grid is optional and depends on storage account creation in Azure; Zscaler creates event grid topics in the regions selected there to be notified of real-time tag updates, and the service can only attempt to create a partner topic and partner destination after the Resource Group and Subscription ID are provided.\" The current legacy partner-integrations API spec still describes event grid partner topic and destination status fields, and the Cloud Connector deployment templates page describes the ztags_standalone template, but neither restates this console procedure; re-read the vendor page or confirm in a lab.",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
+    "storage-queue": {
+      "kind": "semantic",
+      "title": "The storage queue tab of the Azure account",
+      "status": "open",
+      "detail": "The refreshed the Azure workload discovery onboarding page no longer says a storage queue tab, its per-region subscription and storage account, or the queue name prefix. Unverified former statement: \"For each region selected on the Event Grid tab, a subscription and storage account are chosen, in which the Cloud Connector creates a storage queue for the event grid; an optional prefix names the queue.\" The current legacy partner-integrations API spec still describes event grid partner topic and destination status fields, and the Cloud Connector deployment templates page describes the ztags_standalone template, but neither restates this console procedure; re-read the vendor page or confirm in a lab.",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
+    "post-config": {
+      "kind": "semantic",
+      "title": "Mandatory post-configuration when the Azure event grid is used",
+      "status": "open",
+      "detail": "The refreshed the Azure workload discovery onboarding page no longer says the post-configuration steps: activating the partner topic and destination per region and creating the system topic (topic type, event schema, event type, endpoint type, location). Unverified former statement: \"When the event grid is used, post-configuration is mandatory: the partner topic and/or partner destination must be activated in the resource group of every region, and a system topic must be created manually or with the Terraform template, with topic type Azure Resource Notifications - Resource Management events (only one per subscription), Cloud Event Schema v1.0, the Resource Created or Updated event type, a Partner Destination endpoint, and a Global location that is selected by default and cannot be changed.\" The current legacy partner-integrations API spec still describes event grid partner topic and destination status fields, and the Cloud Connector deployment templates page describes the ztags_standalone template, but neither restates this console procedure; re-read the vendor page or confirm in a lab.",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
+    "event-grid-status": {
+      "kind": "semantic",
+      "title": "Event grid topic and destination status on the Azure account details page",
+      "status": "open",
+      "detail": "The refreshed the Azure account details page no longer says the publish-subscribe mechanism on the event grid and storage queue, or the Topic Status, Destination Status and Received Messages fields. Unverified former statement: \"The workload discovery service communicates through API calls and a publish-subscribe mechanism based on the event grid and storage queue; the event grid list shows each topic and destination status as Activated, Created or Unavailable, and the messages a partner destination has received since its creation.\" The current legacy partner-integrations API spec still describes event grid partner topic and destination status fields, and the Cloud Connector deployment templates page describes the ztags_standalone template, but neither restates this console procedure; re-read the vendor page or confirm in a lab.",
       "resolves_with": [
         "source-read"
       ]

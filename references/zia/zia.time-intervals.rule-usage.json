@@ -167,7 +167,7 @@
       ]
     },
     "traffic-capture-rules": {
-      "statement": "Traffic Capture rules (`/trafficCaptureRules`) also carry a `timeWindows` list in the Go SDK struct; the captured OpenAPI document has no Traffic Capture path.",
+      "statement": "Traffic Capture rules (`/trafficCaptureRules`) also carry a `timeWindows` list in the Go SDK struct, and the captured OpenAPI document's create request body has a `timeWindows` property that applies the rule at all times by default.",
       "tier": "A",
       "evidence": [
         {
@@ -181,13 +181,12 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zia.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/trafficCaptureRules"
-          ]
+          "pointer": "/paths/~1trafficCaptureRules/post/requestBody/content/application~1json/schema/properties/timeWindows",
+          "expect": {
+            "description": "Time intervals during which the rule applies. By default, this field is set to Always, making the rule applicable at all times."
+          }
         }
-      ],
-      "conditions": "Absence claim: over automate-zscaler/openapi/zia.openapi.json in the capture of 2026-09-07, `grep -c -i '\"/[^\"]*capture'` returns 0 (no path key contains \"capture\"), and `grep -c -i trafficCapture` returns 4 lines, each the property `cmdCtlTrafficCapture`, none a path."
+      ]
     },
     "default-always": {
       "statement": "Firewall Filtering Help says a rule's Time field is set to Always by default, and URL Filtering Help offers Always, which applies the rule to all time intervals, or up to two time intervals.",

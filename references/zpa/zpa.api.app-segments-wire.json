@@ -178,33 +178,29 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1application/post/requestBody/content/application~1json/schema/properties/commonAppsDto",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1application/post/requestBody/content/application~1json/schema/properties/commonAppsDto/properties/appsConfig",
           "expect": {
-            "title": "CommonApplicationDto"
+            "type": "array"
           }
         },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1application/post/requestBody/content/application~1json/schema/properties/commonAppsDto/properties/appsConfig/items/properties/appTypes",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1application/post/requestBody/content/application~1json/schema/properties/commonAppsDto/properties/appsConfig/items/properties/appTypes/items",
           "expect": {
-            "items": {
-              "enum": [
-                "BROWSER_ACCESS",
-                "SIPA",
-                "INSPECT",
-                "SECURE_REMOTE_ACCESS"
-              ],
-              "type": "string"
-            },
-            "type": "array"
+            "enum": [
+              "BROWSER_ACCESS",
+              "SIPA",
+              "INSPECT",
+              "SECURE_REMOTE_ACCESS"
+            ]
           }
         }
       ],
       "conditions": "The specification shows one POST /application body schema and does not state how the server picks the segment kind; that the kind follows the presence of the sub-application arrays is the legacy reading and is not stated by any source."
     },
     "subapp-read-write-fields": {
-      "statement": "The Go Inspection and PRA segment models read their sub-applications from `inspectionApps` and `praApps` respectively, and write them through `commonAppsDto.appsConfig`; the API create body defines `appsConfig` entries as CommonAppConfigDto.",
+      "statement": "The Go Inspection and PRA segment models read their sub-applications from `inspectionApps` and `praApps` respectively, and write them through `commonAppsDto.appsConfig`; the API create body defines `appsConfig` entries as CommonAppConfig.",
       "tier": "A",
       "evidence": [
         {
@@ -250,7 +246,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1application/post/requestBody/content/application~1json/schema/properties/commonAppsDto/properties/appsConfig/items",
           "expect": {
-            "title": "CommonAppConfigDto"
+            "title": "CommonAppConfig"
           }
         }
       ]
@@ -750,7 +746,7 @@
       "conditions": "This records the SDK author's comment, not an observed API response; the OpenAPI document does not define /application/summary."
     },
     "provision-python-only": {
-      "statement": "The Python SDK has an `add_segment_provision` that posts to `/application/provision`, a path the OpenAPI document does not define.",
+      "statement": "The Python SDK has an `add_segment_provision` that posts to `/application/provision`, a path the OpenAPI document now defines with a POST operation.",
       "tier": "A",
       "evidence": [
         {
@@ -771,10 +767,10 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/mgmtconfig/v1/admin/customers/{customerId}/application/provision"
-          ]
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1application~1provision/post",
+          "expect": {
+            "operationId": "Application Resource Provision Application"
+          }
         }
       ],
       "conditions": "No path with `/provision` appears among the Go ZPA service packages for application segments: `git grep -n /provision HEAD -- zscaler/zpa` in the Go SDK matched only provisioning-key URLs. Absence in the Go SDK is not evidence that the endpoint does not exist."

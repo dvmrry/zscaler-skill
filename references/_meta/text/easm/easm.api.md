@@ -11,27 +11,22 @@ Paths and methods are generated: run `node scripts/kb.mjs surface easm`, and rea
 
 **Paging.** Finding and lookalike list responses carry a results list and a total count (`results`, `total_results`) and no page fields, while the assets list returns `next_link` and `prev_link` URLs carrying a page offset. [easm.api:list-paging] The SDK's findings and lookalike-domains list methods take only the organization ID: their signatures have no paging, sorting or filter arguments. [easm.api:sdk-no-list-args] SDK responses support client-side filtering and projection over the current page of results with `resp.search(expression)` in JMESPath syntax. [easm.api:client-search]
 
-**Postman.** The OneAPI Postman collection documents list-assets query parameters: `limit` (default 100, max 1000), `offset`, `sort`, `search`, `riskLevel`, `status`, `country`, `state`, `type`, `lastSeen`, `firstSeen` and `certificateExpiration`. [easm.api:postman-asset-params] The Postman list-lookalike-domains request carries `limit`, `offset`, `sort`, `search`, `status`, `riskLevel`, `riskCategory` and `deceptionMethods` query parameters. [easm.api:postman-lookalike-params] [divergence:easm.api:list-query-params] Three Postman EASM requests have malformed raw URLs: list assets appends an extra `}}` to `{{EASMBaseUrl}}`, get lookalike-domain details an extra `}`, and list lookalike domains omits the slash before `organizations`. [easm.api:postman-url-defects]
+**Postman.** The OneAPI Postman collection's EASM list-assets, list-lookalike-domains and get-lookalike-domain-details requests have raw URLs `{{EASMBaseUrl}}/organizations/:orgId/assets`, `{{EASMBaseUrl}}/organizations/:orgId/lookalike-domains` and `{{EASMBaseUrl}}/organizations/:orgId/lookalike-domains/:lookalikeRaw/details`, with no query string. [easm.api:postman-urls] The query parameters the list endpoints accept are open [gap:easm.api:list-query-params].
 
 **Resources.** Findings are in [EASM findings: the three drill-down levels, what the risk fields mean, statuses, ROI and the Admin Portal pages](kb:easm.findings) and lookalike domains in [EASM lookalike domains: the raw-domain key, deception methods, risk categories and missing signals](kb:easm.lookalike-domains).
 
 What to check:
 1. Which organization ID the call uses: list organizations first and take the id.
 2. For an asset inventory, whether a raw API call is needed, since no SDK or MCP client lists assets.
-3. When copying a Postman EASM request, whether its raw URL is one of the three malformed ones.
+3. Before relying on paging or filter query parameters for an EASM list call, that neither the captured contract nor the Postman collection documents any.
 
 Inferred, not quoted (say so when an answer rests on one):
 - [easm.api:assets-api-only] Tier B: Rests on the generated surface for easm: the four /assets paths map to no Python method, and the MCP EASM toolsets list only organization, finding and lookalike tools.
 - [easm.api:python-only] Tier B: Rests on the generated surface for easm, which lists Python modules and no Go packages or Terraform resources, and on a grep of the Go SDK's zscaler/ tree (packages zcc, zdx, zia, ziam, zpa, ztw, zwa) and of the ZIA and ZPA Ansible plugins at their pins for easm and zeasm found nothing.
 
-Sources disagree (name both sides):
-- The API contract lists no query parameters for the asset and lookalike lists; the Postman collection documents paging and filters for both. [divergence:easm.api:list-query-params]
-  - api-specs: List assets takes only the Authorization header and the orgId path parameter.
-  - api-specs: List assets takes limit, offset, sort, search and filter query parameters.
-  Impact: Large inventories may need limit and offset, which only Postman documents and no SDK method sends; test them against a tenant before relying on them.
-
 Not known (open gaps):
 - How tenants use more than one EASM organization [gap:easm.api:multi-org]: settled by tenant-data or source-read. Blocks: answering which organization's findings a question is about
+- Which query parameters the EASM asset and lookalike-domain list endpoints accept [gap:easm.api:list-query-params]: settled by tenant-data or source-read. Blocks: relying on limit, offset, sort or filter query parameters for large asset or lookalike inventories
 
 Area: easm.api, its subjects in references/_meta/spine/easm/easm.api.json
 

@@ -52,7 +52,7 @@
     },
     {
       "label": "Postman.",
-      "text": "{{postman-asset-params}} {{postman-lookalike-params}} {{divergence:list-query-params}} {{postman-url-defects}}"
+      "text": "{{postman-urls}} The query parameters the list endpoints accept are open {{gap:list-query-params}}."
     },
     {
       "label": "Resources.",
@@ -74,9 +74,10 @@
       ]
     },
     {
-      "do": "When copying a Postman EASM request, whether its raw URL is one of the three malformed ones.",
+      "do": "Before relying on paging or filter query parameters for an EASM list call, that neither the captured contract nor the Postman collection documents any.",
       "uses": [
-        "postman-url-defects"
+        "postman-urls",
+        "list-query-params"
       ]
     }
   ],
@@ -397,87 +398,20 @@
         }
       ]
     },
-    "postman-asset-params": {
-      "statement": "The OneAPI Postman collection documents list-assets query parameters: `limit` (default 100, max 1000), `offset`, `sort`, `search`, `riskLevel`, `status`, `country`, `state`, `type`, `lastSeen`, `firstSeen` and `certificateExpiration`.",
+    "postman-urls": {
+      "statement": "The OneAPI Postman collection's EASM list-assets, list-lookalike-domains and get-lookalike-domain-details requests have raw URLs `{{EASMBaseUrl}}/organizations/:orgId/assets`, `{{EASMBaseUrl}}/organizations/:orgId/lookalike-domains` and `{{EASMBaseUrl}}/organizations/:orgId/lookalike-domains/:lookalikeRaw/details`, with no query string.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "oneapi-postman-collection.json",
           "quotes": [
-            "{{EASMBaseUrl}}}}/organizations/:orgId/assets?limit=9464&offset=9464&sort=string&search=string&riskLevel=string&status=string&country=string&state=string&type=string&lastSeen=9464&firstSeen=9464&certificateExpiration=string"
-          ]
-        },
-        {
-          "source": "api-specs",
-          "path": "oneapi-postman-collection.json",
-          "quotes": [
-            "\"description\": \"Number of assets to return per page (default 100, max 1000)\"",
-            "\"description\": \"Filter by asset state. Comma-separated values. (e.g., 'ACTIVE,STALE')\"",
-            "\"description\": \"Filter by certificate expiration date (used when type is 'CERTIFICATE').\""
-          ],
-          "after": "{{EASMBaseUrl}}}}/organizations/:orgId/assets?limit=9464&offset=9464&sort=string&search=string&riskLevel=string&status=string&country=string&state=string&type=string&lastSeen=9464&firstSeen=9464&certificateExpiration=string"
-        }
-      ]
-    },
-    "postman-lookalike-params": {
-      "statement": "The Postman list-lookalike-domains request carries `limit`, `offset`, `sort`, `search`, `status`, `riskLevel`, `riskCategory` and `deceptionMethods` query parameters.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "api-specs",
-          "path": "oneapi-postman-collection.json",
-          "quotes": [
-            "{{EASMBaseUrl}}organizations/:orgId/lookalike-domains?limit=9464&offset=9464&sort=string&search=string&status=string&riskLevel=string&riskCategory=string&deceptionMethods=string"
+            "\"raw\": \"{{EASMBaseUrl}}/organizations/:orgId/assets\",",
+            "\"raw\": \"{{EASMBaseUrl}}/organizations/:orgId/lookalike-domains\",",
+            "\"raw\": \"{{EASMBaseUrl}}/organizations/:orgId/lookalike-domains/:lookalikeRaw/details\","
           ]
         }
       ]
-    },
-    "postman-url-defects": {
-      "statement": "Three Postman EASM requests have malformed raw URLs: list assets appends an extra `}}` to `{{EASMBaseUrl}}`, get lookalike-domain details an extra `}`, and list lookalike domains omits the slash before `organizations`.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "api-specs",
-          "path": "oneapi-postman-collection.json",
-          "quotes": [
-            "\"raw\": \"{{EASMBaseUrl}}}}/organizations/:orgId/assets?",
-            "\"raw\": \"{{EASMBaseUrl}}}/organizations/:orgId/lookalike-domains/:lookalikeRaw/details\"",
-            "\"raw\": \"{{EASMBaseUrl}}organizations/:orgId/lookalike-domains?"
-          ]
-        }
-      ]
-    }
-  },
-  "divergences": {
-    "list-query-params": {
-      "summary": "The API contract lists no query parameters for the asset and lookalike lists; the Postman collection documents paging and filters for both.",
-      "positions": [
-        {
-          "says": "List assets takes only the Authorization header and the orgId path parameter.",
-          "evidence": {
-            "source": "api-specs",
-            "path": "automate-zscaler/openapi/easm.openapi.json",
-            "pointer": "/paths/~1organizations~1{orgId}~1assets/get/parameters/[name=orgId]",
-            "expect": {
-              "in": "path",
-              "required": true
-            }
-          }
-        },
-        {
-          "says": "List assets takes limit, offset, sort, search and filter query parameters.",
-          "evidence": {
-            "source": "api-specs",
-            "path": "oneapi-postman-collection.json",
-            "quotes": [
-              "\"description\": \"Number of assets to return per page (default 100, max 1000)\""
-            ],
-            "after": "{{EASMBaseUrl}}}}/organizations/:orgId/assets?limit=9464&offset=9464&sort=string&search=string&riskLevel=string&status=string&country=string&state=string&type=string&lastSeen=9464&firstSeen=9464&certificateExpiration=string"
-          }
-        }
-      ],
-      "impact": "Large inventories may need limit and offset, which only Postman documents and no SDK method sends; test them against a tenant before relying on them."
     }
   },
   "gaps": {
@@ -487,6 +421,17 @@
       "status": "open",
       "detail": "Unverified legacy statement: normal multi-org tenancy is not established. The organizations response is a list with paging fields and the SDK and MCP return a list, but no source says when a tenant has more than one organization (for example per business unit).",
       "blocks": "answering which organization's findings a question is about",
+      "resolves_with": [
+        "tenant-data",
+        "source-read"
+      ]
+    },
+    "list-query-params": {
+      "kind": "semantic",
+      "title": "Which query parameters the EASM asset and lookalike-domain list endpoints accept",
+      "status": "open",
+      "detail": "The OneAPI Postman collection no longer documents query parameters for the EASM list-assets or list-lookalike-domains requests, and the captured contract lists only the Authorization header and the orgId path parameter for them. Unverified former statements: \"The OneAPI Postman collection documents list-assets query parameters: `limit` (default 100, max 1000), `offset`, `sort`, `search`, `riskLevel`, `status`, `country`, `state`, `type`, `lastSeen`, `firstSeen` and `certificateExpiration`.\" and \"The Postman list-lookalike-domains request carries `limit`, `offset`, `sort`, `search`, `status`, `riskLevel`, `riskCategory` and `deceptionMethods` query parameters.\" The former impact note, that large inventories may need limit and offset, is likewise unverified. Test paging and filters against a tenant, or read a current Postman or help capture.",
+      "blocks": "relying on limit, offset, sort or filter query parameters for large asset or lookalike inventories",
       "resolves_with": [
         "tenant-data",
         "source-read"

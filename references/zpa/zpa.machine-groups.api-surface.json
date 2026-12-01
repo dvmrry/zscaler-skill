@@ -95,7 +95,7 @@
   ],
   "claims": {
     "api-read-only": {
-      "statement": "ZPA's API documentation says machine group API resources allow you to read machine groups. The documented operations are a GET on the collection and a GET on a single group.",
+      "statement": "ZPA's API documentation says machine group API resources allow you to read machine groups. The specification's operations are GETs: on the collection, on `/machineGroup/summary` and on a single group.",
       "tier": "A",
       "binds": [
         "zpa/machine-groups"
@@ -119,9 +119,17 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1{Id}/get",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1{machineGroupId}/get",
           "expect": {
-            "operationId": "Get Machine Group"
+            "operationId": "Machine Group Resource Get Machine Group"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1summary/get",
+          "expect": {
+            "operationId": "Machine Group Resource Get All Machine Group Name Ids"
           }
         },
         {
@@ -138,7 +146,18 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1{Id}",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1{machineGroupId}",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1summary",
           "expect_absent": [
             "post",
             "put",
@@ -149,7 +168,7 @@
       ]
     },
     "summary-endpoint": {
-      "statement": "The Go and Python SDKs also call `/machineGroup/summary` (the Python SDK with a GET), a name-and-ID listing; the OpenAPI capture does not list that path.",
+      "statement": "The Go and Python SDKs also call `/machineGroup/summary` (the Python SDK with a GET), a name-and-ID listing, which the OpenAPI capture also lists as a GET.",
       "tier": "A",
       "binds": [
         "zpa/machine-groups"
@@ -182,10 +201,10 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/mgmtconfig/v1/admin/customers/{customerId}/machineGroup/summary"
-          ]
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup~1summary/get",
+          "expect": {
+            "operationId": "Machine Group Resource Get All Machine Group Name Ids"
+          }
         }
       ]
     },
@@ -380,7 +399,7 @@
           "evidence": {
             "source": "api-specs",
             "path": "automate-zscaler/openapi/zpa.openapi.json",
-            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup/get/responses/200/content/*~1*/schema/properties/list/items/properties/machines/items/properties/enrollmentCert",
+            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1machineGroup/get/responses/200/content/application~1json/schema/properties/list/items/properties/machines/items/properties/enrollmentCert",
             "expect": {
               "type": "object"
             }

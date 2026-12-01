@@ -28,7 +28,7 @@ Sources disagree (name both sides):
   - zscaler-help: The Application Information page says it is opened from the Shadow IT page.
   - zscaler-help: The Posture Management page gives its path as Analytics > Reports > SaaS Security Report > Posture Management.
   - zscaler-help: The 3rd-Party App Governance Report page gives its path as Analytics > Reports > SaaS Security Report > 3rd-Party App Governance.
-  - zscaler-help: The Activities page calls itself a page within the SaaS Security Report page and also gives its path as Data Security > DSPM > Activities.
+  - zscaler-help: The SaaS Activities page calls itself a page within the SaaS Security Report page and also gives its path as Data Security > DSPM > Activities.
   Impact: Searching documentation or audit logs by one name may miss material recorded under the other, and the pages use SaaS Security Report both for the Shadow IT report and as a container for posture, app governance, assets and activity pages, so an answer has to say which page it means.
 
 Not known (open gaps):

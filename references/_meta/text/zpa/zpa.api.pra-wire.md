@@ -6,9 +6,9 @@ This subject records what the SDKs send and receive for Privileged Remote Access
 
 ## Credential pools
 
-Credential pools use the base path /zpa/waap-pra-config/v1/admin/customers/ in both SDKs, while the privileged approval, console, credential and portal resources use /zpa/mgmtconfig/v1/admin/customers/. The OpenAPI document has no credential-pool path. [zpa.api.pra-wire:credential-pool-base-path] A credential pool's members travel under the key `credentials`, not `praCredentials`: the Go field is tagged `credentials` without omitempty, and the Python SDK rewrites credential_ids to a list of id objects under `credentials`. The pool's credentialMappingCount is a string tagged omitempty. [zpa.api.pra-wire:credential-pool-wire-shape] The Go SDK's credential pool Create sends the POST with no response target, then lists all pools and returns the first whose name matches case-insensitively; if none matches it returns an error although the pool was created. [zpa.api.pra-wire:credential-pool-create-lookup]
+Credential pools use the base path /zpa/waap-pra-config/v1/admin/customers/ in both SDKs, while the privileged approval, console, credential and portal resources use /zpa/mgmtconfig/v1/admin/customers/. The OpenAPI document now lists credential-pool paths under the waap-pra-config base. [zpa.api.pra-wire:credential-pool-base-path] A credential pool's members travel under the key `credentials`, not `praCredentials`: the Go field is tagged `credentials` without omitempty, and the Python SDK rewrites credential_ids to a list of id objects under `credentials`. The pool's credentialMappingCount is a string tagged omitempty. [zpa.api.pra-wire:credential-pool-wire-shape] The Go SDK's credential pool Create sends the POST with no response target, then lists all pools and returns the first whose name matches case-insensitively; if none matches it returns an error although the pool was created. [zpa.api.pra-wire:credential-pool-create-lookup]
 
-Whether the undocumented credential-pool endpoints are a supported API surface is open [gap:zpa.api.pra-wire:credential-pool-not-in-contract].
+Whether the credential-pool endpoints are a supported API surface is open [gap:zpa.api.pra-wire:credential-pool-not-in-contract].
 
 ## Consoles and portals
 
@@ -57,7 +57,7 @@ Sources disagree (name both sides):
 Not known (open gaps):
 - Whether the API returns password, privateKey and passphrase when a privileged credential is read [gap:zpa.api.pra-wire:credential-secrets-on-read]: settled by lab-test or tenant-data. Blocks: telling whether reading a credential exposes its secrets to the caller or to logs
 - Whether a credential pool POST returns the new pool's ID [gap:zpa.api.pra-wire:credential-pool-post-id]: settled by lab-test. Blocks: needing the ID of a pool right after creating it
-- Whether the undocumented waap-pra-config credential-pool endpoints are a supported API surface [gap:zpa.api.pra-wire:credential-pool-not-in-contract]: settled by support-ticket. Blocks: telling whether a credential-pool field or call can be relied on and checked against a published contract
+- Whether the waap-pra-config credential-pool endpoints are a supported API surface [gap:zpa.api.pra-wire:credential-pool-not-in-contract]: settled by support-ticket. Blocks: telling whether a credential-pool field or call can be relied on and checked against a published contract
 
 Area: zpa.api, its subjects in references/_meta/spine/zpa/zpa.api.json
 

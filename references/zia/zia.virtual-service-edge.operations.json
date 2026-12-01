@@ -296,7 +296,7 @@
       ]
     },
     "ntp": {
-      "statement": "Virtual Service Edges are extremely sensitive to the VM and cloud times being in sync. By default the VM synchronizes the time with public NTP servers (for example pool.ntp.org); `sudo vzen enable-ntpd` and the vzen disable-ntpd command start and stop configured NTP servers, and the CLI adds or removes custom servers without syntax errors or duplicate entries, restarting the Virtual Service Edge and NTP service. Adding alternate NTP servers to /etc/ntp.conf is not supported; the page offers two alternatives for a local NTP server: a cron entry running ntpdate every 10 minutes, or /etc/hosts entries (up to 4) that make the pool.ntp.org host names resolve to the local NTP server IP address.",
+      "statement": "Virtual Service Edges are extremely sensitive to the VM and cloud times being in sync. By default they synchronize their time with public NTP servers (pool.ntp.org) when the Virtual Service Edge services start. `vzen ntp-manager` replaces the deprecated `vzen enable-ntpd`, `vzen disable-ntpd` and `vzen modify-ntpd-servers` commands: `sudo vzen ntp-manager --enable --servers <ip1,ip2,ip3,...>` enables NTP with the organization's servers, `--enable` alone enables it with the public servers, `--disable` disables it and `--status` shows its status. Modifying the NTP configuration stops and restarts the Virtual Service Edge services and takes several minutes longer than a standard restart; the page says to apply changes in a maintenance window with the management interface able to reach the NTP servers over UDP port 123. A node that used a cron entry (`*/10 * * * * ntpdate <ntp-server-name>`) is told to delete that line and re-enable NTP with `vzen ntp-manager`, while one that edited /etc/hosts keeps working with ntpd.",
       "tier": "A",
       "evidence": [
         {
@@ -304,24 +304,18 @@
           "path": "zia-configuring-virtual-service-edge-internet-saas-ntp-server-synchronization.json",
           "quotes": [
             "Virtual Service Edges for Internet & SaaS (ZIA) are extremely sensitive to the virtual machine (VM) and cloud times being in sync.",
-            "By default, the VM synchronizes the time with public NTP servers (e.g., pool.ntp.org).",
-            "sudo vzen enable-ntpd",
-            "You can stop the configured NTP servers using the vzen disable-ntpd command.",
-            "Using CLI to add or remove custom NTP servers prevents configuration files from being corrupted because of syntax errors, and it avoids duplicate entries of the servers in the configuration file.",
-            "*/10 * * * * ntpdate <ntp-server-name>",
-            "This time-synchronization command will run every 10 minutes.",
-            "To make pool.ntp.org hostnames resolve to your local NTP server IP address by manipulating the /etc/hosts file:",
-            "Add up to 4 NTP servers by adding the following lines:",
-            "Adding alternate NTP servers to the /etc/ntp.conf file is not supported."
+            "By default, the Virtual Service Edges synchronize their time with public NTP servers (pool.ntp.org) when the Virtual Service Edge services start.",
+            "The commands vzen enable-ntpd, vzen disable-ntpd, and vzen modify-ntpd-servers are deprecated and replaced by vzen ntp-manager.",
+            "sudo vzen ntp-manager --enable --servers <ip1,ip2,ip3,...> | Enables NTP with your organization's NTP servers",
+            "sudo vzen ntp-manager --enable | Enables NTP with the public servers (pool.ntp.org)",
+            "sudo vzen ntp-manager --disable | Disables NTP",
+            "sudo vzen ntp-manager --status | Shows current NTP status",
+            "Modifying the NTP configuration causes the Virtual Service Edge services to stop and restart. This restart takes several minutes longer than a standard restart due to NTP synchronization.",
+            "Ensure that you apply NTP changes during a maintenance window and that the Virtual Service Edge management interface can reach your NTP servers over UDP port 123.",
+            "If you created a cron job, remove the NTP setting from cron and re-enable NTP with your NTP servers.",
+            "Delete only the line */10 * * * * ntpdate <ntp-server-name>.",
+            "If you edited the /etc/hosts file, your /etc/hosts entries continue to work with ntpd."
           ]
-        },
-        {
-          "source": "zscaler-help",
-          "path": "zia-configuring-virtual-service-edge-internet-saas-ntp-server-synchronization.json",
-          "quotes": [
-            "The Virtual Service Edge and NTP service are restarted in this process."
-          ],
-          "after": "sudo vzen enable-ntpd"
         }
       ]
     },

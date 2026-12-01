@@ -76,7 +76,7 @@
     },
     {
       "label": "Maintenance and commands.",
-      "text": "{{support-access}} {{vm-commands}}"
+      "text": "Remote Support access is open {{gap:support-access-commands}}. {{vm-commands}}"
     },
     {
       "label": "Single sign-on.",
@@ -363,7 +363,7 @@
           "path": "zia-creating-exact-data-match-template.json",
           "quotes": [
             "Go to https://<IP Address of the Index Tool VM> to access the Index Tool. Log in to the Index Tool with your Zscaler Admin Console login credentials.",
-            "In the Exact Data Match Templates dashboard, click Create New Template."
+            "In the Index Tool, go to the Exact Data Match Templates dashboard and click Create New Template."
           ]
         },
         {
@@ -441,27 +441,6 @@
             "Open the /sc/conf/sc.conf file and update the value for zadp_ui_port to a port number higher than 1,000."
           ]
         }
-      ]
-    },
-    "support-access": {
-      "statement": "The VMware page describes remote access for Zscaler Support without opening an inbound firewall connection: disabled by default and enabled only for as long as needed, sudo zadp support-access-start creates a long-lived SSH tunnel to the Zscaler cloud with remote port forwarding, sudo zadp support-access-stop brings it and all remote connections down, and the page also lists sudo zadp support-access-status.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zia-configuring-index-tool-vmware.json",
-          "quotes": [
-            "An admin can request remote assistance and allow Zscaler Support to log in to an Index Tool without having to open a firewall connection for inbound traffic. This feature is disabled by default and must be enabled explicitly for the duration that remote support assistance is required.",
-            "sudo zadp support-access-start",
-            "This creates a long-lived SSH tunnel to the Zscaler cloud and sets up remote port forwarding.",
-            "sudo zadp support-access-stop",
-            "This brings down the long-lived SSH tunnel to the Zscaler cloud and all the remote connections.",
-            "sudo zadp support-access-status"
-          ]
-        }
-      ],
-      "gaps": [
-        "family-absences"
       ]
     },
     "vm-commands": {
@@ -634,7 +613,7 @@
         "support-ticket"
       ],
       "blocks": "extending a fact from one deployment page to the others",
-      "detail": "In the captures, the Zscaler OS version 24 requirement and the remote Support access commands appear only on the VMware page, the AWS page's requirements list gives no disk size (its AMI example is named \"Zscaler ADP/EDM 500GB (6.2r.46.331757)\", which does not say it is the required disk), and the Azure page gives disk sizes only through the 600 GB and 1,100 GB VHD options. This was found by comparing the three captured pages; whether the other platforms share these facts is not stated."
+      "detail": "In the captures, the Zscaler OS version 24 requirement appears only on the VMware page, the AWS page's requirements list gives no disk size (its AMI example is named \"Zscaler ADP/EDM 500GB (6.2r.46.331757)\", which does not say it is the required disk), and the Azure page gives disk sizes only through the 600 GB and 1,100 GB VHD options. This was found by comparing the three captured pages; whether the other platforms share these facts is not stated."
     },
     "change-password-spelling": {
       "kind": "semantic",
@@ -656,6 +635,16 @@
       ],
       "blocks": "listing the outbound addresses the Index Tool needs",
       "detail": "The AWS and explicit-proxy sections point to the Zscaler Index Tool Requirements page and the config.zscaler.com EDM list, whose contents are not captured."
+    },
+    "support-access-commands": {
+      "kind": "semantic",
+      "title": "Remote Support access for the Index Tool",
+      "status": "open",
+      "detail": "The Configuring the Index Tool (VMware) help page no longer says how an admin lets Zscaler Support reach the Index Tool without an inbound firewall connection, or the `sudo zadp support-access-start`, `support-access-stop` and `support-access-status` commands. Unverified former statement: \"The VMware page describes remote access for Zscaler Support without opening an inbound firewall connection: disabled by default and enabled only for as long as needed, sudo zadp support-access-start creates a long-lived SSH tunnel to the Zscaler cloud with remote port forwarding, sudo zadp support-access-stop brings it and all remote connections down, and the page also lists sudo zadp support-access-status.\" Read the current page or ask Zscaler Support whether the commands still exist.",
+      "resolves_with": [
+        "source-read",
+        "support-ticket"
+      ]
     }
   }
 }

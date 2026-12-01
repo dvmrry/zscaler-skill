@@ -78,7 +78,7 @@
       "text": "A success check written for the single delete (204) fails on the bulk call, which answers 200: {{bulk-delete-returns-200}}"
     },
     {
-      "text": "The create answer is documented as empty with a schema, and the update stand-in lives in the Python PUT path: {{schedule-post-204-with-body-schema}}"
+      "text": "The create answer is documented as empty with no body schema, and the update stand-in lives in the Python PUT path: {{schedule-post-204-with-body-schema}}"
     },
     {
       "text": "{{service-edge-group-coordinates-string}} So is a connector group's latitude: [[zpa.app-connectors.connector-groups:latitude-longitude-string]]."
@@ -246,7 +246,7 @@
       "conditions": "The encoder rule for value structs is the claim value-struct-omitempty-emits-empty-object in shared.sdk-go.zero-value-writes."
     },
     "upgrade-now-once": {
-      "statement": "The Go `upgradeNowOnce` is a bool tagged omitempty, so it is sent only when true; the OpenAPI document says that when true the service edge upgrades once and then resets the field to false.",
+      "statement": "The Go `upgradeNowOnce` is a bool tagged omitempty, so it is sent only when true; the legacy API page for Private Service Edge management says that when true the service edge upgrades once and then resets the field to false.",
       "tier": "A",
       "evidence": [
         {
@@ -257,9 +257,9 @@
           ]
         },
         {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge~1{serviceEdgeId}/put/requestBody/content/application~1json/schema/properties/privateBrokerVersion/properties/upgradeNowOnce",
+          "source": "zscaler-help",
+          "path": "legacy-api-private-service-edge-management-api.json",
+          "pointer": "/spec/components/schemas/PrivateBrokerVersion/properties/upgradeNowOnce",
           "expect": {
             "description": "Whether or not the ZPA Private Service Edge is upgraded to a new version only once. If set to <code>true</code>, the ZPA Private Service Edge upgrades to the new version and then resets this field to <code>false</code>."
           }
@@ -498,7 +498,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge~1bulkDelete/post/responses/200/content/*~1*/schema",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge~1bulkDelete/post/responses/200/content/application~1json/schema",
           "expect": {
             "type": "object"
           }
@@ -542,7 +542,7 @@
       ]
     },
     "schedule-post-204-with-body-schema": {
-      "statement": "The OpenAPI document gives POST on `/serviceEdgeSchedule` a 204 No Content response while also declaring a body schema for it (ScheduledConfigDTO), and the Python `update_service_edge_schedule` returns a stand-in object holding only the schedule ID when the response has no body.",
+      "statement": "The OpenAPI document gives POST on `/serviceEdgeSchedule` a 204 No Content response with no body schema, and the Python `update_service_edge_schedule` returns a stand-in object holding only the schedule ID when the response has no body.",
       "tier": "A",
       "evidence": [
         {
@@ -551,7 +551,10 @@
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdgeSchedule/post/responses/204",
           "expect": {
             "description": "No Content"
-          }
+          },
+          "expect_absent": [
+            "content"
+          ]
         },
         {
           "source": "sdk-python",
@@ -561,14 +564,6 @@
             "return (ServiceEdgeSchedule({\"id\": scheduler_id}), response, None)"
           ],
           "after": "def update_service_edge_schedule(self, scheduler_id: str, schedule) -> APIResult[dict]:"
-        },
-        {
-          "source": "api-specs",
-          "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdgeSchedule/post/responses/204/content/*~1*/schema",
-          "expect": {
-            "title": "ScheduledConfigDTO"
-          }
         }
       ],
       "conditions": "The stand-in is in update_service_edge_schedule; add_service_edge_schedule builds its result from response.get_body() without a no-content branch."
@@ -581,7 +576,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdgeGroup~1{serviceEdgeGroupId}/get/responses/200/content/*~1*/schema/properties/longitude",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdgeGroup~1{serviceEdgeGroupId}/get/responses/200/content/application~1json/schema/properties/longitude",
           "expect": {
             "type": "string"
           }
@@ -596,7 +591,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdgeGroup~1{serviceEdgeGroupId}/get/responses/200/content/*~1*/schema/properties/latitude",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdgeGroup~1{serviceEdgeGroupId}/get/responses/200/content/application~1json/schema/properties/latitude",
           "expect": {
             "type": "string"
           }

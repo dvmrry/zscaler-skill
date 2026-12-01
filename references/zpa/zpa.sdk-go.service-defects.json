@@ -95,7 +95,7 @@
       "text": "{{weighted-lb-update-returns-nil-object}}"
     },
     {
-      "text": "{{openapi-association-enum-includes-unprobed-types}} So the enum does not settle whether provisioning keys are stored under SITE_CONTROLLER_GRP or EXPORTER_GRP {{gap:provisioning-key-association-types}}."
+      "text": "{{openapi-association-enum-includes-unprobed-types}} So the specification does not settle whether provisioning keys are stored under SITE_CONTROLLER_GRP or EXPORTER_GRP {{gap:provisioning-key-association-types}}."
     }
   ],
   "checks": [
@@ -1218,7 +1218,7 @@
       ]
     },
     "openapi-association-enum-includes-unprobed-types": {
-      "statement": "The OpenAPI associationType enum is ASSISTANT_GRP, NP_ASSISTANT_GRP, BROKER_GRP, SITE_CONTROLLER_GRP, EXPORTER_GRP. It includes ASSISTANT_GRP, BROKER_GRP, SITE_CONTROLLER_GRP and EXPORTER_GRP, which the SDK's fixed list does not contain, and it omits CONNECTOR_GRP and SERVICE_EDGE_GRP, which the SDK probes and the provider accepts. The parameter description names CONNECTOR_GRP, NP_ASSISTANT_GRP and SERVICE_EDGE_GRP.",
+      "statement": "The OpenAPI associationType path parameter is a plain string with no enum, and its description names CONNECTOR_GRP, NP_ASSISTANT_GRP and SERVICE_EDGE_GRP. The provider also accepts SITE_CONTROLLER_GRP and EXPORTER_GRP, which the SDK's fixed list does not contain.",
       "tier": "A",
       "evidence": [
         {
@@ -1257,17 +1257,14 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1associationType~1{associationType}~1provisioningKey/get/parameters/[name=associationType]/schema",
           "expect": {
-            "enum": [
-              "ASSISTANT_GRP",
-              "NP_ASSISTANT_GRP",
-              "BROKER_GRP",
-              "SITE_CONTROLLER_GRP",
-              "EXPORTER_GRP"
-            ]
-          }
+            "type": "string"
+          },
+          "expect_absent": [
+            "enum"
+          ]
         }
       ],
-      "conditions": "Statement changed: it no longer says the document accepts SITE_CONTROLLER_GRP and EXPORTER_GRP as path values, because read the same way the enum would reject CONNECTOR_GRP and SERVICE_EDGE_GRP, which clients use; the enum therefore does not settle which types the API accepts. See zpa.api.provisioning-keys-wire. Whether keys are stored under SITE_CONTROLLER_GRP and EXPORTER_GRP, the two types the provider accepts that the SDK does not probe, remains the open gap provisioning-key-association-types.",
+      "conditions": "Statement changed: the captured specification no longer lists an enum for the associationType path parameter, so the claim no longer compares an enum with the SDK's list; the description names three types and the schema is a plain string, so neither settles which types the API accepts. See zpa.api.provisioning-keys-wire. Whether keys are stored under SITE_CONTROLLER_GRP and EXPORTER_GRP, the two types the provider accepts that the SDK does not probe, remains the open gap provisioning-key-association-types.",
       "gaps": [
         "provisioning-key-association-types"
       ]

@@ -161,7 +161,7 @@
           "source": "zscaler-help",
           "path": "ai-guardrails-marketing.json",
           "quotes": [
-            "AI Guard for Users Give everyone AI. On your terms.",
+            "# AI Guard for Users",
             "Access decided per user, per app, per risk, across 3500+ AI tools. Policy reflects who is asking, what they are asking for, and how risky the tool actually is.",
             "Four answers instead of two allow, block, isolate, or caution the user in the moment",
             "Part of Zscaler AI Security Access is the front door. The platform governs everything past it.",
@@ -180,7 +180,7 @@
       "conditions": "Rests on the AI Guardrails page describing AI Guard (guardrails-page-is-ai-guard) and on a search of vendor/zscaler-help and the captured API specifications, which finds no AI Guardrails article tree or API. The AI Security API's guardrail resources are discovered cloud guardrail configurations (AWS Bedrock and Azure), an inventory item, not AI Guard policy."
     },
     "api-families": {
-      "statement": "The captured AI Security API specification combines two families: AI Infrastructure, 17 operations served from `https://api.zsapi.net/aisecurity/aispm`, and AI Red Teaming, 97 operations served from `https://api.zsapi.net/aisecurity/airt`.",
+      "statement": "The captured AI Security API specification combines two families: AI Infrastructure, 34 operations served from `https://api.zsapi.net/aisecurity/aispm`, and AI Red Teaming, 97 operations served from `https://api.zsapi.net/aisecurity/airt`.",
       "tier": "A",
       "evidence": [
         {
@@ -188,7 +188,7 @@
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/info/x-zscaler-source-info/[title=AI Infrastructure]",
           "expect": {
-            "operation_count": 17,
+            "operation_count": 34,
             "description": "API Reference Guide for AI Infrastructure"
           }
         },
@@ -250,7 +250,7 @@
           }
         }
       ],
-      "conditions": "Tally over the capture: `jq -c '[.paths[][] | [.servers[].url, .[\"x-zscaler-source-info\"].title]] | group_by(.) | map([.[0], length])' automate-zscaler/openapi/ai-security.openapi.json` returns two groups and no others: 97 operations whose one server is https://api.zsapi.net/aisecurity/airt and whose source is AI Red Teaming, and 17 whose one server is https://api.zsapi.net/aisecurity/aispm and whose source is AI Infrastructure (114 in all); `/info/x-zscaler-source-info` has two entries."
+      "conditions": "Tally over the capture: `jq -c '[.paths[][] | [.servers[].url, .[\"x-zscaler-source-info\"].title]] | group_by(.) | map([.[0], length])' automate-zscaler/openapi/ai-security.openapi.json` returns two groups and no others: 97 operations whose one server is https://api.zsapi.net/aisecurity/airt and whose source is AI Red Teaming, and 34 whose one server is https://api.zsapi.net/aisecurity/aispm and whose source is AI Infrastructure (131 in all); `/info/x-zscaler-source-info` has two entries."
     },
     "red-teaming-api": {
       "statement": "AI Red Teaming is the testing side of the family and AI Guard the runtime side: the product page's FAQ describes AI red teaming as testing AI systems by simulating real-world attacks such as prompt injection, and its 97 API operations (AI apps and integration tests, probes, test runs, scheduled tests, reports, remediation) are generated in the aisec surface.",

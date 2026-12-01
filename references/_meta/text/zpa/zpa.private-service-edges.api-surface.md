@@ -12,7 +12,7 @@ The management API addresses instances, groups and the auto-delete schedule as s
 
 **Private Cloud Controllers.** Private Cloud Controller groups are listed and created at /privateCloudControllerGroup and read, updated and deleted by ID; Private Cloud Controllers are listed at /privateCloudController and read, updated and deleted by ID. [zpa.private-service-edges.api-surface:private-cloud-endpoints] Two SDK calls have no specification entry [gap:zpa.private-service-edges.api-surface:sdk-only-paths].
 
-[The OpenAPI document gives POST on `/serviceEdgeSchedule` a 204 No Content response while also declaring a body schema for it (ScheduledConfigDTO), and the Python `update_service_edge_schedule` returns a stand-in object holding only the schedule ID when the response has no body.](kb:zpa.api.service-edges-wire:schedule-post-204-with-body-schema)
+[The OpenAPI document gives POST on `/serviceEdgeSchedule` a 204 No Content response with no body schema, and the Python `update_service_edge_schedule` returns a stand-in object holding only the schedule ID when the response has no body.](kb:zpa.api.service-edges-wire:schedule-post-204-with-body-schema)
 
 What to check:
 1. Which endpoint the operation uses: instances under /serviceEdge, groups under /serviceEdgeGroup, auto-delete under /serviceEdgeSchedule, and Private Cloud Controllers under their own paths.
