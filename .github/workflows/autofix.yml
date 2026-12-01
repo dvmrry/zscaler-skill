@@ -1,0 +1,126 @@
+name: Autofix
+
+# When the hygiene check or a lint check fails on a pull request from a branch in this repository, apply the fixes
+# that need no judgment and commit them to the branch:
+#   - every generated layer rebuilt from its inputs (node scripts/kb-regen.mjs): a stale verified.json, spine,
+#     reading text, surface, release history, golden or manifest after a hand edit or a merge;
+#   - Biome's and Ruff's own safe fixes, on the paths their checks lint.
+# No model runs, nothing authored is rewritten by judgment, and what is still wrong (a broken quote, a coverage gap)
+# stays for a person or the repair job. A run that changes nothing commits nothing.
+#
+# It never acts on its own commit (so a fix that does not clear the check is not retried in a loop), on a commit that
+# is no longer the branch's head, on a fork, or on the bot branches that have their own jobs: kb-refresh rebuilds in
+# the refresh itself, and a Renovate bump is rebuilt by bump-regenerate.yml, whose commit the repair job waits for.
+# A push made with GITHUB_TOKEN starts no workflows, so the job dispatches the three checks on the branch itself.
+
+on:
+  workflow_run:
+    workflows: ["Doc hygiene", "Lint JS", "Lint Python"]
+    types: [completed]
+
+concurrency:
+  group: autofix-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+env:
+  SUBJECT: "chore: autofix generated layers and lint"
+
+jobs:
+  fix:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch != 'main' &&
+      github.event.workflow_run.head_branch != 'kb-refresh' &&
+      !startsWith(github.event.workflow_run.head_branch, 'renovate/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Find the pull request
+        id: pr
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number,headRefOid \
+            --jq ".[] | select(.headRefOid == \"$SHA\") | .number" | head -1)
+          if [ -z "$pr" ]; then
+            echo "No open pull request has $BRANCH at ${SHA:0:8} as its head; nothing to fix." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message | split("\n")[0]')
+          if [ "$subject" = "$SUBJECT" ]; then
+            echo "The failing head is this job's own fix; what is left is for a person." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.pr.outputs.number
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Initialize submodules
+        if: steps.pr.outputs.number
+        run: git submodule update --init --recursive
+
+      - name: Set up Node.js
+        if: steps.pr.outputs.number
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+
+      - name: Set up uv
+        # setup-uv does not publish floating major tags.
+        if: steps.pr.outputs.number
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          prune-cache: false
+
+      - name: Fix
+        if: steps.pr.outputs.number
+        run: |
+          node scripts/kb-regen.mjs
+          npx --yes @biomejs/biome@1.9.4 lint --write docs scripts || true
+          uvx ruff@0.6.9 check --fix scripts/ || true
+          git status --porcelain > "$RUNNER_TEMP/changed.txt"
+          if [ ! -s "$RUNNER_TEMP/changed.txt" ]; then
+            echo "Nothing generated was stale and no lint fix applied: the failure is for a person." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit and push
+        if: steps.pr.outputs.number
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          [ -s "$RUNNER_TEMP/changed.txt" ] || exit 0
+          git add -A references scripts docs
+          if git status --porcelain | grep -qv '^[MADR] '; then
+            echo "The fixes changed files outside references/, scripts/ and docs/:" >&2
+            git status --porcelain | grep -v '^[MADR] ' >&2
+            exit 1
+          fi
+          files=$(git diff --cached --name-only)
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "$SUBJECT" -m "Rebuilt with node scripts/kb-regen.mjs and the linters' safe fixes (autofix.yml), after a failing check on ${SHA:0:8}."
+          # Only onto the head the failing check ran on: a branch that moved since is left for its next check.
+          if ! git push origin "HEAD:refs/heads/$BRANCH"; then
+            echo "$BRANCH moved while this ran; its next check decides again." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for wf in check-hygiene.yml lint-js.yml lint-py.yml; do gh workflow run "$wf" --ref "$BRANCH"; done
+          {
+            echo "Autofix pushed $(git rev-parse --short HEAD), rebuilding the generated layers and applying the linters' safe fixes:"
+            echo
+            echo "$files" | head -30 | sed 's/^/- `/; s/$/`/'
+            [ "$(echo "$files" | wc -l)" -gt 30 ] && echo "- ..."
+            echo
+            echo "The checks are running again on the branch. If one still fails, what is left is not something this job fixes."
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
+          cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"

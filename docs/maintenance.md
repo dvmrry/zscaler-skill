@@ -46,6 +46,16 @@ regenerates the layers built from vendored sources (`node scripts/kb-regen.mjs`)
 and commits them to the bump's branch, so what the gate still fails on is quotes
 the new code broke.
 
+`.github/workflows/autofix.yml` runs when `hygiene` or a lint check fails on a
+pull request from a branch in this repository (not `kb-refresh` or Renovate's,
+which have their own jobs). It rebuilds every generated layer
+(`node scripts/kb-regen.mjs`) and applies Biome's and Ruff's safe fixes, commits
+whatever changed as `chore: autofix generated layers and lint`, re-dispatches
+the three checks and comments on the pull request. No model runs; a broken quote
+or a coverage gap is still for a person. It never acts on its own commit, so a
+fix that does not clear the check is not retried, and it pushes only onto the
+head the failing check ran on.
+
 `.github/workflows/refresh-discovery.yml` is the cheap daily publication scan.
 It runs `npm run refresh:discovery` with temporary JSON and Markdown report
 paths, restores the most recent successful observation baseline through the
