@@ -15,7 +15,10 @@ the other two required checks (Biome and Ruff).
 through `node scripts/kb-refresh.mjs`: a cheap pass after each daily discovery
 run, and the full pass every Monday at 12:00 UTC. It opens one `kb-refresh` pull
 request and keeps adding to it while it is open. See "Daily and weekly
-knowledge-graph refresh" below.
+knowledge-graph refresh" below. `.github/workflows/kb-refresh-sync.yml` merges
+main into that pull request's branch whenever main moves, and
+`.github/workflows/refresh-watch.yml` is the loop's hourly watchdog (see "When
+the refresh stops").
 
 `.github/workflows/issue-watch.yml` runs `scripts/issue-watch.py` in
 sticky-issue mode every Monday at 13:00 UTC. The first run creates a sticky
@@ -39,8 +42,9 @@ the vendor impact summary plus asymmetry candidates as artifacts. Use this for
 Renovate and submodule PR triage before merging.
 
 `.github/workflows/bump-regenerate.yml` runs on Renovate's bump PRs. It
-regenerates the layers built from vendored sources and commits them to the
-bump's branch, so what the gate still fails on is quotes the new code broke.
+regenerates the layers built from vendored sources (`node scripts/kb-regen.mjs`)
+and commits them to the bump's branch, so what the gate still fails on is quotes
+the new code broke.
 
 `.github/workflows/refresh-discovery.yml` is the cheap daily publication scan.
 It runs `npm run refresh:discovery` with temporary JSON and Markdown report
@@ -105,6 +109,12 @@ Keep scratch output outside the checkout (`$TMP` below).
    `node scripts/regen-goldens.mjs` and read the diff.
 6. **Records.** `node scripts/kb.mjs manifest` records the changed captures' hashes and
    `node scripts/kb.mjs verified` regenerates `references/_meta/verified.json`.
+
+   `node scripts/kb-regen.mjs` runs every generator in steps 5 and 6, in order (`--zscalerctl` adds the export).
+   It is the one list the refresh, the pin-bump job and `kb-reanchor --write` all run, so none of them leaves a
+   layer stale that another rebuilds; on a current tree every step is a no-op, and the whole run takes about two
+   minutes. `--merge <ref>` first merges `<ref>` into the branch: a conflict in a generated file takes `<ref>`'s
+   side and the rebuild settles it, and a conflict anywhere else aborts the merge (exit 3) for a person.
 6a. **Retrieval.** `node scripts/kb-retrieval.mjs` reports how a plain-question resolve ranks each eval's gold
    subjects; the gate fails when any ranks worse than `scripts/fixtures/kb-retrieval-baseline.json`. After an
    intended ranking or subject change, rewrite the baseline with `--write` and review its diff.
@@ -115,7 +125,11 @@ Keep scratch output outside the checkout (`$TMP` below).
 `node scripts/kb-refresh.mjs --out $TMP` runs steps 1, 1a, 2, 3 (the review), 5 and 6 in that order and writes
 the check reports, the full review (`review.md`), the same entries by subject (`by-subject.md`), the rename sweep
 (`renames.md`), the capture queue (`capture-queue.md`) and a pull-request description bounded to GitHub's size
-limit (`body.md`). It does not commit, push or run the gate. While editing a subject, `node scripts/kb.mjs check
+limit (`body.md`). With `--base <ref>` it also runs the repairs that need no model after step 2
+(`kb-reanchor --no-model --write`, against the merge base of `<ref>` and HEAD), so step 3 reviews what is left. Its
+review covers the API contract and Postman captures too, which no check report lists: every changed file under
+`vendor/zscaler-api-specs` against HEAD, with a pointer `in-change` only when the value it points at changed
+(kb-drift's `captureReview`). It does not commit, push or run the gate. While editing a subject, `node scripts/kb.mjs check
 <subject-id> ...` validates and lints just those subjects in about a second.
 
 **Capture queue.** `node scripts/capture-queue.mjs` lists the help pages the pinned vendor material links to
@@ -248,7 +262,11 @@ empties the record when the next run is recorded, so record any run in flight fi
     statements first. Check each against its quotes, restate it in the run's
     `--json` (`restated`) if the page changed what it says, and apply it with
     `node scripts/kb-reanchor.mjs --apply <file.json>`, which skips what the
-    run already wrote. A draft is written only when every quote it restates
+    run already wrote. A restated claim also needs `"id_ok": true` when its
+    ID still fits the new statement, or `"new_id"` to rename it within its
+    subject (as `kb.mjs rename-claim` does); without either it is not written,
+    since an ID is often the claim in brief and #360 left eight that their
+    new statements contradicted. A draft is written only when every quote it restates
     is marked valid, and `--apply` takes the verdicts as the file gives them,
     so run `node scripts/check-full.mjs` after it. The run regenerates the
     spines, the reading text and `verified.json`, and leaves what the page no
@@ -281,6 +299,52 @@ empties the record when the next run is recorded, so record any run in flight fi
   - run the claim audit on the claims you touched.
 
   The new captures are uncited until a coverage pass writes their claims.
+
+- **What each run does besides refetching:**
+  - **Merges main first.** A continued branch is merged with main before the
+    refresh (`kb-regen.mjs --merge origin/main`), and `kb-refresh-sync.yml`
+    does the same whenever main moves, so a pin bump merged first no longer
+    leaves the refresh with conflicts in the generated layers. A conflict
+    anywhere else fails the run: merge main into `kb-refresh` by hand.
+  - **Repairs what needs no model.** The run calls `kb-refresh.mjs --base
+    origin/main`, which writes the page-quote repairs that changed only in
+    form and the pointer repairs before the review. The repair job
+    (zscaler-skill-ops) asks the model about the rest. Replayed on the
+    2026-11-20 refresh, when the model was down, this wrote 127 repairs (120
+    pointers, 7 quotes), every one of them what the hand repair chose.
+  - **Retries a push the branch outran.** When someone pushed to the branch
+    during the run, it merges theirs (rebuilding generated files) and pushes
+    once more.
+  - **Rewrites the status block.** `kb-refresh-status.mjs` keeps one block at
+    the top of the description: how old the pull request is and how many runs
+    it holds, the citations that still fail by source, and what the branch
+    changes so far (`refresh-summary.mjs`: captures, subjects by product,
+    claims restated, added, removed and turned into gaps, gaps and
+    divergences, the graph's totals). It also lists restated claims whose ID
+    says "not", "only", "no" and the like, to read the ID against the new
+    statement and rename it with `node scripts/kb.mjs rename-claim <id>
+    <new-id>`. These are the numbers release notes lead with:
+    `node scripts/refresh-summary.mjs origin/main` prints them at any time.
+
+### When the refresh stops
+
+The repair job sets a `kb-repair` status on every head it looks at: success
+with what it wrote and left ("wrote 17; held 4, left 25 for a person"), error
+when it could not reach its model, failure when the run broke. A red `hygiene`
+check with a green `kb-repair` is waiting for a person. `refresh-watch.yml`
+runs hourly on GitHub's runners (so it runs when the cluster is off), keeps one
+issue labelled `refresh-watch` open while anything below holds, and fails:
+
+- **A failing head with no green `kb-repair` after six hours.** With an error
+  status, the model is unreachable: restart its engine, or run
+  `node scripts/kb-reanchor.mjs --base $(git merge-base origin/main HEAD) --write`
+  on the branch with another endpoint and push the result. With no status at
+  all, the repair job is not running (the runner, the cluster, or the fixer
+  App's Commit statuses permission).
+- **The last two refresh runs failed.** Read the latest run's log; a merge
+  conflict outside the generated layers is the usual cause.
+- **The refresh pull request is over a week old.** Review and merge it, so
+  the next refresh starts small. #360 ran 12 days and 1,281 files.
 
 ## Weekly upstream refresh (automated)
 
@@ -429,6 +493,8 @@ changes into the claims that cite them.
   (`{"state": "open"}`). A statement about who replied needs the comment heading quoted (`## Comment
   (MEMBER, <date>)`, which `issue_capture.py text` prints) and any signature it names. The weekly
   issue-watch digest lists the candidates; capture only what you cite.
+- Renaming a claim within its subject (an ID a restatement made wrong): `node scripts/kb.mjs rename-claim <id>
+  <new-id>` keeps the claim in place and rewrites every reference to it.
 - Moving a claim between subjects renames it: use `node scripts/kb.mjs move-claim <from> <to> [--merge]`,
   which rewrites every reference.
 

@@ -1,0 +1,42 @@
+name: Refresh watch
+
+# The refresh loop's watchdog (scripts/refresh-watch.mjs), on GitHub's own runners so it runs when the cluster that
+# hosts the repair job is off. It fails, and keeps one open issue labelled refresh-watch saying why, when a bot pull
+# request's failing head has no successful `kb-repair` status after six hours, when the last two refresh runs failed,
+# or when the refresh pull request has been open more than a week. It closes the issue when nothing is wrong.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: read
+      statuses: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+
+      - name: Watch
+        run: |
+          gh label create refresh-watch --color B60205 --description "The refresh loop needs attention" 2>/dev/null || true
+          set -o pipefail
+          node scripts/refresh-watch.mjs --report | tee -a "$GITHUB_STEP_SUMMARY"

@@ -57,8 +57,8 @@
 // whole: if another of its quotes, or its anchor, still fails, none of its repairs is applied, and they stay in the
 // report as suggestions.
 //
-// With --write the repairs not held are applied, the spines and verified.json are regenerated, and `kb.mjs check` runs
-// on the subjects they touched. A quote the source no longer supports is left broken: turn its claim into a gap, or
+// With --write the repairs not held are applied, every generated layer is rebuilt (kb-regen.mjs), and `kb.mjs check`
+// runs on the subjects they touched; --no-regen skips both, for a caller that rebuilds afterwards (kb-refresh.mjs). A quote the source no longer supports is left broken: turn its claim into a gap, or
 // restate it from what the source now says. The source text is the gate's own (kb-lib's anchorTextOf).
 //
 // The model is any OpenAI-compatible chat endpoint: KB_MODEL_ENDPOINT (base URL, for example
@@ -73,8 +73,10 @@
 // A run's --json output can be read and edited, then applied as reviewed with --apply, which asks no model: a model's
 // answers differ from run to run, so a dry run reviewed by a person should be applied as it is. A held statement in it
 // is applied too: a reviewer restates it first (its `restated`), when the page changed what it says, or removes it.
+// A restated claim also needs `"id_ok": true` (its ID still fits the new statement) or `"new_id"` (it is renamed
+// within its subject); without either it is not written, since an ID is often the claim in brief.
 //
-// Usage: node scripts/kb-reanchor.mjs --base <ref> [--no-model] [--only <claim-id>] [--write] [--report <file.md>] [--json <file>]
+// Usage: node scripts/kb-reanchor.mjs --base <ref> [--no-model] [--only <claim-id>] [--write [--no-regen]] [--report <file.md>] [--json <file>]
 //        node scripts/kb-reanchor.mjs --apply <file.json>
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -83,6 +85,8 @@ import { fileURLToPath } from "node:url";
 import { allEvidence, anchorEvidence, anchorIn, anchorTextOf, buildGraph, loadPublic, normalizeWs } from "./kb-lib.mjs";
 import { align, editClass, occurrences, proposeEntry } from "./kb-reanchor-diff.mjs";
 import { repointEntry } from "./kb-reanchor-pointer.mjs";
+import { renameClaim } from "./kb-move.mjs";
+import { regen } from "./kb-regen.mjs";
 
 export { align, occurrences };
 
@@ -1023,6 +1027,22 @@ export const heldFor = (r, reviewed) => {
   return undefined;
 };
 
+/** Whether applying a result writes a new statement to a claim: a restatement whose every restated quote is valid. */
+const restates = (r) =>
+  r.position === undefined && typeof r.restated === "string" && r.restated !== r.statement &&
+  r.decisions.filter((d) => d.action === "replace_and_restate").every((d) => d.verdict === "valid");
+
+/**
+ * Why a reviewed result may not be applied as it is, or undefined. A claim's ID is often the claim in brief
+ * ("spec-get-only"), and a restatement is when it should be read again: on #360, 8 restated claims kept IDs that
+ * their new statements contradicted. So --apply writes a restated claim only when the reviewer has said `"id_ok": true`
+ * (the ID still fits) or given `"new_id"` (the claim is renamed within its subject, kb.mjs rename-claim).
+ */
+export function idUnreviewed(r) {
+  if (!restates(r) || r.id_ok === true || typeof r.new_id === "string") return undefined;
+  return `the claim is restated under its old ID: set "id_ok": true if \`${r.id.split(":").pop()}\` still fits the new statement, or "new_id" to rename it`;
+}
+
 /** True when a result leaves its statement for a person: held, failed, or with a quote not repaired. */
 const unsettled = (r) => Boolean(heldFor(r, false) || r.error || r.decisions.some((d) => d.verdict !== "valid"));
 
@@ -1125,15 +1145,21 @@ async function main(argv) {
   const write = apply !== undefined || argv.includes("--write");
   const results = [];
   const touched = new Set();
+  const renames = [];
   const settle = (r, node) => {
     const held = heldFor(r, apply !== undefined);
     if (held) r.held = held;
     else delete r.held;
+    if (apply !== undefined && !r.error) {
+      const why = idUnreviewed(r);
+      if (why) r.error = why;
+    }
     results.push(r);
     process.stderr.write(`${labelOf(r)}: ${r.error ?? r.decisions.map((d) => `${d.action}/${d.verdict}${d.review ? " (check)" : ""}`).join(", ")}${r.retried ? " (asked twice)" : ""}${r.held ? " (held for review)" : ""}\n`);
-    if (!write || !node || r.held) return;
+    if (!write || !node || r.held || r.error) return;
     applyResult(node, r);
     if (r.decisions.some((d) => d.verdict === "valid")) touched.add(node.file);
+    if (apply !== undefined && typeof r.new_id === "string" && restates(r)) renames.push(r);
     // A --write run's JSON says what it already wrote, so applying the reviewed JSON later writes only the rest.
     if (!apply) r.applied = true;
   };
@@ -1182,18 +1208,14 @@ async function main(argv) {
     for (const [r, node] of done) settle(r, node);
   }
   for (const { file, data } of g.files.subjects) if (touched.has(file)) fs.writeFileSync(path.join(ROOT, file), `${JSON.stringify(data, null, 2)}\n`);
+  // After the statements are written: a rename rewrites the subject file and every reference to the claim.
+  for (const r of renames) r.renamed_to = renameClaim(ROOT, r.id, r.new_id).to;
   if (opt("--report")) fs.writeFileSync(opt("--report"), `${reportMarkdown(results)}\n`);
   if (opt("--json")) fs.writeFileSync(opt("--json"), `${JSON.stringify(resultsJson(results), null, 2)}\n`);
   const subjects = [...new Set(results.filter((r) => touched.has(g.nodes.get(r.id)?.file)).map((r) => r.id.split(":")[0]))];
-  if (subjects.length) {
-    // An edited statement or a new gap can change a spine, and fewer failing citations change the record.
-    const run = (args, ok = [0]) => {
-      const r = spawnSync(process.execPath, args, { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] });
-      if (!ok.includes(r.status)) throw new Error(`node ${args.join(" ")} exited ${r.status}`);
-    };
-    run(["scripts/gen-spine.mjs"]);
-    run(["scripts/gen-text.mjs"]);
-    run(["scripts/kb.mjs", "verified"], [0, 1]);
+  if (subjects.length && !argv.includes("--no-regen")) {
+    // An edited statement or a new gap can change a spine, a golden and the record: every generated layer is rebuilt.
+    regen();
     spawnSync(process.execPath, ["scripts/kb.mjs", "check", ...subjects], { cwd: ROOT, stdio: "inherit" });
   }
   console.log(JSON.stringify(summary(results, subjects)));

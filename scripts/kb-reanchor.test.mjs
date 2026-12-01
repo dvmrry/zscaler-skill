@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { anchorIn, normalizeWs } from "./kb-lib.mjs";
-import {
-  applyDecisions, applyResult, buildPrompt, checkAll, checkDecision, counterpart, decide, entryItems, heldFor, lineSpans, linesOf, mismatch,
-  overlap, plain, replay, reportMarkdown, resolveEntry, restatement, resultsJson, retryPrompt, similarLines, STAYS_BROKEN, summary,
-} from "./kb-reanchor.mjs";
+import { applyDecisions, applyResult, buildPrompt, checkAll, checkDecision, counterpart, decide, entryItems, heldFor, idUnreviewed, linesOf, lineSpans, mismatch, overlap, plain, replay, reportMarkdown, resolveEntry, restatement, resultsJson, retryPrompt, similarLines, STAYS_BROKEN, summary } from "./kb-reanchor.mjs";
 
 const OLD = "## Details\nIntro text here.\nDetails: Clicking the Details icon opens a window with Overview and Prompt Details.\nClosing line.";
 const NEW = "## Details\nIntro text here.\nDetails: Clicking the Details icon opens a window with Overview and Prompt/File Details.\nClosing line.";
@@ -520,4 +517,15 @@ test("--apply writes a held draft only with every quote it restates", () => {
   applyResult(ready, { restated: "New.", decisions: [{ action: "replace_and_restate", verdict: "valid", evidence: ready.data.evidence[0], old: "q", qi: 0, new_quote: "q2" }] });
   assert.equal(ready.data.statement, "New.");
   assert.deepEqual(ready.data.evidence[0].quotes, ["q2"]);
+});
+
+test("--apply writes a restated claim only once its ID was read: id_ok or new_id", () => {
+  const r = (extra = {}) => ({ id: "zpa.api:spec-get-only", statement: "Only GET.", restated: "GET and POST.", decisions: [{ action: "replace_and_restate", verdict: "valid" }], ...extra });
+  assert.match(idUnreviewed(r()), /"id_ok": true if `spec-get-only` still fits/);
+  assert.equal(idUnreviewed(r({ id_ok: true })), undefined);
+  assert.equal(idUnreviewed(r({ new_id: "spec-read-write" })), undefined);
+  // Nothing is restated: a divergence position, the same statement, or a restated quote that is not valid.
+  assert.equal(idUnreviewed(r({ position: 0 })), undefined);
+  assert.equal(idUnreviewed(r({ restated: "Only GET." })), undefined);
+  assert.equal(idUnreviewed(r({ decisions: [{ action: "replace_and_restate", verdict: "rejected" }] })), undefined);
 });

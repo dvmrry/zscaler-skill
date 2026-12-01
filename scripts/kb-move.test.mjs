@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildGraph, loadPublic, validateGraph } from "./kb-lib.mjs";
-import { moveClaim } from "./kb-move.mjs";
+import { moveClaim, renameClaim } from "./kb-move.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -124,4 +124,35 @@ test("move-claim --merge drops a duplicate in favour of an existing claim and re
   assert.deepEqual(source.claims.why.derived_from, [to]);
   assert.equal(Object.keys(read(root, "references/shared/shared.sdk-python.request-handling.json").claims).length, 1);
   assert.deepEqual(validateGraph(buildGraph(loadPublic(root))).errors.map((e) => e.message), []);
+});
+
+test("rename-claim renames a claim in place and follows every reference to it", () => {
+  const root = tmpRepo({
+    "references/zia/zia.sdk.json": {
+      schema_version: 1, id: "zia.sdk", title: "ZIA SDK",
+      prose: [{ text: "{{first}} {{get-only}} It is cited as {{get-only|ref}}. {{other}}" }],
+      checks: [{ do: "Check the methods.", uses: ["get-only"] }],
+      claims: {
+        first: { statement: "First.", tier: "A", evidence: ev("every service") },
+        "get-only": { statement: "Request keys are camel-cased.", tier: "A", evidence: ev("keys are camel-cased") },
+        other: { statement: "Follows.", tier: "B", derived_from: ["get-only"], conditions: "From it." },
+      },
+    },
+    "references/zia/zia.other.json": {
+      schema_version: 1, id: "zia.other", title: "Other",
+      prose: [{ text: "See [[zia.sdk:get-only]], not `zia.sdk:get-only-legacy`." }],
+    },
+  });
+  const { to, rewritten } = renameClaim(root, "zia.sdk:get-only", "read-methods");
+  assert.equal(to, "zia.sdk:read-methods");
+  const sdk = read(root, "references/zia/zia.sdk.json");
+  assert.deepEqual(Object.keys(sdk.claims), ["first", "read-methods", "other"], "the claim keeps its place");
+  assert.equal(sdk.prose[0].text, "{{first}} {{read-methods}} It is cited as {{read-methods|ref}}. {{other}}");
+  assert.deepEqual(sdk.checks[0].uses, ["read-methods"]);
+  assert.deepEqual(sdk.claims.other.derived_from, ["read-methods"]);
+  assert.equal(read(root, "references/zia/zia.other.json").prose[0].text, "See [[zia.sdk:read-methods]], not `zia.sdk:get-only-legacy`.");
+  assert.deepEqual(rewritten, ["references/zia/zia.other.json"]);
+  assert.deepEqual(validateGraph(buildGraph(loadPublic(root)), { citations: false }).errors, []);
+  assert.throws(() => renameClaim(root, "zia.sdk:read-methods", "first"), /is taken/);
+  assert.throws(() => renameClaim(root, "zia.sdk:read-methods", "zia.other:x"), /another subject/);
 });
