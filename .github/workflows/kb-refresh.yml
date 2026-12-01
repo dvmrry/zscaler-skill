@@ -14,8 +14,8 @@ name: KB refresh
 #
 # The run repairs what needs no model itself (kb-reanchor --no-model), so a repair job whose model is down holds back
 # only its own share. A continued branch is first merged with main (kb-regen.mjs --merge: generated files are rebuilt,
-# never merged; any other conflict fails the run for a person), and a push the branch outran is merged and retried
-# once. After each push, kb-refresh-status.mjs rewrites the status block at the top of the pull request's description.
+# never merged; any other conflict fails the run for a person; a main that changed workflow files, which this token
+# cannot push, is left for a person with a warning), and a push the branch outran is merged and retried once. After each push, kb-refresh-status.mjs rewrites the status block at the top of the pull request's description.
 
 on:
   workflow_run:
@@ -101,10 +101,13 @@ jobs:
         # Generated files are rebuilt, not merged; a conflict anywhere else stops the run until a person merges.
         if: steps.open.outputs.number && (steps.discovery.outputs.report != '' || env.FULL == 'true')
         run: |
-          if ! node scripts/kb-regen.mjs --merge origin/main; then
-            echo "Merging main into $BRANCH conflicts outside the generated layers (listed in the log): merge it by hand." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+          # Exit 4: main changed workflow files, which this token cannot push; the refresh goes on without main.
+          code=0; node scripts/kb-regen.mjs --merge origin/main --no-workflows || code=$?
+          case "$code" in
+            0) ;;
+            4) echo "::warning::main changed workflow files since $BRANCH left it, which this job cannot push: merge main into $BRANCH by hand (node scripts/kb-regen.mjs --merge origin/main)." ;;
+            *) echo "Merging main into $BRANCH conflicts outside the generated layers (listed in the log): merge it by hand." >> "$GITHUB_STEP_SUMMARY"; exit 1 ;;
+          esac
 
       - name: Refresh
         if: steps.discovery.outputs.report != '' || env.FULL == 'true'
@@ -149,10 +152,13 @@ jobs:
           if [ -n "$PR" ]; then
             # Someone may have pushed to the branch during the run: merge theirs (generated files rebuilt) and retry once.
             if ! git push origin "$BRANCH"; then
-              echo "The branch moved during the run; merged it and pushed again." >> "$GITHUB_STEP_SUMMARY"
               git fetch -q origin "$BRANCH"
-              node scripts/kb-regen.mjs --merge "origin/$BRANCH"
+              if ! node scripts/kb-regen.mjs --merge "origin/$BRANCH" --no-workflows; then
+                echo "The branch moved during the run and its new commits conflict with this run's (listed in the log); nothing was pushed. The artifact has the review." >> "$GITHUB_STEP_SUMMARY"
+                exit 1
+              fi
               git push origin "$BRANCH"
+              echo "The branch moved during the run; merged it and pushed again." >> "$GITHUB_STEP_SUMMARY"
             fi
             if [ "$changed" = true ]; then gh pr comment "$PR" --body-file "$RUNNER_TEMP/kb-refresh/body.md"; fi
           else

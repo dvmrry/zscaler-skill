@@ -4,8 +4,9 @@
 // because its model was down, each run concluding "success", and nine refreshes piled ~800 gate errors on the
 // refresh pull request before anyone looked. A red check there is normal (it waits for a person), so red alone says
 // nothing; what says something is the repair job's `kb-repair` commit status (zscaler-skill-ops):
-//   - an open bot pull request (kb-refresh, renovate/*) whose head failed `hygiene` more than STALE_HOURS ago and has
-//     no `kb-repair` status, or one that is not success: the repair job did not run, or could not reach its model;
+//   - an open bot pull request (kb-refresh, or renovate/* once bump-regenerate rebuilt it) whose head failed `hygiene`
+//     and was committed more than STALE_HOURS ago, with no `kb-repair` status or one that is not success: the repair
+//     job did not run, or could not reach its model;
 //   - the last REFRESH_FAILS refresh runs all failed: nothing new reaches the pull request;
 //   - a refresh pull request open more than MAX_OPEN_DAYS: failures compound and its review grows.
 // Each is an alarm. The job prints them, keeps one issue (label `refresh-watch`) saying what is wrong now, closes it
@@ -18,6 +19,8 @@ import process from "node:process";
 export const STALE_HOURS = 6;
 export const REFRESH_FAILS = 2;
 export const MAX_OPEN_DAYS = 7;
+/** The commit bump-regenerate.yml makes: the repair job picks a Renovate pull request only once its head is this. */
+export const REGEN_SUBJECT = "chore(kb): regenerate the layers built from vendored sources for the new pins";
 const HOUR = 3600000;
 
 /**
@@ -30,7 +33,9 @@ export function alarms({ prs, runs, now = new Date() }) {
   for (const pr of prs) {
     const { head } = pr;
     const hours = (now - new Date(head.committed)) / HOUR;
-    if (head.hygiene === "failure" && hours > STALE_HOURS && head.repair?.state !== "success") {
+    // A Renovate head the regenerate job has not rebuilt (an action or npm bump) is not the repair job's to try.
+    const repairable = pr.ref === "kb-refresh" || head.subject === REGEN_SUBJECT || head.repair;
+    if (repairable && head.hygiene === "failure" && hours > STALE_HOURS && head.repair?.state !== "success") {
       out.push({
         kind: "repair",
         pr: pr.number,
@@ -74,7 +79,7 @@ function observe(repo) {
       number: p.number,
       ref: p.head.ref,
       opened: p.created_at,
-      head: { sha, committed: commit.commit.committer.date, hygiene: runs.at(-1)?.conclusion ?? null, repair: statuses[0] ? { state: statuses[0].state, description: statuses[0].description } : null },
+      head: { sha, committed: commit.commit.committer.date, subject: commit.commit.message.split("\n")[0], hygiene: runs.at(-1)?.conclusion ?? null, repair: statuses[0] ? { state: statuses[0].state, description: statuses[0].description } : null },
     });
   }
   const runs = api(`repos/${repo}/actions/workflows/kb-refresh.yml/runs?status=completed&per_page=10`).workflow_runs

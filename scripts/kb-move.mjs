@@ -114,7 +114,9 @@ function rewriteQualified(root, from, to) {
 
 /**
  * Rename a claim within its subject, for an ID a restatement made wrong ("spec-get-only" on a claim that now lists a
- * post): the claim keeps its place and its prose markers, and every reference to it, local or qualified, follows.
+ * post): the claim keeps its place and its prose markers, and every reference to it, local or qualified, follows. A
+ * claim has no former_ids (only subjects and gaps do), so, as with move-claim, a company record outside the repo that
+ * names the old ID must be updated by its owner.
  */
 export function renameClaim(root, from, to) {
   const f = ITEM.exec(from);
@@ -131,7 +133,13 @@ export function renameClaim(root, from, to) {
   // Keep the claims' order: the renamed claim stays where it was.
   data.claims = Object.fromEntries(Object.entries(data.claims).map(([k, v]) => [k === fromLocal ? toLocal : k, v]));
   repointLocal(data, fromLocal, toLocal);
-  for (const item of ITEM_KINDS.flatMap((kind) => Object.values(data[kind] || {}))) if (Array.isArray(item.gaps)) item.gaps = item.gaps.map((r) => (r === fromLocal ? toLocal : r));
+  const own = (r) => r === fromLocal || r === from;
+  for (const item of ITEM_KINDS.flatMap((kind) => Object.values(data[kind] || {}))) {
+    if (Array.isArray(item.gaps)) item.gaps = item.gaps.map((r) => (r === fromLocal ? toLocal : r));
+    // A case lists its claims by local ID; a divergence's resolution names the claim that settles it.
+    if (Array.isArray(item.claims)) item.claims = item.claims.map((r) => (own(r) ? toLocal : r));
+    if (item.resolution && own(item.resolution.by)) item.resolution.by = item.resolution.by === from ? `${subject}:${toLocal}` : toLocal;
+  }
   const marker = new RegExp(`\\{\\{${escapeRegex(fromLocal)}(\\|ref)?\\}\\}`, "g");
   const walk = (v) => (typeof v === "string" ? v.replace(marker, `{{${toLocal}$1}}`) : Array.isArray(v) ? v.map(walk) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v);
   data.prose = walk(data.prose);

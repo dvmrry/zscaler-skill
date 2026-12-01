@@ -38,3 +38,9 @@ test("two failed refresh runs in a row, and a refresh pull request open over a w
 test("the issue lists each alarm", () => {
   assert.match(issueBody([{ message: "one" }, { message: "two" }], now), /2 problem\(s\)[\s\S]*- one\n- two/);
 });
+
+test("a Renovate head the regenerate job has not rebuilt is not the repair job's, so not an alarm", () => {
+  const bump = (subject) => pr({ hygiene: "failure", repair: null, subject }, { ref: "renovate/actions" });
+  assert.deepEqual(alarms({ prs: [bump("chore(deps): update actions/checkout to v8")], runs: ok, now }), []);
+  assert.equal(alarms({ prs: [bump("chore(kb): regenerate the layers built from vendored sources for the new pins")], runs: ok, now }).length, 1);
+});

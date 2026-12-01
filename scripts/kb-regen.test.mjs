@@ -60,3 +60,21 @@ test("a branch that already has main has nothing to merge", () => {
   git("switch", "-q", "main");
   assert.deepEqual(mergeRef("kb-refresh~1", { cwd: root }), { merged: false });
 });
+
+test("with noWorkflows, a ref that changed workflow files since the branch left it is not merged", () => {
+  const { root, git } = forked("references/_meta/surfaces/zpa.json");
+  git("switch", "-q", "main");
+  fs.mkdirSync(path.join(root, ".github/workflows"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".github/workflows/ci.yml"), "on: push\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "ci");
+  git("switch", "-q", "kb-refresh");
+  assert.deepEqual(mergeRef("main", { cwd: root, noWorkflows: true }), { merged: false, workflows: [".github/workflows/ci.yml"] });
+  assert.equal(git("status", "--porcelain").trim(), "", "nothing was merged");
+  assert.equal(mergeRef("main", { cwd: root }).merged, true, "a person's merge is not held back");
+});
+
+test("a subjects-only rebuild keeps the steps that read subjects, verified last", () => {
+  const kept = STEPS.filter((s) => s.subjects).map((s) => s.args.at(-1));
+  assert.deepEqual(kept, ["scripts/regen-goldens.mjs", "scripts/gen-spine.mjs", "scripts/gen-text.mjs", "verified"]);
+});

@@ -4,7 +4,9 @@ name: KB refresh sync
 # once, so the two never drift apart until a merge needs a person: on #360, merging a pin bump first left conflicts in
 # three surface files, resolved by hand. `node scripts/kb-regen.mjs --merge origin/main` rebuilds the generated
 # layers from the merged inputs instead of merging them; a conflict outside them fails this run, and the branch waits
-# for a person to merge main by hand. The refresh run does the same merge itself before it refreshes.
+# for a person to merge main by hand. So does a main that changed workflow files since the branch left it: GitHub
+# refuses a GITHUB_TOKEN push that changes one, so that merge is skipped with a note. The refresh run does the same
+# merge itself before it refreshes.
 #
 # A push made with GITHUB_TOKEN starts no workflows, so the job dispatches the required checks on the branch itself.
 
@@ -61,7 +63,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! out=$(node scripts/kb-regen.mjs --merge origin/main); then
+          code=0; out=$(node scripts/kb-regen.mjs --merge origin/main --no-workflows) || code=$?
+          if [ "$code" = 4 ]; then
+            # GitHub refuses this token's push of a workflow change, and the merge would be one.
+            echo "main changed workflow files since $BRANCH left it, which this job cannot push: merge main into #$PR by hand (node scripts/kb-regen.mjs --merge origin/main)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          elif [ "$code" != 0 ]; then
             echo "Merging main into $BRANCH conflicts outside the generated layers (listed in the log): merge it by hand." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
@@ -72,7 +79,7 @@ jobs:
           if ! git push origin "HEAD:$BRANCH"; then
             # The refresh pushed in the meantime: merge its branch too and retry once.
             git fetch -q origin "$BRANCH"
-            node scripts/kb-regen.mjs --merge "origin/$BRANCH"
+            node scripts/kb-regen.mjs --merge "origin/$BRANCH" --no-workflows
             git push origin "HEAD:$BRANCH"
           fi
           echo "Merged main into #$PR (rebuilt: $(jq -r '.resolved | join(", ")' <<<"$out"))." >> "$GITHUB_STEP_SUMMARY"

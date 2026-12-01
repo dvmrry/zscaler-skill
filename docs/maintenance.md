@@ -114,7 +114,9 @@ Keep scratch output outside the checkout (`$TMP` below).
    It is the one list the refresh, the pin-bump job and `kb-reanchor --write` all run, so none of them leaves a
    layer stale that another rebuilds; on a current tree every step is a no-op, and the whole run takes about two
    minutes. `--merge <ref>` first merges `<ref>` into the branch: a conflict in a generated file takes `<ref>`'s
-   side and the rebuild settles it, and a conflict anywhere else aborts the merge (exit 3) for a person.
+   side and the rebuild settles it, and a conflict anywhere else aborts the merge (exit 3) for a person. With
+   `--no-workflows`, which the bot jobs pass, a `<ref>` that changed workflow files is not merged (exit 4). After
+   `kb-reanchor --write`, only the steps that read subjects run (the goldens, the spine, the text, verified).
 6a. **Retrieval.** `node scripts/kb-retrieval.mjs` reports how a plain-question resolve ranks each eval's gold
    subjects; the gate fails when any ranks worse than `scripts/fixtures/kb-retrieval-baseline.json`. After an
    intended ranking or subject change, rewrite the baseline with `--write` and review its diff.
@@ -305,7 +307,11 @@ empties the record when the next run is recorded, so record any run in flight fi
     refresh (`kb-regen.mjs --merge origin/main`), and `kb-refresh-sync.yml`
     does the same whenever main moves, so a pin bump merged first no longer
     leaves the refresh with conflicts in the generated layers. A conflict
-    anywhere else fails the run: merge main into `kb-refresh` by hand.
+    anywhere else fails the run: merge main into `kb-refresh` by hand. So
+    does a main that changed workflow files since the branch left it, since
+    GitHub refuses a `GITHUB_TOKEN` push that changes one: the run warns and
+    refreshes without main, and a person runs `node scripts/kb-regen.mjs
+    --merge origin/main` on the branch and pushes.
   - **Repairs what needs no model.** The run calls `kb-refresh.mjs --base
     origin/main`, which writes the page-quote repairs that changed only in
     form and the pointer repairs before the review. The repair job

@@ -57,7 +57,7 @@
 // whole: if another of its quotes, or its anchor, still fails, none of its repairs is applied, and they stay in the
 // report as suggestions.
 //
-// With --write the repairs not held are applied, every generated layer is rebuilt (kb-regen.mjs), and `kb.mjs check`
+// With --write the repairs not held are applied, the layers built from subjects are rebuilt (kb-regen.mjs), and `kb.mjs check`
 // runs on the subjects they touched; --no-regen skips both, for a caller that rebuilds afterwards (kb-refresh.mjs). A quote the source no longer supports is left broken: turn its claim into a gap, or
 // restate it from what the source now says. The source text is the gate's own (kb-lib's anchorTextOf).
 //
@@ -1150,15 +1150,13 @@ async function main(argv) {
     const held = heldFor(r, apply !== undefined);
     if (held) r.held = held;
     else delete r.held;
-    if (apply !== undefined && !r.error) {
-      const why = idUnreviewed(r);
-      if (why) r.error = why;
-    }
+    const unread = apply !== undefined ? idUnreviewed(r) : undefined;
+    if (unread) r.error = unread;
     results.push(r);
     process.stderr.write(`${labelOf(r)}: ${r.error ?? r.decisions.map((d) => `${d.action}/${d.verdict}${d.review ? " (check)" : ""}`).join(", ")}${r.retried ? " (asked twice)" : ""}${r.held ? " (held for review)" : ""}\n`);
-    if (!write || !node || r.held || r.error) return;
+    if (!write || !node || r.held || unread) return;
     applyResult(node, r);
-    if (r.decisions.some((d) => d.verdict === "valid")) touched.add(node.file);
+    if (r.decisions.some((d) => d.verdict === "valid") || (apply !== undefined && restates(r))) touched.add(node.file);
     if (apply !== undefined && typeof r.new_id === "string" && restates(r)) renames.push(r);
     // A --write run's JSON says what it already wrote, so applying the reviewed JSON later writes only the rest.
     if (!apply) r.applied = true;
@@ -1214,8 +1212,9 @@ async function main(argv) {
   if (opt("--json")) fs.writeFileSync(opt("--json"), `${JSON.stringify(resultsJson(results), null, 2)}\n`);
   const subjects = [...new Set(results.filter((r) => touched.has(g.nodes.get(r.id)?.file)).map((r) => r.id.split(":")[0]))];
   if (subjects.length && !argv.includes("--no-regen")) {
-    // An edited statement or a new gap can change a spine, a golden and the record: every generated layer is rebuilt.
-    regen();
+    // An edited statement can change a spine, the reading text, a golden and the record: the layers built from
+    // subjects are rebuilt (the others read only vendor sources, which a repair does not change).
+    regen({ subjects: true });
     spawnSync(process.execPath, ["scripts/kb.mjs", "check", ...subjects], { cwd: ROOT, stdio: "inherit" });
   }
   console.log(JSON.stringify(summary(results, subjects)));

@@ -137,6 +137,7 @@ test("rename-claim renames a claim in place and follows every reference to it", 
         "get-only": { statement: "Request keys are camel-cased.", tier: "A", evidence: ev("keys are camel-cased") },
         other: { statement: "Follows.", tier: "B", derived_from: ["get-only"], conditions: "From it." },
       },
+      cases: { walk: { kind: "url-match", claims: ["get-only", "first"], config: {}, request: { url: "a" }, expect: { matches: true } } },
     },
     "references/zia/zia.other.json": {
       schema_version: 1, id: "zia.other", title: "Other",
@@ -150,6 +151,7 @@ test("rename-claim renames a claim in place and follows every reference to it", 
   assert.equal(sdk.prose[0].text, "{{first}} {{read-methods}} It is cited as {{read-methods|ref}}. {{other}}");
   assert.deepEqual(sdk.checks[0].uses, ["read-methods"]);
   assert.deepEqual(sdk.claims.other.derived_from, ["read-methods"]);
+  assert.deepEqual(sdk.cases.walk.claims, ["read-methods", "first"]);
   assert.equal(read(root, "references/zia/zia.other.json").prose[0].text, "See [[zia.sdk:read-methods]], not `zia.sdk:get-only-legacy`.");
   assert.deepEqual(rewritten, ["references/zia/zia.other.json"]);
   assert.deepEqual(validateGraph(buildGraph(loadPublic(root)), { citations: false }).errors, []);

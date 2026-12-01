@@ -8,10 +8,13 @@
 // Generated files are rebuilt, never merged: a conflict inside GENERATED takes <ref>'s side and the rebuild settles it,
 // since the generators read only their inputs. A conflict anywhere else aborts the merge and exits 3, naming the
 // files, for a person. After a merge the submodules are checked out at the merged pins before anything is rebuilt.
+// With --no-workflows (the bot jobs), a <ref> that changed .github/workflows since the branch left it is not merged
+// (exit 4): GitHub refuses a bot token's push that changes a workflow file, so that merge is for a person.
 //
 // Usage: node scripts/kb-regen.mjs [--zscalerctl]                regenerate (--zscalerctl: re-export the pinned
 //                                                                zscalerctl catalogue first, which needs Go)
-//        node scripts/kb-regen.mjs --merge <ref> [--zscalerctl]  merge <ref>, regenerate, commit the merge
+//        node scripts/kb-regen.mjs --merge <ref> [--no-workflows] [--zscalerctl]
+//                                                                merge <ref>, regenerate, commit the merge
 // Prints one JSON line: { merged, resolved, regenerated }.
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -20,18 +23,22 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The generators, in the order their outputs feed each other: types before the spine and text, verified last. */
+/**
+ * The generators, in the order their outputs feed each other: types before the spine and text, verified last. Each
+ * says whether it reads the subjects: a run that changed only subjects (kb-reanchor --write) needs only those steps,
+ * and skips gen-surfaces, which needs Go to read the Terraform providers.
+ */
 export const STEPS = [
   { args: ["scripts/gen-log-types.mjs"] },
   { args: ["scripts/kb.mjs", "import-types"] },
   { args: ["scripts/gen-surfaces.mjs", "all"] },
   { args: ["scripts/gen-releases.mjs"] },
-  { args: ["scripts/regen-goldens.mjs"] },
-  { args: ["scripts/gen-spine.mjs"] },
-  { args: ["scripts/gen-text.mjs"] },
+  { args: ["scripts/regen-goldens.mjs"], subjects: true },
+  { args: ["scripts/gen-spine.mjs"], subjects: true },
+  { args: ["scripts/gen-text.mjs"], subjects: true },
   { args: ["scripts/kb.mjs", "manifest"] },
   // verified exits 1 while a citation fails; it writes the record either way.
-  { args: ["scripts/kb.mjs", "verified"], ok: [0, 1] },
+  { args: ["scripts/kb.mjs", "verified"], ok: [0, 1], subjects: true },
 ];
 const ZSCALERCTL = { args: ["scripts/kb.mjs", "export-zscalerctl"] };
 
@@ -59,9 +66,9 @@ function run(command, args, { ok = [0], capture = false, cwd = ROOT } = {}) {
 }
 const git = (args, opts = {}) => run("git", args, { capture: true, ...opts });
 
-/** Run every generator (the zscalerctl export first, when asked). */
-export function regen({ zscalerctl = false, cwd = ROOT } = {}) {
-  const steps = [...(zscalerctl ? [ZSCALERCTL] : []), ...STEPS];
+/** Run every generator (the zscalerctl export first, when asked), or with `subjects` only those that read subjects. */
+export function regen({ zscalerctl = false, subjects = false, cwd = ROOT } = {}) {
+  const steps = [...(zscalerctl ? [ZSCALERCTL] : []), ...STEPS.filter((s) => !subjects || s.subjects)];
   for (const s of steps) run(process.execPath, s.args, { ok: s.ok, cwd });
   return steps.map((s) => s.args.slice(s.args[0] === "scripts/kb.mjs" ? 1 : 0).join(" ").replace(/^scripts\//, ""));
 }
@@ -71,9 +78,16 @@ export function regen({ zscalerctl = false, cwd = ROOT } = {}) {
  * merge; { merged: true, resolved } with the generated files whose conflicts took `ref`'s side; or, when a file
  * outside GENERATED conflicts, the merge is aborted and { merged: false, conflicts } names them.
  */
-export function mergeRef(ref, { cwd = ROOT } = {}) {
+export function mergeRef(ref, { cwd = ROOT, noWorkflows = false } = {}) {
   const head = git(["rev-parse", "HEAD"], { cwd }).out.trim();
   if (git(["merge-base", "--is-ancestor", ref, head], { ok: [0, 1], cwd }).status === 0) return { merged: false };
+  if (noWorkflows) {
+    // GitHub refuses a push made with GITHUB_TOKEN (or an App without Workflows permission) that changes a workflow
+    // file, and merging main's workflow changes into the branch is such a change.
+    const base = git(["merge-base", ref, head], { cwd }).out.trim();
+    const workflows = git(["diff", "--name-only", base, ref, "--", ".github/workflows"], { cwd }).out.split("\n").filter(Boolean);
+    if (workflows.length) return { merged: false, workflows };
+  }
   git(["merge", "--no-commit", "--no-ff", ref], { ok: [0, 1], cwd });
   const conflicts = git(["diff", "--name-only", "--diff-filter=U"], { cwd }).out.split("\n").filter(Boolean);
   const others = conflicts.filter((p) => !isGenerated(p));
@@ -91,14 +105,20 @@ export function mergeRef(ref, { cwd = ROOT } = {}) {
 
 function main(argv) {
   const zscalerctl = argv.includes("--zscalerctl");
+  const noWorkflows = argv.includes("--no-workflows");
   const ref = argv.includes("--merge") ? argv[argv.indexOf("--merge") + 1] : undefined;
   if (argv.includes("--merge") && !ref) {
-    console.error("usage: node scripts/kb-regen.mjs [--merge <ref>] [--zscalerctl]");
+    console.error("usage: node scripts/kb-regen.mjs [--merge <ref> [--no-workflows]] [--zscalerctl]");
     return 2;
   }
   let merge = { merged: false };
   if (ref) {
-    merge = mergeRef(ref);
+    merge = mergeRef(ref, { noWorkflows });
+    if (merge.workflows) {
+      console.error(`${ref} changed workflow files since the branch left it (${merge.workflows.join(", ")}), which a bot token cannot push; merge it by hand`);
+      process.stdout.write(`${JSON.stringify({ merged: false, workflows: merge.workflows })}\n`);
+      return 4;
+    }
     if (merge.conflicts) {
       console.error(`merging ${ref} conflicts outside the generated layers; the merge was aborted:\n${merge.conflicts.map((p) => `  ${p}`).join("\n")}`);
       process.stdout.write(`${JSON.stringify({ merged: false, conflicts: merge.conflicts })}\n`);
