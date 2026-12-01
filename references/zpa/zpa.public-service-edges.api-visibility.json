@@ -53,24 +53,34 @@
   ],
   "claims": {
     "instance-records-are-private": {
-      "statement": "The /serviceEdge API object is documented as a ZPA Private Service Edge and carries provisioning key members, so the API surface for instances is the organization's enrolled Private Service Edges; no operation enrolls or configures a Public Service Edge.",
+      "statement": "The /serviceEdge API operations are documented under the Private Service Edge Management tag and their object carries provisioning key members, so the API surface for instances is the organization's enrolled Private Service Edges; no operation enrolls or configures a Public Service Edge.",
       "tier": "B",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge/get/responses/200/content/*~1*/schema/properties/list/items/properties/applicationStartTime",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge/get",
           "expect": {
-            "description": "The start time of the ZPA Private Service Edge."
+            "tags": [
+              "Private Service Edge Management"
+            ]
           }
         },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge/get/responses/200/content/*~1*/schema/properties/list/items/properties/provisioningKeyName",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge/get/responses/200/content/application~1json/schema/properties/list/items/properties/provisioningKeyName",
           "expect": {
-            "description": "The name of the ZPA Private Service Edge provisioning key.",
             "type": "string"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1serviceEdge/get/responses/200/content/application~1json/schema/properties/list/items/properties/provisioningKeyId",
+          "expect": {
+            "format": "int64",
+            "type": "integer"
           }
         }
       ],

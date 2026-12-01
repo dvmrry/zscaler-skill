@@ -18,11 +18,11 @@ In the Go SDK, enrollment certificate single-object reads and all writes use the
 
 ## Browser Access certificates
 
-For Browser Access certificates the Go struct, the Python model and the OpenAPI response schema all use the key `cName`. [zpa.api.certificates-wire:ba-cname-key-agrees] The OpenAPI document marks GET clientlessCertificate/issued as deprecated; its whole description is "Gets all issued certificates for the specified customer. This API will be deprecated in a future release.", naming no replacement, and the document also lists GET certificate/issued with the same response schema; the Go SDK and the Python SDK still call the clientlessCertificate/issued path. [zpa.api.certificates-wire:ba-issued-list-deprecated-path]
+For Browser Access certificates the Go struct, the Python model and the OpenAPI response schema all use the key `cName`. [zpa.api.certificates-wire:ba-cname-key-agrees] The OpenAPI document marks GET clientlessCertificate/issued as deprecated; its description says it gets all issued certificates for the specified customer through the clientless certificate endpoint and that "This API will be deprecated in a future release", naming no replacement, and the document also lists GET certificate/issued with the same response schema; the Go SDK and the Python SDK still call the clientlessCertificate/issued path. [zpa.api.certificates-wire:ba-issued-list-deprecated-path]
 
 The Go Browser Access certificate upload test builds CertBlob as a CERTIFICATE PEM block concatenated with an RSA PRIVATE KEY PEM block, and expects an error when CertBlob is empty; the OpenAPI create body carries certBlob, name and description. [zpa.api.certificates-wire:ba-upload-blob] The Go integration test expects a Get of a Browser Access certificate after its deletion to fail with an error containing 400. [zpa.api.certificates-wire:ba-delete-then-get-400]
 
-The Go SDK has no Update for BaCertificate, and the OpenAPI document lists only get and delete on certificate/{certificateId}; the Python SDK's update_certificate sends a PUT to certificate/{certificate_id}. [zpa.api.certificates-wire:ba-update-asymmetry] Whether the Python PUT works is open [gap:zpa.api.certificates-wire:ba-certificate-put-valid].
+The Go SDK has no Update for BaCertificate, and the OpenAPI document now lists put as well as get and delete on certificate/{certificateId}; the Python SDK's update_certificate sends a PUT to certificate/{certificate_id}. [zpa.api.certificates-wire:ba-update-asymmetry] Whether the Python PUT works is open [gap:zpa.api.certificates-wire:ba-certificate-put-valid].
 
 The client certificate types are four in the contract and two in the Python docstring [divergence:zpa.api.certificates-wire:client-cert-type-values].
 
@@ -35,7 +35,7 @@ Whether the first match is the only match is open [gap:zpa.api.certificates-wire
 What to check:
 1. Whether a Go-side read of an enrollment certificate shows an empty canonical name because of the key mismatch.
 2. Whether a wrong-case certificate name explains a failed lookup, by lookup kind.
-3. Whether a Browser Access certificate update is attempted through Python, since the Go SDK and the API document have no such operation.
+3. Whether a Browser Access certificate update is attempted through Python, since the Go SDK has no such operation and the API document lists a put only in its current version.
 4. Whether the issued-certificate list uses the deprecated path.
 
 Inferred, not quoted (say so when an answer rests on one):

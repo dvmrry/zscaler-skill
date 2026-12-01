@@ -12,7 +12,7 @@ Policies ask for a level, and a level sits in a tree. The help gives AL1 to AL4 
 
 **One tree or several.** Whether levels are one tenant-wide tree shared by every product is open [gap:zidentity.step-up.levels:per-product], and whether the message to users can be localized is open [gap:zidentity.step-up.levels:message-localization].
 
-**From the ZPA API.** ZPA's SDKs can only read the levels: [The Go step_up_auth service's `GetStepupAuthLevel` and the Python stepup_auth_level module's `get_step_up_auth_levels` read the /stepupauthlevel path, and the OpenAPI document has no route at that path.](kb:zpa.api.legacy-endpoints:stepup-no-writes), with a shape disagreement in [ZPA policy rule wire behavior: routes, request fields and ordering](kb:zpa.api.policy-wire).
+**From the ZPA API.** ZPA's SDKs can only read the levels: [The Go step_up_auth service's `GetStepupAuthLevel` and the Python stepup_auth_level module's `get_step_up_auth_levels` read the /stepupauthlevel path, and the OpenAPI document now defines only a GET at that path.](kb:zpa.api.legacy-endpoints:stepup-no-writes), with a shape disagreement in [ZPA policy rule wire behavior: routes, request fields and ordering](kb:zpa.api.policy-wire).
 
 What to check:
 1. When a tree will not save, whether each parent's validity is shorter than every sub-level's, the tree has at most 32 levels and no branch is deeper than 4.

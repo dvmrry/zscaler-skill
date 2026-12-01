@@ -146,16 +146,27 @@
       ]
     },
     "guests-must-be-active-partners": {
-      "statement": "The federate operation's `guestGids` must be the partners that the host has an active federation with.",
+      "statement": "The help site's legacy API reference says the federate operation's `guestGids` must be the partners that the host has an active federation with; the current specification types `guestGids` as an array and gives it no description.",
       "tier": "A",
       "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-federate-applications.json",
+          "pointer": "/spec/components/schemas/ApplicationFederationRequest/properties/guestGids",
+          "expect": {
+            "description": "The list of guest partner GIDs to share the application with. This array must be the partners that the host has an active federation with."
+          }
+        },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1customers~1{customerId}~1application~1federate/put/requestBody/content/application~1json/schema/properties/guestGids",
           "expect": {
-            "description": "The list of guest partner GIDs to share the application with. This array must be the partners that the host has an active federation with."
-          }
+            "type": "array"
+          },
+          "expect_absent": [
+            "description"
+          ]
         }
       ]
     },

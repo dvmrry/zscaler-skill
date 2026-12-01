@@ -117,16 +117,17 @@
       ]
     },
     "automate-publication": {
-      "statement": "The public Automate capture no longer lists `POST /zscsb/submit` or `POST /zscsb/discan`; the pinned Go and Python SDKs still construct both paths. This shows a gap between publication and clients, not that the backend routes were retired.",
+      "statement": "The public Automate capture's OpenAPI file does not list `POST /zscsb/submit` or `POST /zscsb/discan`; the pinned Go and Python SDKs still construct both paths. This shows a gap between publication and clients, not that the backend routes were retired.",
       "tier": "B",
-      "conditions": "The removal from the capture is stated by the capture notes. That it says nothing about the backend is an inference: a capture drop is not a retirement notice, and no tenant test is vendored.",
+      "conditions": "The absence is read from the capture's OpenAPI paths. The capture notes that once recorded the removal no longer mention it, and that the absence says nothing about the backend is an inference: a capture drop is not a retirement notice, and no tenant test is vendored.",
       "evidence": [
         {
           "source": "api-specs",
-          "path": "automate-zscaler/rosetta.md",
-          "quotes": [
-            "Removed from capture: `POST /zscsb/submit` (`zia/sandbox-submission-api/submit-file`).",
-            "Removed from capture: `POST /zscsb/discan` (`zia/sandbox-submission-api/submit-file-for-scan`)."
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths",
+          "expect_absent": [
+            "/zscsb/submit",
+            "/zscsb/discan"
           ]
         }
       ],

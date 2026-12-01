@@ -84,7 +84,7 @@
     },
     {
       "label": "Maintenance.",
-      "text": "{{support-access}} {{ssh-key-ed25519}} {{expired-server-cert}}"
+      "text": "Remote Support access is open {{gap:support-access-commands}}. {{ssh-key-ed25519}} {{expired-server-cert}}"
     },
     {
       "label": "Commands.",
@@ -653,24 +653,6 @@
         }
       ]
     },
-    "support-access": {
-      "statement": "On the on-premises page, an admin can allow Zscaler Support to log in to an Incident Receiver without opening a firewall connection for inbound traffic. The feature is disabled by default and must be enabled explicitly for the duration remote support assistance is required. sudo zirsvr support-access-start creates a long-lived SSH tunnel to the Zscaler cloud and sets up remote port forwarding, and sudo zirsvr support-access-stop and sudo zirsvr support-access-status stop it and check its status.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zia-configuring-zscaler-incident-receiver.json",
-          "quotes": [
-            "An admin can request remote assistance and allow Zscaler Support to log in to an Incident Receiver without having to open a firewall connection for inbound traffic.",
-            "This feature is disabled by default and must be enabled explicitly for the duration that remote support assistance is required.",
-            "sudo zirsvr support-access-start",
-            "This command creates a long-lived SSH tunnel to the Zscaler cloud and sets up remote port forwarding.",
-            "sudo zirsvr support-access-stop",
-            "sudo zirsvr support-access-status"
-          ]
-        }
-      ]
-    },
     "ssh-key-ed25519": {
       "statement": "On the on-premises page, sudo zirsvr troubleshoot can warn that SFTP is configured with the older key type rsa, and sudo zirsvr update-sshkey then creates an SSH key with ED25519 in the file authorized_keys under /home/zsroot/.ssh and adjusts /sc/conf/sc.conf to use it. If the SFTP server does not support ssh-copy-id, a message says the operation was unsuccessful, and updating the public key then requires contacting Zscaler Support.",
       "tier": "A",
@@ -861,7 +843,7 @@
         "support-ticket"
       ],
       "blocks": "extending a fact from one deployment page to the others",
-      "detail": "In the captures, only the on-premises page gives the Zscaler OS version 24 requirement, the remote Support access commands and the OVA MD5, only the Azure page gives the 100 MB maximum for violating files, and only the EC2 command table lists configure-s3, sudo zadp install-config and sudo zadp show-prov-blob. This was found by comparing the three captured pages; whether the other platforms share these facts is not stated."
+      "detail": "In the captures, only the on-premises page gives the Zscaler OS version 24 requirement and the OVA MD5, only the Azure page gives the 100 MB maximum for violating files, and only the EC2 command table lists configure-s3, sudo zadp install-config and sudo zadp show-prov-blob. This was found by comparing the three captured pages; whether the other platforms share these facts is not stated."
     },
     "config-pages-not-captured": {
       "kind": "semantic",
@@ -871,6 +853,16 @@
         "source-read"
       ],
       "detail": "The Zscaler Hub IP address list under DLP Incident Receiver on config.zscaler.com and the DLP Incident Receiver Connections article are referenced by the deployment pages but are not captured."
+    },
+    "support-access-commands": {
+      "kind": "semantic",
+      "title": "Remote Support access for the Incident Receiver",
+      "status": "open",
+      "detail": "The Configuring the Zscaler Incident Receiver (on-premises) help page no longer says how an admin lets Zscaler Support reach the Incident Receiver without an inbound firewall connection, or the `sudo zirsvr support-access-start`, `support-access-stop` and `support-access-status` commands. Unverified former statement: \"On the on-premises page, an admin can allow Zscaler Support to log in to an Incident Receiver without opening a firewall connection for inbound traffic. The feature is disabled by default and must be enabled explicitly for the duration remote support assistance is required. sudo zirsvr support-access-start creates a long-lived SSH tunnel to the Zscaler cloud and sets up remote port forwarding, and sudo zirsvr support-access-stop and sudo zirsvr support-access-status stop it and check its status.\" Read the current page or ask Zscaler Support whether the commands still exist.",
+      "resolves_with": [
+        "source-read",
+        "support-ticket"
+      ]
     }
   }
 }

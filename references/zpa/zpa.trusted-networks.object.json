@@ -95,7 +95,7 @@
   ],
   "claims": {
     "fields": {
-      "statement": "A ZPA trusted network has `id`, `name`, `domain`, `networkId`, `zscalerCloud`, `masterCustomerId` and creation and modification fields. The API describes `id` as the unique identifier of the trusted network and `networkId` as the unique identifier of the network.",
+      "statement": "A ZPA trusted network has `id`, `name`, `domain`, `networkId`, `zscalerCloud`, `masterCustomerId`, `nameWithoutTrim` and creation and modification fields. The current specification describes the `id` of the single-fetch path as the unique identifier of the trusted network; the help site's legacy API reference describes the object's `id` the same way and `networkId` as the unique identifier of the network.",
       "tier": "A",
       "binds": [
         "zpa/trusted-networks#id",
@@ -107,20 +107,66 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1network/get/responses/200/content/*~1*/schema/properties/list/items/properties",
+          "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1network/get/responses/200/content/application~1json/schema/properties/list/items/properties",
           "expect": {
             "id": {
-              "description": "The unique identifier of the trusted network.",
               "format": "int64",
               "type": "integer"
             },
+            "name": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
             "networkId": {
-              "description": "The unique identifier of the network.",
               "type": "string"
             },
             "zscalerCloud": {
-              "description": "The ZIA cloud.",
               "type": "string"
+            },
+            "masterCustomerId": {
+              "type": "string"
+            },
+            "creationTime": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "modifiedBy": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "modifiedTime": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "nameWithoutTrim": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1network~1{id}/get/parameters/[name=id]",
+          "expect": {
+            "description": "The unique identifier of the trusted network.",
+            "in": "path"
+          }
+        },
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-trusted-networks.json",
+          "pointer": "/spec/components/schemas/TrustedNetwork/properties",
+          "expect": {
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the trusted network.",
+              "format": "int64"
+            },
+            "networkId": {
+              "type": "string",
+              "description": "The unique identifier of the network."
             }
           }
         },

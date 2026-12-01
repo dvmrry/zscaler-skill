@@ -40,7 +40,7 @@
     },
     {
       "label": "OneAPI Postman collection.",
-      "text": "{{postman-base-variable}} {{postman-oneapi-only-notes}} The provider documentation carries the same note for DNS and log rules only: [[cloud-connector.terraform.provider-config:dns-log-rules-oneapi-only]]. {{postman-ztgateway-not-in-contract}} Zero Trust Gateways themselves are described in [[cloud-connector.overview.zero-trust-gateways]]."
+      "text": "{{postman-base-variable}} {{postman-oneapi-only-notes}} The provider documentation carries the same note for DNS and log rules only: [[cloud-connector.terraform.provider-config:dns-log-rules-oneapi-only]]. {{ztgateway-in-contract}} Zero Trust Gateways themselves are described in [[cloud-connector.overview.zero-trust-gateways]]."
     },
     {
       "label": "Success responses.",
@@ -65,9 +65,9 @@
       ]
     },
     {
-      "do": "Before calling a `/ztGateway` path, that it comes from the Postman collection only: the captured contract and the clients have no Zero Trust Gateway endpoints to check it against.",
+      "do": "Before calling a `/ztGateway` path, its request and response schemas in the captured contract; the Postman collection and the July 06, 2026 release notes are the other sources for these endpoints.",
       "uses": [
-        "postman-ztgateway-not-in-contract"
+        "ztgateway-in-contract"
       ]
     }
   ],
@@ -99,7 +99,7 @@
       ]
     },
     "default-response-as-success": {
-      "statement": "The structural validation report of the OpenAPI snapshot counts 165 Cloud & Branch Connector operations on 96 paths and flags 124 of them with the issue `default_response_as_success`.",
+      "statement": "The structural validation report of the OpenAPI snapshot counts 190 Cloud & Branch Connector operations on 113 paths and flags 145 of them with the issue `default_response_as_success`.",
       "tier": "A",
       "evidence": [
         {
@@ -107,15 +107,15 @@
           "path": "automate-zscaler/openapi/openapi-validation-report.md",
           "quotes": [
             "| product | operations | paths | issues | publication |",
-            "| `zcloudconnector` | 165 | 96 | 124 | current public route table |",
-            "- `default_response_as_success`: 124",
+            "| `zcloudconnector` | 190 | 113 | 145 | current public route table |",
+            "- `default_response_as_success`: 145",
             "- `path_prefix_anomaly`: 2",
             "- `zdx` `path_prefix_anomaly` {\"expected_prefix\": \"/v1\", \"issue\": \"path_prefix_anomaly\", \"path\": \"/snapshot/alert\", \"product\": \"zdx\"}",
             "- `zdx` `path_prefix_anomaly` {\"expected_prefix\": \"/v1\", \"issue\": \"path_prefix_anomaly\", \"path\": \"/snapshot/user\", \"product\": \"zdx\"}"
           ]
         }
       ],
-      "conditions": "Tally over the capture: in automate-zscaler/openapi/openapi-validation-report.md, `grep -c '^- .zcloudconnector. .default_response_as_success. '` returns 124 (the report-wide `default_response_as_success` count), and the report's other two issue lines are the zdx `path_prefix_anomaly` ones."
+      "conditions": "Tally over the capture: in automate-zscaler/openapi/openapi-validation-report.md, `grep -c '^- .zcloudconnector. .default_response_as_success. '` returns 145 (the report-wide `default_response_as_success` count), and the report's other two issue lines are the zdx `path_prefix_anomaly` ones."
     },
     "default-as-success-marker": {
       "statement": "In the contract the activate operation carries `x-zscaler-default-as-success` and a `default` response, with no 200 or 204 response.",
@@ -219,10 +219,9 @@
         }
       ]
     },
-    "postman-ztgateway-not-in-contract": {
-      "statement": "The Postman collection has a `Zero Trust Gateway` folder of `/ztGateway` requests (list, create, update, delete, lite, count, status, config status and compare, events, license info, supported regions and traffic tests), and the captured OneAPI contract has no `/ztGateway` path; the Cloud & Branch Connector release notes for July 06, 2026 announce these endpoints as new.",
-      "tier": "B",
-      "conditions": "Absence: the contract's /paths was checked for the /ztGateway paths; under vendor/ the string ztGateway occurs only in the Postman collection and that release note, so no captured SDK, Terraform provider or MCP source calls these endpoints either.",
+    "ztgateway-in-contract": {
+      "statement": "The Postman collection has a `Zero Trust Gateway` folder of `/ztGateway` requests (list, create, update, delete, lite, count, status, config status and compare, events, license info, supported regions and traffic tests), the captured OneAPI contract also has `/ztGateway` paths under a `Zero Trust Gateway` tag, and the Cloud & Branch Connector release notes for July 06, 2026 announce these endpoints as new.",
+      "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
@@ -247,14 +246,29 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/ztGateway",
-            "/ztGateway/lite",
-            "/ztGateway/count",
-            "/ztGateway/{id}",
-            "/ztGateway/trafficTest"
-          ]
+          "pointer": "/paths/~1ztGateway/get",
+          "expect": {
+            "description": "Retrieve list of Zero Trust Gateways",
+            "tags": [
+              "Zero Trust Gateway"
+            ]
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
+          "pointer": "/paths/~1ztGateway~1count/get",
+          "expect": {
+            "description": "Retrieves the total number of existing Zero Trust Gateways per organization"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zcloudconnector.openapi.json",
+          "pointer": "/paths/~1ztGateway~1{gwId}~1trafficTest~1run/post",
+          "expect": {
+            "description": "Run a traffic test based on the gateway ID"
+          }
         },
         {
           "source": "zscaler-help",

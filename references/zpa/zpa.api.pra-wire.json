@@ -40,7 +40,7 @@
       "text": "{{credential-pool-base-path}} {{credential-pool-wire-shape}} {{credential-pool-create-lookup}}"
     },
     {
-      "text": "Whether the undocumented credential-pool endpoints are a supported API surface is open {{gap:credential-pool-not-in-contract}}."
+      "text": "Whether the credential-pool endpoints are a supported API surface is open {{gap:credential-pool-not-in-contract}}."
     },
     {
       "heading": "Consoles and portals"
@@ -117,7 +117,7 @@
   ],
   "claims": {
     "credential-pool-base-path": {
-      "statement": "Credential pools use the base path /zpa/waap-pra-config/v1/admin/customers/ in both SDKs, while the privileged approval, console, credential and portal resources use /zpa/mgmtconfig/v1/admin/customers/. The OpenAPI document has no credential-pool path.",
+      "statement": "Credential pools use the base path /zpa/waap-pra-config/v1/admin/customers/ in both SDKs, while the privileged approval, console, credential and portal resources use /zpa/mgmtconfig/v1/admin/customers/. The OpenAPI document now lists credential-pool paths under the waap-pra-config base.",
       "tier": "A",
       "evidence": [
         {
@@ -194,13 +194,10 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/mgmtconfig/v1/admin/customers/{customerId}/credential-pool",
-            "/mgmtconfig/v1/admin/customers/{customerId}/credential-pool/{id}",
-            "/waap-pra-config/v1/admin/customers/{customerId}/credential-pool",
-            "/waap-pra-config/v1/admin/customers/{customerId}/credential-pool/{id}"
-          ]
+          "pointer": "/paths/~1waap-pra-config~1v1~1admin~1customers~1{customerId}~1credential-pool/get",
+          "expect": {
+            "operationId": "Credential Pool Resource Get All Credential Pools"
+          }
         }
       ],
       "conditions": "The absence of a credential-pool path in the OpenAPI document was checked by listing its paths for 'credential'; only /credential, /credential/{id} and /credential/{id}/move exist, and the Postman collection has no credential-pool request either. Corrected the list of paths, which had left out /credential/{id}."
@@ -262,7 +259,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1praConsole~1bulk/post/responses/201/content/*~1*/schema",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1praConsole~1bulk/post/responses/201/content/application~1json/schema",
           "expect": {
             "type": "array"
           }
@@ -350,7 +347,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/*~1*/schema/properties/workingHours/properties/startTimeCron",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/application~1json/schema/properties/workingHours/properties/startTimeCron",
           "expect": {
             "type": "string"
           }
@@ -364,7 +361,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/*~1*/schema/properties/startTime",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/application~1json/schema/properties/startTime",
           "expect": {
             "type": "integer"
           }
@@ -372,7 +369,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/*~1*/schema/properties/endTime",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/application~1json/schema/properties/endTime",
           "expect": {
             "type": "integer"
           }
@@ -456,7 +453,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/*~1*/schema/properties/status",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1{id}/get/responses/200/content/application~1json/schema/properties/status",
           "expect": {
             "type": "string",
             "enum": [
@@ -484,7 +481,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1expired/delete/responses/200/content/*~1*/schema",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1approval~1expired/delete/responses/200/content/application~1json/schema",
           "expect": {
             "type": "object"
           }
@@ -682,7 +679,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1credential~1{id}/get/responses/200/content/*~1*/schema/properties/credentialType",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1credential~1{id}/get/responses/200/content/application~1json/schema/properties/credentialType",
           "expect": {
             "type": "string",
             "enum": [
@@ -830,7 +827,7 @@
           "evidence": {
             "source": "api-specs",
             "path": "automate-zscaler/openapi/zpa.openapi.json",
-            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1praPortal~1{id}/get/responses/200/content/*~1*/schema/properties/getcName",
+            "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1praPortal~1{id}/get/responses/200/content/application~1json/schema/properties/getcName",
             "expect": {
               "type": "string"
             }
@@ -880,7 +877,7 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1credential~1{id}/get/responses/200/content/*~1*/schema/properties/privateKey",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1credential~1{id}/get/responses/200/content/application~1json/schema/properties/privateKey",
           "expect": {
             "type": "string"
           }
@@ -908,9 +905,9 @@
     },
     "credential-pool-not-in-contract": {
       "kind": "semantic",
-      "title": "Whether the undocumented waap-pra-config credential-pool endpoints are a supported API surface",
+      "title": "Whether the waap-pra-config credential-pool endpoints are a supported API surface",
       "status": "open",
-      "detail": "The credential-pool endpoints are not in the published contract: both SDKs call /zpa/waap-pra-config/v1/admin/customers/{customerId}/credential-pool, while the OpenAPI document has no credential-pool path and the OneAPI Postman collection (release 09_29_2026) has no credential-pool request ([[zpa.api.pra-wire:credential-pool-base-path]]). The OpenAPI document does reference a credentialPool {id, name} object (NameIdDto) in policy rule bodies (v1 and v2 policySet rule) and in the v2 LSS config's policyRule. The product feature exists (the help article describes credential pools). Open: whether Zscaler supports the waap-pra-config surface for automation and keeps it stable. Ask Zscaler support.",
+      "detail": "Unverified former statement: \"The credential-pool endpoints are not in the published contract: both SDKs call /zpa/waap-pra-config/v1/admin/customers/{customerId}/credential-pool, while the OpenAPI document has no credential-pool path and the OneAPI Postman collection (release 09_29_2026) has no credential-pool request.\" The OpenAPI document now lists the credential-pool paths ([[zpa.api.pra-wire:credential-pool-base-path]]), and the OneAPI Postman collection in the repo now has credential-pool requests. The OpenAPI document also references a credentialPool {id, name, enabled} object (NameId) in policy rule bodies (v1 and v2 policySet rule) and in the v2 LSS config's policyRule. The product feature exists (the help article describes credential pools). Open: whether Zscaler supports the waap-pra-config surface for automation and keeps it stable. Ask Zscaler support.",
       "blocks": "telling whether a credential-pool field or call can be relied on and checked against a published contract",
       "resolves_with": [
         "support-ticket"
@@ -928,7 +925,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post/requestBody/content/application~1json/schema/properties/credentialPool",
           "expect": {
-            "title": "NameIdDto"
+            "title": "NameId"
           }
         },
         {
@@ -936,6 +933,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post/x-zscaler-docusaurus-extras/jsonRequestBodyExample/credentialPool",
           "expect": {
+            "enabled": true,
             "id": 0,
             "name": "string"
           }
@@ -945,7 +943,7 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1policySet~1{policySetId}~1rule/post/requestBody/content/application~1json/schema/properties/credentialPool",
           "expect": {
-            "title": "NameIdDto"
+            "title": "NameId"
           }
         },
         {
@@ -953,7 +951,15 @@
           "path": "automate-zscaler/openapi/zpa.openapi.json",
           "pointer": "/paths/~1mgmtconfig~1v2~1admin~1customers~1{customerId}~1lssConfig~1{lssId}/put/requestBody/content/application~1json/schema/properties/policyRule/properties/credentialPool",
           "expect": {
-            "title": "NameIdDto"
+            "title": "NameId"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1waap-pra-config~1v1~1admin~1customers~1{customerId}~1credential-pool/get",
+          "expect": {
+            "operationId": "Credential Pool Resource Get All Credential Pools"
           }
         }
       ]

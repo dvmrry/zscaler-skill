@@ -157,7 +157,7 @@
       "conditions": "The one-report-at-a-time reading follows the description text; it is not shown whether the overwrite is per admin or per organization (see gap `report-scope`)."
     },
     "status-id": {
-      "statement": "The spec identifies a report by a `statusId` query parameter returned from the POST; it is required on DELETE (cancel) and optional on the status and download GETs.",
+      "statement": "The spec identifies a report by a `statusId` query parameter returned from the POST; it marks it required on DELETE (cancel) and on the status and download GETs.",
       "tier": "A",
       "evidence": [
         {
@@ -175,7 +175,7 @@
           "path": "automate-zscaler/openapi/zia.openapi.json",
           "pointer": "/paths/~1auditlogEntryReport/get/parameters/[name=statusId]",
           "expect": {
-            "required": false,
+            "required": true,
             "in": "query",
             "description": "The unique identifier for the report generation task, returned in the response of the POST <code>/auditlogEntryReport</code> request."
           }
@@ -185,7 +185,7 @@
           "path": "automate-zscaler/openapi/zia.openapi.json",
           "pointer": "/paths/~1auditlogEntryReport~1download/get/parameters/[name=statusId]",
           "expect": {
-            "required": false,
+            "required": true,
             "in": "query",
             "description": "The unique identifier for the report generation task, returned in the response of the POST <code>/auditlogEntryReport</code> request."
           }
@@ -193,15 +193,23 @@
       ]
     },
     "post-204": {
-      "statement": "The POST returns 204 with no body, and the Go SDK treats any other status as an error.",
+      "statement": "The spec documents the POST as returning 200 with a body that carries `statusId`, while the Go SDK treats any status other than 204 No Content as an error.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zia.openapi.json",
-          "pointer": "/paths/~1auditlogEntryReport/post/responses/204",
+          "pointer": "/paths/~1auditlogEntryReport/post/responses/200",
           "expect": {
             "description": "Successful Operation"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1auditlogEntryReport/post/responses/200/content/application~1json/schema/properties/statusId",
+          "expect": {
+            "type": "string"
           }
         },
         {
@@ -213,7 +221,7 @@
           ]
         }
       ],
-      "conditions": "The spec lists a statusId as returned by the POST while its only response is 204; how a client obtains it is not documented (see gap `status-id-source`)."
+      "conditions": "The spec lists a statusId as returned by the POST and documents its 200 response with that field, while the Go SDK expects 204 No Content; which status the service returns is not documented (see gap `status-id-source`)."
     },
     "request-filters": {
       "statement": "The create request filters by startTime, endTime, adminName, objectName, actionInterface, category, subcategories, actionResult, actionTypes, clientIP, traceId, targetOrgId, page and pageSize; actionTypes values are SIGN_IN, SIGN_OUT, CREATE, UPDATE, DELETE, PATCH, AUDIT_OPERATION, ACTIVATE, FORCED_ACTIVATE, IMPORT, REPORT and DOWNLOAD. actionResult is Failure or Success, and actionInterface is Admin UI or API.",
@@ -636,7 +644,7 @@
       "kind": "semantic",
       "title": "How a client obtains statusId",
       "status": "open",
-      "detail": "The spec says statusId is returned in the POST response, but the POST returns 204 with no body. Whether the status GET lists it, or whether it can be omitted, is not documented.",
+      "detail": "The spec documents the POST as returning 200 with a body that carries statusId, while the Go SDK expects 204 No Content from it. Which status the service returns, and whether the status GET or download accepts a call without statusId (the spec marks it required), is not documented.",
       "resolves_with": [
         "lab-test"
       ]

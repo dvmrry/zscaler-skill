@@ -295,7 +295,7 @@
       ]
     },
     "scenario-1-local-proxy": {
-      "statement": "Scenario 1: after enrollment, the app forwards Internet & SaaS HTTP/HTTPS using Tunnel with Local Proxy (TWLP/Z-Tunnel 1.0) and Private Access traffic using M-Tunnels to the Zscaler GVIP. The vendor's forwarding profile PAC sends 1.2.3.4 and *.prod.zpath.net to the GVIP at port 80 and everything else to ${ZAPP_LOCAL_PROXY}. The forwarding profile uses a Predefined Trusted Networks condition, which cannot be added with any other conditions, to detect the no-default-route environment; On-Trusted is Tunnel with Local Proxy, with Proxy Action Type Enforce and the PAC URL Location set to the forwarding profile's PAC URL. In the vendor's example Off-Trusted is Tunnel with Z-Tunnel 2.0 and Redirect Web Traffic to Zscaler Client Connector Listening Proxy enabled, and no PAC URL is required for an Off-Trusted Network.",
+      "statement": "Scenario 1: after enrollment, the app forwards Internet & SaaS HTTP/HTTPS using Tunnel with Local Proxy (TWLP/Z-Tunnel 1.0) and Private Access traffic using M-Tunnels to the Zscaler GVIP. The vendor's forwarding profile PAC sends 1.2.3.4 and *.prod.zpath.net to the GVIP at port 80 and everything else to ${ZAPP_LOCAL_PROXY}. The forwarding profile uses a Predefined Trusted Networks condition, which cannot be added with any other conditions, to detect the no-default-route environment; On-Trusted is Tunnel with Local Proxy, with Proxy Action Type Enforce, PAC URL selected and the Custom PAC URL set to the forwarding profile's PAC URL. In the vendor's example Off-Trusted is Tunnel with Z-Tunnel 2.0 and Redirect Web Traffic to Zscaler Client Connector Listening Proxy enabled, and no PAC URL is required for an Off-Trusted Network.",
       "tier": "A",
       "evidence": [
         {
@@ -307,14 +307,14 @@
             "function FindProxyForURL(url, host) { if ((dnsDomainIs(host, \"1.2.3.4\")) || (shExpMatch(host, \"*.prod.zpath.net\"))) return \"PROXY 185.46.212.88:80\"; return \"PROXY ${ZAPP_LOCAL_PROXY}\"; }",
             "The Predefined Trusted Networks condition cannot be added with any other conditions.",
             "This allows Zscaler Client Connector to detect when it is in a no-default-route environment.",
-            "For On-Trusted Network, select Tunnel with Local Proxy.",
-            "Under Configure System Proxy Settings, for Proxy Action Type, select Enforce.",
-            "Select PAC URL Location and choose PAC URL.",
+            "In the Forwarding Profile Action for ZIA section, for On-Trusted Network, select Tunnel with Local Proxy.",
+            "Expand Configure System Proxy Settings, then for Proxy Action Type, select Enforce.",
+            "Select PAC URL.",
             "For Custom PAC URL, enter the PAC URL for the forwarding profile.",
-            "For Off-Trusted Network, choose Tunnel.",
+            "For Off-Trusted Network, unselect Same as \"On-Trusted Network\", then select Tunnel.",
             "For Tunnel version selection, select Z-Tunnel 2.0.",
             "Zscaler supports all forwarding mechanism for off-trusted network users. The following example uses Z-Tunnel 2.0.",
-            "Under Advanced Z-Tunnel 2.0 Configuration, enable Redirect Web Traffic to Zscaler Client Connector Listening Proxy.",
+            "Expand Advanced Z-Tunnel 2.0 Configuration, then enable Redirect Web Traffic to Zscaler Client Connector Listening Proxy.",
             "A PAC URL is not required for an Off-Trusted Network."
           ]
         }
@@ -329,8 +329,8 @@
           "path": "zcc-implementing-zscaler-client-connector-no-default-route-environments.json",
           "after": "Scenario 1 - Forwarding Internet & SaaS HTTP/HTTPS",
           "quotes": [
-            "In Proxy Configuration section, enable Disable Loopback Restriction.",
-            "Enable the Cache System Proxy on Startup. When enabled, this option restores the System PAC after the user exits Zscaler Client Connector.",
+            "Under Proxy Configuration, enable Disable Loopback Restriction.",
+            "Enable Cache System Proxy on Startup. When enabled, this option restores the System PAC after the user exits Zscaler Client Connector.",
             "Override WPAD: (Optional) Enable this option if WPAD is in use.",
             "Restart WinHTTP Service: (Optional) Enable this option if WPAD is in use.",
             "On the Advanced tab, enable Tunnel Internal Client Connector Traffic."
@@ -349,7 +349,7 @@
             "In this scenario, Zscaler Client Connector forwards Internet & SaaS TCP 80/443 traffic using Z-Tunnel 1.0 and Private Access traffic using M-Tunnels to the Zscaler GVIP.",
             "The following directions don't cover configuration using a third-party proxy because third-party proxies aren't required and can be deprecated in this scenario.",
             "For Tunnel version selection, select Z-Tunnel 1.0.",
-            "Under Configure System Proxy Settings, for Proxy Action Type, select Enforce from the dropdown menu."
+            "Expand Configure System Proxy Settings, then for Proxy Action Type, select Enforce from the drop-down menu."
           ]
         },
         {
@@ -357,7 +357,7 @@
           "path": "zcc-implementing-zscaler-client-connector-no-default-route-environments.json",
           "after": "Create a hosted Z-Tunnel 1.0 Forwarding Profile PAC file",
           "quotes": [
-            "For On-Trusted Network, select Tunnel.",
+            "In the Forwarding Profile Action for ZIA section, for On-Trusted Network, select Tunnel.",
             "For Custom PAC URL, enter the PAC URL for the forwarding profile."
           ]
         }
@@ -375,13 +375,13 @@
             "In this scenario, Zscaler Client Connector forwards Internet & SaaS traffic across all ports and protocols using Z-Tunnel 2.0 via the Private Service Edge for Internet & SaaS.",
             "Private Access M-Tunnels and authentication traffic are forwarded using the Zscaler GVIP.",
             "In this scenario, the Internet & SaaS location associated with the Private Service Edge for Internet & SaaS cluster has Force Authentication enabled to ensure that the Private Service Edge doesn't operate as an open proxy.",
-            "Under Advanced Z-Tunnel 2.0 Configuration, disable Redirect Web Traffic to Zscaler Client Connector Listening Proxy.",
+            "Expand Advanced Z-Tunnel 2.0 Configuration, then disable Redirect Web Traffic to Zscaler Client Connector Listening Proxy.",
             "For Use Z-Tunnel 2.0 for Proxied Web Traffic, unselect All Proxied Web Traffic.",
-            "For Proxy Action Type, select Apply on Trusted Network Type Change.",
+            "Expand Configure System Proxy Settings, then for Proxy Action Type, select Apply on Trusted Network Type Change.",
             "for IPv4 Exclusion, ensure that all internal IP subnets are added to ensure the internal traffic is not tunneled to Internet & SaaS.",
-            "For IPv4 Inclusion, ensure that 0.0.0.0/0 is present in the dropdown list.",
-            "For Domain Exclusion, add a list of all internal domains in the Domain Exclusion field for which DNS requests are sent to internal DNS servers and not Internet & SaaS.",
-            "For Domain Inclusion, ensure * is added to the Domain Inclusion field, so all external DNS requests are tunneled via Internet & SaaS."
+            "For IPv4 Inclusion, ensure that 0.0.0.0/0 is present in the drop-down list.",
+            "On the DNS tab, for Domain Exclusion, add a list of all internal domains in the Domain Exclusion field for which DNS requests are sent to internal DNS servers and not Internet & SaaS.",
+            "For Domain Inclusion, ensure * is added to the Domain Inclusion field so that all external DNS requests are tunneled via Internet & SaaS."
           ]
         },
         {
@@ -389,7 +389,7 @@
           "path": "zcc-implementing-zscaler-client-connector-no-default-route-environments.json",
           "after": "Deploy a Private Service Edge for Internet & SaaS Cluster and Associate with a New Internet & SaaS Location with Force Authentication Enabled",
           "quotes": [
-            "For On-Trusted Network, select Tunnel.",
+            "In the Forwarding Profile Action for ZIA section, for On-Trusted Network, select Tunnel.",
             "For Tunnel version selection, select Z-Tunnel 2.0."
           ]
         }

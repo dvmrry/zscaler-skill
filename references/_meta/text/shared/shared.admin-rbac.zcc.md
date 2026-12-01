@@ -11,7 +11,7 @@ Client Connector roles control access to Admin Console settings and are assigned
 
 **Sensitive data.** The Sensitive Data section includes Obfuscate Passwords and Tokens: when enabled, all passwords, OTP, policy tokens, device tokens and machine tokens in the Admin Console are obfuscated, and the page says the feature is applicable to admins who have read-only access. [shared.admin-rbac.zcc:obfuscation] Whether obfuscation affects admins with full access is open [gap:shared.admin-rbac.zcc:obfuscation-scope].
 
-**Open.** Which settings offer only View Only or None [gap:shared.admin-rbac.zcc:view-only-settings], how Partner Devices follows the Enrolled Devices levels [gap:shared.admin-rbac.zcc:partner-devices-levels] and what the default policy exception leaves admins on App Profiles [gap:shared.admin-rbac.zcc:default-policy-exception] are not stated. Whether a predefined super admin role exists (the page names a super admin who creates roles) and whether Unified RBAC applies are not described [gap:shared.admin-rbac.zcc:super-admin-and-unified-rbac]. What admins did is in [Client Connector audit logs in the Admin Console: what is recorded, retention, columns, actions, categories and filters](kb:zcc.audit-logs); the admin copy the API keeps is in [ZCC admin users on the wire: the admin sync operations and the serviceType field](kb:zcc.api.admin-users-wire).
+**Open.** Which settings offer only View Only or None [gap:shared.admin-rbac.zcc:view-only-settings], how Partner Devices follows the Enrolled Devices levels [gap:shared.admin-rbac.zcc:partner-devices-levels] and what the default policy exception leaves admins on App Profiles [gap:shared.admin-rbac.zcc:default-policy-exception] are not stated. Whether a predefined super admin role exists (the page names a super admin who creates roles) and whether Unified RBAC applies are not described [gap:shared.admin-rbac.zcc:super-admin-and-unified-rbac]. What admins did is in [Client Connector audit logs in the Admin Console: what is recorded, retention, columns, actions and search](kb:zcc.audit-logs); the admin copy the API keeps is in [ZCC admin users on the wire: the admin sync operations and the serviceType field](kb:zcc.api.admin-users-wire).
 
 What to check:
 1. For an admin who cannot open or change a Client Connector page, the role's permission for the section or setting that covers it, and whether Full is needed for the action (removing devices or machine tunnels, configuring app profile rules, configuring Administration settings).
@@ -29,7 +29,7 @@ Area: shared.admin-rbac, its subjects in references/_meta/spine/shared/shared.ad
 
 Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/zcc/zcc.api.admin-users-wire.md (ZCC admin users on the wire: the admin sync operations and the serviceType field)
-- links-to references/_meta/text/zcc/zcc.audit-logs.md (Client Connector audit logs in the Admin Console: what is recorded, retention, columns, actions, categories and filters)
+- links-to references/_meta/text/zcc/zcc.audit-logs.md (Client Connector audit logs in the Admin Console: what is recorded, retention, columns, actions and search)
 
 Configured via and see also (open one only if the answer needs it):
 - see-also references/_meta/text/shared/shared.admin-rbac.md (Admin roles across ZIA, ZPA and Authentication Service, and how admins are entitled)

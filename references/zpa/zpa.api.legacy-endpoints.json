@@ -145,7 +145,7 @@
       ]
     },
     "schedule-openapi": {
-      "statement": "The OpenAPI document has GET and POST on /connectorSchedule and on /serviceEdgeSchedule, and a PUT only on /serviceEdgeSchedule/{id}.",
+      "statement": "The OpenAPI document has GET and POST on /connectorSchedule and on /serviceEdgeSchedule, and a PUT on /connectorSchedule/{id} and on /serviceEdgeSchedule/{id}.",
       "tier": "A",
       "evidence": [
         {
@@ -231,10 +231,10 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths",
-          "expect_absent": [
-            "/mgmtconfig/v1/admin/customers/{customerId}/connectorSchedule/{id}"
-          ]
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connectorSchedule~1{id}/put",
+          "expect": {
+            "operationId": "Update App Connector Schedule Frequency"
+          }
         }
       ]
     },
@@ -263,7 +263,7 @@
       "conditions": "Rests on reading the whole of each at the pin: step_up_auth.go is the Go package's only file and GetStepupAuthLevel its only func; the Python module defines only __init__ and get_step_up_auth_levels. A quote cannot pin the absence."
     },
     "stepup-no-writes": {
-      "statement": "The Go step_up_auth service's `GetStepupAuthLevel` and the Python stepup_auth_level module's `get_step_up_auth_levels` read the /stepupauthlevel path, and the OpenAPI document has no route at that path.",
+      "statement": "The Go step_up_auth service's `GetStepupAuthLevel` and the Python stepup_auth_level module's `get_step_up_auth_levels` read the /stepupauthlevel path, and the OpenAPI document now defines only a GET at that path.",
       "tier": "A",
       "evidence": [
         {
@@ -288,10 +288,21 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1stepupauthlevel",
           "expect_absent": [
-            "/mgmtconfig/v1/admin/customers/{customerId}/stepupauthlevel"
+            "post",
+            "put",
+            "patch",
+            "delete"
           ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zpa.openapi.json",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1stepupauthlevel/get",
+          "expect": {
+            "operationId": "Step Up Auth Level Resource Get Step Up Auth Levels"
+          }
         }
       ]
     },
@@ -388,7 +399,7 @@
       "former_ids": [
         "zpa-37"
       ],
-      "detail": "Unverified legacy statement: whether the API supports create, update or delete on /stepupauthlevel. Both SDKs expose only the read, and the OpenAPI document lacks the route.",
+      "detail": "Unverified legacy statement: whether the API supports create, update or delete on /stepupauthlevel. Both SDKs expose only the read, and the OpenAPI document now defines only a GET on the route.",
       "blocks": "managing step-up levels programmatically",
       "resolves_with": [
         "lab-test",

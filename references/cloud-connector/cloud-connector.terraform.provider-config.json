@@ -63,7 +63,7 @@
     },
     {
       "label": "Defaults.",
-      "text": "The retry default differs between the documentation and the code {{divergence:max-retries-default}}. The `parallelism` setting changes nothing: [[cloud-connector.terraform.provider-behavior]]."
+      "text": "The retry default differed between the documentation and the code at v0.2.0 {{divergence:max-retries-default}}. The `parallelism` setting changes nothing: [[cloud-connector.terraform.provider-behavior]]."
     },
     {
       "label": "Government (FedRAMP) clouds.",
@@ -331,6 +331,9 @@
           "path": "go.mod",
           "quotes": [
             "github.com/zscaler/zscaler-sdk-go/v3 v3.8.40"
+          ],
+          "at": [
+            "v0.2.0"
           ]
         }
       ]
@@ -351,9 +354,9 @@
       ]
     },
     "version-floors-not-ztc": {
-      "statement": "The version floors the documentation gives, v4.0.0 for legacy compatibility and >=v4.7.25 for FedRAMP, are not releases of this provider, whose changelog runs through 0.x releases to 0.2.0; they read as copied from another provider's documentation.",
+      "statement": "The version floor the documentation gives, v4.0.0 for legacy compatibility, is not a release of this provider, whose changelog runs through 0.x releases to 0.2.1; it reads as copied from another provider's documentation. The FedRAMP floor the documentation gave at v0.2.0, >=v4.7.25, is gone: the documentation now says no published release supports FedRAMP.",
       "tier": "B",
-      "conditions": "Compared the version strings in docs/index.md with the release headings in CHANGELOG.md at the pin (latest 0.2.0). That they were copied is an inference.",
+      "conditions": "Compared the version strings in docs/index.md with the release headings in CHANGELOG.md at the pin (latest 0.2.1). That they were copied is an inference.",
       "evidence": [
         {
           "source": "tf-ztc",
@@ -366,26 +369,52 @@
         {
           "source": "tf-ztc",
           "path": "docs/index.md",
+          "at": [
+            "v0.2.0"
+          ],
           "quotes": [
             "**NOTE** FedRAMP cloud is only supported when upgrading to the provider version `>=v4.7.25`. Earlier versions are NOT supported."
           ]
         },
         {
           "source": "tf-ztc",
+          "path": "docs/index.md",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "FedRAMP cloud support is not yet available in a published release of this provider. The latest release, `v0.2.1`, does not include it."
+          ]
+        },
+        {
+          "source": "tf-ztc",
           "path": "CHANGELOG.md",
           "quotes": [
-            "## 0.2.0 (June 29, 2026)"
+            "## 0.2.1 (November 20, 2026)"
           ]
         }
       ]
     },
     "docs-claim-gov-support": {
-      "statement": "The provider's main documentation page says OneAPI and ZIdentity now support the government (FedRAMP) clouds through `cloud=gov` and `cloud=govus`.",
+      "statement": "The provider's main documentation page says OneAPI and ZIdentity support the government (FedRAMP) clouds through `cloud=gov` and `cloud=govus`, but that this capability is not yet available in a published release of the provider. At v0.2.0 the same note said OneAPI and ZIdentity \"now support\" those clouds, without that caveat.",
       "tier": "A",
       "evidence": [
         {
           "source": "tf-ztc",
           "path": "docs/index.md",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "Attention Government customers. OneAPI and Zidentity support the government (FedRAMP) clouds via the unified `cloud=gov` and `cloud=govus` values, but this capability is **not yet available in a published release of this provider**."
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "docs/index.md",
+          "at": [
+            "v0.2.0"
+          ],
           "quotes": [
             "Attention Government customers. OneAPI and Zidentity now support the government (FedRAMP) clouds via the unified `cloud=gov` and `cloud=govus` values."
           ]
@@ -424,15 +453,18 @@
   },
   "divergences": {
     "max-retries-default": {
-      "summary": "The documentation gives `max_retries` a default of 5; the code's default retry count is 30, passed to the SDK's rate-limit retry setting.",
+      "summary": "At v0.2.0 the documentation gave `max_retries` a default of 5; the code's default retry count was 30, passed to the SDK's rate-limit retry setting. At v0.2.1 the documentation says 30.",
       "positions": [
         {
-          "says": "max_retries defaults to 5.",
+          "says": "At v0.2.0 the documentation said max_retries defaults to 5.",
           "evidence": {
             "source": "tf-ztc",
             "path": "docs/index.md",
             "quotes": [
               "Maximum number of retries to attempt before returning an error, the default is `5`."
+            ],
+            "at": [
+              "v0.2.0"
             ]
           }
         },
@@ -448,7 +480,7 @@
           }
         }
       ],
-      "impact": "An operator sizing retries from the documentation expects 5; an unset max_retries actually allows 30 rate-limit retries."
+      "impact": "At v0.2.0 an operator sizing retries from the documentation expected 5; an unset max_retries actually allowed 30 rate-limit retries."
     },
     "legacy-base-url": {
       "summary": "The documentation describes the legacy API host as a zsapi host for the cloud name; the SDK's legacy ZTW client builds a connector.<cloud>.net host.",

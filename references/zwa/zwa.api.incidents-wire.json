@@ -153,7 +153,7 @@
         },
         {
           "source": "zscaler-help",
-          "path": "dlp-incidents-workflow-automation-api.json",
+          "path": "legacy-api-audit-logs.json",
           "pointer": "/spec/paths/~1dlp~1v1~1customer~1audit/post/responses/200/content/application~1json/schema",
           "expect": {
             "$ref": "#/components/schemas/ZSAuditLogResponseList"
@@ -161,7 +161,7 @@
         },
         {
           "source": "zscaler-help",
-          "path": "dlp-incidents-workflow-automation-api.json",
+          "path": "legacy-api-audit-logs.json",
           "pointer": "/spec/components/schemas/ZSAuditLogResponseList/properties/cursor",
           "expect": {
             "$ref": "#/components/schemas/Cursor"
@@ -169,7 +169,7 @@
         },
         {
           "source": "zscaler-help",
-          "path": "dlp-incidents-workflow-automation-api.json",
+          "path": "legacy-api-audit-logs.json",
           "pointer": "/spec/components/schemas/ZSAuditLogResponseList/properties/logs",
           "expect": {
             "type": "array"
@@ -240,7 +240,7 @@
       "conditions": "Follows from the model reading per-incident keys at the top level of a body whose top level holds only cursor and incidents per the reference; not observed against a live response."
     },
     "search-page-params": {
-      "statement": "Incident search takes `page` (minimum 0, default 0, not needed when `pageId` is used), `pageSize` (default 10, maximum 100) and `pageId`, a page identifier returned by the first search that later requests can use instead of the page number.",
+      "statement": "Incident search takes `page` (minimum 0, default 0, optional when `pageId` is used), `pageSize` (default 10, maximum 100) and `pageId`, a page identifier returned by the first search that later requests can use instead of the page number.",
       "tier": "A",
       "evidence": [
         {
@@ -248,7 +248,7 @@
           "path": "dlp-incidents-workflow-automation-api.json",
           "pointer": "/spec/paths/~1dlp~1v1~1incidents~1search/post/parameters/[name=page]",
           "expect": {
-            "description": "Specifies the page number of the incident in a multi-paginated response. This field is not required if page ID field is used.",
+            "description": "Specifies the page number of the incident in a multi-paginated response. Because the page numbering starts from 0, the maximum page number is the total number of pages minus 1 (i.e., total pages - 1). This field is optional if the page ID field is used.",
             "schema": {
               "type": "integer",
               "minimum": 0,

@@ -362,13 +362,19 @@
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connector~1{connectorId}/get/responses/200/content/*~1*/schema/properties/controlChannelStatus",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connector~1{connectorId}/get/responses/200/content/application~1json/schema/properties/controlChannelStatus",
           "expect": {
             "description": "Read only. Ignored in PUT/POST calls. Expected values: UNKNOWN/ZPN_STATUS_AUTHENTICATED(1)/ZPN_STATUS_DISCONNECTED",
-            "enum": [
-              "UNKNOWN",
-              "ZPN_STATUS_AUTHENTICATED",
-              "ZPN_STATUS_DISCONNECTED"
+            "allOf": [
+              {
+                "enum": [
+                  "UNKNOWN",
+                  "ZPN_STATUS_AUTHENTICATED",
+                  "ZPN_STATUS_DISCONNECTED"
+                ],
+                "title": "CtrlChannelStatusEnum",
+                "type": "string"
+              }
             ]
           }
         }
@@ -376,29 +382,35 @@
       "conditions": "The generated surface holds no enums, so the enum is recorded here."
     },
     "upgrade-status-values": {
-      "statement": "The OpenAPI connector GET response enumerates upgradeStatus as COMPLETE, IN_PROGRESS, FAILED, UNKNOWN, RESTARTING, PARTIAL_FAILURE and REMOVAL_IN_PROGRESS, and each zpnSubModuleUpgradeList entry's role as ASSISTANT, PRIVATE_BROKER, MMDB_GEOIP, MMDB_ISP, GUACD and SITE_CONTROLLER.",
+      "statement": "The OpenAPI connector GET response enumerates upgradeStatus as COMPLETE, IN_PROGRESS, FAILED, UNKNOWN, RESTARTING, PARTIAL_FAILURE and REMOVAL_IN_PROGRESS, and each zpnSubModuleUpgradeList entry's role as ASSISTANT, PRIVATE_BROKER, MMDB_GEOIP, MMDB_ISP, GUACD, SITE_CONTROLLER, ASSISTANT_MANAGER, PRIVATE_BROKER_MANAGER, SITE_CONTROLLER_MANAGER, NP_ASSISTANT, NP_ASSISTANT_MANAGER, APP_SCANNER, APPLIANCE, APPLIANCE_MANAGER, FRR and UNKNOWN.",
       "tier": "A",
       "evidence": [
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connector~1{connectorId}/get/responses/200/content/*~1*/schema/properties/upgradeStatus",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connector~1{connectorId}/get/responses/200/content/application~1json/schema/properties/upgradeStatus",
           "expect": {
-            "enum": [
-              "COMPLETE",
-              "IN_PROGRESS",
-              "FAILED",
-              "UNKNOWN",
-              "RESTARTING",
-              "PARTIAL_FAILURE",
-              "REMOVAL_IN_PROGRESS"
+            "allOf": [
+              {
+                "enum": [
+                  "COMPLETE",
+                  "IN_PROGRESS",
+                  "FAILED",
+                  "UNKNOWN",
+                  "RESTARTING",
+                  "PARTIAL_FAILURE",
+                  "REMOVAL_IN_PROGRESS"
+                ],
+                "title": "UpgradeStatusEnum",
+                "type": "string"
+              }
             ]
           }
         },
         {
           "source": "api-specs",
           "path": "automate-zscaler/openapi/zpa.openapi.json",
-          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connector~1{connectorId}/get/responses/200/content/*~1*/schema/properties/zpnSubModuleUpgradeList/items/properties/role",
+          "pointer": "/paths/~1mgmtconfig~1v1~1admin~1customers~1{customerId}~1connector~1{connectorId}/get/responses/200/content/application~1json/schema/properties/zpnSubModuleUpgradeList/items/properties/role",
           "expect": {
             "enum": [
               "ASSISTANT",
@@ -406,7 +418,17 @@
               "MMDB_GEOIP",
               "MMDB_ISP",
               "GUACD",
-              "SITE_CONTROLLER"
+              "SITE_CONTROLLER",
+              "ASSISTANT_MANAGER",
+              "PRIVATE_BROKER_MANAGER",
+              "SITE_CONTROLLER_MANAGER",
+              "NP_ASSISTANT",
+              "NP_ASSISTANT_MANAGER",
+              "APP_SCANNER",
+              "APPLIANCE",
+              "APPLIANCE_MANAGER",
+              "FRR",
+              "UNKNOWN"
             ]
           }
         }
