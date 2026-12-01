@@ -63,7 +63,10 @@ Keep scratch output outside the checkout (`$TMP` below).
    site rate-limits, so those are fetched three seconds apart) and reports the ones whose page revision moved
    (exit 1 means drift); it rewrites them only once
    every page was checked, so a run that fails part way changes nothing. A page the site still fails to serve
-   after retries is reported unavailable, like one under maintenance. After a
+   after retries is reported unavailable, like one under maintenance. A drifted page whose fetched text is
+   exactly another capture's (any capture, named in the run or not), under a different title, is reported
+   `suspect` and kept as it was, and when two drifted pages now share one text both are: the site served the
+   wrong page at an address, a capture defect to recapture later, not a vendor change. After a
    change to the renderer itself, use `help_capture.py rerender` instead: it re-renders captures still at
    their captured revision and reports any whose revision moved.
 1a. **Issues.** `GITHUB_TOKEN=$(gh auth token) python3 scripts/issue_capture.py check --replace --json > $TMP/issues.json`
@@ -249,7 +252,31 @@ empties the record when the next run is recorded, so record any run in flight fi
     is marked valid, and `--apply` takes the verdicts as the file gives them,
     so run `node scripts/check-full.mjs` after it. The run regenerates the
     spines, the reading text and `verified.json`, and leaves what the page no
-    longer supports for a person. Read its `--report` before committing;
+    longer supports for a person. Read its `--report` before committing.
+
+    A pointer citation into a capture (an OpenAPI spec, a help page's
+    embedded spec, the Postman collection) is repaired with no model. Its
+    target is followed to where it moved: a content type renamed (`*/*` to
+    `application/json`), a path respelled or with a parameter renamed, an
+    operation found by its `operationId` under a new path. Any other key must
+    be spelled as it was. The new pointer is written only when every value
+    the entry pins (`expect`, `expect_absent`) is the same there, and the
+    statement does not name a key the move respelled (`{host_id}` become
+    `{hostId}`). Otherwise the pointer is left for a person, as **value
+    changed** (a pinned value or a named key changed) or **no counterpart**
+    (nothing, or more than one place, stands for it), and the report gives
+    what the entry pinned and what is there now. The run's last line counts
+    both as `left`, and the value changes again as `changed`; `--apply`
+    writes a repoint only to a pointer that passes the gate. Replayed on the
+    2026-11-20 to 11-29 refreshes against the hand repair, it wrote 11 of 231
+    broken pointers, each the one the hand repair chose, and held the rest.
+
+    For a divergence position, the yes/no question also gives the
+    divergence's summary, which rests on the same quotes. Every statement
+    prints a progress line to stderr as it is settled. `KB_MODEL_TEMPERATURE`
+    sets the request's temperature (0.1 when unset); `omit` leaves it out,
+    for a model that rejects it, such as Claude on Anthropic's
+    OpenAI-compatible endpoint;
   - read every in-change entry against its claim;
   - run the claim audit on the claims you touched.
 

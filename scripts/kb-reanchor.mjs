@@ -20,7 +20,17 @@
 //     the statement for a reviewer, with its repaired quotes and the model's reason attached.
 // The model never chooses a quote. Replayed on refresh #354's 200 broken quotes, with Haiku 5.5 as the model, this wrote
 // 53 repairs: 51 the reviewers' own and none wrong (2 the comparison could not decide). It held 45, and found no
-// counterpart for 75.
+// counterpart for 75. For a divergence position, the question also gives what the sources disagree on (the
+// divergence's summary), since that rests on the same quotes: a date or a version in it that the new text changed
+// is a "no".
+//
+// A pointer citation into a capture (an OpenAPI spec, a page's embedded spec, the Postman collection) that no longer
+// resolves, or pins a value that changed, is repaired with no model (kb-reanchor-pointer.mjs): its target is followed
+// to where it moved (a media type, a path respelled or with renamed parameters, an operation found by its
+// operationId), and the new pointer is written only when every value the entry pins is the same there and the
+// statement names no key the move respelled. A changed value or a respelled name (**value changed**), or nothing, or
+// more than one place, to stand for it (**no counterpart**, with the reason) is for a person: the report gives what
+// the entry pinned and what is there now. The last line's `left` counts both kinds, `changed` the first.
 //
 // Any other statement (one citing a pinned file, or a capture that is not a page, such as the Postman collection or a
 // Markdown file) needs a model, which is asked for one decision per broken quote:
@@ -53,7 +63,10 @@
 //
 // The model is any OpenAI-compatible chat endpoint: KB_MODEL_ENDPOINT (base URL, for example
 // http://localhost:8080/v1 for a local server or https://openrouter.ai/api/v1), KB_MODEL (its model ID) and, if it
-// needs one, KB_MODEL_API_KEY. With --no-model instead, the diff's repairs are still made, every one that needs the check
+// needs one, KB_MODEL_API_KEY. KB_MODEL_TEMPERATURE sets the request's temperature (0.1 when unset); `omit` leaves it
+// out, for a model that rejects it (Claude on Anthropic's OpenAI-compatible endpoint does). Each statement prints a
+// progress line to stderr as it is settled. With --no-model instead, the diff's repairs and the pointer repairs are
+// still made, every one that needs the check
 // is held, and a statement that needs a model is reported as an error; without either, the run stops, so a job whose
 // model is missing does not run half of the repair unnoticed.
 //
@@ -69,6 +82,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allEvidence, anchorEvidence, anchorIn, anchorTextOf, buildGraph, loadPublic, normalizeWs } from "./kb-lib.mjs";
 import { align, editClass, occurrences, proposeEntry } from "./kb-reanchor-diff.mjs";
+import { repointEntry } from "./kb-reanchor-pointer.mjs";
 
 export { align, occurrences };
 
@@ -428,8 +442,10 @@ const ACTIONS = new Set(["replace", "replace_and_restate", "anchor"]);
 export const STAYS_BROKEN = "entry stays broken";
 /** The verdict of a broken quote the diff found no counterpart for: left for a person. */
 export const LEFT = "no counterpart";
+/** The verdict of a pointer citation whose target moved or stayed but now pins a different value: left for a person. */
+export const CHANGED = "value changed";
 /** Verdicts a second round leaves standing, and that are not rejections. */
-const STANDS = new Set(["valid", "unsupported", STAYS_BROKEN, LEFT]);
+const STANDS = new Set(["valid", "unsupported", STAYS_BROKEN, LEFT, CHANGED]);
 
 /**
  * One decision checked on its own: a known action on a known item, a new quote or anchor of the right length that is
@@ -658,13 +674,23 @@ export function restatement(checked, statements, original) {
 const SYSTEM =
   "You repair citations in a knowledge base. Each statement rests on verbatim quotes from vendor help pages and pinned vendor files (SDK and provider code, changelogs). The vendor changed a page or a file, so some quotes no longer appear in it, or now appear in more than one place. Decide, for each broken quote, how to repair it using only the NEW text you are given. Reply with JSON only.";
 
+/**
+ * The chat request kb-reanchor sends. The temperature is 0.1 unless KB_MODEL_TEMPERATURE sets another, or "omit",
+ * for a model that rejects the parameter (Claude through Anthropic's OpenAI-compatible endpoint does).
+ */
+export function requestBody(model, temperature, system, messages) {
+  const t = temperature === undefined || temperature === "" ? 0.1 : temperature === "omit" ? undefined : Number(temperature);
+  if (Number.isNaN(t)) throw new Error(`KB_MODEL_TEMPERATURE is ${JSON.stringify(temperature)}: give a number, or omit to leave it out`);
+  return { model, ...(t === undefined ? {} : { temperature: t }), max_tokens: 6000, messages: [{ role: "system", content: system }, ...messages] };
+}
+
 /** Ask the configured OpenAI-compatible endpoint; returns the reply's text and its parsed JSON. */
 async function ask(messages, system = SYSTEM) {
   const { KB_MODEL_ENDPOINT: endpoint, KB_MODEL: model, KB_MODEL_API_KEY: key } = process.env;
   const r = await fetch(`${endpoint.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
-    body: JSON.stringify({ model, temperature: 0.1, max_tokens: 6000, messages: [{ role: "system", content: system }, ...messages] }),
+    body: JSON.stringify(requestBody(model, process.env.KB_MODEL_TEMPERATURE, system, messages)),
   });
   if (!r.ok) throw new Error(`${endpoint}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   const text = (await r.json()).choices?.[0]?.message?.content ?? "";
@@ -728,14 +754,21 @@ export function proposeAll(broken) {
 const CHECK_SYSTEM =
   "You check whether one statement in a knowledge base still holds after the vendor reworded the help page it cites. You are given the statement and, for each cited quote that changed, the old and the new text. Reply with JSON only.";
 
-/** The yes/no question for a statement whose repaired quotes changed content words. */
-export function checkPrompt(statement, changes, kept) {
-  const lines = [`Statement: ${statement}`, "", "Quotes the statement cites, whose text the vendor changed:"];
+/**
+ * The yes/no question for a statement whose repaired quotes changed content words. A divergence position's statement
+ * is asked with the divergence's summary (`context`), which rests on the same quotes.
+ */
+export function checkPrompt(statement, changes, kept, context) {
+  const lines = context === undefined
+    ? [`Statement: ${statement}`, "", "Quotes the statement cites, whose text the vendor changed:"]
+    : [`What the sources disagree on: ${context}`, `Statement (what this source says): ${statement}`, "", "Quotes the statement cites, whose text the vendor changed:"];
   changes.forEach((c, i) => lines.push(`${i + 1}. ${c.anchor ? "OLD (the line its quotes are under)" : "OLD"}: ${c.old}`, `   NEW: ${c.new_quote}`));
   if (kept.length) lines.push("", "Its other quotes, unchanged:", ...kept.slice(0, 12).map((k) => `- ${k.quote}`));
   lines.push(
     "",
-    "Question: with each NEW text in place of its OLD text, is every part of the statement still supported exactly as it is written: the same names, values, lists, conditions and scope?",
+    context === undefined
+      ? "Question: with each NEW text in place of its OLD text, is every part of the statement still supported exactly as it is written: the same names, values, lists, conditions and scope?"
+      : "Question: with each NEW text in place of its OLD text, is every part of the statement, and every part of what the sources disagree on that concerns this source, still supported exactly as it is written: the same names, values, dates, lists, conditions and scope?",
     'Answer "no" if a change renames, removes, adds to, narrows or widens something the statement says: a field, option or product name the statement uses; a number or version; an item of a list the statement enumerates; an OS, product or condition the statement is limited to.',
     'Answer "yes" if the changes are only wording, formatting, or detail the statement does not speak of.',
     "",
@@ -753,12 +786,12 @@ const UNSURE = new Set(["content", "structure"]);
  * entry to an OS's or a model's section. Undefined when none did; else { holds, why }, where `holds` is "yes", "no",
  * or null when there is no model or its reply has no answer.
  */
-export async function checkStatement(statement, kept, decisions, askModel) {
+export async function checkStatement(statement, kept, decisions, askModel, context) {
   const changes = decisions.filter((d) => d.verdict === "valid" && d.new_quote !== undefined);
   if (!changes.some((d) => UNSURE.has(d.edit))) return undefined;
   if (!askModel) return { holds: null, why: "no model is configured to check it" };
   try {
-    const { json } = await askModel([{ role: "user", content: checkPrompt(statement, changes, kept) }], CHECK_SYSTEM);
+    const { json } = await askModel([{ role: "user", content: checkPrompt(statement, changes, kept, context) }], CHECK_SYSTEM);
     return { holds: json.holds === "yes" || json.holds === "no" ? json.holds : null, why: String(json.why ?? "") };
   } catch (e) {
     return { holds: null, why: `the model could not be asked: ${String(e.message ?? e).slice(0, 200)}` };
@@ -848,8 +881,70 @@ export function worklist(g, base, only) {
   return [...units.values()].filter((u) => u.broken.length);
 }
 
+/**
+ * The broken JSON-pointer citations into captures (an OpenAPI document, a help page's embedded spec, the Postman
+ * collection), one unit each: the statement, the source's text now, and its documents at --base and at each later
+ * commit that changed it, newest first. Each source is read once.
+ */
+export function pointerWorklist(g, base, only) {
+  const cache = new Map();
+  const sources = new Map();
+  const parse = (t) => tryRead(() => (t === null ? null : JSON.parse(t)));
+  const out = [];
+  for (const { node, ev } of allEvidence(g)) {
+    if ((node.kind !== "claim" && node.kind !== "divergence") || (only && node.id !== only) || ev.pointer === undefined) continue;
+    const src = g.sources.sources[ev.source];
+    if (src?.kind !== "capture" || anchorEvidence(g, ev, cache).ok) continue;
+    const file = path.join(src.root, ev.path);
+    if (!sources.has(file)) {
+      const show = (ref) => parse(tryRead(() => execFileSync("git", ["-C", g.root, "show", `${ref}:${file}`], GIT)));
+      const newText = tryRead(() => fs.readFileSync(path.join(g.root, file), "utf8"));
+      // Newest first: a later commit on the branch may already have moved the entry, and git log lists newest first.
+      sources.set(file, { newText, oldDocs: newText === null ? [] : [...laterCommits(g.root, base, file).map(show), show(base)] });
+    }
+    const { newText, oldDocs } = sources.get(file);
+    const position = node.kind === "divergence" ? node.data.positions.findIndex((p) => p.evidence === ev) : undefined;
+    out.push({
+      node, position, ev, newText, oldDocs,
+      label: position === undefined ? node.id : `${node.id} positions[${position}]`,
+      statement: position === undefined ? node.data.statement : node.data.positions[position].says,
+      context: position === undefined ? undefined : node.data.summary,
+      slot: position === undefined ? "evidence" : "positions",
+      ei: position === undefined ? node.data.evidence.indexOf(ev) : position,
+    });
+  }
+  return out;
+}
+
+/**
+ * A pointer citation's repair (kb-reanchor-pointer's repointEntry) as a decision: "repoint" with `new_pointer` when
+ * the target moved and pins the same values; CHANGED, with the values pinned and found, when a pinned value differs;
+ * LEFT when nothing stands for it or more than one place does.
+ */
+export function pointerDecision(u) {
+  const readable = u.newText != null && tryRead(() => JSON.parse(u.newText)) != null;
+  const r = readable
+    ? repointEntry(u.ev, u.newText, u.oldDocs, [u.statement, u.context].filter(Boolean).join("\n"))
+    : { verdict: "gone", detail: "the source file is missing or is not JSON" };
+  const verdict = r.verdict === "valid" ? "valid" : r.verdict === "value changed" ? CHANGED : LEFT;
+  return {
+    quote: 1, action: "repoint", pointer: true, old: u.ev.pointer, verdict, detail: r.detail, reason: r.detail,
+    ...(r.new_pointer ? { [verdict === "valid" ? "new_pointer" : "moved_to"]: r.new_pointer } : {}),
+    ...(r.got ? { got: r.got, want: r.want } : {}),
+    evidence: u.ev, ei: u.ei, slot: u.slot,
+  };
+}
+
 /** The evidence entry a decision is about: a claim's evidence[ei], or a divergence's positions[ei].evidence. */
 const entryOf = (node, d) => (d.slot === "positions" ? node.data.positions?.[d.ei]?.evidence : node.data.evidence?.[d.ei]);
+
+/** Whether `evidence`, with its pointer set to `pointer`, passes the gate on its source as it is on disk. */
+function repointPasses(g, evidence, pointer) {
+  if (typeof pointer !== "string") return false;
+  const src = g.sources?.sources?.[evidence.source];
+  const text = src && tryRead(() => fs.readFileSync(path.join(g.root, src.root, evidence.path), "utf8"));
+  return typeof text === "string" && !anchorIn(text, { ...evidence, pointer }, "").errors.length;
+}
 
 /**
  * A reviewed run's decisions, re-attached to the statements they are about so they can be applied without asking the
@@ -865,8 +960,11 @@ export function replay(g, results) {
     }
     const decisions = r.decisions.map((d) => {
       const evidence = entryOf(node, d);
-      const present = evidence && (d.anchor ? evidence.after === d.old : evidence.quotes?.includes(d.old));
-      return present ? { ...d, evidence } : { ...d, verdict: d.verdict === "valid" ? "stale" : d.verdict };
+      const present = evidence && (d.pointer ? evidence.pointer === d.old : d.anchor ? evidence.after === d.old : evidence.quotes?.includes(d.old));
+      if (!present) return { ...d, verdict: d.verdict === "valid" ? "stale" : d.verdict };
+      // A repoint a reviewer marked valid is written only to a pointer that passes the gate on the source as it is.
+      if (d.pointer && d.verdict === "valid" && !repointPasses(g, evidence, d.new_pointer)) return { ...d, evidence, verdict: "rejected", detail: `the new pointer ${d.new_pointer ?? "(none)"} does not pass the gate on the source as it is now` };
+      return { ...d, evidence };
     });
     out.push({ ...r, node, decisions });
   }
@@ -888,6 +986,10 @@ export function applyDecisions(decisions) {
   }
   for (const d of decisions) {
     if (d.verdict !== "valid" || d.action === "old_version" || pinned.has(d.evidence)) continue;
+    if (d.action === "repoint") {
+      if (typeof d.new_pointer === "string") d.evidence.pointer = d.new_pointer;
+      continue;
+    }
     if (d.anchor) d.evidence.after = d.new_quote;
     else if (d.action !== "anchor") d.evidence.quotes[d.evidence.quotes.indexOf(d.old)] = d.new_quote;
     if (d.after) d.evidence.after = d.after;
@@ -944,13 +1046,15 @@ export function summary(results, subjects = []) {
   const all = results.flatMap((r) => r.decisions);
   const n = (list, v) => list.filter((d) => d.verdict === v).length;
   return {
-    claims: results.length,
+    claims: new Set(results.map((r) => `${r.id} ${r.position ?? ""}`)).size,
     valid: n(applied, "valid"),
     review: applied.filter((d) => d.verdict === "valid" && d.review).length,
     held: results.filter((r) => r.held).length,
     unsupported: n(all, "unsupported"),
     suggested: n(all, STAYS_BROKEN),
-    left: n(all, LEFT),
+    // Left for a person: a quote or pointer with no counterpart, and a pointer whose pinned value changed (`changed`).
+    left: n(all, LEFT) + n(all, CHANGED),
+    changed: n(all, CHANGED),
     rejected: all.filter((d) => !STANDS.has(d.verdict)).length,
     errors: results.filter((r) => r.error).length,
     retried: results.filter((r) => r.retried).length,
@@ -963,7 +1067,7 @@ export function reportMarkdown(results) {
   const out = [
     "## Re-anchored quotes",
     "",
-    `${results.length} statement(s): ${s.valid} quote(s) re-anchored, ${s.review} of them to check; ${s.held} statement(s) held for review; ${s.left} quote(s) with no counterpart on the new page; ${s.unsupported} quote(s) no longer supported by their source; ${s.suggested} repair(s) left as suggestions because their evidence entry still fails; ${s.rejected} rejected.`,
+    `${s.claims} statement(s): ${s.valid} quote(s) re-anchored, ${s.review} of them to check; ${s.held} statement(s) held for review; ${s.left - s.changed} quote(s) or pointer(s) with no counterpart in the new source; ${s.changed} pointer(s) whose target's pinned value changed; ${s.unsupported} quote(s) no longer supported by their source; ${s.suggested} repair(s) left as suggestions because their evidence entry still fails; ${s.rejected} rejected.`,
     "",
   ];
   if (s.held) out.push("A **held** statement was not written: the page changed something it may rely on. Its quotes stay broken until a reviewer checks it, restates it in the run's JSON (`restated`) if the page changed what it says, and applies it with `node scripts/kb-reanchor.mjs --apply <file.json>`.", "");
@@ -981,6 +1085,11 @@ export function reportMarkdown(results) {
       const shown = d.verdict === STAYS_BROKEN ? "suggested" : d.verdict;
       out.push(`- **${d.verdict === LEFT ? "left for a person" : d.action}** (${shown}${d.verdict === "valid" && d.review ? ", **check**" : ""}): ${d.reason ?? ""}`, `  - was: "${d.old}"`);
       const proposal = d.verdict === "valid" || d.verdict === STAYS_BROKEN;
+      if (d.action === "repoint") {
+        out.push(...(d.new_pointer ? [`  - ${now}: ${d.new_pointer}`] : []), ...(d.moved_to ? [`  - moved to: ${d.moved_to}`] : []));
+        if (d.got) out.push(`  - pinned: ${JSON.stringify(d.want).slice(0, 300)}`, `  - found: ${JSON.stringify(d.got).slice(0, 300)}`);
+        continue;
+      }
       if (proposal && d.action === "old_version") out.push(`  - kept, with the evidence pinned to ${d.pin}`);
       else if (proposal && d.action === "anchor") out.push(`  - kept, ${now} after: "${d.after}"`);
       else if (proposal && d.anchor) out.push(`  - context anchor ${now}: "${d.new_quote}"`);
@@ -1007,7 +1116,7 @@ async function main(argv) {
   if (!apply && (!base || (!model && !argv.includes("--no-model")))) {
     console.error(
       "usage: KB_MODEL_ENDPOINT=<url> KB_MODEL=<id> node scripts/kb-reanchor.mjs --base <ref> [--only <claim-id>] [--write] [--report <file.md>] [--json <file>]\n" +
-        "       node scripts/kb-reanchor.mjs --base <ref> --no-model [...]   without a model: only page quotes, from the diff, with every content change held\n" +
+        "       node scripts/kb-reanchor.mjs --base <ref> --no-model [...]   without a model: page quotes from the diff, with every content change held, and pointers\n" +
         "       node scripts/kb-reanchor.mjs --apply <file.json>   apply a reviewed run's --json decisions, without the model",
     );
     return 2;
@@ -1035,14 +1144,19 @@ async function main(argv) {
     for (const { node, ...r } of replay(g, reviewed.filter((x) => !x.applied))) settle(r, node);
   } else {
     const done = [];
-    for (const unit of worklist(g, base, opt("--only"))) {
+    const units = worklist(g, base, opt("--only"));
+    const pointers = pointerWorklist(g, base, opt("--only"));
+    const total = units.length + pointers.length;
+    // Results are settled once all are in (a divergence's positions are held together), so progress goes out as each is.
+    const progress = (r, label) => process.stderr.write(`[${done.length}/${total}] ${label}: ${r.error ? "error" : `${r.repair}${r.check ? `, check ${r.check.holds}` : ""}`}\n`);
+    for (const unit of units) {
       const { node, position, statement, kept, broken } = unit;
       const r = { id: node.id, ...(position === undefined ? {} : { position }), statement, decisions: [] };
       try {
         if (diffable(broken)) {
           r.repair = "diff";
           r.decisions = proposeAll(broken);
-          const check = await checkStatement(statement, kept, r.decisions, model ? ask : null);
+          const check = await checkStatement(statement, kept, r.decisions, model ? ask : null, unit.context);
           if (check) r.check = check;
         } else if (!model) {
           r.error = "this statement cites a pinned file or a capture that is not a page, which only a model can repair: set KB_MODEL_ENDPOINT and KB_MODEL";
@@ -1057,6 +1171,12 @@ async function main(argv) {
         r.error = String(e.message ?? e);
       }
       done.push([r, node]);
+      progress(r, unit.label);
+    }
+    for (const u of pointers) {
+      const r = { id: u.node.id, ...(u.position === undefined ? {} : { position: u.position }), statement: u.statement, repair: "pointer", decisions: [pointerDecision(u)] };
+      done.push([r, u.node]);
+      progress(r, u.label);
     }
     holdDivergences(done.map(([r]) => r));
     for (const [r, node] of done) settle(r, node);
