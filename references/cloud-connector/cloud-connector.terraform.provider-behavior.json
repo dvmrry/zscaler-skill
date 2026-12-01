@@ -78,7 +78,7 @@
       "text": "{{edge-connector-group-dns-ip-panic-fixed}}"
     },
     {
-      "text": "The documentation describes a worker pool that the code never builds {{divergence:parallelism-doc-worker-pool}}."
+      "text": "At v0.2.0 the documentation described a worker pool that the code never built {{divergence:parallelism-doc-worker-pool}}."
     }
   ],
   "checks": [
@@ -133,7 +133,7 @@
           "quotes": [
             "if diags := config.loadClients(); diags.HasError() {",
             "client, err := config.Client()",
-            "apiSemaphore = make(chan struct{}, 1) } return client, nil"
+            "return client, nil"
           ],
           "after": "func providerConfigure(d *schema.ResourceData, terraformVersion string) (interface{}, diag.Diagnostics) {"
         },
@@ -278,20 +278,29 @@
       ]
     },
     "parallelism-not-enforced": {
-      "statement": "The provider schema advertises `parallelism` as the number of concurrent requests, and `providerConfigure` builds a package-level semaphore channel of that capacity, but no code ever sends to or receives from it. Setting `parallelism` changes a channel's size and nothing else. Terraform's own `-parallelism` flag and the SDK's rate limiting still apply.",
+      "statement": "At v0.2.0 the provider schema advertised `parallelism` as the number of concurrent requests, and `providerConfigure` built a package-level semaphore channel of that capacity, but no code ever sent to or received from it, so setting `parallelism` changed a channel's size and nothing else. At v0.2.1 the schema marks `parallelism` as deprecated and ignored, says it previously limited concurrent API requests, and the semaphore is gone. Terraform's own `-parallelism` flag and the SDK's rate limiting still apply.",
       "tier": "B",
-      "conditions": "Absence claim from a search: at v0.2.0 and HEAD, `git grep -n -i 'apiSemaphore\\|semaphore\\|parallelism'` over non-test files under ztc/ finds only the declaration, the two `make(chan struct{}, ...)` calls in providerConfigure, the schema entry, and the config field that carries the value into providerConfigure. No acquire or release site exists, and the SDK config setters in `zscalerSDKV3Client` are not passed the value.",
+      "conditions": "Absence claim from a search: at v0.2.0, `git grep -n -i 'apiSemaphore\\|semaphore\\|parallelism'` over non-test files under ztc/ finds only the declaration, the two `make(chan struct{}, ...)` calls in providerConfigure, the schema entry, and the config field that carries the value into providerConfigure. No acquire or release site exists, and the SDK config setters in `zscalerSDKV3Client` are not passed the value. At v0.2.1 the same search finds only the schema entry.",
       "evidence": [
         {
           "source": "tf-ztc",
           "path": "ztc/provider.go",
           "at": [
-            "v0.2.0",
-            "HEAD"
+            "v0.2.0"
           ],
           "quotes": [
             "Description: \"Number of concurrent requests to make within a resource where bulk operations are not possible.",
             "apiSemaphore = make(chan struct{}, config.parallelism)"
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/provider.go",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "Deprecated and ignored. Previously limited the number of concurrent API requests."
           ]
         }
       ],
@@ -778,8 +787,7 @@
           "source": "tf-ztc",
           "path": "ztc/common/version.go",
           "at": [
-            "v0.2.0",
-            "HEAD"
+            "v0.2.0"
           ],
           "quotes": [
             "var version = \"0.1.9\""
@@ -983,7 +991,7 @@
   },
   "divergences": {
     "parallelism-doc-worker-pool": {
-      "summary": "The provider documentation says parallelism sizes a worker pool that serializes API calls; the code only sizes a channel that nothing uses.",
+      "summary": "At v0.2.0 the provider documentation said parallelism sizes a worker pool that serializes API calls; the code only sized a channel that nothing used. At v0.2.1 the documentation no longer lists the attribute and the schema marks it deprecated and ignored.",
       "positions": [
         {
           "says": "The provider creates a worker pool of the configured size to serialize API calls; the default is 1.",
@@ -992,21 +1000,27 @@
             "path": "docs/index.md",
             "quotes": [
               "The provider creates a worker pool of this size to serialize API calls. The default is `1`."
+            ],
+            "at": [
+              "v0.2.0"
             ]
           }
         },
         {
-          "says": "providerConfigure only allocates a package-level channel of that capacity; no code sends to or receives from it.",
+          "says": "At v0.2.0 providerConfigure only allocated a package-level channel of that capacity; no code sent to or received from it.",
           "evidence": {
             "source": "tf-ztc",
             "path": "ztc/provider.go",
             "quotes": [
               "apiSemaphore = make(chan struct{}, config.parallelism)"
+            ],
+            "at": [
+              "v0.2.0"
             ]
           }
         }
       ],
-      "impact": "An operator who lowers parallelism to throttle the provider, as the documentation suggests, gets no throttling.",
+      "impact": "At v0.2.0 an operator who lowered parallelism to throttle the provider, as the documentation suggested, got no throttling.",
       "resolution": {
         "by": "cloud-connector.terraform.provider-behavior:parallelism-not-enforced",
         "rule": "source-rank",

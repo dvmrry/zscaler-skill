@@ -395,7 +395,7 @@
       ]
     },
     "lookup-single-request": {
-      "statement": "From Go SDK v3.8.57, `GetAllNetworkServices` and `GetByName` read `/networkServices` in a single request without `page` or `pageSize`, because the endpoint is not paginated and accepts only `search`, `protocol` and `locale`; some clouds rejected the page size with `INVALID_INPUT_ARGUMENT` `Invalid Page Size 1,000`. The Terraform data source lookup by `name`, `protocol` or `locale` had failed the same way, and provider v4.8.16 retrieves all network services in one request.",
+      "statement": "From Go SDK v3.8.57, `GetAllNetworkServices` and `GetByName` read `/networkServices` in a single request without `page` or `pageSize`, on the understanding that the endpoint is not paginated and accepts only `search`, `protocol` and `locale`; some clouds rejected the page size with `INVALID_INPUT_ARGUMENT` `Invalid Page Size 1,000`. The Terraform data source lookup by `name`, `protocol` or `locale` had failed the same way, and provider v4.8.16 retrieves all network services in one request. From v3.8.61 the SDK pages the reads again, 127 per page with the `protocol` and `locale` filters sent on every page, because a single read without a page size returns only the first page now that the API pages by default.",
       "tier": "A",
       "evidence": [
         {
@@ -413,6 +413,32 @@
           "path": "zscaler/zia/services/firewallpolicies/networkservices/networkservices.go",
           "quotes": [
             "// Single read: the endpoint is not paginated, so no page or pageSize is sent."
+          ],
+          "at": [
+            "v3.8.57",
+            "v3.8.60"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "Network services were read in a single request without a page size since v3.8.57, which returns only the first page now that the API pages by default; they are paged again, with the `protocol` and `locale` filters sent on every page."
+          ],
+          "after": "# 3.8.61 (November 19, 2026)"
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/zia/services/firewallpolicies/networkservices/networkservices.go",
+          "at": [
+            "HEAD"
+          ],
+          "quotes": [
+            "default size when pageSize is omitted, so a single unpaged read can miss",
+            "networkServicesPageSize = 127"
           ]
         },
         {
