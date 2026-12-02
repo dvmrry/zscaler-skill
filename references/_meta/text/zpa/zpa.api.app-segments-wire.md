@@ -27,7 +27,7 @@ The API's `connectionSecurity` on a PRA sub-application takes ANY, NLA, NLA_EXT,
 
 [divergence:zpa.api.app-segments-wire:bulk-multimatch-id-type]
 
-The Go `GetApplicationSummary` carries the source comment 'Need to review as the API is returning 400 error' and reads the application summary path through `common.GetAllPagesGenericWithCustomFilters`, with a filter holding the service's microtenant ID. [zpa.api.app-segments-wire:application-summary-comment] The Python SDK has an `add_segment_provision` that posts to `/application/provision`, a path the OpenAPI document now defines with a POST operation. [zpa.api.app-segments-wire:provision-python-only] The weighted load balancer update that returns a nil object is in [ZPA Go SDK service functions that return partial results, send wrong keys, or reject valid input](kb:zpa.sdk-go.service-defects).
+The Go `GetApplicationSummary` carries the source comment 'Need to review as the API is returning 400 error' and reads the application summary path through `common.GetAllPagesGenericWithCustomFilters`, with a filter holding the service's microtenant ID. [zpa.api.app-segments-wire:application-summary-comment] The Python SDK has an `add_segment_provision` that posts to `/application/provision`, a path the OpenAPI document now defines with a POST operation. [zpa.api.app-segments-wire:provision-in-spec] The weighted load balancer update that returns a nil object is in [ZPA Go SDK service functions that return partial results, send wrong keys, or reject valid input](kb:zpa.sdk-go.service-defects).
 
 What to check:
 1. Whether an update from the Go SDK or Python SDK to a PRA, Inspection or Browser Access segment will drop or clear sub-applications, ports or flags, before blaming the API.
