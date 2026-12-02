@@ -25,6 +25,9 @@ function forked(file) {
     fs.writeFileSync(path.join(root, rel), text);
   };
   git("init", "-q", "-b", "main");
+  // mergeRef's own git calls need an identity to merge, as the jobs that run it configure one; a CI runner has none.
+  git("config", "user.name", "t");
+  git("config", "user.email", "t@t");
   write(file, "base\n");
   write("references/zpa/zpa.api.json", "{}\n");
   git("add", "-A");
