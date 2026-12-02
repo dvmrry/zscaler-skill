@@ -9,6 +9,7 @@
 //   - inlines the claim at the end of the target's prose, for the author to place.
 // With merge, the target claim already states the same thing: the old claim is dropped (its evidence too) and
 // every reference to it is rewritten to the target.
+// renameClaim renames a claim within its subject the same way, for an ID a restatement made wrong.
 // Only files git sees (tracked or untracked, not ignored) are rewritten, never vendor/.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -89,7 +90,11 @@ export function moveClaim(root, from, to, { merge = false } = {}) {
     writeJson(toFile, target);
   }
 
-  // Every other mention of the qualified ID, by exact match (not a prefix of a longer ID).
+  return { from, to, rewritten: rewriteQualified(root, from, to) };
+}
+
+/** Every mention of the qualified ID `from`, by exact match (not a prefix of a longer ID), rewritten to `to`. */
+function rewriteQualified(root, from, to) {
   const exact = new RegExp(`${escapeRegex(from)}(?![a-z0-9-])`, "g");
   const tracked = execFileSync("git", ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "references", "agents", "docs", "SKILL.md", "AGENTS.md", "scripts"], { encoding: "utf8", maxBuffer: 256 << 20 })
     .split("\0")
@@ -104,5 +109,41 @@ export function moveClaim(root, from, to, { merge = false } = {}) {
     fs.writeFileSync(file, text.replace(exact, to));
     rewritten.push(rel);
   }
-  return { from, to, rewritten };
+  return rewritten;
+}
+
+/**
+ * Rename a claim within its subject, for an ID a restatement made wrong ("spec-get-only" on a claim that now lists a
+ * post): the claim keeps its place and its prose markers, and every reference to it, local or qualified, follows. A
+ * claim has no former_ids (only subjects and gaps do), so, as with move-claim, a company record outside the repo that
+ * names the old ID must be updated by its owner.
+ */
+export function renameClaim(root, from, to) {
+  const f = ITEM.exec(from);
+  const t = ITEM.exec(to) ?? (LOCAL.test(to) && f ? ITEM.exec(`${f[1]}:${to}`) : null);
+  if (!f || !t) throw new Error("rename-claim needs a qualified claim ID and a new local name or qualified ID");
+  const [, subject, fromLocal] = f;
+  const [, toSubject, toLocal] = t;
+  if (toSubject !== subject) throw new Error("the new ID is in another subject; use move-claim");
+  if (fromLocal === toLocal) throw new Error("the new ID is the same as the old");
+  const file = subjectFile(root, subject);
+  const data = readJson(file);
+  if (!data.claims?.[fromLocal]) throw new Error(`${from} is not a claim`);
+  for (const kind of ITEM_KINDS) if (Object.hasOwn(data[kind] || {}, toLocal)) throw new Error(`${subject}:${toLocal} is taken (a ${kind.slice(0, -1)})`);
+  // Keep the claims' order: the renamed claim stays where it was.
+  data.claims = Object.fromEntries(Object.entries(data.claims).map(([k, v]) => [k === fromLocal ? toLocal : k, v]));
+  repointLocal(data, fromLocal, toLocal);
+  const own = (r) => r === fromLocal || r === from;
+  for (const item of ITEM_KINDS.flatMap((kind) => Object.values(data[kind] || {}))) {
+    if (Array.isArray(item.gaps)) item.gaps = item.gaps.map((r) => (r === fromLocal ? toLocal : r));
+    // A case lists its claims by local ID; a divergence's resolution names the claim that settles it.
+    if (Array.isArray(item.claims)) item.claims = item.claims.map((r) => (own(r) ? toLocal : r));
+    if (item.resolution && own(item.resolution.by)) item.resolution.by = item.resolution.by === from ? `${subject}:${toLocal}` : toLocal;
+  }
+  const marker = new RegExp(`\\{\\{${escapeRegex(fromLocal)}(\\|ref)?\\}\\}`, "g");
+  const walk = (v) => (typeof v === "string" ? v.replace(marker, `{{${toLocal}$1}}`) : Array.isArray(v) ? v.map(walk) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v);
+  data.prose = walk(data.prose);
+  writeJson(file, data);
+  const qualified = `${subject}:${toLocal}`;
+  return { from, to: qualified, rewritten: rewriteQualified(root, from, qualified) };
 }

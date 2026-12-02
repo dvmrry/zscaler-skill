@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // kb-refresh.mjs — the knowledge-graph refresh loop (docs/maintenance.md) as one command, for the scheduled job.
 //
-// Refetches every help and issue capture and rewrites the ones that moved, re-quotes spacing-only breaks,
-// regenerates the log-type layer and the records, then writes the drift review a pull request needs.
+// Refetches every help and issue capture and rewrites the ones that moved, re-quotes spacing-only breaks, repairs what
+// needs no model (kb-reanchor --no-model: page quotes changed only in form, pointers whose target moved), rebuilds
+// every generated layer (kb-regen.mjs), then writes the drift review a pull request needs. The repairs that need the
+// model are left to the repair job (zscaler-skill-ops), so an unreachable model never holds back the ones that do not.
 // With --discovery <report.json> (refresh-discovery.mjs output) it also captures the new help pages discovery saw
 // in sections already captured, and recaptures the Automate API reference when discovery saw its assets change.
 // With --changed-only as well, it checks only the captures whose page discovery saw change or leave the sitemap,
@@ -15,21 +17,28 @@
 //   <out>/body.md                        the pull-request description, bounded to GitHub's size limit
 //   <out>/capture-queue.md               help pages the vendor material links to that are not captured
 //   <out>/discovery.json                 what the discovery report asked for and what was done (with --discovery)
+//   <out>/specs.json                     the api-specs review (kb-drift's captureReview), which no check report covers
+//   <out>/reanchor.md, reanchor.json     the no-model repair's report and decisions (with --base)
 // and prints a one-line JSON summary. It never commits, pushes or runs the gate; the workflow does that.
 // Broken evidence is the output, not a failure: the pull request is where it gets re-anchored.
 //
-// Usage: node scripts/kb-refresh.mjs --out <dir outside the checkout> [--discovery <report.json> [--changed-only]]
+// With --base <ref> (the scheduled job passes origin/main) the no-model repair runs against the merge base of <ref>
+// and HEAD; without it the repair is skipped.
+//
+// Usage: node scripts/kb-refresh.mjs --out <dir outside the checkout> [--base <ref>] [--discovery <report.json> [--changed-only]]
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureQueue, citedFiles, markdown as queueMarkdown } from "./capture-queue.mjs";
-import { bySubject, driftReview, markdown, renameSweep, renames, renamesMarkdown, subjectsMarkdown } from "./kb-drift.mjs";
+import { bySubject, captureReview, driftReview, markdown, renameSweep, renames, renamesMarkdown, subjectsMarkdown } from "./kb-drift.mjs";
 import { buildGraph, loadPublic } from "./kb-lib.mjs";
+import { regen } from "./kb-regen.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// GitHub rejects a pull-request body over 65536 characters.
-export const BODY_LIMIT = 60000;
+// GitHub rejects a pull-request body over 65536 characters; kb-refresh-status.mjs adds a block of at most STATUS_LIMIT.
+export const STATUS_LIMIT = 4000;
+export const BODY_LIMIT = 60000 - STATUS_LIMIT;
 // New pages captured in one run; the rest wait for the next, so a site reorganisation cannot flood one pull request.
 export const MAX_NEW_PAGES = 40;
 const HELP_DIR = "vendor/zscaler-help";
@@ -152,6 +161,21 @@ export function discoveryNote(plan, captured = [], shown = 20) {
   return lines.join("\n");
 }
 
+/** The pull request's note on the no-model repair: what it wrote, and what it left for the model job and a person. */
+export function repairNote(r) {
+  if (!r) return "";
+  const lines = [
+    "",
+    "## Repaired without a model",
+    "",
+    `\`kb-reanchor --no-model\` wrote ${r.valid} quote(s) and pointer(s) across ${r.claims} statement(s)${r.review ? ` (${r.review} marked **check**: read them against their pages)` : ""}.`,
+    `It held ${r.held} statement(s) whose page changed in content, and ${r.errors} need a model to repair at all: the repair job asks the model about both.`,
+    `${r.left} quote(s) or pointer(s) are left for a person (${r.changed} pointer(s) whose pinned value changed). The report is the artifact's \`reanchor.md\`.`,
+    "",
+  ];
+  return lines.join("\n");
+}
+
 /** Evidence counts by state across a review's pages. */
 export function counts(pages) {
   const n = { files: pages.filter((p) => p.status === "drift" || p.status === "moved").length, broken: 0, "in-change": 0, untouched: 0, gone: 0, unavailable: 0 };
@@ -207,10 +231,11 @@ export function prBody(reviews, limit = BODY_LIMIT) {
 function main(argv) {
   const opt = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
   const out = opt("--out");
+  const repairBase = opt("--base");
   const discovery = opt("--discovery");
   const changedOnly = argv.includes("--changed-only");
   if (!out || (changedOnly && !discovery)) {
-    console.error("usage: node scripts/kb-refresh.mjs --out <dir> [--discovery <report.json> [--changed-only]]");
+    console.error("usage: node scripts/kb-refresh.mjs --out <dir> [--base <ref>] [--discovery <report.json> [--changed-only]]");
     return 2;
   }
   const dir = path.resolve(out);
@@ -254,31 +279,35 @@ function main(argv) {
     }
   }
   step(process.execPath, ["scripts/kb.mjs", "requote", "--write"]);
-  step(process.execPath, ["scripts/gen-log-types.mjs"]);
-  // A refetched API spec page changes the surface layer as a pin bump does.
-  step(process.execPath, ["scripts/gen-surfaces.mjs", "all"]);
-  // A refetched release-note page adds its new releases.
-  step(process.execPath, ["scripts/gen-releases.mjs"]);
-  // Regenerated log types and requoted claims reach the spine and the reading text (types, status codes and policy
-  // reasons carry the captures' field descriptions and line numbers).
-  step(process.execPath, ["scripts/gen-spine.mjs"]);
-  step(process.execPath, ["scripts/gen-text.mjs"]);
-  step(process.execPath, ["scripts/kb.mjs", "manifest"]);
-  // verified exits 1 when a citation fails, which is what the review below reports; it writes the record either way.
-  step(process.execPath, ["scripts/kb.mjs", "verified"], { ok: [0, 1] });
-  // Reviewed after requote, so `broken` is what is left for a person.
+  // The repairs that need no model, before anything is reviewed: a model that is down holds back only its own share.
+  let repair = null;
+  if (repairBase) {
+    const base = step("git", ["merge-base", repairBase, "HEAD"], { capture: true }).trim();
+    const text = step(process.execPath, ["scripts/kb-reanchor.mjs", "--base", base, "--no-model", "--write", "--no-regen", "--report", path.join(dir, "reanchor.md"), "--json", path.join(dir, "reanchor.json")], { capture: true });
+    repair = JSON.parse(text.trim().split("\n").pop());
+  }
+  // Every generated layer: the log types and surfaces follow refetched pages and specs, the spine, text and goldens
+  // follow requoted and repaired claims, and verified.json records what still fails.
+  regen();
+  // Reviewed after the repairs, so `broken` is what is left for the model job and a person.
   const g = buildGraph(loadPublic(ROOT));
-  const reviews = reports.map((r) => ({ title: r.title, pages: driftReview(g, JSON.parse(fs.readFileSync(path.join(dir, r.file), "utf8"))) }));
+  const specs = captureReview(g, "api-specs");
+  fs.writeFileSync(path.join(dir, "specs.json"), `${JSON.stringify({ source: "api-specs", pages: specs }, null, 2)}\n`);
+  const reviews = [
+    ...reports.map((r) => ({ key: r.file.replace(".json", ""), title: r.title, pages: driftReview(g, JSON.parse(fs.readFileSync(path.join(dir, r.file), "utf8"))) })),
+    { key: "specs", title: "API contract and Postman drift", pages: specs },
+  ];
   fs.writeFileSync(path.join(dir, "review.md"), reviews.map((r) => markdown(r.pages, r.title)).join("\n"));
   fs.writeFileSync(path.join(dir, "by-subject.md"), `${subjectsMarkdown(bySubject(reviews.flatMap((r) => r.pages)))}\n`);
   fs.writeFileSync(path.join(dir, "renames.md"), `${renamesMarkdown(renameSweep(g, renames(JSON.parse(fs.readFileSync(path.join(dir, "help.json"), "utf8")))))}\n`);
   const queue = captureQueue(ROOT, citedFiles(g));
   fs.writeFileSync(path.join(dir, "capture-queue.md"), queueMarkdown(queue, queue.length));
-  const note = (plan ? discoveryNote(plan, captured) : "") + queueNote(queue);
+  const note = repairNote(repair) + (plan ? discoveryNote(plan, captured) : "") + queueNote(queue);
   if (plan) fs.writeFileSync(path.join(dir, "discovery.json"), `${JSON.stringify({ plan, captured }, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, "body.md"), prBody(reviews, BODY_LIMIT - note.length) + note);
   const summary = {
-    ...Object.fromEntries(reviews.map((r, i) => [reports[i].file.replace(".json", ""), counts(r.pages)])),
+    ...Object.fromEntries(reviews.map((r) => [r.key, counts(r.pages)])),
+    ...(repair ? { repair } : {}),
     capture_queue: queue.length,
     ...(plan ? { captured: captured.length, deferred: plan.deferred.length, automate: plan.automate } : {}),
   };

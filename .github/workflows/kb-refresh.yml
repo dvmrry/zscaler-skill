@@ -11,6 +11,11 @@ name: KB refresh
 # Broken evidence fails the gate on that pull request until it is re-anchored; nothing merges itself, and the
 # model-graded claim audit stays local (it calls a model API). A pull request opened with GITHUB_TOKEN starts no
 # pull_request workflows, so the job dispatches the required checks on the branch itself.
+#
+# The run repairs what needs no model itself (kb-reanchor --no-model), so a repair job whose model is down holds back
+# only its own share. A continued branch is first merged with main (kb-regen.mjs --merge: generated files are rebuilt,
+# never merged; any other conflict fails the run for a person; a main that changed workflow files, which this token
+# cannot push, is left for a person with a warning), and a push the branch outran is merged and retried once. After each push, kb-refresh-status.mjs rewrites the status block at the top of the pull request's description.
 
 on:
   workflow_run:
@@ -51,6 +56,8 @@ jobs:
       - name: Continue an open refresh pull request
         id: open
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // ""')
           echo "number=$pr" >> "$GITHUB_OUTPUT"
           if [ -n "$pr" ]; then
@@ -90,6 +97,18 @@ jobs:
         with:
           node-version-file: ".node-version"
 
+      - name: Merge main into the branch
+        # Generated files are rebuilt, not merged; a conflict anywhere else stops the run until a person merges.
+        if: steps.open.outputs.number && (steps.discovery.outputs.report != '' || env.FULL == 'true')
+        run: |
+          # Exit 4: main changed workflow files, which this token cannot push; the refresh goes on without main.
+          code=0; node scripts/kb-regen.mjs --merge origin/main --no-workflows || code=$?
+          case "$code" in
+            0) ;;
+            4) echo "::warning::main changed workflow files since $BRANCH left it, which this job cannot push: merge main into $BRANCH by hand (node scripts/kb-regen.mjs --merge origin/main)." ;;
+            *) echo "Merging main into $BRANCH conflicts outside the generated layers (listed in the log): merge it by hand." >> "$GITHUB_STEP_SUMMARY"; exit 1 ;;
+          esac
+
       - name: Refresh
         if: steps.discovery.outputs.report != '' || env.FULL == 'true'
         env:
@@ -97,7 +116,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT: ${{ steps.discovery.outputs.report }}
         run: |
-          args=(--out "$RUNNER_TEMP/kb-refresh")
+          args=(--out "$RUNNER_TEMP/kb-refresh" --base origin/main)
           if [ -n "$REPORT" ]; then args+=(--discovery "$REPORT"); fi
           if [ "$FULL" != "true" ]; then args+=(--changed-only); fi
           node scripts/kb-refresh.mjs "${args[@]}"
@@ -115,30 +134,41 @@ jobs:
         env:
           PR: ${{ steps.open.outputs.number }}
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
+          # A continued branch may hold an unpushed merge of main even when no capture moved.
+          ahead=$([ -n "$PR" ] && git rev-list --count "origin/$BRANCH..HEAD" || echo 0)
+          if [ -z "$(git status --porcelain)" ] && [ "$ahead" = 0 ]; then
             echo "No capture moved and no new page was captured." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git add -A references vendor/zscaler-help vendor/github-issues vendor/zscaler-api-specs
+          git add -A references vendor/zscaler-help vendor/github-issues vendor/zscaler-api-specs scripts/fixtures/kb-golden
           if git status --porcelain | grep -qv '^[MADR] '; then
-            echo "The refresh changed files outside references/ and the capture directories:" >&2
+            echo "The refresh changed files outside references/, the goldens and the capture directories:" >&2
             git status --porcelain | grep -v '^[MADR] ' >&2
             exit 1
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           pass=$([ "$FULL" = "true" ] && echo "weekly" || echo "daily")
+          changed=$([ -n "$(git status --porcelain)" ] && echo true || echo false)
+          if [ "$changed" = true ]; then git commit -q -m "chore(kb): $pass knowledge-graph refresh $(date -u +%F)"; fi
           if [ -n "$PR" ]; then
-            git commit -q -m "chore(kb): $pass knowledge-graph refresh $(date -u +%F)"
-            git push origin "$BRANCH"
-            gh pr comment "$PR" --body-file "$RUNNER_TEMP/kb-refresh/body.md"
+            # Someone may have pushed to the branch during the run: merge theirs (generated files rebuilt) and retry once.
+            if ! git push origin "$BRANCH"; then
+              git fetch -q origin "$BRANCH"
+              if ! node scripts/kb-regen.mjs --merge "origin/$BRANCH" --no-workflows; then
+                echo "The branch moved during the run and its new commits conflict with this run's (listed in the log); nothing was pushed. The artifact has the review." >> "$GITHUB_STEP_SUMMARY"
+                exit 1
+              fi
+              git push origin "$BRANCH"
+              echo "The branch moved during the run; merged it and pushed again." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if [ "$changed" = true ]; then gh pr comment "$PR" --body-file "$RUNNER_TEMP/kb-refresh/body.md"; fi
           else
             git switch -C "$BRANCH"
-            git commit -q -m "chore(kb): $pass knowledge-graph refresh $(date -u +%F)"
             git push --force origin "$BRANCH"
             gh pr create --base main --head "$BRANCH" \
               --title "chore(kb): knowledge-graph refresh $(date -u +%F)" --label no-release \
               --body-file "$RUNNER_TEMP/kb-refresh/body.md"
           fi
           for wf in check-hygiene.yml lint-js.yml lint-py.yml; do gh workflow run "$wf" --ref "$BRANCH"; done
+          number="${PR:-$(gh pr view "$BRANCH" --json number --jq .number)}"
+          node scripts/kb-refresh-status.mjs --pr "$number" --base origin/main || echo "::warning::The status block on #$number was not updated."
           cat "$RUNNER_TEMP/kb-refresh/body.md" >> "$GITHUB_STEP_SUMMARY"
