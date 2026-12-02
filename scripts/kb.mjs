@@ -27,6 +27,7 @@
 //   migrate-links                    rewrite legacy links to converted docs as kb: links
 //   requote [--write] [--json]       re-quote capture quotes a re-render broke only by spacing (kb-requote.mjs);
 //                                    without --write, lists what it would change
+//   rename-claim <id> <new-id>       rename a claim within its subject, rewriting every reference to it
 //   move-claim <from> <to> [--merge] move a claim to another subject, rewriting every reference to it;
 //                                    --merge drops it in favour of an existing claim that says the same
 //   surface <query>                  API, SDK and Terraform surface for a product key (zia, zdx, zid, ...), a Terraform name, API path,
@@ -51,7 +52,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function usage(msg) {
   if (msg) console.error(`kb: ${msg}`);
-  console.error("usage: kb.mjs <validate|check|lint|resolve|map|read|render|manifest|verified|export-zscalerctl|import-types|migrate-links|requote|move-claim|surface|releases|freshness> [args]");
+  console.error("usage: kb.mjs <validate|check|lint|resolve|map|read|render|manifest|verified|export-zscalerctl|import-types|migrate-links|requote|rename-claim|move-claim|surface|releases|freshness> [args]");
   process.exit(2);
 }
 
@@ -82,6 +83,13 @@ async function main(argv) {
     const { written, unmatched } = importTypes(ROOT);
     for (const f of written) console.log(`wrote ${f}`);
     if (unmatched.length) console.log(`${unmatched.length} types have no Terraform mapping: ${unmatched.join(", ")}`);
+    return 0;
+  }
+  if (cmd === "rename-claim") {
+    if (args.length !== 2) usage("rename-claim needs <id> <new-id>");
+    const { renameClaim } = await import("./kb-move.mjs");
+    const { from, to, rewritten } = renameClaim(ROOT, args[0], args[1]);
+    console.log(`renamed ${from} -> ${to}; rewrote ${rewritten.length} file(s)${rewritten.length ? `: ${rewritten.join(", ")}` : ""}`);
     return 0;
   }
   if (cmd === "move-claim") {

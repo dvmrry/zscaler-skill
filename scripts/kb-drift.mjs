@@ -15,6 +15,9 @@
 // the same three states. A pin bump can leave a quote anchored while the code around it changed what the
 // claim says, so `in-change` is the list to read, not only `broken`.
 //
+// captureReview does the same for the api-specs captures, which no check report covers: the working tree against HEAD,
+// a pointer in-change only when the value it points at changed.
+//
 // With --by-subject, any number of check reports and the pin review together, as one list per subject of what needs
 // reading there, so each subject gets one owner however many sources it cites.
 //
@@ -31,7 +34,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { allEvidence, anchorEvidence, buildGraph, loadPublic } from "./kb-lib.mjs";
+import { allEvidence, anchorEvidence, buildGraph, loadPublic, resolvePointer } from "./kb-lib.mjs";
 
 /** broken, in-change or untouched for one evidence entry against the changed lines of its file. */
 function classify(g, ev, changedLines, cache) {
@@ -45,11 +48,11 @@ function classify(g, ev, changedLines, cache) {
 
 const git = (cwd, args) => execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", maxBuffer: 256 << 20 });
 
-/** New-side line numbers each file's diff touches (a pure deletion marks the lines around it). */
-function changedLinesByFile(dir, from, to) {
+/** New-side line numbers each file's diff touches (a pure deletion marks the lines around it). `range` is git diff's. */
+function changedLinesByFile(dir, ...range) {
   const out = new Map();
   let file = null;
-  for (const line of git(dir, ["diff", "--unified=0", "--no-renames", from, to]).split("\n")) {
+  for (const line of git(dir, ["diff", "--unified=0", "--no-renames", ...range]).split("\n")) {
     const f = line.match(/^\+\+\+ (?:b\/(.*)|\/dev\/null)$/);
     if (f) { file = f[1] ?? null; if (file && !out.has(file)) out.set(file, []); continue; }
     const h = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/);
@@ -93,6 +96,49 @@ export function pinReview(g, pins) {
     if (!pages.has(file)) pages.set(file, { file, status: "drift", from: pins[ev.source].from.slice(0, 7), to: pins[ev.source].to.slice(0, 7), evidence: [] });
     pages.get(file).evidence.push({ subject: node.id, where, ...classify(g, ev, files.get(ev.path), cache) });
   }
+  return [...pages.values()].sort((a, b) => a.file.localeCompare(b.file));
+}
+
+/**
+ * The same review for a capture source whose files are JSON rewritten in place (the Automate contract and the Postman
+ * collection, `api-specs`), as the refresh leaves them: the working tree against HEAD. No check report lists their
+ * changes, so they are found from the diff. A pointer entry is in-change only when the value it points at differs
+ * from HEAD's, since a regenerated spec changes nearly every line; a quote entry is classified by its changed lines.
+ */
+export function captureReview(g, source = "api-specs", ref = "HEAD") {
+  const src = g.sources.sources[source];
+  if (src?.kind !== "capture") return [];
+  const prefix = `${src.root}/`;
+  const changes = new Map([...changedLinesByFile(g.root, ref, "--", src.root)].map(([f, lines]) => [f.slice(prefix.length), lines]));
+  const pages = new Map();
+  const docs = new Map();
+  const doc = (file, side) => {
+    const key = `${side} ${file}`;
+    if (!docs.has(key)) {
+      let d;
+      try {
+        d = JSON.parse(side === "old" ? git(g.root, ["show", `${ref}:${prefix}${file}`]) : fs.readFileSync(path.join(g.root, prefix, file), "utf8"));
+      } catch {
+        d = undefined;
+      }
+      docs.set(key, d);
+    }
+    return docs.get(key);
+  };
+  const cache = new Map();
+  for (const { node, ev, where } of allEvidence(g)) {
+    if (ev.source !== source || !changes.has(ev.path)) continue;
+    if (!pages.has(ev.path)) pages.set(ev.path, { file: ev.path, status: "drift", evidence: [] });
+    const item = { subject: node.id, where };
+    const r = anchorEvidence(g, ev, cache);
+    if (r.errors.length) pages.get(ev.path).evidence.push({ ...item, state: "broken", errors: r.errors });
+    else if (ev.pointer !== undefined) {
+      const at = (d) => (d === undefined ? undefined : JSON.stringify(resolvePointer(d, ev.pointer)));
+      pages.get(ev.path).evidence.push({ ...item, state: at(doc(ev.path, "old")) === at(doc(ev.path, "new")) ? "untouched" : "in-change" });
+    } else pages.get(ev.path).evidence.push({ ...item, ...classify(g, ev, changes.get(ev.path), cache) });
+  }
+  // A changed file nothing cites is listed too, so the review says the source moved.
+  for (const f of changes.keys()) if (!pages.has(f)) pages.set(f, { file: f, status: "drift", evidence: [] });
   return [...pages.values()].sort((a, b) => a.file.localeCompare(b.file));
 }
 
