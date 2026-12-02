@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Understanding Dedicated Geolocalized IP",
+  "source": {
+    "url": "https://help.zscaler.com/zia/understanding-dedicated-geolocalized-ip",
+    "node": "1529310",
+    "revision": "3261215",
+    "updated": "2026-11-30",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-02",
+  "blocks": [
+    {
+      "text": "For users in a country not serviced by Zscaler Point-of-Presence (PoP), the dedicated geolocalized IP feature can be used to access local content or destinations that restrict access based on the source IP address. However, you must consult with your compliance or legal team to ensure the configuration complies with applicable local laws."
+    },
+    {
+      "text": "Organizations that are located across the globe often access destinations (local government websites or other restricted entities) that allow access only if the traffic's source IP address is local to the country from where the traffic originates. When the users access these destinations through Zscaler, the client's source IP address reaching the destination is replaced with a Zscaler IP address, which leads to traffic being blocked. This occurs when Zscaler does not host a data center in the origin country and the traffic is routed to the geographically closest Zscaler data center outside the country."
+    },
+    {
+      "text": "As a solution, Zscaler offers the Dedicated Geolocalized IP (dedicated GeoIP) service that provides you with an egress source IP address that is both dedicated to your organization and mapped to countries of your choice. This enables organizations to maintain full security inspection while ensuring their traffic arrives at the destination with an organization-specific IP address with their correct geographic origin."
+    },
+    {
+      "text": "For example, let's consider a user in Morocco, where a Zscaler data center is not present, accessing a local government website that allows access only to the local source IP address of the origin country. The traffic is forwarded to the geographically nearest Zscaler data centers located in France. However, by using the geolocalized IP feature, the traffic egresses with a source IP address dedicated to the organization and geographically mapped to the origin country (Morocco), allowing the user to access the local content."
+    },
+    {
+      "text": "The geolocalized IP feature does not work if the traffic origin country and the destination country are different. For example, when a user in Germany wants to access content in Morocco with an IP address that is dedicated to their tenant and local to Morocco, the traffic is dropped. In such scenarios, Zscaler recommends deploying the Virtual Service Edges for Internet & SaaS, or Private Service Edges for Internet & SaaS, or leveraging Source IP Anchoring with App Connectors deployed in the country of interest."
+    },
+    {
+      "text": "You can also use the Geolocalization IP (GeoIP) feature that assigns a GeoIP address to the user's traffic. However, these GeoIP addresses are shared between multiple organizations and are not dedicated to a specific organization."
+    },
+    {
+      "text": "The following is a comparison table between the Dedicated IP, Geolocalization IP, and Geolocalized IP features:"
+    },
+    {
+      "table": [
+        [
+          "Feature",
+          "Dedicated IP",
+          "Geolocalization IP (GeoIP)",
+          "Geolocalized IP (Dedicated GeoIP)"
+        ],
+        [
+          "Unique Source IP address",
+          "Yes",
+          "No IPs are shared among Zscaler customers.",
+          "Yes"
+        ],
+        [
+          "IP addresses mapped to the country in the geolocation DBs",
+          "No IPs are local to the city or country of Zscaler data center.",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Number of IP addresses",
+          "Two IPs assigned per SKU (one pair of IPs assigned per quantity of SKU).",
+          "NA IPs are shared among Zscaler customers.",
+          "Two pairs of IPs assigned per country chosen by the customer."
+        ],
+        [
+          "Paid license/SKU",
+          "Yes. To learn more, contact your Zscaler Account team.",
+          "Only a licensing option is available to all Zscaler customers. Contact Zscaler Support to enable the feature.",
+          "Yes. Requires two quantities of the SKU for each country of choice. This is to ensure redundancy within and across data centers."
+        ],
+        [
+          "Forwarding method",
+          "Dedicated IP",
+          "GeoIP",
+          "GeoIP"
+        ],
+        [
+          "Forwarding gateway",
+          "User-defined or default gateway",
+          "Automatic. No user configuration needed.",
+          "Automatic. No user configuration needed."
+        ]
+      ],
+      "strong": [
+        [
+          1,
+          0,
+          0,
+          24
+        ],
+        [
+          2,
+          0,
+          0,
+          57
+        ],
+        [
+          3,
+          0,
+          0,
+          22
+        ],
+        [
+          4,
+          0,
+          0,
+          16
+        ],
+        [
+          5,
+          0,
+          0,
+          17
+        ],
+        [
+          6,
+          0,
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "heading": "Traffic Forwarding",
+      "level": 1
+    },
+    {
+      "text": "The dedicated GeoIP feature leverages Forwarding policies to steer traffic processed by Internet & SaaS to the destination servers, ensuring that the traffic is secure and that the egress source IP address is dedicated to the organization and mapped to the source country. Use the GeoIP forwarding method to forward traffic via the dedicated GeoIP address as the egress source IP address."
+    },
+    {
+      "text": "The following steps are the primary process of using a dedicated GeoIP address to forward traffic:"
+    },
+    {
+      "item": "Contact the Zscaler Account team to enable the dedicated GeoIP feature for your Internet & SaaS tenant.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "After you are subscribed, Zscaler assigns two pairs of dedicated GeoIPs to your tenant in the Zscaler Admin Console.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Configure GeoIP Forwarding policies and specify all the criteria to be met before forwarding the traffic. The criteria include location, users, network service, applications, source IPs, destination, etc. If you choose no criteria, all the traffic egresses with GeoIP addresses based on the source country.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "The forwarding gateway configuration is not required. If Zscaler detects a dedicated GeoIP address assigned to the location, the Zscaler service automatically forwards the traffic with a dedicated GeoIP address mapped to the country as the source IP address of the traffic.",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "If you are not subscribed to the dedicated geolocalized IP addresses, Zscaler automatically forwards the traffic using a shared GeoIP address mapped to the country from where the traffic originates.",
+      "depth": 0
+    },
+    {
+      "text": "Zscaler recommends testing destination reachability with the GeoIP forwarding rule (shared IP addresses) before subscribing to the Dedicated GeoIP feature. The dedicated GeoIP addresses assigned to your tenant come from the same IP pools as the GeoIP feature. Destinations might not allowlist every dedicated GeoIP address, even if they are mapped to the target country in the Zscaler Geofeed list."
+    }
+  ]
+}

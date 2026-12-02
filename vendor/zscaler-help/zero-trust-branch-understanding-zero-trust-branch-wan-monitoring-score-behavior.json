@@ -5,11 +5,11 @@
   "source": {
     "url": "https://help.zscaler.com/zero-trust-branch/understanding-zero-trust-branch-wan-monitoring-score-behavior",
     "node": "1547011",
-    "revision": "3259718",
-    "updated": "2026-11-24",
+    "revision": "3261554",
+    "updated": "2026-12-01",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-25",
+  "captured_at": "2026-12-02",
   "blocks": [
     {
       "text": "Zero Trust Branch uses WAN Link Monitoring (WANMon) to dynamically assess the path quality of active ISP links at the WAN edge. By continuously measuring packet loss, latency, and jitter, the Zero Trust Branch appliance calculates a real-time WANMon score ranging from 0 to 30, where a higher score indicates better link quality."
@@ -237,6 +237,10 @@
       "depth": 0
     },
     {
+      "item": "When both WAN link scores are identical, the initial route selection is arbitrary (with no deterministic preference), and the appliance continues using the selected route until that WAN link degrades or the score difference reaches the configured switchover threshold.",
+      "depth": 0
+    },
+    {
       "item": "ip route default via 10.75.38.254 dev ge8 proto static metric 100 onlink default via 10.75.37.254 dev ge7 proto static metric 110 onlink",
       "depth": 0
     },
@@ -374,7 +378,7 @@
         ],
         [
           "PBR - Balanced",
-          "If there is a score difference ≥ the configured failover threshold for loss (6 by default), latency, or jitter in the Zscaler Admin Console), or an ISP outage or WAN nexthop down event, the appliance removes the degraded WAN routes from the PBR-balanced routing tables based on WANMon feedback to prevent traffic blackholing."
+          "If there is a score difference ≥ the configured failover threshold for loss (6 by default), latency, or jitter in the Zscaler Admin Console, or an ISP outage or WAN nexthop down event, the appliance removes the degraded WAN routes from the PBR-balanced routing tables based on WANMon feedback to prevent silent traffic drops."
         ],
         [
           "PBR - None",
@@ -402,7 +406,7 @@
         ],
         [
           "Routed Tunnel",
-          "Follows static routes if present; otherwise, the appliance uses the routing table and selects the lowest-metric default route. If the ISP goes down but the static route nexthop remains available, traffic blackholes."
+          "Follows static routes if present; otherwise, the appliance uses the routing table and selects the lowest-metric default route. If the ISP goes down but the static route nexthop remains available, traffic continues to be forwarded to the static nexthop and is dropped upstream."
         ]
       ],
       "strong": [
@@ -658,7 +662,7 @@
           "22",
           "22",
           "WAN-A",
-          "Both links have equal scores; traffic uses WAN-A, which is listed first on the routing table."
+          "Both links have equal scores; traffic uses WAN-A, which is listed first in the routing table (initial selection is arbitrary with no deterministic preference)."
         ],
         [
           "22",

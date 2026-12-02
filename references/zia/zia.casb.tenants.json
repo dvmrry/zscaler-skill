@@ -206,7 +206,7 @@
       ]
     },
     "onboarding-features": {
-      "statement": "When adding a tenant the administrator selects the functionality to enable, from App Governance, DLP and Malware scanning SaaS API, SSPM Scan, or Workflow Automation, where the application supports it. The /casbTenant/lite filterByFeature parameter filters tenants by feature: CASB, WORKFLOW_AUTOMATION, SSPM, ACTIVITY_REPORT, TP_APP_REPORT, RT_DLP, APP_GOVERNANCE, REDACTION and CASB_ENTITY_GROUP.",
+      "statement": "When adding a tenant the administrator selects the functionality to enable, from App Governance, DLP and Malware scanning SaaS API, SSPM Scan, Workflow Automation, or Metered APIs for Labeling, where the application supports it; Metered APIs for Labeling is available only for Microsoft OneDrive and SharePoint and requires the DLP and Malware scanning SaaS API checkbox to be selected first. The /casbTenant/lite filterByFeature parameter filters tenants by feature: CASB, WORKFLOW_AUTOMATION, SSPM, ACTIVITY_REPORT, TP_APP_REPORT, RT_DLP, APP_GOVERNANCE, REDACTION and CASB_ENTITY_GROUP.",
       "tier": "A",
       "binds": [
         "zia/casb-tenants#featuresSupported"
@@ -216,7 +216,9 @@
           "source": "zscaler-help",
           "path": "adding-saas-application-tenants.json",
           "quotes": [
-            "Select the checkbox for the functionality you want to enable. You can choose from App Governance, DLP and Malware scanning SaaS API, SSPM Scan, or Workflow Automation if the app supports the functionality."
+            "Select the checkbox for the functionality you want to enable. You can choose from App Governance, DLP and Malware scanning SaaS API, SSPM Scan, Workflow Automation, or Metered APIs for Labeling if the app supports the functionality.",
+            "The Metered APIs for Labeling option is available only for Microsoft OneDrive and SharePoint.",
+            "the Metered APIs for Labeling option requires selecting DLP and Malware scanning SaaS API checkbox first."
           ]
         },
         {
@@ -448,14 +450,15 @@
       ]
     },
     "trusted-treated-internal": {
-      "statement": "For an Exchange tenant, the Zscaler service treats email addresses from the added external trusted domains as trusted, internal users.",
+      "statement": "The Zscaler service treats email addresses from the added external trusted domains, and the added external trusted users, as trusted, internal users.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "adding-saas-application-tenants.json",
           "quotes": [
-            "The Zscaler service views any email addresses from the added domains as trusted, internal users for Exchange."
+            "External Trusted Domains (Optional): Select trusted email domains that are outside your organization (i.e., using a different domain) from the drop-down menu. The Zscaler service views any email addresses from the added domains as trusted, internal users.",
+            "External Trusted Users (Optional): Select trusted email addresses that are outside your organization (i.e., using a different email domain) from the drop-down menu. The Zscaler service views the email addresses as trusted, internal users."
           ]
         }
       ]
@@ -680,12 +683,12 @@
     "gmail-trusted-domains": {
       "kind": "semantic",
       "title": "Whether Gmail tenants still treat external trusted domains and users as internal",
-      "status": "open",
-      "detail": "The Adding SaaS Application Tenants article said, in its Gmail steps, that the Zscaler service views email addresses from the added external trusted domains, and the added trusted users, as trusted, internal users for Gmail. The capture of 2026-11-07 no longer has that text in the Gmail steps; the same two sentences remain for Exchange.",
+      "status": "resolved",
+      "detail": "The Adding SaaS Application Tenants article said, in its Gmail steps, that the Zscaler service views email addresses from the added external trusted domains, and the added trusted users, as trusted, internal users for Gmail. The capture of 2026-11-07 no longer has that text in the Gmail steps; the same two sentences remained for Exchange. The recapture of 2026-12-02 moved them into one general Additional Details section that names no application, so the page no longer ties them to Exchange or to Gmail.",
       "resolves_with": [
-        "source-read",
-        "lab-test"
-      ]
+        "source-read"
+      ],
+      "resolution": "The recaptured Adding SaaS Application Tenants article puts External Trusted Domains and External Trusted Users in a general Additional Details step that applies to every tenant, Gmail included; zia.casb.tenants:trusted-treated-internal states it."
     }
   }
 }

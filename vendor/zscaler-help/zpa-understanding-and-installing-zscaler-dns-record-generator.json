@@ -5,17 +5,26 @@
   "source": {
     "url": "https://help.zscaler.com/zpa/understanding-and-installing-zscaler-dns-record-generator",
     "node": "1485411",
-    "revision": "3249113",
-    "updated": "2026-10-13",
+    "revision": "3261516",
+    "updated": "2026-12-01",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-02",
   "blocks": [
     {
-      "text": "The Zscaler DNS Record Generator creates the DNS TXT records and the public and private keys for disaster recovery. The public key is used to verify the activation of Disaster Recovery Mode. The private key is used to sign the DNS TXT record."
+      "text": "The Zscaler DNS Record Generator creates both signed and unsigned DNS TXT records that are used to activate ZPA Business Continuity and Zscaler Disaster Recovery (for Internet & SaaS and Private Access)."
     },
     {
-      "text": "The public key is uploaded on the Disaster Recovery Settings page and when configuring Zscaler Client Connector App Profiles, and is used to trigger Disaster Recovery Mode. This is considered a signed disaster recovery activation. For improved security, Zscaler recommends that the signed DNS TXT records are used with the Zscaler DNS Record Generator."
+      "text": "The Zscaler DNS TXT Record Generator is only supported for Windows OS devices, and must be run as an administrator. To run the application as an administrator, right-click the application and select Run as administrator.",
+      "strong": [
+        [
+          199,
+          219
+        ]
+      ]
+    },
+    {
+      "text": "The public key is used to verify the activation of Disaster Recovery mode. The private key is used to sign the DNS TXT record. The public key is uploaded on the Disaster Recovery Settings page and when configuring Zscaler Client Connector App Profiles, and is used to trigger Disaster Recovery mode. This is considered a signed disaster recovery activation. For improved security, Zscaler recommends that the signed DNS TXT records are used with the Zscaler DNS Record Generator."
     },
     {
       "text": "In the case of an unsigned disaster recovery activation, the public key does not need to be uploaded."
@@ -24,7 +33,7 @@
       "text": "The Zscaler DNS Record Generator creates the DNS TXT records in the correct format. However, you can create the DNS TXT records manually without the Zscaler DNS Record Generator. Zscaler recommends using the Zscaler DNS Record Generator for simplicity."
     },
     {
-      "text": "The DNS TXT records created by the Zscaler DNS Record Generator use a record format similar to the Domain Key Identified Mail (DKIM) record format. Provided are the DNS TXT record tags:"
+      "text": "The DNS TXT records created by the Zscaler DNS Record Generator use a record format similar to the Domain Key Identified Mail (DKIM) record format. The provided DNS TXT record tags are as follows:"
     },
     {
       "item": "v=<1>: The version of the DNS record.",
@@ -35,7 +44,7 @@
       "depth": 0
     },
     {
-      "item": "m=<...>: The Internet & SaaS (ZIA) forwarding profile actions indicate if the traffic is sent directly (fo) or if the internet access is disabled (fc).",
+      "item": "m=<...>: The Internet & SaaS forwarding profile actions indicate if the traffic is sent directly (fo) or if the internet access is disabled (fc). This record tag is not included for ZPA Business Continuity DNS records.",
       "depth": 0
     },
     {
@@ -62,7 +71,11 @@
       "text": "Zscaler recommends that the DNS TXT records used to activate disaster recovery must have valid record tags. Invalid t, x, n, p, and bh tags can result in disaster recovery activation to fail. The Zscaler DNS Record Generator creates DNS TXT records with valid formats and record tags."
     },
     {
-      "text": "The following table lists the format, sample, and supported values for the signed and unsigned DNS TXT records."
+      "text": "The following tables list the format, sample, and supported values for the following records:"
+    },
+    {
+      "item": "Signed and unsigned Disaster Recovery DNS TXT records",
+      "depth": 0
     },
     {
       "table": [
@@ -72,59 +85,83 @@
           "Supported Values"
         ],
         [
-          "Signed DNS TXT records are in two parts, and are in the following formats: v=1;k=zpa|zia|all;b=on|off|test;m=fo|fc;t=<start time>;x=<end time>;n=2;p=1;bh=<first part of hash of all tags before 'n='> v=1;k=zpa|zia|all;b=on|off|test;m=fo|fc;t=<start time>;x=<end time>;n=2;p=2;bh=<second part of hash of all tags before 'n='>",
+          "Signed DNS TXT records are in two parts in the following formats: v=1;k=zpa|zia|all;b=on|off|test;m=fo|fc;t=<start time>;x=<end time>;n=2;p=1;bh=<first part of hash of all tags before 'n='> v=1;k=zpa|zia|all;b=on|off|test;m=fo|fc;t=<start time>;x=<end time>;n=2;p=2;bh=<second part of hash of all tags before 'n='>",
           "v=1;b=on;t=1652153049;x=16521539999;n=2;p=1;bh=TukwDQXnOEqC+HJ0T3MubNs0h6nZHa0QoQpHaOy3wSgKAMnEif7RZZM/ANJ3sMXApph1pRD76WG6FDpIA0LPKV8Z66AP048eog31fXl8UIi5XEqUOHSbc1dK1Artu1PNtJkqQ1mA5VkfAMgaGN3MYTeUkF7KAljyBxquSp9W2+ v=1;b=on;t=1652153049;x=16521539999;n=2;p=2;bh=QyvM59ZYPm/6czwOUR8dOUhiIPEo9+DJvp1uT4myWhDLJblyRaeVXUveE5HzTIba1DReRucylysTIMF1f0JpnD6Y1AD2QLFNgO90jtgfMvRCb7dmbXPWC2ABeKAKTKDXrFWRizXa3N6lozH+eOYvYPcrkDMMxrRVG2J3k3m21EJQ==",
-          "The version (v) is 1. The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access (ZPA) all: Both Internet & SaaS and Private Access The following values are supported for the body (b): on: Enable Disaster Recovery Mode off: Disable Disaster Recovery Mode test: Enable Disaster Recovery Test Mode The following values are supported for the Internet & SaaS forwarding profile actions (m): fo: Fail-open, meaning the traffic is sent directly. fc: Fail-close, meaning the internet access is disabled. The Internet & SaaS forwarding profile actions (m) can be skipped if you do not want to overwrite the Zscaler Admin Console configuration. The UTC start time (t) and end time (x) are in seconds and can be skipped for both signed and unsigned disaster recovery activations if the specific start and end times for activation are not needed. The total number of DNS TXT records required for the multiple-part disaster recovery activation (n) supports integers. For example: n=2. The message part index (p) indicates the expected number of DNS TXT record message parts in a multiple-part disaster recovery activation. Signed activation requires two parts of the disaster recovery activation TXT records. The first TXT record includes the record index value (e.g., p=1). The second TXT record includes the record index value (e.g., p=2). The body hash (bh) value is in Base64 format (2,048-bit keys signed with the RSA-SHA256 algorithm) and is obtained by concatenating the hash subparts in order. For example, the first bh value TukwDQXnOEqC+HJ0T3MubNs0h6nZHa0QoQpHaOy3wSgKAMnEif7RZZM/ANJ3sMXApph1pRD76WG6FDpIA0LPKV8Z66AP048eog31fXl8UIi5XEqUOHSbc1dK1Artu1PNtJkqQ1mA5VkfAMgaGN3MYTeUkF7KAljyBxquSp9W2+ is combined or concatenated with QyvM59ZYPm/6czwOUR8dOUhiIPEo9+DJvp1uT4myWhDLJblyRaeVXUveE5HzTIba1DReRucylysTIMF1f0JpnD6Y1AD2QLFNgO90jtgfMvRCb7dmbXPWC2ABeKAKTKDXrFWRizXa3N6lozH+eOYvYPcrkDMMxrRVG2J3k3m21EJQ==. The v, b, t, x, and n tags must match across different DNS TXT records for their bh tag values to be combined or concatenated for a valid disaster recovery activation."
+          "The version (v) is 1. The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access all: Both Internet & SaaS and Private Access The following values are supported for the body (b): on: Enable Disaster Recovery Mode off: Disable Disaster Recovery Mode test: Enable Disaster Recovery Test Mode The following values are supported for the Internet & SaaS forwarding profile actions (m): fo: Fail open, meaning traffic is sent directly fc: Fail close, meaning internet access is disabled The Internet & SaaS forwarding profile actions (m) can be skipped if you do not want to overwrite the Zscaler Admin Console configuration. The UTC start time (t) and end time (x) are in seconds and can be skipped for both signed and unsigned disaster recovery activations if the specific start and end times for activation are not needed. The total number of DNS TXT records required for the multiple-part disaster recovery activation (n) supports integers (e.g., n=2). The message part index (p) indicates the expected number of DNS TXT record message parts in a multiple-part disaster recovery activation. Signed activation requires two parts of the disaster recovery activation TXT records. The first TXT record includes the record index value (e.g., p=1). The second TXT record includes the record index value (e.g., p=2). The body hash (bh) value is in Base64 format (2,048-bit keys signed with the RSA-SHA256 algorithm) and is obtained by concatenating the hash subparts in order. For example, the first bh value TukwDQXnOEqC+HJ0T3MubNs0h6nZHa0QoQpHaOy3wSgKAMnEif7RZZM/ANJ3sMXApph1pRD76WG6FDpIA0LPKV8Z66AP048eog31fXl8UIi5XEqUOHSbc1dK1Artu1PNtJkqQ1mA5VkfAMgaGN3MYTeUkF7KAljyBxquSp9W2+ is combined or concatenated with QyvM59ZYPm/6czwOUR8dOUhiIPEo9+DJvp1uT4myWhDLJblyRaeVXUveE5HzTIba1DReRucylysTIMF1f0JpnD6Y1AD2QLFNgO90jtgfMvRCb7dmbXPWC2ABeKAKTKDXrFWRizXa3N6lozH+eOYvYPcrkDMMxrRVG2J3k3m21EJQ==. The v, b, t, x, and n tags must match across different DNS TXT records for their bh tag values to be combined or concatenated for a valid disaster recovery activation."
         ],
         [
           "Unsigned DNS TXT records are in the following format: v=1;b=on|off|test;t=<start time>;x=<end time>",
           "v=1;k=zpa;b=on;m=fo",
-          "The version (v) is 1. The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access all: Both Internet & SaaS and Private Access The following values are supported for the body (b): on: Enable Disaster Recovery Mode off: Disable Disaster Recovery Mode test: Enable Disaster Recovery Test Mode The following values are supported for the Internet & SaaS forwarding profile actions (m): fo: Fail-open, meaning the traffic is sent directly. fc: Fail-close, meaning the internet access is disabled. The Internet & SaaS forwarding profile actions (m) can be skipped if you do not want to overwrite the Zscaler Admin Console configuration. The UTC start time (t) and end time (x) are in seconds and can be skipped for both signed and unsigned disaster recovery activations if the specific start and end times for activation are not needed. A given tag is not shown if it does not have a value. For example, a simple unsigned DNS TXT record is v=1;k=zpa;b=on;m=wf if start time (t) or end time (x) is not entered."
+          "The version (v) is 1. The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access all: Both Internet & SaaS and Private Access The following values are supported for the body (b): on: Enable Disaster Recovery Mode off: Disable Disaster Recovery Mode test: Enable Disaster Recovery Test Mode The following values are supported for the Internet & SaaS forwarding profile actions (m): fo: Fail open, meaning traffic is sent directly fc: Fail close, meaning internet access is disabled The Internet & SaaS forwarding profile actions (m) can be skipped if you do not want to overwrite the Zscaler Admin Console configuration. The UTC start time (t) and end time (x) are in seconds and can be skipped for both signed and unsigned disaster recovery activations if the specific start and end times for activation are not needed. A given tag is not shown if it does not have a value. For example, a simple unsigned DNS TXT record is v=1;k=zpa;b=on;m=wf if start time (t) or end time (x) is not entered."
         ]
       ]
     },
     {
-      "heading": "Installation",
+      "item": "Signed and unsigned ZPA Business Continuity DNS TXT records",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "DNS TXT Record Format",
+          "Example DNS TXT Record",
+          "Supported Values"
+        ],
+        [
+          "Signed ZPA Business Continuity DNS TXT records are in two parts in the following formats: v=1;k=zpabcp;b=on|off|auto|test_on|test_off;t=<start>;x=<end>;n=2;p=1;bh=<first half> v=1;k=zpabcp;b=on|off|auto|test_on|test_off;t=<start>;x=<end>;n=2;p=2;bh=<second half>",
+          "v=1;k=zpabcp;b=off;t=1792680753;x=1793285553 v=1;k=zpabcp;b=off;t=1791273497;x=1791878297;n=2;p=1;bh=eaYvRMMRBXAWqtRMHhLfPiuu7t6w29DYuQV3I0rOZyzCE6UvZtRekYw9GK6LwWoB0vVkcvjAG8x32XWHvxuNKqna6uAPAmhAb3Nam4jin+s9D+Kws90amqozbMn7rRHtv+swpsxVJHabkMRvx9L2ENNV5ty/5GTi9WsFYwMmy3Af6wGtjRnpW6FBaA98vB",
+          "The version (v) is 1. The following is supported for the activation types (k): zpabcp: ZPA Business Continuity The following values are supported for the body (b) for zpabcp-specific values: on: Enable ZPA Business Continuity Mode off: Disable ZPA Business Continuity Mode test_on: Enable ZPA Business Continuity Test Mode test_off: Disable ZPA Business Continuity Test Mode auto: Set to ZPA Business Continuity Default Mode for all users The UTC start time (t) and end time (x) are in seconds and can be skipped for both signed and unsigned ZPA Business Continuity activations if the specific start and end times for activation are not needed. The total number of DNS TXT records required for the multiple-part ZPA Business Continuity activation (n) supports integers (e.g. n=2). The message part index (p) indicates the expected number of DNS TXT record message parts in a multiple-part ZPA Business Continuity activation. Signed activation requires two parts of the ZPA Business Continuity activation TXT records. The first TXT record includes the record index value (e.g., p=1). The second TXT record includes the record index value (e.g., p=2). The body hash (bh) value is in Base64 format (2,048-bit keys signed with the RSA-SHA256 algorithm) and is obtained by concatenating the hash subparts in order. For example, the first bh value TukwDQXnOEqC+HJ0T3MubNs0h6nZHa0QoQpHaOy3wSgKAMnEif7RZZM/ANJ3sMXApph1pRD76WG6FDpIA0LPKV8Z66AP048eog31fXl8UIi5XEqUOHSbc1dK1Artu1PNtJkqQ1mA5VkfAMgaGN3MYTeUkF7KAljyBxquSp9W2+ is combined or concatenated with QyvM59ZYPm/6czwOUR8dOUhiIPEo9+DJvp1uT4myWhDLJblyRaeVXUveE5HzTIba1DReRucylysTIMF1f0JpnD6Y1AD2QLFNgO90jtgfMvRCb7dmbXPWC2ABeKAKTKDXrFWRizXa3N6lozH+eOYvYPcrkDMMxrRVG2J3k3m21EJQ==. The v, b, t, x, and n tags must match across different DNS TXT records for their bh tag values to be combined or concatenated for a valid ZPA Business Continuity activation."
+        ],
+        [
+          "Unsigned ZPA Business Continuity DNS TXT records are in the following format: v=1;k=zpabcp;b=on|off|auto|test_on|test_off;t=<start>;x=<end>",
+          "v=1;k=zpabcp;b=off;t=1791273497;x=1791878297;n=2;p=2;bh=9LDgcZtAYfj1Dg4yDQkzJHPu77nb68NkWVMSbOsbqNDg5YjnVr7WMXF8vWPYsjzdKbQ4D2mR5zXkIx3/dErHWE1RudcO4uBTF5oPugO6P5Erv9injIEXtBW+4NNrM0qqlTEyWuQSmJNU6m/CKERXfKUg==",
+          "The version (v) is 1. The following is supported for the activation types (k): zpabcp: ZPA Business Continuity The following values are supported for the body (b) for zpabcp-specific values: on: Enable ZPA Business Continuity Mode off: Disable ZPA Business Continuity Mode test_on: Enable ZPA Business Continuity Test Mode test_off: Disable ZPA Business Continuity Test Mode auto: Set to ZPA Business Continuity Default Mode for all users The UTC start time (t) and end time (x) are in seconds and can be skipped for both signed and unsigned ZPA Business Continuity activations if the specific start and end times for activation are not needed. A given tag is not shown if it does not have a value. For example, a simple unsigned DNS TXT record is v=1;k=zpabcp;b=on if start time (t) or end time (x) is not entered."
+        ]
+      ]
+    },
+    {
+      "heading": "Installing the Zscaler DNS Record Generator",
       "level": 1
     },
     {
       "text": "To install the Zscaler DNS Record Generator:"
     },
     {
-      "item": "In the Zscaler Admin Console, go to Infrastructure > Business Continuity > Disaster Recovery > Settings.",
+      "item": "From the navigation menu, go to Infrastructure > Business Continuity > Disaster Recovery > Settings.",
       "depth": 0,
       "number": 1,
       "strong": [
         [
-          36,
-          50
+          32,
+          46
         ],
         [
-          53,
-          92
+          49,
+          68
         ],
         [
-          95,
-          103
+          71,
+          88
+        ],
+        [
+          91,
+          99
         ]
       ]
     },
     {
-      "item": "Click the Download icon.",
+      "item": "Click Download DNS Record Generator.",
       "depth": 0,
       "number": 2,
       "strong": [
         [
-          10,
-          18
+          6,
+          35
         ]
       ]
     },
     {
       "text": "See image."
-    },
-    {
-      "text": "The Zscaler DNS Record Generator is only supported for Windows OS devices."
     },
     {
       "item": "Open the installer and click Next.",
@@ -155,7 +192,7 @@
       "strong": [
         [
           17,
-          24
+          23
         ],
         [
           122,
@@ -197,7 +234,7 @@
       ]
     },
     {
-      "text": "After the Zscaler DNS Record Generator is installed, you can proceed to create the DNS TXT records used to activate disaster recovery."
+      "text": "After the Zscaler DNS Record Generator is installed, you can proceed to create the DNS TXT records used to activate disaster recovery and ZPA Business Continuity."
     }
   ]
 }
