@@ -35,7 +35,7 @@ What to check:
 Sources disagree (name both sides):
 - The About Access Policy article, the Configuring Access Policies article, the global rules and policy groups configuration article and the wire values name client types differently. [divergence:zpa.policy.criteria:client-type-names]
   - zscaler-help: Nine types, ending Web Browser, Internet & SaaS Service Edge and Extranet, with no Cloud Browser.
-  - zscaler-help: The list includes Cloud Browser and names the service edge type ZIA Service Edge.
+  - zscaler-help: The list includes Cloud Browser, Zero Trust Browser and Zero Trust Browser Extension, and names the service edge type ZIA Service Edge.
   - zscaler-help: The global rules and policy groups page lists eight client types: Client Connector, Client Connector Partner, Cloud Browser, Cloud Connector, Branch Connector, Machine Tunnel, Web Browser and ZIA Service Edge, so like the Configuring Access Policies article it includes Cloud Browser and names the service edge type ZIA Service Edge.
   - mcp-server: The wire values are zpn_client_type_* strings. Pairing browser_isolation, ip_anchoring and edge_connector with the console's Cloud Browser, service edge and Cloud Connector is an inference; no source states the mapping.
   Impact: A rule exported from the API cannot be matched to console wording by name alone, and the two articles disagree on whether Cloud Browser is a type.

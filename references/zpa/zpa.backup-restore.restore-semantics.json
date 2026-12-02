@@ -43,7 +43,7 @@
     },
     {
       "label": "Backups and limits.",
-      "text": "{{legacy-backups}} {{restore-limit-per-day}} The backups themselves are in [[zpa.backup-restore]]."
+      "text": "{{legacy-backups}} The number of restores allowed per day is not stated {{gap:restore-limit-per-day}}. The backups themselves are in [[zpa.backup-restore]]."
     },
     {
       "label": "Before and after.",
@@ -123,19 +123,6 @@
           "quotes": [
             "If the backup was created before some of the additional features were introduced, then that legacy backup can only be used to restore the policies and configurations that belonged to it.",
             "Applying a legacy backup does not override policies and configurations that were not supported in the platform version at the time of the backup creation."
-          ]
-        }
-      ]
-    },
-    "restore-limit-per-day": {
-      "statement": "Policies and configurations can be restored from a backup a maximum of 10 times per day.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zpa-about-backup-and-restore.json",
-          "quotes": [
-            "You can restore policies and configurations from a backup a maximum of 10 times per day."
           ]
         }
       ]
@@ -416,9 +403,19 @@
   "gaps": {
     "pre-restore-limits": {
       "kind": "semantic",
-      "title": "Whether pre-restore backups count toward the 10-backup limit, and what the 10-restores-a-day limit counts",
+      "title": "Whether pre-restore backups count toward the 10-backup limit",
       "status": "open",
-      "detail": "The articles do not say whether pre-restore backups count toward the 10-backup limit or expire after 10 days. Whether the 10 restores a day are counted per backup or per tenant, and in which time zone the day is measured, is not stated. Whether Microtenant-scoped configuration is backed up is not stated either, although most inconsistency rows concern Microtenants.",
+      "detail": "The articles do not say whether pre-restore backups count toward the 10-backup limit or expire after 10 days. Whether Microtenant-scoped configuration is backed up is not stated either, although most inconsistency rows concern Microtenants.",
+      "resolves_with": [
+        "source-read",
+        "lab-test"
+      ]
+    },
+    "restore-limit-per-day": {
+      "kind": "semantic",
+      "title": "Whether there is a daily limit on restores from a backup",
+      "status": "open",
+      "detail": "The About Backup and Restore page used to say you can restore policies and configurations from a backup a maximum of 10 times per day. The recapture of 2026-12-02 dropped that sentence, and no captured page states a daily restore limit now. Whether the limit still applies, whether it is counted per backup or per tenant, and in which time zone the day is measured is not stated.",
       "resolves_with": [
         "source-read",
         "lab-test"

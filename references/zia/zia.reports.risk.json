@@ -38,7 +38,7 @@
     },
     {
       "label": "Company Risk Score.",
-      "text": "{{company-risk-what}} {{company-risk-needs-atp}} {{company-risk-threshold}} {{company-risk-zero-days}} {{company-risk-bands}} {{company-risk-events}} {{company-risk-unauth-locations}} Per-factor weights and the meaning of the 1 percentile rule are open {{gap:company-risk-weights}}."
+      "text": "{{company-risk-what}} {{company-risk-needs-atp}} {{company-risk-window}} {{company-risk-zero-days}} {{company-risk-bands}} {{company-risk-events}} {{company-risk-unauth-locations}} Per-factor weights, and the user-count and percentile thresholds the page no longer states, are open {{gap:company-risk-weights}}."
     },
     {
       "label": "User Risk Report.",
@@ -67,7 +67,7 @@
     {
       "do": "Whether a missing company score is an insufficient-activity day, and whether a 0 day lowered the running score.",
       "uses": [
-        "company-risk-threshold",
+        "company-risk-window",
         "company-risk-zero-days"
       ]
     },
@@ -114,8 +114,8 @@
         }
       ]
     },
-    "company-risk-threshold": {
-      "statement": "Risk scores are calculated on a 7-day moving window of risk events. If there are not at least 100 authenticated users in the organization, each with at least one transaction within that window, the score is not computed for that day. The score is also not calculated for a duration when the total percentile of risky users is less than 1 percentile of the total risky users.",
+    "company-risk-window": {
+      "statement": "Risk scores are calculated on a 7-day moving window of risk events. The Your Risk Score Trend graph is not computed if there is a low number of authenticated users.",
       "tier": "A",
       "evidence": [
         {
@@ -123,9 +123,7 @@
           "path": "zia-about-company-risk-score-report.json",
           "quotes": [
             "Risk scores are calculated on a 7-day moving window of risk events.",
-            "If there aren't at least 100 authenticated users in the organization, each of whom had at least one",
-            "transaction within that window, then the risk score isn't computed for that day.",
-            "The risk score is not calculated for a duration when the total percentile of risky users is less than 1 percentile of the total risky users."
+            "Your Risk Score Trend: This graph displays your risk score during a span of 7, 15, and 30 days. The trend isn't computed if there is a low number of authenticated users."
           ]
         }
       ]
@@ -482,9 +480,9 @@
   "gaps": {
     "company-risk-weights": {
       "kind": "semantic",
-      "title": "Per-factor weights and the 1 percentile rule of the Company Risk Score",
+      "title": "Per-factor weights and the dropped user-count and 1 percentile thresholds of the Company Risk Score",
       "status": "open",
-      "detail": "The page says different risk factors bear different weights and that the score is not calculated when the total percentile of risky users is less than 1 percentile of the total risky users. It gives no weights and does not explain the percentile rule.",
+      "detail": "The page says different risk factors bear different weights but gives none. Before the recapture of 2026-12-02 it also said the score is not computed for a day without at least 100 authenticated users who each had a risky transaction in the 7-day window, and not calculated when the total percentile of risky users is less than 1 percentile of the total risky users; the recapture dropped both sentences. It now says only that the trend graph is not computed with a low number of authenticated users, and gives no threshold.",
       "resolves_with": [
         "support-ticket"
       ]

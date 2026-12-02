@@ -21,7 +21,7 @@ The Classic UI is the version of the app available with Client Connector version
 
 **Troubleshooting from the app.** The Troubleshoot section, Report an Issue and Zscaler Diagnostics are in [What users get to troubleshoot: the Troubleshoot section, Report an Issue and Zscaler Diagnostics at the login screen](kb:zcc.end-user.troubleshooting).
 
-**Open questions.** The Modern UI pages describe Windows, with Android and Android on ChromeOS for Private Access and quick actions, and not macOS, Linux or iOS [gap:zcc.end-user:modern-ui-coverage]. The Do Not Disturb options Disabled and Enabled read inverted against a pause [gap:zcc.end-user:dnd-options-meaning].
+**Open questions.** The Modern UI pages describe Windows and macOS, with Android and Android on ChromeOS for Private Access and quick actions, and not Linux or iOS [gap:zcc.end-user:modern-ui-coverage]. The Do Not Disturb options Disabled and Enabled read inverted against a pause [gap:zcc.end-user:dnd-options-meaning].
 
 What to check:
 1. Whether the user is on the Classic or the Modern UI, since menu and field names differ and Client Connector before 5.0 shows only Classic.
@@ -45,7 +45,7 @@ Sources disagree (name both sides):
   Impact: The tray menu and the Troubleshoot section both offer Export Logs but the pages give the output as a text file and as a ZIP file; the file format a user gets from each entry point is not settled by the pages.
 
 Not known (open gaps):
-- Modern UI on macOS, Linux and iOS [gap:zcc.end-user:modern-ui-coverage]: settled by source-read or lab-test
+- Modern UI on Linux and iOS, and the Linux Acceptable Use Policy order [gap:zcc.end-user:modern-ui-coverage]: settled by source-read or lab-test
 - Meaning of the Do Not Disturb Disabled and Enabled options [gap:zcc.end-user:dnd-options-meaning]: settled by lab-test or source-read
 
 Area: zcc.end-user, its subjects in references/_meta/spine/zcc/zcc.end-user.json
