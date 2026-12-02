@@ -4,7 +4,7 @@ Former IDs: zpa-62
 
 The help article and the legacy API overview document the SAML attribute API as read-only, while the captured specification and the SDKs also write.
 
-**Documented calls.** Zscaler's ZPA API overview says the SAML attribute API resources allow you to read SAML attributes. [zpa.saml-attributes.api-surface:docs-read-only] The help article documents three SAML attribute calls, all GETs in the saml-attr-controller: one attribute by ID on the v1 path, all attributes by page on the v2 path, and all attributes of one IdP on the v2 IdP path; the captured specification defines the same three GET operations. [zpa.saml-attributes.api-surface:read-endpoints] The captured API specification defines a get for each of the three SAML attribute read paths (by ID, by page and by IdP), and also a post on the v1 samlAttribute path and a put and a delete on the v1 samlAttribute/{attrId} path. [zpa.saml-attributes.api-surface:spec-get-only]
+**Documented calls.** Zscaler's ZPA API overview says the SAML attribute API resources allow you to read SAML attributes. [zpa.saml-attributes.api-surface:docs-read-only] The help article documents three SAML attribute calls, all GETs in the saml-attr-controller: one attribute by ID on the v1 path, all attributes by page on the v2 path, and all attributes of one IdP on the v2 IdP path; the captured specification defines the same three GET operations. [zpa.saml-attributes.api-surface:read-endpoints] The captured API specification defines a get for each of the three SAML attribute read paths (by ID, by page and by IdP), and also a post on the v1 samlAttribute path and a put and a delete on the v1 samlAttribute/{attrId} path. [zpa.saml-attributes.api-surface:spec-operations]
 
 **Writes.** The Python SDK's SAMLAttributesAPI sends a POST (add_saml_attribute), a PUT (update_saml_attribute) and a DELETE (delete_saml_attribute) against samlAttribute on the /zpa/mgmtconfig/v1 path, and the Go SDK's samlattribute package has Create, Update and Delete on the same v1 path. [zpa.saml-attributes.api-surface:sdks-write] The sources disagree on write support [divergence:zpa.saml-attributes.api-surface:write-support], and acceptance by ZPA is open [gap:zpa.saml-attributes.api-surface:write-accepted].
 
@@ -21,7 +21,7 @@ What to check:
 4. Whether the Terraform lookup names the IdP and spells the attribute name exactly.
 
 Inferred, not quoted (say so when an answer rests on one):
-- [zpa.saml-attributes.api-surface:spec-get-only] Tier B: Search: in zpa.openapi.json the paths containing samlAttribute are these four, defining get on the three read paths, post on the v1 collection path, and put and delete on the v1 samlAttribute/{attrId} path; the OneAPI Postman collection's SAML Attributes folder lists the same six requests.
+- [zpa.saml-attributes.api-surface:spec-operations] Tier B: Search: in zpa.openapi.json the paths containing samlAttribute are these four, defining get on the three read paths, post on the v1 collection path, and put and delete on the v1 samlAttribute/{attrId} path; the OneAPI Postman collection's SAML Attributes folder lists the same six requests.
 - [zpa.saml-attributes.api-surface:saml-name-holds-assertion-name] Tier B: No source maps the console's SAML Attribute column to the samlName key by name; this follows from the console column definitions and the API example in which name and samlName differ.
 
 Sources disagree (name both sides):
