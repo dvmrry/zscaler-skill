@@ -34,7 +34,7 @@
     },
     {
       "label": "Record format.",
-      "text": "{{tags}} {{activation-types}} {{optional-tags}} {{invalid-tags}} Some tags used in the formats are not defined {{gap:tag-definitions}}."
+      "text": "{{tags}} {{activation-types}} {{business-continuity-format}} {{optional-tags}} {{invalid-tags}} Some tags used in the formats are not defined {{gap:tag-definitions}}."
     },
     {
       "label": "Signed and unsigned.",
@@ -72,16 +72,16 @@
   ],
   "claims": {
     "generator-role": {
-      "statement": "The Zscaler DNS Record Generator creates the DNS TXT records and the public and private keys for disaster recovery. The private key signs the DNS TXT record; the public key verifies the activation of Disaster Recovery Mode, is uploaded on the Disaster Recovery Settings page and when configuring Client Connector App Profiles, and a record used this way is a signed disaster recovery activation. For an unsigned activation the public key does not need to be uploaded, and for improved security Zscaler recommends signed DNS TXT records.",
+      "statement": "The Zscaler DNS Record Generator creates both signed and unsigned DNS TXT records, used to activate ZPA Business Continuity and Zscaler Disaster Recovery. The private key signs the DNS TXT record; the public key verifies the activation of Disaster Recovery mode, is uploaded on the Disaster Recovery Settings page and when configuring Client Connector App Profiles, and a record used this way is a signed disaster recovery activation. For an unsigned activation the public key does not need to be uploaded, and for improved security Zscaler recommends signed DNS TXT records.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
           "quotes": [
-            "The Zscaler DNS Record Generator creates the DNS TXT records and the public and private keys for disaster recovery.",
-            "The public key is used to verify the activation of Disaster Recovery Mode. The private key is used to sign the DNS TXT record.",
-            "The public key is uploaded on the Disaster Recovery Settings page and when configuring Zscaler Client Connector App Profiles, and is used to trigger Disaster Recovery Mode. This is considered a signed disaster recovery activation.",
+            "The Zscaler DNS Record Generator creates both signed and unsigned DNS TXT records that are used to activate ZPA Business Continuity and Zscaler Disaster Recovery",
+            "The public key is used to verify the activation of Disaster Recovery mode. The private key is used to sign the DNS TXT record.",
+            "The public key is uploaded on the Disaster Recovery Settings page and when configuring Zscaler Client Connector App Profiles, and is used to trigger Disaster Recovery mode. This is considered a signed disaster recovery activation.",
             "In the case of an unsigned disaster recovery activation, the public key does not need to be uploaded.",
             "For improved security, Zscaler recommends that the signed DNS TXT records are used with the Zscaler DNS Record Generator."
           ]
@@ -103,7 +103,7 @@
       ]
     },
     "tags": {
-      "statement": "The record tags are v, the version of the DNS record; b, which indicates whether Disaster Recovery Mode is enabled (on) or disabled (off), or Test Mode is enabled (test); m, the Internet & SaaS forwarding profile action, where the traffic is sent directly (fo) or internet access is disabled (fc); and t and x, the optional start and end times in UTC seconds. The activation type tag k supports zia, zpa and all. The tags n (total number of records for a multiple-part activation), p (which part) and bh (signed hash of tag values in RSA-SHA256 and Base64 formats) are only present for signed records.",
+      "statement": "In Disaster Recovery DNS TXT records, the record tags are v, the version of the DNS record; b, which indicates whether Disaster Recovery Mode is enabled (on) or disabled (off), or Test Mode is enabled (test); m, the Internet & SaaS forwarding profile action, where the traffic is sent directly (fo) or internet access is disabled (fc), a tag not included for ZPA Business Continuity DNS records; and t and x, the optional start and end times in UTC seconds. The activation type tag k supports zia, zpa and all. The tags n (total number of records for a multiple-part activation), p (which part) and bh (signed hash of tag values in RSA-SHA256 and Base64 formats) are only present for signed records.",
       "tier": "A",
       "evidence": [
         {
@@ -112,27 +112,35 @@
           "quotes": [
             "v=<1>: The version of the DNS record.",
             "b=<...>: The body indicates if Disaster Recovery Mode is enabled (on) or disabled (off), or if Disaster Recovery Test Mode is enabled (test).",
-            "m=<...>: The Internet & SaaS (ZIA) forwarding profile actions indicate if the traffic is sent directly (fo) or if the internet access is disabled (fc).",
+            "m=<...>: The Internet & SaaS forwarding profile actions indicate if the traffic is sent directly (fo) or if the internet access is disabled (fc). This record tag is not included for ZPA Business Continuity DNS records.",
             "t=<...>: The start time of disaster recovery in Coordinated Universal Time (UTC) seconds. This tag is optional",
             "x=<...>: The end time of disaster recovery in UTC seconds. This tag is optional",
-            "The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access (ZPA) all: Both Internet & SaaS and Private Access",
             "n=<...>: The total number of DNS TXT records required for a multiple-part disaster recovery activation (e.g., n=2). This is only present for signed DNS TXT records.",
             "p=<...>: The first or second part of the DNS TXT record activation (e.g., p=2). This is only present for signed DNS TXT records.",
             "bh=<...>: The body hash indicates the signed hash of tag values (v, d, b, m , t, and x) in RSA-SHA256 and Base64 formats. This is only present for signed DNS TXT records."
           ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
+          "quotes": [
+            "The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access all: Both Internet & SaaS and Private Access"
+          ],
+          "after": "Signed and unsigned Disaster Recovery DNS TXT records"
         }
       ]
     },
     "activation-types": {
-      "statement": "The activation type (k) supports zia (Internet & SaaS), zpa (Private Access) and all (both Internet & SaaS and Private Access).",
+      "statement": "In Disaster Recovery DNS TXT records, the activation type (k) supports zia (Internet & SaaS), zpa (Private Access) and all (both Internet & SaaS and Private Access).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
           "quotes": [
-            "The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access (ZPA) all: Both Internet & SaaS and Private Access"
-          ]
+            "The following values are supported for the activation types (k): zia: Internet & SaaS zpa: Private Access all: Both Internet & SaaS and Private Access"
+          ],
+          "after": "Signed and unsigned Disaster Recovery DNS TXT records"
         }
       ]
     },
@@ -147,7 +155,8 @@
             "Signed activation requires two parts of the disaster recovery activation TXT records.",
             "The body hash (bh) value is in Base64 format (2,048-bit keys signed with the RSA-SHA256 algorithm) and is obtained by concatenating the hash subparts in order.",
             "The v, b, t, x, and n tags must match across different DNS TXT records for their bh tag values to be combined or concatenated for a valid disaster recovery activation."
-          ]
+          ],
+          "after": "Signed and unsigned Disaster Recovery DNS TXT records"
         }
       ]
     },
@@ -162,14 +171,15 @@
             "The Internet & SaaS forwarding profile actions (m) can be skipped if you do not want to overwrite the Zscaler Admin Console configuration.",
             "can be skipped for both signed and unsigned disaster recovery activations if the specific start and end times for activation are not needed"
           ],
-          "after": "| DNS TXT Record Format | Example DNS TXT Record | Supported Values |"
+          "after": "Signed and unsigned Disaster Recovery DNS TXT records"
         },
         {
           "source": "zscaler-help",
           "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
           "quotes": [
             "A given tag is not shown if it does not have a value."
-          ]
+          ],
+          "after": "Signed and unsigned Disaster Recovery DNS TXT records"
         }
       ]
     },
@@ -200,16 +210,16 @@
       ]
     },
     "activation-window": {
-      "statement": "If the current epoch time configured in the DNS TXT record is between the start (t) and end (x) times, both values inclusive, disaster recovery is activated. If the record has no designated start and end times, disaster recovery is triggered as soon as the DNS TXT records are uploaded, and the DNS TXT record assigned to the disaster recovery domain name must be unique.",
+      "statement": "If the current epoch time configured in the DNS TXT record is between the start (t) and end (x) times, both values included, disaster recovery is activated. If the record has no designated start and end times, disaster recovery is triggered as soon as the DNS TXT records are uploaded, and the DNS TXT record assigned to the disaster recovery activation domain name must be unique.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-creating-dns-txt-records.json",
           "quotes": [
-            "If your current epoch time that is configured in the DNS TXT record is between the start (t) and end (x) times, and has both values inclusive, then disaster recovery is activated",
+            "If your current epoch time that is configured in the DNS TXT record is between the start (t) and end (x) times, and both values are included, then disaster recovery is activated",
             "If your disaster recovery record does not have designated start and end times, then disaster recovery is triggered as soon as you upload the DNS TXT records",
-            "The DNS TXT record assigned to the disaster recovery domain name must be unique."
+            "The DNS TXT record assigned to the disaster recovery activation domain name must be unique."
           ]
         }
       ]
@@ -222,7 +232,7 @@
           "source": "zscaler-help",
           "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
           "quotes": [
-            "The Zscaler DNS Record Generator is only supported for Windows OS devices."
+            "The Zscaler DNS TXT Record Generator is only supported for Windows OS devices, and must be run as an administrator."
           ]
         },
         {
@@ -235,7 +245,7 @@
       ]
     },
     "generator-files": {
-      "statement": "In the signed flow the generator writes the private key to Files/dr_privatekey.pem and the public key to Files/dr_publickey.pem; the DNS TXT records, keys and signatures are stored in the Files folder in the folder where the generator is downloaded. Its prompts offer Failopen (the traffic is sent directly) or Failclose (the internet access is disabled), Test to enable Disaster Recovery Test Mode, and Ignore to confirm no end time for disaster recovery.",
+      "statement": "In the signed flow the generator writes the private key to Files/dr_privatekey.pem and the public key to Files/dr_publickey.pem; the DNS TXT records, keys and signatures are stored in the Files folder in the folder where the generator is downloaded. Its prompts offer Failopen (the traffic is sent directly) or Failclose (the internet access is disabled), Test to enable Disaster Recovery Test mode, and Ignore for no end time, where an end time is not configured and the activation ends only when the TXT record is changed to OFF/Auto.",
       "tier": "A",
       "evidence": [
         {
@@ -245,35 +255,53 @@
             "The disaster recovery private key is successfully read and written into Files/dr_privatekey.pem. The disaster recovery public key is written into Files/dr_publickey.pem.",
             "The DNS TXT records, private and public keys, and signatures are stored in the Files folder.",
             "The Files folder is located in the folder where the Zscaler DNS Record Generator is downloaded.",
-            "Ignore: Confirms no end time for disaster recovery."
-          ]
+            "Ignore: An end time is not configured. It ends only when the TXT record is changed to OFF/Auto."
+          ],
+          "after": "Generate the Signed DNS TXT Records and the Disaster Recovery Key Pairs"
         },
         {
           "source": "zscaler-help",
           "path": "zpa-creating-dns-txt-records.json",
           "quotes": [
-            "Failopen: The traffic is sent directly.",
-            "Failclose: The internet access is disabled.",
-            "Test: Enables Disaster Recovery Test Mode."
+            "Failopen: Traffic is sent directly.",
+            "Failclose: Internet access is disabled.",
+            "Test: Enables Disaster Recovery Test mode."
           ],
           "after": "Generate the Signed DNS TXT Records and the Disaster Recovery Key Pairs"
+        }
+      ]
+    },
+    "business-continuity-format": {
+      "statement": "ZPA Business Continuity DNS TXT records use k=zpabcp for the activation type, and the body (b) takes on, off, test_on, test_off or auto, where auto sets the ZPA Business Continuity Default Mode for all users. An unsigned record is written v=1;k=zpabcp;b=...;t=<start>;x=<end>.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
+          "after": "Signed and unsigned ZPA Business Continuity DNS TXT records",
+          "quotes": [
+            "The following is supported for the activation types (k): zpabcp: ZPA Business Continuity",
+            "The following values are supported for the body (b) for zpabcp-specific values:",
+            "on: Enable ZPA Business Continuity Mode off: Disable ZPA Business Continuity Mode test_on: Enable ZPA Business Continuity Test Mode test_off: Disable ZPA Business Continuity Test Mode auto: Set to ZPA Business Continuity Default Mode for all users",
+            "Unsigned ZPA Business Continuity DNS TXT records are in the following format: v=1;k=zpabcp;b=on\\|off\\|auto\\|test_on\\|test_off;t=<start>;x=<end>"
+          ]
         }
       ]
     }
   },
   "divergences": {
     "record-count": {
-      "summary": "One page says only one DNS TXT record is necessary per unique disaster recovery domain name; the generator page says signed activation requires two parts.",
+      "summary": "One page says only one DNS TXT record is necessary per unique disaster recovery activation domain name; the generator page says signed activation requires two parts.",
       "positions": [
         {
           "evidence": {
             "source": "zscaler-help",
             "path": "zpa-creating-dns-txt-records.json",
             "quotes": [
-              "Only one DNS TXT record is necessary per unique disaster recovery domain name."
+              "Only one DNS TXT record is necessary per unique disaster recovery activation domain name."
             ]
           },
-          "says": "Only one DNS TXT record is necessary per unique disaster recovery domain name."
+          "says": "Only one DNS TXT record is necessary per unique disaster recovery activation domain name."
         },
         {
           "evidence": {
@@ -326,9 +354,9 @@
             "source": "zscaler-help",
             "path": "zpa-understanding-and-installing-zscaler-dns-record-generator.json",
             "quotes": [
-              "fo: Fail-open, meaning the traffic is sent directly. fc: Fail-close, meaning the internet access is disabled."
+              "fo: Fail open, meaning traffic is sent directly fc: Fail close, meaning internet access is disabled"
             ],
-            "after": "| DNS TXT Record Format | Example DNS TXT Record | Supported Values |"
+            "after": "Signed and unsigned Disaster Recovery DNS TXT records"
           },
           "says": "The supported m values are fo and fc."
         }

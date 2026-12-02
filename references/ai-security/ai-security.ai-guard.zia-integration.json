@@ -94,7 +94,7 @@
     },
     {
       "label": "Quick starts.",
-      "text": "{{quickstart-tenant-prep}} {{quickstart-description-limits}} {{quickstart-chatgpt-domains}} {{quickstart-m365-domains}} The domain list for Microsoft 365 Copilot differs between the quick start and the supported-applications table {{divergence:m365-domain-list}}. What the quick starts leave out is open {{gap:quickstart-domain-limits}}."
+      "text": "{{quickstart-tenant-prep}} {{quickstart-description-limits}} {{quickstart-chatgpt-domains}} {{quickstart-m365-domains}} What the quick starts leave out is open {{gap:quickstart-domain-limits}}."
     },
     {
       "label": "Claude apps through Client Connector.",
@@ -644,7 +644,7 @@
       ]
     },
     "quickstart-m365-domains": {
-      "statement": "The Microsoft 365 Copilot quick start's Wildcard FQDN destination IPv4 group holds .substrate.office.com, .substrate.svc.cloud.microsoft, .copilot.microsoft.com and the .api.business, .api.enterprise and .api.individual githubcopilot.com domains, forwarded with the Proxy Chaining method.",
+      "statement": "The Microsoft 365 Copilot quick start's Wildcard FQDN destination IPv4 group holds eight domains (substrate.office.com, substrate.svc.cloud.microsoft, copilot.microsoft.com, the api.business, api.enterprise and api.individual githubcopilot.com domains, augloop.office.com and www.copilot.com), forwarded with the Proxy Chaining method; the supported-applications table's Microsoft 365 Copilot row lists the same eight domains.",
       "tier": "A",
       "evidence": [
         {
@@ -652,49 +652,30 @@
           "path": "ai-guard-quick-start-guide-microsoft-365-copilot.json",
           "quotes": [
             "Type: Select Wildcard FQDN.",
-            ".substrate.office.com",
-            ".substrate.svc.cloud.microsoft",
-            ".copilot.microsoft.com",
-            ".api.business.githubcopilot.com",
-            ".api.enterprise.githubcopilot.com",
-            ".api.individual.githubcopilot.com",
+            "substrate.office.com",
+            "substrate.svc.cloud.microsoft",
+            "copilot.microsoft.com",
+            "api.business.githubcopilot.com",
+            "api.enterprise.githubcopilot.com",
+            "api.individual.githubcopilot.com",
             "Destination IPv4 Groups: Select the wildcard FQDN destination group you previously created.",
+            "augloop.office.com",
+            "www.copilot.com",
             "Forwarding Method: Select Proxy Chaining."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ai-guard-configuring-zia-proxy-chain-ai-guard.json",
+          "quotes": [
+            "| Microsoft 365 Copilot | M365 Web Experience",
+            "substrate.office.com substrate.svc.cloud.microsoft copilot.microsoft.com api.business.githubcopilot.com api.enterprise.githubcopilot.com api.individual.githubcopilot.com augloop.office.com www.copilot.com"
           ]
         }
       ]
     }
   },
   "divergences": {
-    "m365-domain-list": {
-      "summary": "The Microsoft 365 Copilot quick start forwards six domains; the supported-applications table lists nine for the same application.",
-      "positions": [
-        {
-          "says": "The quick start's wildcard FQDN group holds six domains: .substrate.office.com, .substrate.svc.cloud.microsoft, .copilot.microsoft.com and the three githubcopilot.com api domains.",
-          "evidence": {
-            "source": "zscaler-help",
-            "path": "ai-guard-quick-start-guide-microsoft-365-copilot.json",
-            "quotes": [
-              ".substrate.office.com",
-              ".substrate.svc.cloud.microsoft",
-              ".copilot.microsoft.com",
-              ".api.individual.githubcopilot.com"
-            ]
-          }
-        },
-        {
-          "says": "The supported-applications table's Microsoft 365 Copilot row also lists augloop.office.com, www.copilot.com and .cloud.microsoft.",
-          "evidence": {
-            "source": "zscaler-help",
-            "path": "ai-guard-configuring-zia-proxy-chain-ai-guard.json",
-            "quotes": [
-              "augloop.office.com www.copilot.com .cloud.microsoft"
-            ]
-          }
-        }
-      ],
-      "impact": "The forwarding-rule step sends readers to the table for the required domains, so the quick start's six alone may leave some Microsoft 365 Copilot traffic unforwarded; the pages do not say which list is current."
-    },
     "sync-enable": {
       "summary": "The quick starts have you enable ZIA User and Group Sync; the proxy-chaining article says users appear automatically and groups are not populated.",
       "positions": [
