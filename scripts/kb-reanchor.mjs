@@ -832,8 +832,16 @@ function sourceTexts(g, ev, base) {
       const text = plain(shown);
       return { text, spans: shown === raw ? null : lineSpans(shown, text) };
     };
-    const show = (ref) => read(tryRead(() => execFileSync("git", ["-C", g.root, "show", `${ref}:${file}`], GIT)));
-    const before = show(base);
+    const showFile = (ref, f) => read(tryRead(() => execFileSync("git", ["-C", g.root, "show", `${ref}:${f}`], GIT)));
+    const show = (ref) => showFile(ref, file);
+    // A citation that `kb.mjs move-source` moved here from the capture of the page's old address: the page as --base
+    // had it is that capture, which static-captures.json lists as retired for this one.
+    const former = () => Object.entries(ev.source === "zscaler-help" ? (g.staticCaptures?.retired ?? {}) : {})
+      .filter(([, r]) => r.replaced_by === ev.path)
+      .map(([name]) => showFile(base, path.join(src.root, name)))
+      .find((x) => x.text !== null);
+    const atBase = show(base);
+    const before = atBase.text === null ? (former() ?? atBase) : atBase;
     const now = read(tryRead(() => fs.readFileSync(path.join(g.root, file), "utf8")));
     // The page as each commit since --base left it, newest first: a quote an earlier repair on the same branch took
     // from a page that has changed again since is in none of the base text, but in one of these.
@@ -841,12 +849,16 @@ function sourceTexts(g, ev, base) {
     return { norm: plain, oldText: before.text, newText: now.text, oldSpans: before.spans, newSpans: now.spans, olds: [before, ...later] };
   }
   const dir = path.join(g.root, src.root);
+  const newText = tryRead(() => normalizeWs(fs.readFileSync(path.join(dir, ev.path), "utf8")));
+  // A submodule that is not checked out has nothing to repair; `git -C` in its empty directory would act on the
+  // superproject, and fetch the pin from the wrong repository.
+  if (newText === null) return { norm: normalizeWs, pinned: true, oldText: null, newText };
   const oldPin = tryRead(() => execFileSync("git", ["-C", g.root, "rev-parse", `${base}:${src.root}`], GIT).trim());
   const show = () => normalizeWs(execFileSync("git", ["-C", dir, "show", `${oldPin}:${ev.path}`], GIT));
   // A shallow or stale submodule clone may lack the old pin; fetch it once.
   const oldText = oldPin ? (tryRead(show) ?? (tryRead(() => execFileSync("git", ["-C", dir, "fetch", "-q", "origin", oldPin], GIT)) !== null ? tryRead(show) : null)) : null;
   const tag = oldPin ? tryRead(() => execFileSync("git", ["-C", dir, "describe", "--tags", "--exact-match", oldPin], GIT).trim()) : null;
-  return { norm: normalizeWs, pinned: true, oldRef: tag || oldPin, oldText, newText: tryRead(() => normalizeWs(fs.readFileSync(path.join(dir, ev.path), "utf8"))) };
+  return { norm: normalizeWs, pinned: true, oldRef: tag || oldPin, oldText, newText };
 }
 
 /**

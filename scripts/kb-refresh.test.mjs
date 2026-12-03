@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { captureName, counts, discoveryNote, discoveryPlan, MAX_NEW_PAGES, prBody, reportOk, sectionOf } from "./kb-refresh.mjs";
+import { captureName, counts, discoveryNote, discoveryPlan, MAX_NEW_PAGES, prBody, reportOk, sectionOf, sourcesNote, successors } from "./kb-refresh.mjs";
 
 const page = (file, diffLines = 3) => ({
   file,
@@ -116,4 +116,23 @@ test("a new page's capture file is named for its section, so one slug in two sec
   assert.equal(captureName(`${H}/secure-ai-users/managing-inbound-integrations`), "secure-ai-users-managing-inbound-integrations.json");
   assert.equal(captureName(`${H}/secure-ai-apps-infra/managing-inbound-integrations`), "secure-ai-apps-infra-managing-inbound-integrations.json");
   assert.equal(captureName(`${H}/zia/zia-release-notes`), "zia-release-notes.json");
+});
+
+test("a gone capture's successor is a page captured in the same run with its title and address name, and is only proposed", () => {
+  const heads = {
+    "zpa-about-isolation-policy.json": { title: "About Isolation Policy", slug: "about-isolation-policy" },
+    "zero-trust-browser-about-isolation-policy.json": { title: "About Isolation Policy", slug: "about-isolation-policy" },
+    "zpa-editing.json": { title: "Editing Isolation Policies", slug: "editing-isolation-policies" },
+    "zero-trust-browser-editing.json": { title: "Editing Isolation Policies (New)", slug: "editing-isolation-policies" },
+  };
+  const report = { pages: [
+    { file: "zpa-about-isolation-policy.json", status: "gone" },
+    { file: "zpa-editing.json", status: "gone" },
+    { file: "zia-other.json", status: "drift" },
+  ] };
+  const captured = [{ url: "u1", result: "zero-trust-browser-about-isolation-policy.json" }, { url: "u2", result: "zero-trust-browser-editing.json" }];
+  assert.deepEqual(successors(report, captured, (f) => heads[f] ?? null), [{ gone: "zpa-about-isolation-policy.json", file: "zero-trust-browser-about-isolation-policy.json" }]);
+  assert.equal(sourcesNote([], []), "");
+  assert.match(sourcesNote([{ file: "zpa-x.json", other: "ztb-x.json" }], []), /citations moved there[\s\S]*`zpa-x\.json` -> `ztb-x\.json`/);
+  assert.match(sourcesNote([], [{ gone: "a.json", file: "b.json" }]), /move-source <gone> <new>[\s\S]*`a\.json` -> `b\.json`/);
 });

@@ -21,6 +21,9 @@ Usage:
   help_capture.py text <name.json>               print a capture's anchoring text (what quotes match)
   help_capture.py capture <url> [<name.json>]    fetch and write vendor/zscaler-help/<name.json>; a URL that
                                                  redirects to a captured page is recorded as its alias instead
+  help_capture.py absorb <name.json> <into.json> fold a capture into the capture of the same page: its URL and
+                                                 aliases become the other's aliases, and it is deleted (run by
+                                                 `node scripts/kb.mjs move-source`, which moves its citations)
   help_capture.py alias <url> ...                record each URL that redirects to a captured page as an
                                                  alias of that capture; report the rest as new (no capture);
                                                  then run `node scripts/kb.mjs manifest`
@@ -28,6 +31,8 @@ Usage:
   help_capture.py check [--json] [--replace] ..   --json prints a report for scripts/kb-drift.mjs;
   help_capture.py check --replace <name.json> .. rewrite drifted captures in place (then run
                                                  `node scripts/kb.mjs validate` to see broken quotes)
+  help_capture.py check --force <name.json> ...  refetch the named captures even at an unchanged revision
+                                                 (a capture the site served another page's text for)
   help_capture.py rerender [<name.json> ...]     apply a renderer change to captures still at their captured
                                                  revision; a moved revision is reported, not touched
   With HELP_CAPTURE_HTML_CACHE=<dir> (outside the repo) every fetch keeps the article HTML by node and
@@ -577,16 +582,22 @@ def with_aliases(doc: dict, *urls: str) -> dict:
 _index: dict[str, Path] | None = None
 
 
+def _identities() -> dict[str, Path]:
+    """Every committed capture by node ID (`node:<id>`) and by URL, its own and its aliases, read from disk now."""
+    out: dict[str, Path] = {}
+    for path in sorted(HELP.glob("*.json")):
+        src = ((read(path) or {}).get("source")) or {}
+        for key in ([f"node:{src['node']}"] if src.get("node") else []) + [src.get("url"), *src.get("aliases", [])]:
+            if key:
+                out.setdefault(key, path)
+    return out
+
+
 def _capture_index() -> dict[str, Path]:
-    """Every committed capture by node ID (`node:<id>`) and by URL, its own and its aliases; built once per run."""
+    """_identities, built once per run and kept current by write()."""
     global _index
     if _index is None:
-        _index = {}
-        for path in sorted(HELP.glob("*.json")):
-            src = ((read(path) or {}).get("source")) or {}
-            for key in ([f"node:{src['node']}"] if src.get("node") else []) + [src.get("url"), *src.get("aliases", [])]:
-                if key:
-                    _index.setdefault(key, path)
+        _index = _identities()
     return _index
 
 
@@ -612,8 +623,24 @@ def capture(url: str, name: str | None) -> Path:
     out = HELP / name
     if out.exists():
         raise SystemExit(f"exists: {out}; use `check --replace {name}` to update it")
-    write(out, with_aliases(build(pg), url))
+    doc = with_aliases(build(pg), url)
+    # The site has served one page's text at another's address; a capture of that would cite the wrong page.
+    final = {p.name: d for p in sorted(HELP.glob("*.json")) if (d := read(p))}
+    other = foreign_text(doc, name, doc.get("title"), final, {})
+    if other:
+        raise SystemExit(f"not captured: the page fetched for {url} has the text of {other}, a different page")
+    write(out, doc)
     return out
+
+
+def absorb(name: str, into: str) -> None:
+    """Fold capture `name` into `into`, the capture of the same page: `name`'s URL and aliases become `into`'s
+    aliases, and `name` is deleted. Its citations move with `node scripts/kb.mjs move-source`, which calls this."""
+    a, b = read(HELP / name), read(HELP / into)
+    if not a or not b or name == into:
+        raise SystemExit(f"absorb needs two different help_capture.py captures: {name}, {into}")
+    write(HELP / into, with_aliases(b, a["source"]["url"], *a["source"].get("aliases", [])))
+    (HELP / name).unlink()
 
 
 def alias(urls: list[str]) -> int:
@@ -724,7 +751,15 @@ def foreign_text(fresh: dict, name: str, title: str | None, final: dict, titles:
     return None
 
 
-def check(names: list[str], replace: bool, as_json: bool = False) -> int:
+def owner(pg: dict, path: Path, ids: dict[str, Path]) -> Path | None:
+    """The other capture whose page a fetched page is, by node ID or by its URL now (its own or an alias), in `ids`
+    (_identities); None when it is this capture's own page. A page renamed to an address another capture already
+    has is that capture's page."""
+    keys = ([f"node:{pg['nid']}"] if pg.get("nid") else []) + [pg["url"]]
+    return next((ids[k] for k in keys if k in ids and ids[k] != path), None)
+
+
+def check(names: list[str], replace: bool, as_json: bool = False, force: bool = False) -> int:
     """Refetch each capture; return how many drifted.
 
     An article or API page whose revision ID is unchanged is unchanged, so one request decides; an index
@@ -733,7 +768,10 @@ def check(names: list[str], replace: bool, as_json: bool = False) -> int:
     unavailable and reports one that serves again as `returned` (counted, since it wants a recapture). With
     `as_json`, print one JSON report instead of text:
     {"pages": [{file, status, from?, to?, changed_lines?, removed?, diff?, message?}]}, the input of
-    scripts/kb-drift.mjs. With `replace`, the moved captures are rewritten only after every page was checked, so
+    scripts/kb-drift.mjs. A page that is now another capture's page (its address redirects there, or it has that
+    capture's node ID) is reported as `same-page`, naming the other, and not rewritten: its citations move there
+    (`kb.mjs move-source`). With `force`, a named capture is refetched and compared even at an unchanged revision.
+    With `replace`, the moved captures are rewritten only after every page was checked, so
     a run that fails part way leaves every capture as it was and the next run reports the same drift. Pages are
     fetched several at a time (see _pages) and handled in file order; with `as_json`, progress goes to stderr every
     PROGRESS_EVERY captures, so a long check shows in a job log.
@@ -744,6 +782,7 @@ def check(names: list[str], replace: bool, as_json: bool = False) -> int:
     say = (lambda *_: None) if as_json else print
     docs = []
     fetched: dict[str, tuple[dict, dict, str | None]] = {}  # each drifted page: its report entry, the fetch, its old title
+    ids = _identities()
     for path in [HELP / n for n in names] or sorted(HELP.glob("*.json")):
         doc = read(path)
         if doc:
@@ -764,9 +803,16 @@ def check(names: list[str], replace: bool, as_json: bool = False) -> int:
             say(f"GONE  {path.name}: {pg}")
             report.append({"file": path.name, "status": "gone", "message": str(pg)})
             continue
+        other = owner(pg, path, ids)
+        if other:
+            drifted += 1
+            report.append({"file": path.name, "status": "same-page", "other": other.name,
+                           "message": f"its page is now {other.name}'s ({pg['url']}): node scripts/kb.mjs move-source {path.name} {other.name}"})
+            say(f"SAME  {path.name}: {report[-1]['message']}")
+            continue
         same_rev = ("revision" in src and pg.get("rev") == src["revision"] and pg.get("entries") == src.get("entries")
                     and pg.get("file_url", src.get("file_url")) == src.get("file_url"))
-        if same_rev:
+        if same_rev and not force:
             say(f"ok    {path.name} (revision {src['revision']})")
             continue
         # A page that moved keeps its old address as an alias, and every recorded alias stays.
@@ -973,6 +1019,8 @@ if __name__ == "__main__":
         sys.stdout.write(text_of(json.loads(Path(args[1]).read_text())["blocks"]))
     elif args[:1] == ["capture"] and len(args) in (2, 3):
         print(capture(args[1], args[2] if len(args) == 3 else None))
+    elif args[:1] == ["absorb"] and len(args) == 3:
+        absorb(args[1], args[2])
     elif args[:1] == ["alias"] and len(args) > 1:
         print(f"{alias(args[1:])} new")
     elif args[:1] == ["recapture"] and len(args) > 1:
@@ -982,8 +1030,10 @@ if __name__ == "__main__":
     elif args[:1] == ["migrate"]:
         sys.exit(1 if migrate(args[1:]) else 0)
     elif args[:1] == ["check"]:
-        replace, as_json = "--replace" in args, "--json" in args
-        names = [a for a in args[1:] if a not in ("--replace", "--json")]
-        sys.exit(1 if check(names, replace, as_json) and not replace else 0)
+        replace, as_json, force = "--replace" in args, "--json" in args, "--force" in args
+        names = [a for a in args[1:] if a not in ("--replace", "--json", "--force")]
+        if force and not names:
+            sys.exit("check --force needs the captures to refetch: a full refetch of every page is not a check")
+        sys.exit(1 if check(names, replace, as_json, force) and not replace else 0)
     else:
         sys.exit(__doc__)

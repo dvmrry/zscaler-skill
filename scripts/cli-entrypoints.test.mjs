@@ -25,6 +25,7 @@ const cases = [
   { script: "kb-drift.mjs", args: [], code: 2, output: /usage: node scripts\/kb-drift\.mjs/ },
   { script: "kb-refresh.mjs", args: [], code: 2, output: /usage: node scripts\/kb-refresh\.mjs/ },
   { script: "kb-reanchor.mjs", args: [], code: 2, output: /usage: KB_MODEL_ENDPOINT=.*node scripts\/kb-reanchor\.mjs/ },
+  { script: "kb-reanchor-replay.mjs", args: ["no-such-case"], code: 2, output: /no such case: no-such-case/ },
   { script: "kb-regen.mjs", args: ["--merge"], code: 2, output: /usage: node scripts\/kb-regen\.mjs/ },
   { script: "kb-refresh-status.mjs", args: [], code: 2, output: /usage: node scripts\/kb-refresh-status\.mjs/ },
   { script: "refresh-summary.mjs", args: [], code: 2, output: /usage: node scripts\/refresh-summary\.mjs/ },

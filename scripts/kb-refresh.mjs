@@ -2,7 +2,8 @@
 // kb-refresh.mjs — the knowledge-graph refresh loop (docs/maintenance.md) as one command, for the scheduled job.
 //
 // Refetches every help and issue capture and rewrites the ones that moved, re-quotes spacing-only breaks, repairs what
-// needs no model (kb-reanchor --no-model: page quotes changed only in form, pointers whose target moved), rebuilds
+// needs no model (kb-reanchor --no-model: page quotes changed only in form, pointers whose target moved), moves the
+// citations of a capture whose page is now another capture's page there (kb.mjs move-source), rebuilds
 // every generated layer (kb-regen.mjs), then writes the drift review a pull request needs. The repairs that need the
 // model are left to the repair job (zscaler-skill-ops), so an unreachable model never holds back the ones that do not.
 // With --discovery <report.json> (refresh-discovery.mjs output) it also captures the new help pages discovery saw
@@ -33,6 +34,7 @@ import { fileURLToPath } from "node:url";
 import { captureQueue, citedFiles, markdown as queueMarkdown } from "./capture-queue.mjs";
 import { bySubject, captureReview, driftReview, markdown, renameSweep, renames, renamesMarkdown, subjectsMarkdown } from "./kb-drift.mjs";
 import { buildGraph, loadPublic } from "./kb-lib.mjs";
+import { moveSource } from "./kb-move.mjs";
 import { regen } from "./kb-regen.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -161,6 +163,48 @@ export function discoveryNote(plan, captured = [], shown = 20) {
   return lines.join("\n");
 }
 
+/** A help capture's title and the last part of its address, or null when it is not there. */
+function captureHead(file) {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, HELP_DIR, file), "utf8"));
+    return { title: doc.title, slug: new URL(doc.source.url).pathname.split("/").filter(Boolean).pop() };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The gone captures that a page captured in this run may succeed: the same title and the same last part of the
+ * address, as when the vendor moved a section's pages to another product with new node IDs (refresh #360's isolation
+ * pages). Only a person can tell, so these are proposed, never moved: [{ gone, file }]. `head(file)` gives a
+ * capture's { title, slug }.
+ */
+export function successors(report, captured, head = captureHead) {
+  const fresh = captured.map((c) => ({ file: c.result, ...head(c.result) })).filter((c) => c.title);
+  const out = [];
+  for (const p of report.pages.filter((x) => x.status === "gone")) {
+    const was = head(p.file);
+    if (!was) continue;
+    for (const c of fresh) if (c.title === was.title && c.slug === was.slug) out.push({ gone: p.file, file: c.file });
+  }
+  return out;
+}
+
+/** The pull request's note on captures whose citations moved to another capture of their page, and on candidates. */
+export function sourcesNote(moved, proposed) {
+  if (!moved.length && !proposed.length) return "";
+  const lines = ["", "## Captures of one page", ""];
+  if (moved.length) {
+    lines.push("Each of these pages is now another capture's page (its address redirects there, or it has that capture's node ID), so its citations moved there and it was folded in (`kb.mjs move-source`); the repair then treats their quotes as it does any reworded page's:", "");
+    lines.push(...moved.map((m) => `- \`${m.file}\` -> \`${m.other}\``), "");
+  }
+  if (proposed.length) {
+    lines.push("Each of these captures' pages is gone, and a page captured in this run has its title and address name. If one is the same page at a new address, move its citations with `node scripts/kb.mjs move-source <gone> <new>`:", "");
+    lines.push(...proposed.map((p) => `- \`${p.gone}\` -> \`${p.file}\``), "");
+  }
+  return lines.join("\n");
+}
+
 /** The pull request's note on the no-model repair: what it wrote, and what it left for the model job and a person. */
 export function repairNote(r) {
   if (!r) return "";
@@ -261,6 +305,8 @@ function main(argv) {
     ...(changedOnly ? [] : [{ title: "GitHub issue drift", file: "issues.json", args: ["scripts/issue_capture.py", "check", "--replace", "--json"] }]),
   ];
   const captured = [];
+  const moved = [];
+  let proposed = [];
   for (const r of reports) {
     // A daily run with nothing to check writes the empty report itself: the check with no names checks everything.
     const text = changedOnly && r.file === "help.json" && !plan.check.length ? '{"pages": []}' : step("python3", r.args, { ok: [0, 1], capture: true });
@@ -277,6 +323,15 @@ function main(argv) {
       const why = (c.stderr || c.stdout || "").trim().split("\n").pop() ?? "";
       captured.push({ url, result: c.status === 0 ? name : `failed: ${why.replaceAll(`${ROOT}/`, "")}` });
     }
+    // One page is captured once: a capture whose page is now another's has its citations moved there before the
+    // requote and the repair, which read the page's text before the move from the retired capture.
+    const report = JSON.parse(text);
+    for (const p of report.pages.filter((x) => x.status === "same-page")) {
+      if (![p.file, p.other].every((f) => fs.existsSync(path.join(ROOT, HELP_DIR, f)))) continue;
+      moveSource(ROOT, p.file, p.other);
+      moved.push(p);
+    }
+    proposed = successors(report, captured.filter((c) => !c.result.startsWith("failed")));
   }
   step(process.execPath, ["scripts/kb.mjs", "requote", "--write"]);
   // The repairs that need no model, before anything is reviewed: a model that is down holds back only its own share.
@@ -302,13 +357,14 @@ function main(argv) {
   fs.writeFileSync(path.join(dir, "renames.md"), `${renamesMarkdown(renameSweep(g, renames(JSON.parse(fs.readFileSync(path.join(dir, "help.json"), "utf8")))))}\n`);
   const queue = captureQueue(ROOT, citedFiles(g));
   fs.writeFileSync(path.join(dir, "capture-queue.md"), queueMarkdown(queue, queue.length));
-  const note = repairNote(repair) + (plan ? discoveryNote(plan, captured) : "") + queueNote(queue);
+  const note = repairNote(repair) + sourcesNote(moved, proposed) + (plan ? discoveryNote(plan, captured) : "") + queueNote(queue);
   if (plan) fs.writeFileSync(path.join(dir, "discovery.json"), `${JSON.stringify({ plan, captured }, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, "body.md"), prBody(reviews, BODY_LIMIT - note.length) + note);
   const summary = {
     ...Object.fromEntries(reviews.map((r) => [r.key, counts(r.pages)])),
     ...(repair ? { repair } : {}),
     capture_queue: queue.length,
+    ...(moved.length || proposed.length ? { moved: moved.length, successors: proposed.length } : {}),
     ...(plan ? { captured: captured.length, deferred: plan.deferred.length, automate: plan.automate } : {}),
   };
   process.stdout.write(`${JSON.stringify(summary)}\n`);

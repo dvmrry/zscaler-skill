@@ -10,8 +10,10 @@
 // With merge, the target claim already states the same thing: the old claim is dropped (its evidence too) and
 // every reference to it is rewritten to the target.
 // renameClaim renames a claim within its subject the same way, for an ID a restatement made wrong.
+// moveSource moves every citation of one help capture to another capture of the same page (a page the vendor
+// renamed, captured again at its new address), folds the old capture into the new one and records it as retired.
 // Only files git sees (tracked or untracked, not ignored) are rewritten, never vendor/.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -146,4 +148,72 @@ export function renameClaim(root, from, to) {
   writeJson(file, data);
   const qualified = `${subject}:${toLocal}`;
   return { from, to: qualified, rewritten: rewriteQualified(root, from, qualified) };
+}
+
+const HELP_SOURCE = "zscaler-help";
+const HELP_DIR = "vendor/zscaler-help";
+const CAPTURE_NAME = /^[\w.-]+\.json$/;
+
+/**
+ * Point every citation of help capture `from` at `to` (an evidence entry is any object with `source` and `path`),
+ * in every JSON file under references/. A file is edited in place, so a hand-formatted one keeps its layout; one
+ * where the text edit would touch more than the citations is rewritten whole.
+ */
+function retargetCitations(root, from, to) {
+  const files = execFileSync("git", ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "references"], { encoding: "utf8", maxBuffer: 256 << 20 })
+    .split("\0")
+    .filter((p) => p.endsWith(".json"));
+  const rewritten = [];
+  for (const rel of files) {
+    const file = path.join(root, rel);
+    if (!fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, "utf8");
+    if (!text.includes(`"${from}"`)) continue;
+    const data = JSON.parse(text);
+    let n = 0;
+    const walk = (v) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") {
+        if (v.source === HELP_SOURCE && v.path === from) {
+          v.path = to;
+          n++;
+        }
+        Object.values(v).forEach(walk);
+      }
+    };
+    walk(data);
+    if (!n) continue;
+    const edited = text.replaceAll(`"path": "${from}"`, `"path": "${to}"`);
+    const same = (() => {
+      try {
+        return JSON.stringify(JSON.parse(edited)) === JSON.stringify(data);
+      } catch {
+        return false;
+      }
+    })();
+    fs.writeFileSync(file, same ? edited : `${JSON.stringify(data, null, 2)}\n`);
+    rewritten.push(rel);
+  }
+  return rewritten;
+}
+
+/**
+ * Move the citations of help capture `from` to `to`, the capture of the same page (by its node ID, or a page the
+ * vendor renamed and the refresh captured again at its new address), then fold `from` into `to`: its URL and
+ * aliases become `to`'s aliases (help_capture.py absorb) and it is listed as retired for `to` in static-captures.json,
+ * which kb-reanchor reads to find the page's text before the move. The quotes are not touched: the gate then says
+ * which no longer anchor in `to`, for the repair.
+ */
+export function moveSource(root, from, to, { on = new Date().toISOString().slice(0, 10) } = {}) {
+  for (const n of [from, to]) if (!CAPTURE_NAME.test(n)) throw new Error(`move-source takes two capture file names under ${HELP_DIR}, not ${n}`);
+  if (from === to) throw new Error("move-source needs two different captures");
+  for (const n of [from, to]) if (!fs.existsSync(path.join(root, HELP_DIR, n))) throw new Error(`no capture ${HELP_DIR}/${n}`);
+  const absorbed = spawnSync("python3", [path.join(root, "scripts/help_capture.py"), "absorb", from, to], { cwd: root, encoding: "utf8" });
+  if (absorbed.status !== 0) throw new Error(`help_capture.py absorb ${from} ${to}: ${(absorbed.stderr || absorbed.stdout || absorbed.error?.message || "").trim()}`);
+  const rewritten = retargetCitations(root, from, to);
+  const reg = path.join(root, "references/_meta/static-captures.json");
+  const register = readJson(reg);
+  register.retired = { ...register.retired, [from]: { replaced_by: to, reason: `the same page as ${to}, which its citations moved to`, on } };
+  writeJson(reg, register);
+  return { from, to, rewritten };
 }

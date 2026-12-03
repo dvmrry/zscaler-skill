@@ -267,6 +267,34 @@ test("every file under vendor/zscaler-help is a tool capture or listed as static
   assert.ok(errs.some((m) => /retired for nowhere\.json, which does not exist/.test(m)));
 });
 
+test("one page is captured once by its node too, and two titles never share a text unless the pair is listed", () => {
+  const long = "Rules are evaluated in order and stop at the first match. ".repeat(5);
+  const article = (title, url, node, text = long) => ({ schema_version: 1, kind: "help-article", title, source: { url, node, revision: "2" }, captured_at: "2026-10-18", blocks: [{ text }] });
+  const files = (sameText) => ({
+    "references/_meta/sources.json": { schema_version: 1, sources: { "zscaler-help": { kind: "capture", root: "vendor/zscaler-help", rank: 5, title: "Help" } } },
+    // A renamed page whose old and new addresses were both captured: two URLs, one node.
+    "vendor/zscaler-help/zpa-x.json": article("X", "https://help.zscaler.com/zpa/x", "7", "Old text of the page, long enough to compare. ".repeat(5)),
+    "vendor/zscaler-help/ztb-x.json": article("X", "https://help.zscaler.com/zero-trust-browser/x", "7", "New text of the page, long enough to compare. ".repeat(5)),
+    // One page's text under another's title, and the vendor's own copy of a page under a second product.
+    "vendor/zscaler-help/groups.json": article("Managing Groups", "https://help.zscaler.com/zsdk/groups", "1"),
+    "vendor/zscaler-help/connectors.json": article("Managing Connectors", "https://help.zscaler.com/zsdk/connectors", "2"),
+    "vendor/zscaler-help/zpa-groups.json": article("Managing Groups", "https://help.zscaler.com/zpa/groups", "3"),
+    // Short pages can share their text by chance.
+    "vendor/zscaler-help/a.json": article("A", "https://help.zscaler.com/zia/a", "4", "Coming soon."),
+    "vendor/zscaler-help/b.json": article("B", "https://help.zscaler.com/zia/b", "5", "Coming soon."),
+    "references/_meta/static-captures.json": { schema_version: 1, files: {}, same_text: sameText },
+  });
+  let errs = messages(tmpRepo(files([])));
+  assert.ok(errs.some((m) => /captures the same page as zpa-x\.json \(node 7\).*move-source ztb-x\.json zpa-x\.json/.test(m)));
+  const pairs = errs.filter((m) => /has the same text as/.test(m));
+  assert.equal(pairs.length, 2, "connectors against each of the two copies of groups; the copies and the short pages pass");
+  assert.ok(pairs.every((m) => m.includes("connectors.json") || /\/connectors\.json/.test(m)));
+  const listed = (a, b) => ({ files: [a, b], reason: "the vendor's page repeats the other", on: "2026-12-03" });
+  errs = messages(tmpRepo(files([listed("groups.json", "connectors.json"), listed("connectors.json", "zpa-groups.json"), listed("a.json", "b.json")])));
+  assert.equal(errs.filter((m) => /has the same text as/.test(m)).length, 0);
+  assert.ok(errs.some((m) => /same_text lists a\.json and b\.json, which do not have the same text/.test(m)));
+});
+
 test("a citation's date is the material's own, never the day the file was captured", () => {
   const root = tmpRepo({
     "references/_meta/sources.json": { schema_version: 1, sources: { "zscaler-help": { kind: "capture", root: "vendor/zscaler-help", rank: 5, title: "Help" } } },
