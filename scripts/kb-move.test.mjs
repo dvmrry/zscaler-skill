@@ -164,7 +164,13 @@ test("move-source moves a capture's citations to the capture of the same page, a
   const { worklist, proposeAll } = await import("./kb-reanchor.mjs");
   const capture = (title, url, node, text) => ({ schema_version: 1, kind: "help-article", title, source: { url, node, revision: "1" }, captured_at: "2026-11-19", blocks: [{ type: "p", text }] });
   const root = tmpRepo({
-    "references/_meta/static-captures.json": { schema_version: 1, files: {} },
+    "references/_meta/static-captures.json": {
+      schema_version: 1, files: {},
+      retired: { "zpa-x.pdf": { replaced_by: "zpa-x.json", reason: "PDF export", on: "2026-10-01" } },
+      same_text: [{ files: ["zpa-x.json", "zpa-y.json"], reason: "the vendor repeats it", on: "2026-11-01" }],
+    },
+    // The refresh's own case: the page's new address was captured on an earlier day, so both are at --base.
+    "vendor/zscaler-help/ztb-x.json": capture("About X", "https://help.zscaler.com/zero-trust-browser/x", "90", "Isolation profiles are picked for each rule. Nothing else changes."),
     "vendor/zscaler-help/zpa-x.json": capture("About X", "https://help.zscaler.com/zpa/x", "7", "Isolation profiles are chosen for each rule. Nothing else changes."),
     "references/zia/zia.iso.json": {
       schema_version: 1, id: "zia.iso", title: "Isolation",
@@ -184,19 +190,22 @@ test("move-source moves a capture's citations to the capture of the same page, a
   git("add", "-A");
   git("commit", "-q", "-m", "base");
   const base = git("rev-parse", "HEAD").trim();
-  // The vendor renamed the page; the refresh captured it at its new address, with a sentence reworded.
-  fs.writeFileSync(path.join(root, "vendor/zscaler-help/ztb-x.json"), `${JSON.stringify(capture("About X", "https://help.zscaler.com/zero-trust-browser/x", "90", "Isolation profiles are picked for each rule. Nothing else changes."), null, 2)}\n`);
-
   const { rewritten } = moveSource(root, "zpa-x.json", "ztb-x.json", { on: "2026-12-03" });
   assert.deepEqual(rewritten, ["references/zia/zia.iso.json"]);
   assert.ok(!fs.existsSync(path.join(root, "vendor/zscaler-help/zpa-x.json")));
   assert.deepEqual(read(root, "vendor/zscaler-help/ztb-x.json").source.aliases, ["https://help.zscaler.com/zpa/x"]);
   assert.equal(read(root, "references/zia/zia.iso.json").claims["per-rule"].evidence[0].path, "ztb-x.json");
   assert.match(fs.readFileSync(subjectFile, "utf8"), /"prose": \[\{ "text": "\{\{per-rule\}\}" \}\]/);
-  assert.deepEqual(read(root, "references/_meta/static-captures.json").retired, { "zpa-x.json": { replaced_by: "ztb-x.json", reason: "the same page as ztb-x.json, which its citations moved to", on: "2026-12-03" } });
+  const register = read(root, "references/_meta/static-captures.json");
+  assert.deepEqual(register.retired, {
+    "zpa-x.pdf": { replaced_by: "ztb-x.json", reason: "PDF export", on: "2026-10-01" },
+    "zpa-x.json": { replaced_by: "ztb-x.json", reason: "the same page as ztb-x.json, which its citations moved to", on: "2026-12-03" },
+  });
+  assert.deepEqual(register.same_text, [], "a pair naming the moved capture is dropped");
   assert.throws(() => moveSource(root, "zpa-x.json", "ztb-x.json"), /no capture vendor\/zscaler-help\/zpa-x\.json/);
 
-  // The repair finds the page as --base had it under its old name, and repairs the quote from the diff.
+  // The repair finds the page as --base had it under its old name, though the new name was there too, and repairs
+  // the quote from the diff.
   const units = worklist(buildGraph(loadPublic(root)), base);
   assert.equal(units.length, 1);
   assert.match(units[0].broken[0].entry.oldText, /chosen for each rule/);

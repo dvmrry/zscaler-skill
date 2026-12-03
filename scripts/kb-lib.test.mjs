@@ -285,7 +285,7 @@ test("one page is captured once by its node too, and two titles never share a te
     "references/_meta/static-captures.json": { schema_version: 1, files: {}, same_text: sameText },
   });
   let errs = messages(tmpRepo(files([])));
-  assert.ok(errs.some((m) => /captures the same page as zpa-x\.json \(node 7\).*move-source ztb-x\.json zpa-x\.json/.test(m)));
+  assert.ok(errs.some((m) => /captures the same page as zpa-x\.json \(node 7\).*move-source <old> <now>/.test(m)));
   const pairs = errs.filter((m) => /has the same text as/.test(m));
   assert.equal(pairs.length, 2, "connectors against each of the two copies of groups; the copies and the short pages pass");
   assert.ok(pairs.every((m) => m.includes("connectors.json") || /\/connectors\.json/.test(m)));

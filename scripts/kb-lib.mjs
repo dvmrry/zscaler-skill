@@ -790,7 +790,7 @@ function checkCaptureInventory(g, err, warnings, cited) {
         if (byUrl.has(url)) err(rel, `captures the same page as ${byUrl.get(url)} (${url}); keep one`);
         else byUrl.set(url, name);
         const node = doc.source?.node;
-        if (node && byNode.has(node)) err(rel, `captures the same page as ${byNode.get(node)} (node ${node}); move its citations there: node scripts/kb.mjs move-source ${name} ${byNode.get(node)}`);
+        if (node && byNode.has(node)) err(rel, `captures the same page as ${byNode.get(node)} (node ${node}); keep the capture of the page's address now, and move the other's citations to it: node scripts/kb.mjs move-source <old> <now>`);
         else if (node) byNode.set(node, name);
         const text = Array.isArray(doc.blocks) ? captureText(doc.blocks) : "";
         if (text.length >= SAME_TEXT_MIN) byText.set(text, [...(byText.get(text) ?? []), { name, title: doc.title }]);

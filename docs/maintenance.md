@@ -147,7 +147,9 @@ Keep scratch output outside the checkout (`$TMP` below).
 8. **Pull request.** Open it with the drift review in the description. It never merges itself.
 
 `node scripts/kb-refresh.mjs --out $TMP` runs steps 1, 1a, 2, 3 (the review), 5 and 6 in that order, moving the
-citations of every `same-page` capture to its page's capture before step 2 and proposing (never moving) a gone
+citations of every `same-page` capture to its page's capture before step 2, when that capture is live (not gone,
+unavailable or suspect), and reviewing them there against the lines that differ from the moved page's text. It
+proposes (never moves) a gone
 capture's successor: a page captured in the same run with its title and the last part of its address. It writes
 the check reports, the full review (`review.md`), the same entries by subject (`by-subject.md`), the rename sweep
 (`renames.md`), the capture queue (`capture-queue.md`) and a pull-request description bounded to GitHub's size

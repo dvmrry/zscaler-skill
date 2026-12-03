@@ -190,6 +190,33 @@ export function successors(report, captured, head = captureHead) {
   return out;
 }
 
+/**
+ * Move the citations of every `same-page` capture in a help check report to the capture of its page (`move(file,
+ * other)`), when both exist and the other is live: one gone, unavailable, suspect or itself another's page is for a
+ * person, and the review lists this one's citations as same-page. The moved citations are reviewed on the other
+ * capture, against the lines of its text that differ from the moved page's, so the report gains or widens its entry.
+ * Returns the moved entries.
+ */
+export function settleSamePages(report, exists, move) {
+  const moved = [];
+  const pageOf = new Map(report.pages.map((p) => [p.file, p]));
+  for (const p of report.pages.filter((x) => x.status === "same-page")) {
+    if (!exists(p.file) || !exists(p.other)) continue;
+    const other = pageOf.get(p.other);
+    if (other && other.status !== "drift" && other.status !== "moved") continue;
+    move(p.file, p.other);
+    moved.push(p);
+    const lines = [...new Set([...(other?.changed_lines ?? []), ...(p.changed_lines ?? [])])].sort((a, b) => a - b);
+    if (other) other.changed_lines = lines;
+    else {
+      const entry = { file: p.other, status: "drift", changed_lines: lines, message: `citations moved here from ${p.file}` };
+      report.pages.push(entry);
+      pageOf.set(p.other, entry);
+    }
+  }
+  return moved;
+}
+
 /** The pull request's note on captures whose citations moved to another capture of their page, and on candidates. */
 export function sourcesNote(moved, proposed) {
   if (!moved.length && !proposed.length) return "";
@@ -326,11 +353,8 @@ function main(argv) {
     // One page is captured once: a capture whose page is now another's has its citations moved there before the
     // requote and the repair, which read the page's text before the move from the retired capture.
     const report = JSON.parse(text);
-    for (const p of report.pages.filter((x) => x.status === "same-page")) {
-      if (![p.file, p.other].every((f) => fs.existsSync(path.join(ROOT, HELP_DIR, f)))) continue;
-      moveSource(ROOT, p.file, p.other);
-      moved.push(p);
-    }
+    moved.push(...settleSamePages(report, (f) => fs.existsSync(path.join(ROOT, HELP_DIR, f)), (a, b) => moveSource(ROOT, a, b)));
+    if (moved.length) fs.writeFileSync(path.join(dir, r.file), `${JSON.stringify(report, null, 2)}\n`);
     proposed = successors(report, captured.filter((c) => !c.result.startsWith("failed")));
   }
   step(process.execPath, ["scripts/kb.mjs", "requote", "--write"]);

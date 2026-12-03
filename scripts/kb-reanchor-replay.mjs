@@ -80,9 +80,10 @@ export function toolOutcome(r, d) {
 export function peopleOutcome(r, d, entry, after) {
   if (!after) return "removed";
   if (ws(after.statement) !== ws(r.statement)) return "restated";
-  // The repaired entry for this one: the same source file, at the same index when it is still there.
+  // The repaired entry for this one: the one at the same index when it cites the same file, else any that does
+  // (the hand repair added or dropped an entry before it).
   const same = (e) => e && entry && e.source === entry.source && e.path === entry.path;
-  const candidates = [after.entries[d.ei], ...after.entries].filter(same);
+  const candidates = same(after.entries[d.ei]) ? [after.entries[d.ei]] : after.entries.filter(same);
   if (!candidates.length) return "other";
   const has = (pred) => candidates.some(pred);
   if (d.pointer || d.action === "repoint") {
@@ -153,23 +154,26 @@ function ensureCommits(c) {
 }
 
 /** Run kb-reanchor in a scratch worktree of the case's broken head, with this checkout's scripts; resolve its results. */
-function runCase(c, { model, keep, tmp }) {
+async function runCase(c, { model, keep, tmp }) {
   const dir = path.join(tmp, c.name);
-  git("worktree", "add", "-q", "--detach", dir, c.broken);
-  fs.rmSync(path.join(dir, "scripts"), { recursive: true, force: true });
-  fs.cpSync(path.join(ROOT, "scripts"), path.join(dir, "scripts"), { recursive: true });
   const json = path.join(tmp, `${c.name}.json`);
   const log = path.join(tmp, `${c.name}.log`);
   const args = ["scripts/kb-reanchor.mjs", "--base", c.base, ...(model ? [] : ["--no-model"]), "--json", json];
-  return new Promise((resolve, reject) => {
-    const p = spawn(process.execPath, args, { cwd: dir, stdio: ["ignore", "ignore", fs.openSync(log, "w")] });
-    p.on("error", reject);
-    p.on("exit", (code) => {
-      if (!keep) tryRead(() => git("worktree", "remove", "--force", dir));
-      if (code !== 0) return reject(new Error(`${c.name}: kb-reanchor exited ${code}; its log is ${log}\n${fs.readFileSync(log, "utf8").split("\n").slice(-15).join("\n")}`));
-      resolve(JSON.parse(fs.readFileSync(json, "utf8")));
-    });
-  });
+  try {
+    git("worktree", "add", "-q", "--detach", dir, c.broken);
+    fs.rmSync(path.join(dir, "scripts"), { recursive: true, force: true });
+    fs.cpSync(path.join(ROOT, "scripts"), path.join(dir, "scripts"), { recursive: true });
+    const fd = fs.openSync(log, "w");
+    const code = await new Promise((resolve, reject) => {
+      const p = spawn(process.execPath, args, { cwd: dir, stdio: ["ignore", "ignore", fd] });
+      p.on("error", reject);
+      p.on("exit", resolve);
+    }).finally(() => fs.closeSync(fd));
+    if (code !== 0) throw new Error(`${c.name}: kb-reanchor exited ${code}; its log is ${log}\n${fs.readFileSync(log, "utf8").split("\n").slice(-15).join("\n")}`);
+    return JSON.parse(fs.readFileSync(json, "utf8"));
+  } finally {
+    if (!keep) tryRead(() => git("worktree", "remove", "--force", dir));
+  }
 }
 
 async function main(argv) {

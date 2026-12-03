@@ -626,7 +626,7 @@ def capture(url: str, name: str | None) -> Path:
     doc = with_aliases(build(pg), url)
     # The site has served one page's text at another's address; a capture of that would cite the wrong page.
     final = {p.name: d for p in sorted(HELP.glob("*.json")) if (d := read(p))}
-    other = foreign_text(doc, name, doc.get("title"), final, {})
+    other = foreign_text(doc, name, doc.get("title"), final, {}, _same_text())
     if other:
         raise SystemExit(f"not captured: the page fetched for {url} has the text of {other}, a different page")
     write(out, doc)
@@ -730,13 +730,23 @@ PROGRESS_EVERY = 250
 FOREIGN_MIN = 200
 
 
-def foreign_text(fresh: dict, name: str, title: str | None, final: dict, titles: dict) -> str | None:
+def _same_text() -> set[frozenset[str]]:
+    """The pairs of captures static-captures.json lists under `same_text`: the vendor's own pages, one repeating the
+    other, which the gate lets share their text."""
+    register = HELP.parent.parent / "references" / "_meta" / "static-captures.json"
+    entries = json.loads(register.read_text()).get("same_text", []) if register.exists() else []
+    return {frozenset(e["files"]) for e in entries}
+
+
+def foreign_text(fresh: dict, name: str, title: str | None, final: dict, titles: dict,
+                 allowed: set[frozenset[str]] | None = None) -> str | None:
     """The other capture whose text a freshly fetched page has, though it is another page; None when it has none.
 
     The help site has served one page's text at another's address (refresh #360's GCP autoscaling capture held the AWS
     page's text under the GCP title). The vendor's own copies of one page under two products share a title, so the
     page is another one when its title differs from this page's `title` as it was captured before; the fetched
-    title can be the other page's too. `final` is every capture as the run would leave it, by file name: the ones
+    title can be the other page's too. A pair in `allowed` (_same_text) is the vendor's own repetition, not this.
+    `final` is every capture as the run would leave it, by file name: the ones
     on disk, with every page the run fetched in place of its capture, so two drifted pages that now share their text
     find each other, and both are held. Each is known by `titles`, its title as captured before, since a page served
     another's text can carry that page's title too.
@@ -746,7 +756,7 @@ def foreign_text(fresh: dict, name: str, title: str | None, final: dict, titles:
         return None
     for other, doc in final.items():
         known = titles.get(other, doc.get("title"))
-        if other != name and known != title and content(doc) == text:
+        if other != name and known != title and content(doc) == text and frozenset((name, other)) not in (allowed or set()):
             return f"{other} ({known})"
     return None
 
@@ -806,7 +816,9 @@ def check(names: list[str], replace: bool, as_json: bool = False, force: bool = 
         other = owner(pg, path, ids)
         if other:
             drifted += 1
-            report.append({"file": path.name, "status": "same-page", "other": other.name,
+            # The lines of that page that differ from this capture: where the citations that move there may change.
+            moved_lines = changes(content(doc), content(build(pg)))["changed_lines"]
+            report.append({"file": path.name, "status": "same-page", "other": other.name, "changed_lines": moved_lines,
                            "message": f"its page is now {other.name}'s ({pg['url']}): node scripts/kb.mjs move-source {path.name} {other.name}"})
             say(f"SAME  {path.name}: {report[-1]['message']}")
             continue
@@ -817,6 +829,9 @@ def check(names: list[str], replace: bool, as_json: bool = False, force: bool = 
             continue
         # A page that moved keeps its old address as an alias, and every recorded alias stays.
         fresh = with_aliases(build(pg, doc["captured_at"]), src["url"], *src.get("aliases", []))
+        # Identities as the run will leave them: a later capture whose page moved to the same new page is same-page.
+        for key in ([f"node:{pg['nid']}"] if pg.get("nid") else []) + [pg["url"]]:
+            ids.setdefault(key, path)
         revs = {"from": src.get("revision"), "to": pg.get("rev")} if "revision" in src else {}
         if content(fresh) == content(doc):
             # Same content: the material did not change, whatever the vendor's file dates say now.
@@ -864,7 +879,8 @@ def check(names: list[str], replace: bool, as_json: bool = False, force: bool = 
         titles = {name: doc.get("title") for name, doc in final.items()}
         final.update({path.name: doc for path, doc in rewrites})
         final.update({name: fresh for name, (_, fresh, _) in fetched.items()})
-        suspect = {name: other for name, (_, fresh, title) in fetched.items() if (other := foreign_text(fresh, name, title, final, titles))}
+        allowed = _same_text()
+        suspect = {name: other for name, (_, fresh, title) in fetched.items() if (other := foreign_text(fresh, name, title, final, titles, allowed))}
         for name, other in suspect.items():
             entry = fetched[name][0]
             entry.update(status="suspect", message=f"the page fetched for it has the text of {other}, a different page; the capture is kept as it was")

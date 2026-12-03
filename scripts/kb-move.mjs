@@ -208,12 +208,17 @@ export function moveSource(root, from, to, { on = new Date().toISOString().slice
   for (const n of [from, to]) if (!CAPTURE_NAME.test(n)) throw new Error(`move-source takes two capture file names under ${HELP_DIR}, not ${n}`);
   if (from === to) throw new Error("move-source needs two different captures");
   for (const n of [from, to]) if (!fs.existsSync(path.join(root, HELP_DIR, n))) throw new Error(`no capture ${HELP_DIR}/${n}`);
-  const absorbed = spawnSync("python3", [path.join(root, "scripts/help_capture.py"), "absorb", from, to], { cwd: root, encoding: "utf8" });
-  if (absorbed.status !== 0) throw new Error(`help_capture.py absorb ${from} ${to}: ${(absorbed.stderr || absorbed.stdout || absorbed.error?.message || "").trim()}`);
+  // The capture is folded in last: a step that fails before it leaves both captures, and a rerun finishes the move.
   const rewritten = retargetCitations(root, from, to);
   const reg = path.join(root, "references/_meta/static-captures.json");
   const register = readJson(reg);
-  register.retired = { ...register.retired, [from]: { replaced_by: to, reason: `the same page as ${to}, which its citations moved to`, on } };
+  // What was retired for `from` is retired for `to` now, and a same_text pair that named `from` named a page it no
+  // longer is.
+  const retired = Object.fromEntries(Object.entries(register.retired ?? {}).map(([n, r]) => [n, r.replaced_by === from ? { ...r, replaced_by: to } : r]));
+  register.retired = { ...retired, [from]: { replaced_by: to, reason: `the same page as ${to}, which its citations moved to`, on } };
+  if (register.same_text) register.same_text = register.same_text.filter((e) => !e.files.includes(from));
   writeJson(reg, register);
+  const absorbed = spawnSync("python3", [path.join(root, "scripts/help_capture.py"), "absorb", from, to], { cwd: root, encoding: "utf8" });
+  if (absorbed.status !== 0) throw new Error(`help_capture.py absorb ${from} ${to}: ${(absorbed.stderr || absorbed.stdout || absorbed.error?.message || "").trim()}; the citations moved, so run it again`);
   return { from, to, rewritten };
 }
