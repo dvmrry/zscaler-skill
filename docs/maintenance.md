@@ -80,9 +80,21 @@ Keep scratch output outside the checkout (`$TMP` below).
    after retries is reported unavailable, like one under maintenance. A drifted page whose fetched text is
    exactly another capture's (any capture, named in the run or not), under a different title, is reported
    `suspect` and kept as it was, and when two drifted pages now share one text both are: the site served the
-   wrong page at an address, a capture defect to recapture later, not a vendor change. After a
+   wrong page at an address, a capture defect to recapture later, not a vendor change. `capture` refuses a new
+   page with another capture's text the same way. A page that is now another capture's page (its old address
+   redirects to that capture's address, or it has that capture's node ID) is reported `same-page` and not
+   rewritten: `node scripts/kb.mjs move-source <file> <other>` moves its citations to the other capture, folds
+   it in (its URL becomes an alias) and lists it as retired in `references/_meta/static-captures.json`, which
+   `kb-reanchor` reads to find the page's text before the move. A capture is refetched only when its revision
+   moved; `help_capture.py check --force <file> ...` refetches named ones whatever their revision. After a
    change to the renderer itself, use `help_capture.py rerender` instead: it re-renders captures still at
    their captured revision and reports any whose revision moved.
+
+   The gate holds every page to one capture: two captures with one URL or one node ID fail, and so do two
+   captures with different titles and the same text (200 characters or more), since that is one page served at
+   the other's address. When the vendor's own page repeats another (the help site shows it so), list the pair
+   under `same_text` in `static-captures.json` with the reason and the date; a listed pair whose texts differ
+   fails too. The vendor's copies of one page under two products share their title and pass.
 1a. **Issues.** `GITHUB_TOKEN=$(gh auth token) python3 scripts/issue_capture.py check --replace --json > $TMP/issues.json`
    (without a token, GitHub's anonymous rate limit stops a full check part way) refetches the
    captured GitHub issues; a changed state (an issue closed, a pull request merged) marks every line of it
@@ -134,7 +146,11 @@ Keep scratch output outside the checkout (`$TMP` below).
    temporary files under one root it removes).
 8. **Pull request.** Open it with the drift review in the description. It never merges itself.
 
-`node scripts/kb-refresh.mjs --out $TMP` runs steps 1, 1a, 2, 3 (the review), 5 and 6 in that order and writes
+`node scripts/kb-refresh.mjs --out $TMP` runs steps 1, 1a, 2, 3 (the review), 5 and 6 in that order, moving the
+citations of every `same-page` capture to its page's capture before step 2, when that capture is live (not gone,
+unavailable or suspect), and reviewing them there against the lines that differ from the moved page's text. It
+proposes (never moves) a gone
+capture's successor: a page captured in the same run with its title and the last part of its address. It writes
 the check reports, the full review (`review.md`), the same entries by subject (`by-subject.md`), the rename sweep
 (`renames.md`), the capture queue (`capture-queue.md`) and a pull-request description bounded to GitHub's size
 limit (`body.md`). With `--base <ref>` it also runs the repairs that need no model after step 2
@@ -300,6 +316,24 @@ empties the record when the next run is recorded, so record any run in flight fi
     writes a repoint only to a pointer that passes the gate. Replayed on the
     2026-11-20 to 11-29 refreshes against the hand repair, it wrote 11 of 231
     broken pointers, each the one the hand repair chose, and held the rest.
+
+    **Replay.** `node scripts/kb-reanchor-replay.mjs` is the acceptance test
+    for a change to the repair. It replays `kb-reanchor`, as it is in the
+    checkout, without a model on refreshes that people repaired by hand
+    (`scripts/fixtures/reanchor-replay.json`: each names the pull request and
+    its base, broken and repaired commits, fetched from
+    `refs/pull/<n>/head`), in scratch worktrees, and scores every decision
+    by what the tool did (wrote, wrote marked check, held, left, not written,
+    needs a model) against what the people did (the same, something else,
+    kept the old quote, restated the statement, removed the claim). `wrote`
+    under anything but `same` is a wrong write; `held` under `same` is a
+    repair the tool could have made. Each table must equal the case's
+    committed `expect`, so a change that moves the numbers records them with
+    `--update` and its diff shows them; `reanchor-replay.yml` runs it on
+    pull requests that change the repair. With `--model` the configured
+    model answers and the tables are only printed, which is how a decision
+    model is measured before it is trusted. A case takes about 90 seconds;
+    add a refresh to the corpus once its hand repair is merged.
 
     For a divergence position, the yes/no question also gives the
     divergence's summary, which rests on the same quotes. Every statement

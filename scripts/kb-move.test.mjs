@@ -158,3 +158,56 @@ test("rename-claim renames a claim in place and follows every reference to it", 
   assert.throws(() => renameClaim(root, "zia.sdk:read-methods", "first"), /is taken/);
   assert.throws(() => renameClaim(root, "zia.sdk:read-methods", "zia.other:x"), /another subject/);
 });
+
+test("move-source moves a capture's citations to the capture of the same page, and the repair reads the old text from the retired one", async () => {
+  const { moveSource } = await import("./kb-move.mjs");
+  const { worklist, proposeAll } = await import("./kb-reanchor.mjs");
+  const capture = (title, url, node, text) => ({ schema_version: 1, kind: "help-article", title, source: { url, node, revision: "1" }, captured_at: "2026-11-19", blocks: [{ type: "p", text }] });
+  const root = tmpRepo({
+    "references/_meta/static-captures.json": {
+      schema_version: 1, files: {},
+      retired: { "zpa-x.pdf": { replaced_by: "zpa-x.json", reason: "PDF export", on: "2026-10-01" } },
+      same_text: [{ files: ["zpa-x.json", "zpa-y.json"], reason: "the vendor repeats it", on: "2026-11-01" }],
+    },
+    // The refresh's own case: the page's new address was captured on an earlier day, so both are at --base.
+    "vendor/zscaler-help/ztb-x.json": capture("About X", "https://help.zscaler.com/zero-trust-browser/x", "90", "Isolation profiles are picked for each rule. Nothing else changes."),
+    "vendor/zscaler-help/zpa-x.json": capture("About X", "https://help.zscaler.com/zpa/x", "7", "Isolation profiles are chosen for each rule. Nothing else changes."),
+    "references/zia/zia.iso.json": {
+      schema_version: 1, id: "zia.iso", title: "Isolation",
+      prose: [{ text: "{{per-rule}}" }],
+      claims: { "per-rule": { statement: "An isolation profile is chosen per rule.", tier: "A", evidence: [{ source: "zscaler-help", path: "zpa-x.json", quotes: ["Isolation profiles are chosen for each rule."] }] } },
+    },
+  });
+  fs.mkdirSync(path.join(root, "scripts"));
+  fs.copyFileSync(path.join(ROOT, "scripts/help_capture.py"), path.join(root, "scripts/help_capture.py"));
+  const sources = read(root, "references/_meta/sources.json");
+  sources.sources["zscaler-help"] = { kind: "capture", root: "vendor/zscaler-help", rank: 5, title: "Help" };
+  fs.writeFileSync(path.join(root, "references/_meta/sources.json"), `${JSON.stringify(sources, null, 2)}\n`);
+  // A hand-formatted line elsewhere in the subject keeps its layout.
+  const subjectFile = path.join(root, "references/zia/zia.iso.json");
+  fs.writeFileSync(subjectFile, fs.readFileSync(subjectFile, "utf8").replace('"prose": [\n    {\n      "text": "{{per-rule}}"\n    }\n  ]', '"prose": [{ "text": "{{per-rule}}" }]'));
+  const git = (...a) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8" });
+  git("add", "-A");
+  git("commit", "-q", "-m", "base");
+  const base = git("rev-parse", "HEAD").trim();
+  const { rewritten } = moveSource(root, "zpa-x.json", "ztb-x.json", { on: "2026-12-03" });
+  assert.deepEqual(rewritten, ["references/zia/zia.iso.json"]);
+  assert.ok(!fs.existsSync(path.join(root, "vendor/zscaler-help/zpa-x.json")));
+  assert.deepEqual(read(root, "vendor/zscaler-help/ztb-x.json").source.aliases, ["https://help.zscaler.com/zpa/x"]);
+  assert.equal(read(root, "references/zia/zia.iso.json").claims["per-rule"].evidence[0].path, "ztb-x.json");
+  assert.match(fs.readFileSync(subjectFile, "utf8"), /"prose": \[\{ "text": "\{\{per-rule\}\}" \}\]/);
+  const register = read(root, "references/_meta/static-captures.json");
+  assert.deepEqual(register.retired, {
+    "zpa-x.pdf": { replaced_by: "ztb-x.json", reason: "PDF export", on: "2026-10-01" },
+    "zpa-x.json": { replaced_by: "ztb-x.json", reason: "the same page as ztb-x.json, which its citations moved to", on: "2026-12-03" },
+  });
+  assert.deepEqual(register.same_text, [], "a pair naming the moved capture is dropped");
+  assert.throws(() => moveSource(root, "zpa-x.json", "ztb-x.json"), /no capture vendor\/zscaler-help\/zpa-x\.json/);
+
+  // The repair finds the page as --base had it under its old name, though the new name was there too, and repairs
+  // the quote from the diff.
+  const units = worklist(buildGraph(loadPublic(root)), base);
+  assert.equal(units.length, 1);
+  assert.match(units[0].broken[0].entry.oldText, /chosen for each rule/);
+  assert.equal(proposeAll(units[0].broken)[0].new_quote, "Isolation profiles are picked for each rule.");
+});
