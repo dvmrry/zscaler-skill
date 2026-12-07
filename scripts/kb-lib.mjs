@@ -759,16 +759,24 @@ export function helpCapture(full) {
   }
 }
 
+// A page shorter than this can share its text with another by chance (help_capture.py's FOREIGN_MIN).
+const SAME_TEXT_MIN = 200;
+
 /**
  * Every file under vendor/zscaler-help is accounted for: written by help_capture.py (so CI can refresh
  * it), or listed in static-captures.json with a reason and a pinned hash (so CI knows it cannot, and any
- * edit is caught). Notes are not vendor text and are never evidence; one page is captured once.
+ * edit is caught). Notes are not vendor text and are never evidence; one page is captured once, by its URL
+ * and by its node ID. Two pages with different titles and the same text are one page served at the other's
+ * address, unless static-captures.json lists the pair under `same_text` with the reason (the vendor's own
+ * pages can repeat each other); the vendor's copies of one page under two products share their title too.
  */
 function checkCaptureInventory(g, err, warnings, cited) {
   const reg = `${META}/static-captures.json`;
   const listed = g.staticCaptures.files;
   const seen = new Set();
   const byUrl = new Map();
+  const byNode = new Map();
+  const byText = new Map();
   const walk = (dir) => {
     for (const e of fs.readdirSync(path.join(g.root, dir), { withFileTypes: true })) {
       const rel = `${dir}/${e.name}`;
@@ -781,6 +789,11 @@ function checkCaptureInventory(g, err, warnings, cited) {
         const url = doc.source?.url;
         if (byUrl.has(url)) err(rel, `captures the same page as ${byUrl.get(url)} (${url}); keep one`);
         else byUrl.set(url, name);
+        const node = doc.source?.node;
+        if (node && byNode.has(node)) err(rel, `captures the same page as ${byNode.get(node)} (node ${node}); keep the capture of the page's address now, and move the other's citations to it: node scripts/kb.mjs move-source <old> <now>`);
+        else if (node) byNode.set(node, name);
+        const text = Array.isArray(doc.blocks) ? captureText(doc.blocks) : "";
+        if (text.length >= SAME_TEXT_MIN) byText.set(text, [...(byText.get(text) ?? []), { name, title: doc.title }]);
         continue;
       }
       const entry = listed[name];
@@ -790,6 +803,21 @@ function checkCaptureInventory(g, err, warnings, cited) {
   };
   if (fs.existsSync(path.join(g.root, HELP_ROOT))) walk(HELP_ROOT);
   for (const name of Object.keys(listed)) if (!seen.has(name)) err(reg, `${name} is listed but does not exist`);
+  const pairKey = (a, b) => [a, b].sort().join(" ");
+  for (const e of g.staticCaptures.same_text ?? []) if (e.files.length !== 2) err(reg, `a same_text listing names two captures, not ${e.files.length}: ${e.files.join(", ")}`);
+  const allowed = new Map((g.staticCaptures.same_text ?? []).filter((e) => e.files.length === 2).map((e) => [pairKey(...e.files), e]));
+  const found = new Set();
+  for (const group of byText.values()) {
+    for (const [i, a] of group.entries()) {
+      for (const b of group.slice(i + 1)) {
+        if (a.title === b.title) continue;
+        const key = pairKey(a.name, b.name);
+        found.add(key);
+        if (!allowed.has(key)) err(`${HELP_ROOT}/${b.name}`, `has the same text as ${a.name} ("${a.title}"), a page with another title: the site served one page at the other's address. Refetch it (python3 scripts/help_capture.py check --force --replace ${b.name}), or, when the vendor's own page repeats the other, list the pair under same_text in static-captures.json with the reason`);
+      }
+    }
+  }
+  for (const [key, e] of allowed) if (!found.has(key)) err(reg, `same_text lists ${e.files.join(" and ")}, which do not have the same text (or are not both captures); remove the listing`);
   for (const [name, r] of Object.entries(g.staticCaptures.retired || {})) {
     if (seen.has(name)) err(reg, `${name} is listed as retired but still exists`);
     // A replacement is a capture here, or another vendored file named by its repo path (an OpenAPI contract).

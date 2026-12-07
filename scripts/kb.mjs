@@ -30,6 +30,8 @@
 //   rename-claim <id> <new-id>       rename a claim within its subject, rewriting every reference to it
 //   move-claim <from> <to> [--merge] move a claim to another subject, rewriting every reference to it;
 //                                    --merge drops it in favour of an existing claim that says the same
+//   move-source <from> <to>          move the citations of a help capture to the capture of the same page (one the
+//                                    vendor renamed) and fold the old capture into it, listed as retired
 //   surface <query>                  API, SDK and Terraform surface for a product key (zia, zdx, zid, ...), a Terraform name, API path,
 //                                    Go SDK package, or Python module, class or method (generated layer); a product
 //                                    also lists the legacy operations an SDK calls that the OneAPI spec lacks
@@ -52,7 +54,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function usage(msg) {
   if (msg) console.error(`kb: ${msg}`);
-  console.error("usage: kb.mjs <validate|check|lint|resolve|map|read|render|manifest|verified|export-zscalerctl|import-types|migrate-links|requote|rename-claim|move-claim|surface|releases|freshness> [args]");
+  console.error("usage: kb.mjs <validate|check|lint|resolve|map|read|render|manifest|verified|export-zscalerctl|import-types|migrate-links|requote|rename-claim|move-claim|move-source|surface|releases|freshness> [args]");
   process.exit(2);
 }
 
@@ -99,6 +101,14 @@ async function main(argv) {
     const { moveClaim } = await import("./kb-move.mjs");
     const { from, to, rewritten } = moveClaim(ROOT, ids[0], ids[1], { merge });
     console.log(`${merge ? "merged" : "moved"} ${from} -> ${to}; rewrote ${rewritten.length} file(s)${rewritten.length ? `: ${rewritten.join(", ")}` : ""}`);
+    return 0;
+  }
+  if (cmd === "move-source") {
+    if (args.length !== 2) usage("move-source needs <from.json> <to.json>, two help captures of the same page");
+    const { moveSource } = await import("./kb-move.mjs");
+    const { from, to, rewritten } = moveSource(ROOT, args[0], args[1]);
+    console.log(`moved the citations of ${from} to ${to} and folded it in; rewrote ${rewritten.length} file(s)${rewritten.length ? `: ${rewritten.join(", ")}` : ""}`);
+    console.log("then rebuild the generated layers (node scripts/kb-regen.mjs) and repair what no longer anchors (node scripts/kb-reanchor.mjs)");
     return 0;
   }
   if (cmd === "surface") {
