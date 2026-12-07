@@ -401,7 +401,7 @@
       ]
     },
     "python-create": {
-      "statement": "The Python SDK create() takes only start_time and end_time and sends only startTime and endTime, with no filter parameters; after the POST it sleeps 2 seconds, then returns the response body, which carries the statusId, with the response and the error. Before v1.11.6 it returned only the status code.",
+      "statement": "The Python SDK create() takes only start_time and end_time and sends only startTime and endTime, with no filter parameters; after the POST it sleeps 2 seconds, then returns `(response.get_body(), response, None)` on success. Before v1.11.6 it returned only the status code.",
       "tier": "A",
       "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"... after the POST it sleeps 2 seconds, then returns the status code.\"",
       "evidence": [
@@ -409,6 +409,10 @@
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "after": "def create(self, start_time: str, end_time: str)",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
           "quotes": [
             "Returns:\n            tuple: A tuple containing (report request body, Response, error)",
             "http_method = \"post\".upper()",
@@ -462,7 +466,7 @@
       "conditions": "Read from the Go Delete function and the Python cancel() body, which builds the request with empty parameters; whether the service accepts a cancel without statusId was not observed."
     },
     "download-csv": {
-      "statement": "The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string.",
+      "statement": "The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns.",
       "tier": "A",
       "evidence": [
         {
@@ -657,9 +661,19 @@
       "kind": "semantic",
       "title": "How a client obtains statusId",
       "status": "open",
-      "detail": "The spec documents the POST as returning 200 with a body that carries statusId, while the Go SDK expects 204 No Content from it. Which status the service returns, and whether the status GET or download accepts a call without statusId (the spec marks it required), is not documented.",
+      "detail": "The spec documents the POST as returning 200 with a body that carries statusId, while the Go SDK expects 204 No Content from it. Which status the service returns, and whether the status GET or download accepts a call without statusId (the spec marks it required), is not documented. The Python SDK's v1.11.6 changelog says the API returns a body with status and statusId for a started export, which sides with the spec on the body; the status code is still unstated.",
       "resolves_with": [
         "lab-test"
+      ],
+      "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 1.11.6 (December 3 2026)",
+            "so the `statusId` the API returns for a started export (`{\"status\":\"EXECUTING\",\"statusId\":\"...\"}`) reaches the caller."
+          ]
+        }
       ]
     },
     "report-scope": {

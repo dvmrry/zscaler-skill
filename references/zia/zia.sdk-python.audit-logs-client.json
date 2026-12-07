@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "zia.sdk-python.audit-logs-client",
-  "title": "How the Python SDK audit log report calls returned results and failed before v1.11.6",
+  "title": "How the Python SDK audit log report calls returned results and failed, and what v1.11.6 fixed",
   "aliases": [
     "audit log cancel python",
     "auditlogEntryReport cancel",
@@ -27,7 +27,7 @@
     },
     {
       "label": "Stray quote in the path.",
-      "text": "{{create-cancel-url-stray-quote}} {{quoted-path-404}}"
+      "text": "{{create-cancel-url-stray-quote}} {{quoted-path-404}} Whether the quote alone caused the 404 is open {{gap:quoted-path-accepted}}."
     },
     {
       "label": "Cancel.",
@@ -36,7 +36,7 @@
   ],
   "checks": [
     {
-      "do": "Which SDK version the caller runs. Before v1.11.6, create and cancel were sent to a path the gateway answers with 404, every failure came back as a bare None, and a successful cancel raised AttributeError.",
+      "do": "Which SDK version the caller runs. Before v1.11.6, create and cancel were sent to a malformed path that the vendor says the gateway answered with 404, every failure came back as a bare None, and a successful cancel raised AttributeError.",
       "uses": [
         "cancel-attribute-error",
         "create-cancel-url-stray-quote",
@@ -57,6 +57,13 @@
       "tier": "A",
       "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"The Python `AuditLogsAPI` methods do not return the usual (result, response, error) tuple: `create` returns the HTTP status from `get_status()` and `cancel` returns `response.status_code`.\"",
       "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "quotes": [
+            "class AuditLogsAPI(APIClient):"
+          ]
+        },
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
@@ -119,6 +126,13 @@
       "tier": "A",
       "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"Each `AuditLogsAPI` method (`get_status`, `create`, `cancel`, `get_report`) returns a bare None, not the error, when the request cannot be built or fails.\"",
       "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "quotes": [
+            "class AuditLogsAPI(APIClient):"
+          ]
+        },
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
@@ -191,10 +205,17 @@
       ]
     },
     "cancel-attribute-error": {
-      "statement": "Before v1.11.6 `AuditLogsAPI.cancel` raised AttributeError when the DELETE request succeeded, because it read `response.status_code` from a `ZscalerAPIResponse`, which has no such attribute. From v1.11.6 `cancel` returns the response in the tuple, and the status is read with `response.get_status()`.",
+      "statement": "Before v1.11.6 the `cancel` method of `AuditLogsAPI` raised AttributeError when the DELETE request succeeded, because it read `response.status_code` from a `ZscalerAPIResponse`, which has no such attribute. From v1.11.6 `cancel` returns the response in the tuple, and the status is read with `response.get_status()`.",
       "tier": "A",
       "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"`AuditLogsAPI.cancel` raises AttributeError when the DELETE request succeeds, because it reads `response.status_code` from a `ZscalerAPIResponse`.\", derived from reading the code; the v1.11.6 changelog states it.",
       "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "quotes": [
+            "class AuditLogsAPI(APIClient):"
+          ]
+        },
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
@@ -220,7 +241,7 @@
     "create-cancel-url-stray-quote": {
       "statement": "Before v1.11.6 the Python audit log client built the `create` and `cancel` URLs from a multi-line string whose path line is `/auditlogEntryReport\"`, with a stray closing double quote, and `format_url` only strips whitespace from each line. The integration cassette recorded then shows the POST and the DELETE sent to `/auditlogEntryReport%22`, while the status GET and the download GET use the clean path. v1.11.6 removed the quote.",
       "tier": "A",
-      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"The Python audit log client builds the `create` and `cancel` URLs from a multi-line string whose path line is `/auditlogEntryReport\\\"`, with a stray closing double quote, and `format_url` only strips whitespace from each line.\"",
+      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"The Python audit log client builds the `create` and `cancel` URLs from a multi-line string whose path line is `/auditlogEntryReport\\\"`, with a stray closing double quote, and `format_url` only strips whitespace from each line. The recorded integration cassette shows the POST and the DELETE sent to `/auditlogEntryReport%22`, while the status GET and the download GET use the clean path.\"",
       "evidence": [
         {
           "source": "sdk-python",
@@ -310,7 +331,7 @@
       ]
     },
     "quoted-path-404": {
-      "statement": "The vendor's v1.11.6 changelog says the POST and the DELETE that the Python SDK sent to `/zia/api/v1/auditlogEntryReport%22` were answered by the gateway with a 404, so before v1.11.6 the SDK's audit log `create` and `cancel` calls could not work.",
+      "statement": "The vendor's v1.11.6 changelog says the POST and the DELETE that the Python SDK sent to `/zia/api/v1/auditlogEntryReport%22` were answered by the gateway with a 404. The v1.11.6 cassette, edited to the clean path, still records 404 for both, and its test says it was recorded on a tenant where the audit log export is unavailable.",
       "tier": "A",
       "evidence": [
         {
@@ -320,6 +341,43 @@
             "## 1.11.6 (December 3 2026)",
             "`requests` percent-encodes it, so `POST` and `DELETE` were sent to `/zia/api/v1/auditlogEntryReport%22` and answered by the gateway with a `404`."
           ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "tests/integration/zia/cassettes/TestAuditLogs.yaml",
+          "after": "method: POST",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
+          "quotes": [
+            "uri: https://easm.test.zscaler.com/zia/api/v1/auditlogEntryReport response:",
+            "code: 404"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "tests/integration/zia/cassettes/TestAuditLogs.yaml",
+          "after": "method: DELETE",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
+          "quotes": [
+            "uri: https://easm.test.zscaler.com/zia/api/v1/auditlogEntryReport response:",
+            "code: 404"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "tests/integration/zia/test_audit_logs.py",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
+          "quotes": [
+            "meaningful against a cassette recorded on a tenant where the audit log export is unavailable."
+          ]
         }
       ]
     }
@@ -328,13 +386,12 @@
     "quoted-path-accepted": {
       "kind": "semantic",
       "title": "Whether ZIA accepts the audit report POST and DELETE sent to a path ending in %22",
-      "status": "resolved",
+      "status": "partial",
       "resolves_with": [
         "lab-test"
       ],
       "blocks": "knowing whether the Python audit log create and cancel calls can work at all, or fail with 404",
-      "detail": "The Python client's create and cancel URLs ended in a stray double quote. In the recorded cassette the status GET (no quote) returned 404 twice, the POST and the DELETE sent to the quoted path each returned 404, and the download GET returned 406 Not Acceptable, so it did not show whether the quote was the cause.",
-      "resolution": "Settled by claim quoted-path-404: the vendor's v1.11.6 changelog says the gateway answered the quoted path with a 404."
+      "detail": "The Python client's create and cancel URLs ended in a stray double quote. In the recorded cassette the status GET (no quote) returned 404 twice, the POST and the DELETE sent to the quoted path each returned 404, and the download GET returned 406 Not Acceptable, so it did not show whether the quote was the cause. The vendor's v1.11.6 changelog says the quoted path was answered with a 404 (claim quoted-path-404), but its fixed cassette records 404 for the clean path too, from a tenant without the export, so the vendor's word is the only source; a live call to both paths would settle it."
     }
   }
 }

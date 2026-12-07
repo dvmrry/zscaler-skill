@@ -7,14 +7,14 @@ This walks the subjects that describe how the Python SDK calls ZIA. Which module
 
 **Requests.** How requests are built, paged and retried is in [How the Python SDK builds, pages and retries ZIA requests](kb:zia.sdk-python.request-conventions) and [Paging through ZIA lists with the Python SDK](kb:zia.sdk-python.pagination). Which services each SDK covers is in [Which ZIA services the Go and Python SDKs cover, and where](kb:zia.api.sdk-coverage).
 
-**Service-specific behavior.** [How the SDKs call the PAC file endpoints: clone, validate and version actions](kb:zia.sdk-python.pac-files), [How the Python SDK reaches the sandbox submission host](kb:zia.sdk-python.sandbox-client), [How the Python SDK edits the security allowlist and denylist](kb:zia.sdk-python.security-policy-url-lists), [How the Python SDK audit log report calls returned results and failed before v1.11.6](kb:zia.sdk-python.audit-logs-client) and [Python SDK service-specific behavior for ZIA: admin, AppTotal, browser control, smart isolation and GRE tunnel VIPs](kb:zia.sdk-python.service-behaviors).
+**Service-specific behavior.** [How the SDKs call the PAC file endpoints: clone, validate and version actions](kb:zia.sdk-python.pac-files), [How the Python SDK reaches the sandbox submission host](kb:zia.sdk-python.sandbox-client), [How the Python SDK edits the security allowlist and denylist](kb:zia.sdk-python.security-policy-url-lists), [How the Python SDK audit log report calls returned results and failed, and what v1.11.6 fixed](kb:zia.sdk-python.audit-logs-client) and [Python SDK service-specific behavior for ZIA: admin, AppTotal, browser control, smart isolation and GRE tunnel VIPs](kb:zia.sdk-python.service-behaviors).
 
 Area: zia.sdk-python, its subjects in references/_meta/spine/zia/zia.sdk-python.json
 
 Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/zia/zia.api.sdk-coverage.md (Which ZIA services the Go and Python SDKs cover, and where)
 - links-to references/_meta/text/zia/zia.sdk-python.activation-and-session.md (When the Python SDK ends a ZIA session and what that does to staged changes)
-- links-to references/_meta/text/zia/zia.sdk-python.audit-logs-client.md (How the Python SDK audit log report calls returned results and failed before v1.11.6)
+- links-to references/_meta/text/zia/zia.sdk-python.audit-logs-client.md (How the Python SDK audit log report calls returned results and failed, and what v1.11.6 fixed)
 - links-to references/_meta/text/zia/zia.sdk-python.authentication.md (How the Python SDK authenticates to ZIA: OneAPI, government clouds and legacy)
 - links-to references/_meta/text/zia/zia.sdk-python.client-errors-and-accessors.md (Python SDK errors, accessors and misspelled names on the ZIA client)
 - links-to references/_meta/text/zia/zia.sdk-python.pac-files.md (How the SDKs call the PAC file endpoints: clone, validate and version actions)
