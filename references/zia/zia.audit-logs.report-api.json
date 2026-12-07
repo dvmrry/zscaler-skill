@@ -401,20 +401,33 @@
       ]
     },
     "python-create": {
-      "statement": "The Python SDK create() takes only start_time and end_time and sends only startTime and endTime, with no filter parameters; after the POST it sleeps 2 seconds, then returns the status code.",
+      "statement": "The Python SDK create() takes only start_time and end_time and sends only startTime and endTime, with no filter parameters; after the POST it sleeps 2 seconds, then returns the response body, which carries the statusId, with the response and the error. Before v1.11.6 it returned only the status code.",
       "tier": "A",
+      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"... after the POST it sleeps 2 seconds, then returns the status code.\"",
       "evidence": [
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "after": "def create(self, start_time: str, end_time: str)",
           "quotes": [
-            "Returns:\n            :obj:`int`: The status code for the operation.",
+            "Returns:\n            tuple: A tuple containing (report request body, Response, error)",
             "http_method = \"post\".upper()",
             "payload = {\n            \"startTime\": start_time,\n            \"endTime\": end_time,\n        }",
             "response, error = self._request_executor.execute(request, None)",
             "time.sleep(2)",
-            "return response.get_status()"
+            "return (response.get_body(), response, None)"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "after": "def create(self, start_time: str, end_time: str)",
+          "at": [
+            "v1.11.5"
+          ],
+          "quotes": [
+            "Returns:\n            :obj:`int`: The status code for the operation.",
+            "time.sleep(2)\n        return response.get_status()"
           ]
         },
         {
@@ -471,7 +484,7 @@
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "quotes": [
-            ":obj:`str`: String representation of CSV file."
+            "tuple: A tuple containing (string representation of CSV file, Response, error)"
           ]
         }
       ]
@@ -626,7 +639,7 @@
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "quotes": [
-            "zia.audit_logs.create(start_time='1627221600000', end_time='1627271676622')"
+            "start_time='1627221600000', end_time='1627271676622')"
           ]
         },
         {

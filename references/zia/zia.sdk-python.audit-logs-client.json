@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "id": "zia.sdk-python.audit-logs-client",
-  "title": "How the Python SDK audit log report calls return results and fail",
+  "title": "How the Python SDK audit log report calls returned results and failed before v1.11.6",
   "aliases": [
     "audit log cancel python",
     "auditlogEntryReport cancel",
     "audit_logs.cancel attributeerror",
     "python sdk audit log returns none",
     "auditlogEntryReport%22",
-    "audit log create stray quote"
+    "audit log create stray quote",
+    "audit_logs 1.11.6"
   ],
   "related": [
     {
@@ -18,7 +19,7 @@
   ],
   "prose": [
     {
-      "text": "The audit log report calls in the Python SDK follow their own return convention and carry defects in `create` and `cancel`. The report itself is described in [[zia.audit-logs.report-api]]."
+      "text": "Before v1.11.6 the audit log report calls in the Python SDK followed their own return convention and carried defects in `create` and `cancel`; v1.11.6 fixed them. The report itself is described in [[zia.audit-logs.report-api]]."
     },
     {
       "label": "Return values.",
@@ -26,7 +27,7 @@
     },
     {
       "label": "Stray quote in the path.",
-      "text": "{{create-cancel-url-stray-quote}} Whether the service accepts the quoted path is open {{gap:quoted-path-accepted}}."
+      "text": "{{create-cancel-url-stray-quote}} {{quoted-path-404}}"
     },
     {
       "label": "Cancel.",
@@ -35,16 +36,16 @@
   ],
   "checks": [
     {
-      "do": "Whether a cancel call raised or returned None, and whether the report request was in fact cancelled, before trusting the return value.",
+      "do": "Which SDK version the caller runs. Before v1.11.6, create and cancel were sent to a path the gateway answers with 404, every failure came back as a bare None, and a successful cancel raised AttributeError.",
       "uses": [
         "cancel-attribute-error",
         "create-cancel-url-stray-quote",
         "errors-return-none",
-        "quoted-path-accepted"
+        "quoted-path-404"
       ]
     },
     {
-      "do": "That the status code returned by create is an integer HTTP status, not a result object.",
+      "do": "From v1.11.6, that the caller unpacks a (result, response, error) tuple from every audit log call, and reads the statusId from the body create returns.",
       "uses": [
         "raw-return-values"
       ]
@@ -52,20 +53,17 @@
   ],
   "claims": {
     "raw-return-values": {
-      "statement": "The Python `AuditLogsAPI` methods do not return the usual (result, response, error) tuple: `create` returns the HTTP status from `get_status()` and `cancel` returns `response.status_code`.",
+      "statement": "Before v1.11.6 the Python `AuditLogsAPI` methods did not return the usual (result, response, error) tuple: `create` returned the HTTP status from `get_status()` and `cancel` returned `response.status_code`. From v1.11.6 every method returns the tuple; `create` returns the response body, which carries the `statusId`, and `cancel` returns None with the response.",
       "tier": "A",
+      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"The Python `AuditLogsAPI` methods do not return the usual (result, response, error) tuple: `create` returns the HTTP status from `get_status()` and `cancel` returns `response.status_code`.\"",
       "evidence": [
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
-          "quotes": [
-            "class AuditLogsAPI(APIClient):"
-          ]
-        },
-        {
-          "source": "sdk-python",
-          "path": "zscaler/zia/audit_logs.py",
           "after": "def create(self, start_time: str, end_time: str)",
+          "at": [
+            "v1.11.5"
+          ],
           "quotes": [
             "time.sleep(2) return response.get_status()"
           ]
@@ -74,75 +72,155 @@
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "after": "def cancel(self)",
+          "at": [
+            "v1.11.5"
+          ],
           "quotes": [
             "return response.status_code"
           ]
-        }
-      ]
-    },
-    "errors-return-none": {
-      "statement": "Each `AuditLogsAPI` method (`get_status`, `create`, `cancel`, `get_report`) returns a bare None, not the error, when the request cannot be built or fails.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "sdk-python",
-          "path": "zscaler/zia/audit_logs.py",
-          "quotes": [
-            "class AuditLogsAPI(APIClient):"
-          ]
-        },
-        {
-          "source": "sdk-python",
-          "path": "zscaler/zia/audit_logs.py",
-          "quotes": [
-            "if error: return None",
-            "http_method = \"get\".upper()",
-            "request, error = self._request_executor.create_request(http_method, api_url, {}, {}, {}) if error: return None response, error = self._request_executor.execute(request) if error: return None"
-          ],
-          "after": "def get_status(self)"
         },
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "after": "def create(self, start_time: str, end_time: str)",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
           "quotes": [
-            "request, error = self._request_executor.create_request(",
-            "if error: return None response, error = self._request_executor.execute(request, None) if error: return None",
-            "request, error = self._request_executor.create_request(http_method, api_url, payload, {}, {}) if error: return None"
+            "time.sleep(2) return (response.get_body(), response, None)"
           ]
         },
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "after": "def cancel(self)",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
+          "quotes": [
+            "return (None, response, None)"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 1.11.6 (December 3 2026)",
+            "Fixed every ZIA `audit_logs` method returning a bare value instead of the `(result, response, error)` tuple declared by its `APIResult` annotation.",
+            "ZIA `audit_logs.create()` now returns the response body rather than only the status code, so the `statusId` the API returns for a started export (`{\"status\":\"EXECUTING\",\"statusId\":\"...\"}`) reaches the caller."
+          ]
+        }
+      ]
+    },
+    "errors-return-none": {
+      "statement": "Before v1.11.6 each `AuditLogsAPI` method (`get_status`, `create`, `cancel`, `get_report`) returned a bare None, not the error, when the request could not be built or failed. From v1.11.6 they return `(None, None, error)` when the request cannot be built and `(None, response, error)` when the API returns an error.",
+      "tier": "A",
+      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"Each `AuditLogsAPI` method (`get_status`, `create`, `cancel`, `get_report`) returns a bare None, not the error, when the request cannot be built or fails.\"",
+      "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "after": "def get_status(self)",
+          "at": [
+            "v1.11.5"
+          ],
+          "quotes": [
+            "request, error = self._request_executor.create_request(http_method, api_url, {}, {}, {}) if error: return None response, error = self._request_executor.execute(request) if error: return None"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "after": "def create(self, start_time: str, end_time: str)",
+          "at": [
+            "v1.11.5"
+          ],
+          "quotes": [
+            "request, error = self._request_executor.create_request(http_method, api_url, payload, {}, {}) if error: return None",
+            "response, error = self._request_executor.execute(request, None) if error: return None"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "after": "def cancel(self)",
+          "at": [
+            "v1.11.5"
+          ],
           "quotes": [
             "request, error = self._request_executor.create_request(http_method, api_url, {}, {}, {}) if error: return None",
-            "if error: return None response, error = self._request_executor.execute(request, None) if error: return None"
+            "response, error = self._request_executor.execute(request, None) if error: return None"
           ]
         },
         {
           "source": "sdk-python",
           "path": "zscaler/zia/audit_logs.py",
           "after": "def get_report(self)",
+          "at": [
+            "v1.11.5"
+          ],
           "quotes": [
             "request, error = self._request_executor.create_request(http_method, api_url, {}, {}, {}) if error: return None",
-            "if error: return None response, error = self._request_executor.execute(request, None) if error: return None"
+            "response, error = self._request_executor.execute(request, None) if error: return None"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "after": "def get_status(self)",
+          "at": [
+            "v1.11.6",
+            "HEAD"
+          ],
+          "quotes": [
+            "if error: return (None, None, error)",
+            "if error: return (None, response, error)"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 1.11.6 (December 3 2026)",
+            "All four methods returned a bare `None` on failure, so a failing call could not be told apart from a successful empty one and unpacking it raised `TypeError: cannot unpack non-sequence NoneType object`.",
+            "The methods now return `(None, None, error)` when the request cannot be built, `(None, response, error)` when the API returns an error, and `(result, response, None)` on success, matching every other ZIA resource."
           ]
         }
       ]
     },
     "cancel-attribute-error": {
-      "statement": "`AuditLogsAPI.cancel` raises AttributeError when the DELETE request succeeds, because it reads `response.status_code` from a `ZscalerAPIResponse`.",
-      "tier": "B",
-      "derived_from": [
-        "raw-return-values",
-        "shared.sdk-python.response-handling:status-accessor"
-      ],
-      "conditions": "Holds if the executor returns a `ZscalerAPIResponse` for this call, as it does by default; derived from reading the code, not from running the call."
+      "statement": "Before v1.11.6 `AuditLogsAPI.cancel` raised AttributeError when the DELETE request succeeded, because it read `response.status_code` from a `ZscalerAPIResponse`, which has no such attribute. From v1.11.6 `cancel` returns the response in the tuple, and the status is read with `response.get_status()`.",
+      "tier": "A",
+      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"`AuditLogsAPI.cancel` raises AttributeError when the DELETE request succeeds, because it reads `response.status_code` from a `ZscalerAPIResponse`.\", derived from reading the code; the v1.11.6 changelog states it.",
+      "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "zscaler/zia/audit_logs.py",
+          "after": "def cancel(self)",
+          "at": [
+            "v1.11.5"
+          ],
+          "quotes": [
+            "return response.status_code"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 1.11.6 (December 3 2026)",
+            "Fixed ZIA `audit_logs.cancel()` raising `AttributeError: 'ZscalerAPIResponse' object has no attribute 'status_code'` on success.",
+            "`cancel()` now returns the response in the tuple, and the status code is available through `response.get_status()`."
+          ]
+        }
+      ]
     },
     "create-cancel-url-stray-quote": {
-      "statement": "The Python audit log client builds the `create` and `cancel` URLs from a multi-line string whose path line is `/auditlogEntryReport\"`, with a stray closing double quote, and `format_url` only strips whitespace from each line. The recorded integration cassette shows the POST and the DELETE sent to `/auditlogEntryReport%22`, while the status GET and the download GET use the clean path.",
+      "statement": "Before v1.11.6 the Python audit log client built the `create` and `cancel` URLs from a multi-line string whose path line is `/auditlogEntryReport\"`, with a stray closing double quote, and `format_url` only strips whitespace from each line. The integration cassette recorded then shows the POST and the DELETE sent to `/auditlogEntryReport%22`, while the status GET and the download GET use the clean path. v1.11.6 removed the quote.",
       "tier": "A",
+      "conditions": "Changed upstream in v1.11.6 (checked 2026-12-07): previously \"The Python audit log client builds the `create` and `cancel` URLs from a multi-line string whose path line is `/auditlogEntryReport\\\"`, with a stray closing double quote, and `format_url` only strips whitespace from each line.\"",
       "evidence": [
         {
           "source": "sdk-python",
@@ -150,7 +228,7 @@
           "after": "def create(",
           "at": [
             "v1.11.3",
-            "HEAD"
+            "v1.11.5"
           ],
           "quotes": [
             "/auditlogEntryReport\""
@@ -162,7 +240,7 @@
           "after": "def cancel(",
           "at": [
             "v1.11.3",
-            "HEAD"
+            "v1.11.5"
           ],
           "quotes": [
             "/auditlogEntryReport\""
@@ -185,7 +263,7 @@
           "path": "tests/integration/zia/cassettes/TestAuditLogs.yaml",
           "at": [
             "v1.11.3",
-            "HEAD"
+            "v1.11.5"
           ],
           "quotes": [
             "method: POST uri: https://easm.test.zscaler.com/zia/api/v1/auditlogEntryReport%22",
@@ -198,7 +276,7 @@
           "after": "interactions:",
           "at": [
             "v1.11.3",
-            "HEAD"
+            "v1.11.5"
           ],
           "quotes": [
             "method: GET uri: https://easm.test.zscaler.com/zia/api/v1/auditlogEntryReport response:"
@@ -209,17 +287,39 @@
           "path": "tests/integration/zia/cassettes/TestAuditLogs.yaml",
           "at": [
             "v1.11.3",
-            "HEAD"
+            "v1.11.5"
           ],
           "quotes": [
             "method: GET uri: https://easm.test.zscaler.com/zia/api/v1/auditlogEntryReport/download"
+          ]
+        },
+        {
+          "source": "sdk-python",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 1.11.6 (December 3 2026)",
+            "Fixed ZIA `audit_logs.create()` and `audit_logs.cancel()` sending requests to a malformed URL."
           ]
         }
       ],
       "upstream": [
         {
-          "status": "unfiled",
-          "note": "Python SDK: AuditLogsAPI.create and cancel build /auditlogEntryReport\" with a stray double quote (sent as %22)."
+          "status": "fixed",
+          "note": "Python SDK v1.11.6 (PR #620): AuditLogsAPI.create and cancel no longer build /auditlogEntryReport\" with a stray double quote."
+        }
+      ]
+    },
+    "quoted-path-404": {
+      "statement": "The vendor's v1.11.6 changelog says the POST and the DELETE that the Python SDK sent to `/zia/api/v1/auditlogEntryReport%22` were answered by the gateway with a 404, so before v1.11.6 the SDK's audit log `create` and `cancel` calls could not work.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "sdk-python",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 1.11.6 (December 3 2026)",
+            "`requests` percent-encodes it, so `POST` and `DELETE` were sent to `/zia/api/v1/auditlogEntryReport%22` and answered by the gateway with a `404`."
+          ]
         }
       ]
     }
@@ -228,12 +328,13 @@
     "quoted-path-accepted": {
       "kind": "semantic",
       "title": "Whether ZIA accepts the audit report POST and DELETE sent to a path ending in %22",
-      "status": "open",
+      "status": "resolved",
       "resolves_with": [
         "lab-test"
       ],
       "blocks": "knowing whether the Python audit log create and cancel calls can work at all, or fail with 404",
-      "detail": "The Python client's create and cancel URLs end in a stray double quote. In the recorded cassette the status GET (no quote) returned 404 twice, the POST and the DELETE sent to the quoted path each returned 404, and the download GET returned 406 Not Acceptable, so it does not show whether the quote is the cause. A live call to the clean path and the quoted path would settle it."
+      "detail": "The Python client's create and cancel URLs ended in a stray double quote. In the recorded cassette the status GET (no quote) returned 404 twice, the POST and the DELETE sent to the quoted path each returned 404, and the download GET returned 406 Not Acceptable, so it did not show whether the quote was the cause.",
+      "resolution": "Settled by claim quoted-path-404: the vendor's v1.11.6 changelog says the gateway answered the quoted path with a 404."
     }
   }
 }
