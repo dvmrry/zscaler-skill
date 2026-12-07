@@ -1,0 +1,44 @@
+name: Repair replay
+
+# The acceptance test for the quote repair: scripts/kb-reanchor-replay.mjs replays kb-reanchor.mjs, without a model,
+# on refreshes that people repaired by hand (scripts/fixtures/reanchor-replay.json), and fails when its score on any
+# of them differs from the one committed there. A change that means to move the numbers records them with --update,
+# so they show in its diff. It runs only when the repair, what it reads, or the corpus changes; it is not a required
+# check, so the path filter leaves no pull request waiting.
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/kb-reanchor*.mjs'
+      - 'scripts/kb-lib.mjs'
+      - 'scripts/kb-move.mjs'
+      - 'scripts/kb-schema.mjs'
+      - 'scripts/kb-regen.mjs'
+      - 'scripts/fixtures/reanchor-replay.json'
+      - '.github/workflows/reanchor-replay.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The cases' base commits are on main; their other commits are fetched from refs/pull/<n>/head.
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+
+      - name: Replay
+        run: node scripts/kb-reanchor-replay.mjs

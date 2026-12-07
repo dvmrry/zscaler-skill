@@ -376,14 +376,16 @@ def test_a_check_fetches_automate_and_www_pages_one_at_a_time_on_the_main_thread
     title, blocks = render(ARTICLE)
     urls = {"a.json": "https://help.zscaler.com/zia/a", "b.json": "https://automate.zscaler.com/docs/b",
             "c.json": "https://www.zscaler.com/c"}
+    # One node each: two captures of one node would be one page (see the same-page test).
+    nids = {url: str(12 + i) for i, url in enumerate(urls.values())}
     for name, url in urls.items():
-        help_capture.write(tmp_path / name, document(title, url, blocks, "12", "34", "2026-10-18"))
+        help_capture.write(tmp_path / name, document(title, url, blocks, nids[url], "34", "2026-10-18"))
     monkeypatch.setattr(help_capture, "HELP", tmp_path)
     on_main = {}
 
     def page(url):
         on_main[url] = threading.current_thread() is threading.main_thread()
-        return {"kind": "help-article", "url": url, "nid": "12", "rev": "34", "html": ARTICLE}
+        return {"kind": "help-article", "url": url, "nid": nids[url], "rev": "34", "html": ARTICLE}
 
     monkeypatch.setattr(help_capture, "page", page)
     assert help_capture.check([], replace=False, as_json=True) == 0
@@ -472,3 +474,112 @@ def test_two_drifted_pages_served_one_text_are_both_kept_and_a_named_run_compare
     pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
     assert pages["gcp.json"]["status"] == "suspect" and "aws.json" in pages["gcp.json"]["message"]
     assert (tmp_path / "gcp.json").read_text() == before["gcp.json"]
+
+
+def test_a_page_renamed_to_another_captures_address_is_that_captures_page(tmp_path, monkeypatch, capsys):
+    import json as _json
+
+    import help_capture
+
+    # Refresh #360: the ZPA isolation pages moved to Zero Trust Browser with new node IDs. The new pages were captured
+    # as new pages, and a day later the old addresses redirected to them.
+    title, blocks = render(ARTICLE)
+    help_capture.write(tmp_path / "zpa-x.json", document(title, "https://help.zscaler.com/zpa/x", blocks, "12", "34", "2026-10-18"))
+    _, new_blocks = render(ARTICLE.replace("Silently drops the request.", "Drops it."))
+    ztb = document(title, "https://help.zscaler.com/zero-trust-browser/x", new_blocks, "90", "91", "2026-11-20")
+    help_capture.write(tmp_path / "ztb-x.json", ztb)
+    before = (tmp_path / "zpa-x.json").read_text()
+    monkeypatch.setattr(help_capture, "HELP", tmp_path)
+
+    def page(url):
+        return {"kind": "help-article", "url": "https://help.zscaler.com/zero-trust-browser/x", "moved": url.endswith("/zpa/x"),
+                "nid": "90", "rev": "91", "html": ARTICLE.replace("Silently drops the request.", "Drops it.")}
+
+    monkeypatch.setattr(help_capture, "page", page)
+    assert help_capture.check([], replace=True, as_json=True) == 1
+    pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
+    assert pages["zpa-x.json"]["status"] == "same-page" and pages["zpa-x.json"]["other"] == "ztb-x.json"
+    assert "move-source zpa-x.json ztb-x.json" in pages["zpa-x.json"]["message"]
+    assert pages["zpa-x.json"]["changed_lines"], "the lines where the moved citations may change are given"
+    assert "ztb-x.json" not in pages, "the page's own capture is unchanged"
+    assert (tmp_path / "zpa-x.json").read_text() == before, "not rewritten into a second capture of the page"
+
+    # The same holds for a page that kept its address but whose node another capture has.
+    monkeypatch.setattr(help_capture, "page", lambda url: {"kind": "help-article", "url": url, "nid": "90", "rev": "92", "html": ARTICLE})
+    help_capture.check(["zpa-x.json"], replace=False, as_json=True)
+    assert _json.loads(capsys.readouterr().out)["pages"][0]["status"] == "same-page"
+
+
+def test_force_refetches_a_capture_at_an_unchanged_revision(tmp_path, monkeypatch, capsys):
+    import json as _json
+
+    import help_capture
+
+    # zsdk-managing-app-connectors.json: the site served another page's text when it was first captured, under this
+    # page's own revision, so a check never refetched it.
+    title, blocks = render(ARTICLE.replace("Silently drops the request.", "Text of another page."))
+    help_capture.write(tmp_path / "x.json", document(title, "https://help.zscaler.com/zia/x", blocks, "12", "34", "2026-10-18"))
+    monkeypatch.setattr(help_capture, "HELP", tmp_path)
+    monkeypatch.setattr(help_capture, "page", lambda url: {"kind": "help-article", "url": url, "nid": "12", "rev": "34", "html": ARTICLE})
+    assert help_capture.check(["x.json"], replace=True, as_json=True) == 0
+    assert _json.loads(capsys.readouterr().out)["pages"] == [], "an unchanged revision is not refetched"
+    assert help_capture.check(["x.json"], replace=True, as_json=True, force=True) == 1
+    assert _json.loads(capsys.readouterr().out)["pages"][0]["status"] == "drift"
+    assert "Silently drops the request." in text_of(help_capture.read(tmp_path / "x.json")["blocks"])
+
+
+def test_a_new_page_served_another_pages_text_is_not_captured(tmp_path, monkeypatch):
+    import pytest
+
+    import help_capture
+
+    title, blocks = render(ARTICLE)
+    help_capture.write(tmp_path / "connector-groups.json", document("Managing App Connector Groups", "https://help.zscaler.com/zsdk/groups", blocks, "12", "34", "2026-10-18"))
+    monkeypatch.setattr(help_capture, "HELP", tmp_path)
+    monkeypatch.setattr(help_capture, "_index", None)
+    monkeypatch.setattr(help_capture, "FOREIGN_MIN", 100)
+    served = ARTICLE.replace("<h3>About Example</h3>", "<h3>Managing App Connectors</h3>")
+    monkeypatch.setattr(help_capture, "page", lambda url: {"kind": "help-article", "url": url, "nid": "13", "rev": "40", "html": served})
+    with pytest.raises(SystemExit, match="connector-groups.json"):
+        help_capture.capture("https://help.zscaler.com/zsdk/connectors", None)
+    assert not (tmp_path / "connectors.json").exists()
+
+
+def test_a_listed_same_text_pair_is_not_suspect_and_two_captures_moving_to_one_page_are_one(tmp_path, monkeypatch, capsys):
+    import json as _json
+
+    import help_capture
+
+    help_dir = tmp_path / "vendor" / "zscaler-help"
+    meta = tmp_path / "references" / "_meta"
+    help_dir.mkdir(parents=True)
+    meta.mkdir(parents=True)
+    title, blocks = render(ARTICLE)
+    help_capture.write(help_dir / "groups.json", document("Managing Groups", "https://help.zscaler.com/zsdk/groups", blocks, "12", "34", "2026-10-18"))
+    _, old = render(ARTICLE.replace("Silently drops the request.", "Old connectors text."))
+    help_capture.write(help_dir / "connectors.json", document("Managing Connectors", "https://help.zscaler.com/zsdk/connectors", old, "13", "40", "2026-10-18"))
+    (meta / "static-captures.json").write_text(_json.dumps({"schema_version": 1, "files": {}, "same_text": [
+        {"files": ["groups.json", "connectors.json"], "reason": "the vendor repeats it", "on": "2026-12-03"}]}))
+    monkeypatch.setattr(help_capture, "HELP", help_dir)
+    monkeypatch.setattr(help_capture, "FOREIGN_MIN", 100)
+
+    # The vendor's connectors page now repeats the groups page: listed, so it is drift like any other.
+    def page(url):
+        nid, rev = ("13", "41") if url.endswith("/connectors") else ("12", "34")
+        return {"kind": "help-article", "url": url, "nid": nid, "rev": rev, "html": ARTICLE}
+
+    monkeypatch.setattr(help_capture, "page", page)
+    help_capture.check([], replace=True, as_json=True)
+    pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
+    assert pages["connectors.json"]["status"] == "drift"
+
+    # Two product copies of a page that the vendor merged into one new page: the first follows it, the second is
+    # that capture's page, so the run leaves one capture of it.
+    help_capture.write(help_dir / "zia-x.json", document("X", "https://help.zscaler.com/zia/x", blocks, "20", "1", "2026-10-18"))
+    help_capture.write(help_dir / "zpa-x.json", document("X", "https://help.zscaler.com/zpa/x", blocks, "21", "1", "2026-10-18"))
+    merged = {"kind": "help-article", "url": "https://help.zscaler.com/unified/x", "moved": True, "nid": "30", "rev": "2", "html": ARTICLE}
+    monkeypatch.setattr(help_capture, "page", lambda url: merged)
+    help_capture.check(["zia-x.json", "zpa-x.json"], replace=False, as_json=True)
+    pages = {p["file"]: p for p in _json.loads(capsys.readouterr().out)["pages"]}
+    assert pages["zpa-x.json"]["status"] == "same-page" and pages["zpa-x.json"]["other"] == "zia-x.json"
+    assert pages["zia-x.json"]["status"] in ("drift", "moved")
