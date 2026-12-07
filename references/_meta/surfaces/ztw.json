@@ -5,9 +5,9 @@
  "base": "/ztw/api/v1",
  "inputs": {
   "zscaler-api-specs/automate-zscaler/openapi/zcloudconnector.openapi.json": "sha256:24c8ba0ab588711f5544257f8222eb4508e4148cb7f0242f9d17421743a9804d",
-  "zscaler-sdk-go": "8bb5c134ac71982b113d978393a497daaad8f0cc",
-  "zscaler-sdk-python": "21fdc64fd599c471d233b2d4e73d335b08a44d14",
-  "terraform-provider-ztc": "80fb80e99695232359f298b25dd3058a189be16b",
+  "zscaler-sdk-go": "a9d07857f775ec8eb139225c2742e09aa24865d0",
+  "zscaler-sdk-python": "3243e1f433cb42d41f8a801196be746d6de8202c",
+  "terraform-provider-ztc": "9202e4fa8548004cf7bf578cceae214f7c3e93c6",
   "zscaler-help/legacy-apis": "sha256:c2759a32b4e0aeca8559be36ec902272870055e4055c4a13e4e15947258e44d8"
  },
  "api": {
@@ -1337,6 +1337,65 @@
    "api": [
     "/workloadGroups",
     "/workloadGroups/lite"
+   ]
+  },
+  "zt_gateway": {
+   "endpoints": [
+    "/ztw/api/v1/ztGateway",
+    "/ztw/api/v1/ztGateway/analytic/metrics",
+    "/ztw/api/v1/ztGateway/config/compare",
+    "/ztw/api/v1/ztGateway/config/status",
+    "/ztw/api/v1/ztGateway/count",
+    "/ztw/api/v1/ztGateway/events",
+    "/ztw/api/v1/ztGateway/licenseInfo",
+    "/ztw/api/v1/ztGateway/lite",
+    "/ztw/api/v1/ztGateway/status",
+    "/ztw/api/v1/ztGateway/supportedRegions",
+    "/ztw/api/v1/ztGateway/trafficTest",
+    "/ztw/api/v1/ztGateway/trafficTest/env"
+   ],
+   "functions": [
+    "Create",
+    "CreateTrafficTest",
+    "CreateTrafficTestEnv",
+    "CreateTrafficTestRun",
+    "Delete",
+    "DeleteTrafficTest",
+    "DeleteTrafficTestEnv",
+    "Get",
+    "GetAll",
+    "GetAllCount",
+    "GetAllLicenseInfo",
+    "GetAllLite",
+    "GetAllSupportedRegions",
+    "GetAllTrafficTest",
+    "GetConfigCompare",
+    "GetConfigStatus",
+    "GetEvents",
+    "GetStatus",
+    "GetTrafficTest",
+    "GetTrafficTestEnv",
+    "GetZtGatewayByName",
+    "Update",
+    "UpdateAnalyticMetrics",
+    "UpdateTrafficTest"
+   ],
+   "api": [
+    "/ztGateway",
+    "/ztGateway/analytic/metrics/{id}",
+    "/ztGateway/config/compare/{id}",
+    "/ztGateway/config/status/{id}",
+    "/ztGateway/count",
+    "/ztGateway/events/{id}",
+    "/ztGateway/licenseInfo",
+    "/ztGateway/lite",
+    "/ztGateway/status/{id}",
+    "/ztGateway/supportedRegions",
+    "/ztGateway/trafficTest",
+    "/ztGateway/trafficTest/env/{id}",
+    "/ztGateway/trafficTest/{testId}",
+    "/ztGateway/{gwId}/trafficTest/run",
+    "/ztGateway/{id}"
    ]
   }
  },
@@ -4612,6 +4671,233 @@
     }
    }
   },
+  "data-source:ztc_zero_trust_gateway": {
+   "kind": "data-source",
+   "name": "ztc_zero_trust_gateway",
+   "file": "ztc/data_source_ztc_zero_trust_gateway.go",
+   "sdk_go": [
+    "zt_gateway"
+   ],
+   "api": [
+    "/ztGateway",
+    "/ztGateway/analytic/metrics/{id}",
+    "/ztGateway/config/compare/{id}",
+    "/ztGateway/config/status/{id}",
+    "/ztGateway/count",
+    "/ztGateway/events/{id}",
+    "/ztGateway/licenseInfo",
+    "/ztGateway/lite",
+    "/ztGateway/status/{id}",
+    "/ztGateway/supportedRegions",
+    "/ztGateway/trafficTest",
+    "/ztGateway/trafficTest/env/{id}",
+    "/ztGateway/trafficTest/{testId}",
+    "/ztGateway/{gwId}/trafficTest/run",
+    "/ztGateway/{id}"
+   ],
+   "arguments": {
+    "availability_zone_ids": {
+     "type": "list",
+     "computed": true,
+     "description": "The IDs of the availability zones where the Zero Trust Gateway is deployed",
+     "elem_type": "string"
+    },
+    "create_time": {
+     "type": "int",
+     "computed": true,
+     "description": "Time when the Zero Trust Gateway was created"
+    },
+    "egress_ips": {
+     "type": "map",
+     "computed": true,
+     "description": "The egress IP addresses of the Zero Trust Gateway",
+     "elem_type": "string"
+    },
+    "endpoint_service_name": {
+     "type": "string",
+     "computed": true,
+     "description": "The name of the endpoint service exposed by the Zero Trust Gateway"
+    },
+    "endpoints": {
+     "type": "list",
+     "computed": true,
+     "description": "The endpoints connected to the Zero Trust Gateway",
+     "elem_type": "map"
+    },
+    "endpoints_count": {
+     "type": "string",
+     "computed": true,
+     "description": "The number of endpoints connected to the Zero Trust Gateway"
+    },
+    "health_status": {
+     "type": "string",
+     "computed": true,
+     "description": "The health status of the Zero Trust Gateway"
+    },
+    "id": {
+     "type": "int",
+     "optional": true,
+     "computed": true,
+     "description": "A unique identifier assigned to the Zero Trust Gateway"
+    },
+    "intercept_deployment_group": {
+     "type": "string",
+     "computed": true,
+     "description": "The intercept deployment group associated with the Zero Trust Gateway"
+    },
+    "intercept_endpoint_groups": {
+     "type": "list",
+     "computed": true,
+     "description": "The intercept endpoint groups associated with the Zero Trust Gateway",
+     "elem_type": "map"
+    },
+    "intercept_endpoint_groups_count": {
+     "type": "string",
+     "computed": true,
+     "description": "The number of intercept endpoint groups associated with the Zero Trust Gateway"
+    },
+    "last_mod_time": {
+     "type": "int",
+     "computed": true,
+     "description": "Time when the Zero Trust Gateway was last modified"
+    },
+    "last_mod_uid": {
+     "type": "set",
+     "computed": true,
+     "block": {
+      "id": {
+       "type": "int",
+       "computed": true
+      },
+      "name": {
+       "type": "string",
+       "computed": true
+      }
+     }
+    },
+    "name": {
+     "type": "string",
+     "optional": true,
+     "computed": true,
+     "description": "The name of the Zero Trust Gateway"
+    },
+    "platform": {
+     "type": "string",
+     "computed": true,
+     "description": "The cloud platform where the Zero Trust Gateway is deployed"
+    },
+    "prov_data": {
+     "type": "list",
+     "computed": true,
+     "description": "Provisioning details of the Zero Trust Gateway",
+     "block": {
+      "account_groups": {
+       "type": "list",
+       "computed": true,
+       "description": "The account groups that are allowed to use the Zero Trust Gateway",
+       "block": {
+        "id": {
+         "type": "int",
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      },
+      "additional_aws_accounts": {
+       "type": "list",
+       "computed": true,
+       "description": "Additional AWS account IDs that are allowed to connect to the Zero Trust Gateway",
+       "elem_type": "string"
+      },
+      "allowed_accounts": {
+       "type": "list",
+       "computed": true,
+       "description": "The public cloud accounts that are allowed to use the Zero Trust Gateway",
+       "block": {
+        "id": {
+         "type": "int",
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      },
+      "dr_testing_mode": {
+       "type": "bool",
+       "computed": true,
+       "description": "Whether disaster recovery testing mode is enabled for the Zero Trust Gateway"
+      },
+      "global_profile": {
+       "type": "list",
+       "computed": true,
+       "description": "The global profile associated with the Zero Trust Gateway",
+       "block": {
+        "id": {
+         "type": "int",
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      },
+      "iam_principals": {
+       "type": "list",
+       "computed": true,
+       "description": "IAM principals that are allowed to connect to the Zero Trust Gateway endpoint service",
+       "block": {
+        "added_on": {
+         "type": "int",
+         "computed": true,
+         "description": "Time when the IAM principal was added"
+        },
+        "type": {
+         "type": "string",
+         "computed": true,
+         "description": "The type of the IAM principal"
+        },
+        "value": {
+         "type": "string",
+         "computed": true,
+         "description": "The value of the IAM principal"
+        }
+       }
+      },
+      "location_name": {
+       "type": "string",
+       "computed": true,
+       "description": "The name of the location created for the Zero Trust Gateway"
+      },
+      "location_template": {
+       "type": "list",
+       "computed": true,
+       "description": "The location template applied to the location created for the Zero Trust Gateway",
+       "block": {
+        "id": {
+         "type": "int",
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     }
+    },
+    "region": {
+     "type": "string",
+     "computed": true,
+     "description": "The cloud region where the Zero Trust Gateway is deployed"
+    }
+   }
+  },
   "provider:ztw": {
    "kind": "provider",
    "name": "ztw",
@@ -6566,6 +6852,132 @@
     }
    },
    "customize_diff": "inline"
+  },
+  "resource:ztc_zero_trust_gateway": {
+   "kind": "resource",
+   "name": "ztc_zero_trust_gateway",
+   "file": "ztc/resource_ztc_zero_trust_gateway.go",
+   "sdk_go": [
+    "activation",
+    "zt_gateway"
+   ],
+   "api": [
+    "/ecAdminActivateStatus",
+    "/ecAdminActivateStatus/activate",
+    "/ecAdminActivateStatus/forcedActivate",
+    "/ztGateway",
+    "/ztGateway/analytic/metrics/{id}",
+    "/ztGateway/config/compare/{id}",
+    "/ztGateway/config/status/{id}",
+    "/ztGateway/count",
+    "/ztGateway/events/{id}",
+    "/ztGateway/licenseInfo",
+    "/ztGateway/lite",
+    "/ztGateway/status/{id}",
+    "/ztGateway/supportedRegions",
+    "/ztGateway/trafficTest",
+    "/ztGateway/trafficTest/env/{id}",
+    "/ztGateway/trafficTest/{testId}",
+    "/ztGateway/{gwId}/trafficTest/run",
+    "/ztGateway/{id}"
+   ],
+   "arguments": {
+    "availability_zone_ids": {
+     "type": "set",
+     "optional": true,
+     "description": "The IDs of the availability zones where the Zero Trust Gateway is deployed",
+     "elem_type": "string"
+    },
+    "endpoint_service_name": {
+     "type": "string",
+     "computed": true,
+     "description": "The namespace associated with the endpoint"
+    },
+    "gateway_id": {
+     "type": "int",
+     "computed": true,
+     "description": "The unique identifier assigned to the Zero Trust Gateway"
+    },
+    "id": {
+     "type": "string",
+     "computed": true
+    },
+    "intercept_deployment_group": {
+     "type": "string",
+     "computed": true,
+     "description": "The intercept deployment group associated with the Zero Trust Gateway (GCP only)"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "description": "The name of the Zero Trust Gateway"
+    },
+    "platform": {
+     "type": "string",
+     "optional": true,
+     "description": "The cloud platform where the Zero Trust Gateway is deployed"
+    },
+    "prov_data": {
+     "type": "list",
+     "optional": true,
+     "computed": true,
+     "description": "Provisioning details of the Zero Trust Gateway",
+     "max_items": "1",
+     "block": {
+      "account_groups": {
+       "type": "set",
+       "optional": true,
+       "description": "IDs of the account groups that are allowed to use the Zero Trust Gateway",
+       "max_items": "1",
+       "block": {
+        "id": {
+         "type": "set",
+         "optional": true,
+         "elem_type": "int"
+        }
+       }
+      },
+      "additional_aws_accounts": {
+       "type": "set",
+       "optional": true,
+       "description": "IDs of additional AWS accounts that are allowed to connect to the Zero Trust Gateway",
+       "elem_type": "string"
+      },
+      "allowed_accounts": {
+       "type": "set",
+       "optional": true,
+       "description": "IDs of the public cloud accounts that are allowed to use the Zero Trust Gateway",
+       "max_items": "1",
+       "block": {
+        "id": {
+         "type": "set",
+         "optional": true,
+         "elem_type": "int"
+        }
+       }
+      },
+      "location_template": {
+       "type": "list",
+       "optional": true,
+       "computed": true,
+       "description": "The location template applied to the location created for the Zero Trust Gateway. If omitted, the default location template is used.",
+       "max_items": "1",
+       "block": {
+        "id": {
+         "type": "int",
+         "required": true,
+         "description": "The ID of the location template"
+        }
+       }
+      }
+     }
+    },
+    "region": {
+     "type": "string",
+     "optional": true,
+     "description": "The cloud region where the Zero Trust Gateway is deployed"
+    }
+   }
   }
  },
  "legacy": {
@@ -8143,13 +8555,19 @@
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway"
+     "oneapi": "/ztGateway",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     },
     "post": {
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway"
+     "oneapi": "/ztGateway",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     }
    },
    "/ztGateway/analytic/metrics/{id}": {
@@ -8181,7 +8599,10 @@
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway/count"
+     "oneapi": "/ztGateway/count",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     }
    },
    "/ztGateway/events/{id}": {
@@ -8197,7 +8618,10 @@
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway/licenseInfo"
+     "oneapi": "/ztGateway/licenseInfo",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     }
    },
    "/ztGateway/lite": {
@@ -8205,7 +8629,10 @@
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway/lite"
+     "oneapi": "/ztGateway/lite",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     }
    },
    "/ztGateway/status/{id}": {
@@ -8221,7 +8648,10 @@
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway/supportedRegions"
+     "oneapi": "/ztGateway/supportedRegions",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     }
    },
    "/ztGateway/trafficTest": {
@@ -8229,13 +8659,19 @@
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway/trafficTest"
+     "oneapi": "/ztGateway/trafficTest",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     },
     "post": {
      "pages": [
       "legacy-api-zero-trust-gateway.json"
      ],
-     "oneapi": "/ztGateway/trafficTest"
+     "oneapi": "/ztGateway/trafficTest",
+     "sdk_go": [
+      "zt_gateway"
+     ]
     }
    },
    "/ztGateway/trafficTest/env/{id}": {
