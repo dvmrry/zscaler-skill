@@ -23,9 +23,9 @@ Also called: nss sandbox verdict log; zia sandbox verdict logs
 - tz string: The time zone. This is the same as the time zone you specified when you configured the NSS feed.
 - eventtime string: The event time (i.e., when the Sandbox analysis response is processed by the Public Service Edge for Internet Access (ZIA)). The Public Service Edge sends the payload to the Sandbox for analysis at time X and processes the response from the Sandbox at time X+2, which is the event time.
 - int_eventtime string: The event time (i.e., when the Sandbox analysis response is processed by the Public Service Edge for Internet Access) in integer format
-- datacenter string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located
 - company string: The name of the company
 - recordid string: The unique record identifier
 - analysis_completed_time string: The timestamp of when the Sandbox analysis of the payload is completed

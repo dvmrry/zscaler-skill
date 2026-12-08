@@ -5,14 +5,14 @@
   "source": {
     "url": "https://help.zscaler.com/troubleshooting-runbooks/internet-saas-performance-support-troubleshooting-runbook",
     "node": "1532325",
-    "revision": "3226389",
-    "updated": "2026-10-07",
+    "revision": "3262572",
+    "updated": "2026-12-02",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-08",
   "blocks": [
     {
-      "text": "The Internet & SaaS Performance Support Troubleshooting Runbook outlines a systematic approach to troubleshooting performance slowness experienced by users. It emphasizes understanding the scope of issues, including differentiating between affected traffic types and assessing user connections to the nearest Zscaler data centers. The troubleshooting steps involve validating traffic forwarding methods, configurations, collecting and analyzing data through performance tests and network diagnostic tools. By following this methodology, you can effectively identify the root causes of performance issues and implement corrective actions to optimize user experience."
+      "text": "The Internet & SaaS Performance Support Troubleshooting Runbook outlines a systematic approach to troubleshooting performance slowness experienced by users. It emphasizes understanding the scope of issues, including differentiating between affected traffic types and assessing user connections to the nearest Zscaler service locations. The troubleshooting steps involve validating traffic forwarding methods, configurations, collecting and analyzing data through performance tests and network diagnostic tools. By following this methodology, you can effectively identify the root causes of performance issues and implement corrective actions to optimize user experience."
     },
     {
       "heading": "Improving Internet & SaaS Performance",
@@ -85,7 +85,7 @@
       "text": "Web Only or All Traffic"
     },
     {
-      "text": "Check if the user is connected to the nearest Zscaler data center. The syntax is:"
+      "text": "Check if the user is connected to the nearest Zscaler service location. The syntax is:"
     },
     {
       "text": "https://pac.<cloudname>.net/getGatewayEndpoints?srcip=x.x.x.x"
@@ -97,10 +97,10 @@
       "text": "See image."
     },
     {
-      "text": "The output shows the three nearest Zscaler public data centers (excluding regional surcharge data centers)."
+      "text": "The output shows the three nearest Zscaler public service locations (excluding regional surcharge service locations)."
     },
     {
-      "text": "There could be a few reasons why the user is not connected to the nearest Zscaler data center:"
+      "text": "There could be a few reasons why the user is not connected to the nearest Zscaler service location:"
     },
     {
       "item": "Incorrect geo IP mapping in MaxMind.",
@@ -115,16 +115,16 @@
       "level": 4
     },
     {
-      "text": "Zscaler uses MaxMind for geo IP tagging. When the user turns on Zscaler Client Connector for the first time, it presents its public Egress IP to the Zscaler PAC server. The PAC server performs a lookup for the geolocation of the IP address against MaxMind's database and assigns the nearest Zscaler data center to it."
+      "text": "Zscaler uses MaxMind for geo IP tagging. When the user turns on Zscaler Client Connector for the first time, it presents its public Egress IP to the Zscaler PAC server. The PAC server performs a lookup for the geolocation of the IP address against MaxMind's database and assigns the nearest Zscaler service location to it."
     },
     {
-      "text": "There could be instances where a user's public IP is mapped to an incorrect location on MaxMind. In such cases, Zscaler can't return the nearest Zscaler data center to the user, which results in Zscaler Client Connector connecting to a location other than the nearest Zscaler data center, thereby causing suboptimal performance."
+      "text": "There could be instances where a user's public IP is mapped to an incorrect location on MaxMind. In such cases, Zscaler can't return the nearest Zscaler service location to the user, which results in Zscaler Client Connector connecting to a location other than the nearest Zscaler service location, thereby causing suboptimal performance."
     },
     {
       "text": "As part of troubleshooting, go to https://www.maxmind.com/en/geoip-demo and search for the egress IP of the user (obtained fromand Your Gateway IP Address section)."
     },
     {
-      "text": "If MaxMind returns an incorrect location against a user's public IP, this often means that the user isn't connecting to the nearest Zscaler data center. This inaccuracy must be corrected as soon as possible. The customer or Zscaler can rectify the inaccuracy with MaxMind mapping."
+      "text": "If MaxMind returns an incorrect location against a user's public IP, this often means that the user isn't connecting to the nearest Zscaler service location. This inaccuracy must be corrected as soon as possible. The customer or Zscaler can rectify the inaccuracy with MaxMind mapping."
     },
     {
       "text": "Customer initiated:"
@@ -145,7 +145,7 @@
       "depth": 0
     },
     {
-      "item": "After Zscaler performs a manual geo IP override, Zscaler stops using the MaxMind geo tags to determine the nearest Zscaler data center, but bases the IP mapping on the data from the local database to determine the nearest Zscaler data center.",
+      "item": "After Zscaler performs a manual geo IP override, Zscaler stops using the MaxMind geo tags to determine the nearest Zscaler service location, but bases the IP mapping on the data from the local database to determine the nearest Zscaler service location.",
       "depth": 0
     },
     {
@@ -156,37 +156,37 @@
       "level": 4
     },
     {
-      "text": "A subcloud is a subset of Internet & SaaS public data centers or Private Service Edges, where you can pick and choose to which data centers users should connect."
+      "text": "A subcloud is a subset of Internet & SaaS public service locations or Private Service Edges, where you can pick and choose to which service locations users should connect."
     },
     {
-      "text": "If there is a misconfiguration in the subcloud, users might connect to a location other than the nearest Zscaler data center."
+      "text": "If there is a misconfiguration in the subcloud, users might connect to a location other than the nearest Zscaler service location."
     },
     {
-      "text": "If you already have a subcloud provisioned in the Zscaler Admin Console, check to see if the desired Zscaler data center is part of the subcloud."
+      "text": "If you already have a subcloud provisioned in the Zscaler Admin Console, check to see if the desired Zscaler service location is part of the subcloud."
     },
     {
       "text": "See image."
     },
     {
-      "text": "Check the App Profile PAC file and confirm that users have no special PAC statements to forward the traffic (from a specific country or a specific egress IP) to a specific Zscaler data center."
+      "text": "Check the App Profile PAC file and confirm that users have no special PAC statements to forward the traffic (from a specific country or a specific egress IP) to a specific Zscaler service location."
     },
     {
-      "text": "If you would like to request that a missing data center be added to your subcloud, or request a new subcloud, contact Zscaler Support with details of your subcloud name."
+      "text": "If you would like to request that a missing service location be added to your subcloud, or request a new subcloud, contact Zscaler Support with details of your subcloud name."
     },
     {
-      "heading": "Check if the Nearest Data Center is Enabled with Auto Geo Proximity",
+      "heading": "Check if the Nearest Service Location is Enabled with Auto Geo Proximity",
       "level": 4
     },
     {
-      "text": "To identify a data center with the Auto Geo Proximity option enabled, go to config.zscaler.com and locate the green checkbox next to the Proxy Hostname of a data center.",
+      "text": "To identify a service location with the Auto Geo Proximity option enabled, go to config.zscaler.com and locate the green checkbox next to the Proxy Hostname of a service location.",
       "strong": [
         [
-          35,
-          53
+          40,
+          58
         ],
         [
-          137,
-          151
+          142,
+          156
         ]
       ]
     },
@@ -194,13 +194,13 @@
       "text": "See image."
     },
     {
-      "text": "For content localization, if users are connected from a location which is closer to a Zscaler data center in the neighboring countries, users should leverage the Country Gateway Variable to connect with an in-country Zscaler data center (if available). The Country Gateway Variable supports auto geo proximity and the subcloud."
+      "text": "For content localization, if users are connected from a location which is closer to a Zscaler service location in the neighboring countries, users should leverage the Country Gateway Variable to connect with an in-country Zscaler service location (if available). The Country Gateway Variable supports auto geo proximity and the subcloud."
     },
     {
-      "text": "Data centers that do not have the Auto Geo Proximity flag enabled are not part of ${GATEWAY} and ${COUNTRY_GATEWAY} PAC resolution by default. The Auto Geo Proximity flags are not enabled for a few Regional Surcharge data centers and some newly provisioned data centers. If a user wants to connect to a data center by proximity, they either must use a subcloud (and include the non-auto proximity data center in it), or must manually add a PAC statement in the App Profile PAC file to connect to that particular data center."
+      "text": "Data centers that do not have the Auto Geo Proximity flag enabled are not part of ${GATEWAY} and ${COUNTRY_GATEWAY} PAC resolution by default. The Auto Geo Proximity flags are not enabled for a few Regional Surcharge service locations and some newly provisioned service locations. If a user wants to connect to a service location by proximity, they either must use a subcloud (and include the non-auto proximity service location in it), or must manually add a PAC statement in the App Profile PAC file to connect to that particular service location."
     },
     {
-      "text": "Here are the PAC samples if not using subcloud, where users in Taiwan would like to connect to Zscaler Taipei data center."
+      "text": "Here are the PAC samples if not using subcloud, where users in Taiwan would like to connect to Zscaler Taipei service location."
     },
     {
       "text": "Z-Tunnel 1.0:"
@@ -215,11 +215,11 @@
       "text": "var country = \"${COUNTRY}\"; var tunnel2 = \"${ZT2_REQUEST}\"; if ((shExpMatch(country,\"Taiwan\")) && (tunnel2 == \"true\")) { /* User is in Taiwan*/ return \"PROXY <SVPN VIP>:443; PROXY ${SECONDARY_GATEWAY}:443;DIRECT\"; }"
     },
     {
-      "text": "If the nearest Zscaler data center has Auto Geo Proximity enabled, but a user still can't connect to it, Zscaler uses MaxMind's services to learn the geotagging of an IP address. The most probable cause of this issue is that MaxMind has incorrectly geotagged the user's IP address. Submit a correction request by following the instructions in this section to initiate a correction to the geo IP mapping of the user's egress IP Address.",
+      "text": "If the nearest Zscaler service location has Auto Geo Proximity enabled, but a user still can't connect to it, Zscaler uses MaxMind's services to learn the geotagging of an IP address. The most probable cause of this issue is that MaxMind has incorrectly geotagged the user's IP address. Submit a correction request by following the instructions in this section to initiate a correction to the geo IP mapping of the user's egress IP Address.",
       "strong": [
         [
-          39,
-          57
+          44,
+          62
         ]
       ]
     },
@@ -250,7 +250,7 @@
       "level": 4
     },
     {
-      "item": "Go to http://ip.zscaler.com to find which data center the customer is connected to.",
+      "item": "Go to http://ip.zscaler.com to find which service location the customer is connected to.",
       "depth": 0,
       "number": 1
     },
@@ -263,7 +263,7 @@
       "number": 2
     },
     {
-      "item": "Then go to https://config.zscaler.com to find the FQDN of PAC VIP for the data center.",
+      "item": "Then go to https://config.zscaler.com to find the FQDN of PAC VIP for the service location.",
       "depth": 0,
       "number": 3
     },
@@ -271,7 +271,7 @@
       "text": "See image."
     },
     {
-      "item": "Go to the browser's Internet Options > Connections > LAN Settings, set a manual proxy server to FQDN of data center with port 80/443. Add the relevant IdP authentication domains in the proxy bypass.",
+      "item": "Go to the browser's Internet Options > Connections > LAN Settings, set a manual proxy server to FQDN of service location with port 80/443. Add the relevant IdP authentication domains in the proxy bypass.",
       "depth": 0,
       "number": 4,
       "strong": [
@@ -312,7 +312,7 @@
       "text": "Specific Destination"
     },
     {
-      "text": "If only specific destinations are affected, first check to which public data centers the specific destinations are routed. Based on this information, you can then determine the appropriate next course of action."
+      "text": "If only specific destinations are affected, first check to which public service locations the specific destinations are routed. Based on this information, you can then determine the appropriate next course of action."
     },
     {
       "text": "You can ask the user to provide ip.zscaler.com output to verify traffic forwarding information."
@@ -337,10 +337,10 @@
       "level": 4
     },
     {
-      "text": "Check for any open cloud incidents for the affected domain or Zscaler data center on the Trust Portal. If an active incident Trust Post is found, check if the affected website is working through a different Zscaler data center."
+      "text": "Check for any open cloud incidents for the affected domain or Zscaler service location on the Trust Portal. If an active incident Trust Post is found, check if the affected website is working through a different Zscaler service location."
     },
     {
-      "text": "Potential Workaround: Redirect the impacted traffic to another Zscaler data center (PAC Modification or Policy Based Routing modification), or bypass Zscaler (PAC Modification or Policy Based Routing modification)."
+      "text": "Potential Workaround: Redirect the impacted traffic to another Zscaler service location (PAC Modification or Policy Based Routing modification), or bypass Zscaler (PAC Modification or Policy Based Routing modification)."
     },
     {
       "text": "Compile all the data collected and open a support case with Zscaler Support."
@@ -359,7 +359,7 @@
       "text": "Relying solely on Speedtest results is insufficient to determine performance issues. It is important to determine if the issue is about performance and if the user experience is impacted."
     },
     {
-      "text": "If there is an actual impact on end user performance, go to Zscaler Public Data Center to continue with the troubleshooting."
+      "text": "If there is an actual impact on end user performance, go to Zscaler Public Service Location to continue with the troubleshooting."
     },
     {
       "heading": "Only Poor Speedtest Result",
@@ -381,7 +381,7 @@
       "text": "See image."
     },
     {
-      "text": "Study the output indicators, such as a map view of the user's location, user location, and the Zscaler data center, latency, jitter, and packet loss that can contribute to slow speeds."
+      "text": "Study the output indicators, such as a map view of the user's location, user location, and the Zscaler service location, latency, jitter, and packet loss that can contribute to slow speeds."
     },
     {
       "text": "The More Diagnostics tab can give a comparison between Zscaler Client Connector and Direct speed results (Z-Tunnel 2.0 only)."
@@ -447,11 +447,11 @@
       "text": "See image."
     },
     {
-      "heading": "Zscaler Public Data Center",
+      "heading": "Zscaler Public Service Location",
       "level": 2
     },
     {
-      "text": "This section assumes that all customer traffic is being affected by specific locations. This runbook focuses on user traffic forwarded to Zscaler public data center only."
+      "text": "This section assumes that all customer traffic is being affected by specific locations. This runbook focuses on user traffic forwarded to Zscaler public service location only."
     },
     {
       "text": "All Destinations"
@@ -477,13 +477,13 @@
       "level": 4
     },
     {
-      "text": "Check for any open cloud incidents for the affected domain or Zscaler data center on Trust Portal."
+      "text": "Check for any open cloud incidents for the affected domain or Zscaler service location on Trust Portal."
     },
     {
       "text": "If an active incident Trust Post is found, complete the following:"
     },
     {
-      "item": "Check if the performance improves when using a different Zscaler Data Center and perform traffic failover according to Traffic Forwarding methods.",
+      "item": "Check if the performance improves when using a different Zscaler Service Location and perform traffic failover according to Traffic Forwarding methods.",
       "depth": 0
     },
     {
@@ -669,11 +669,11 @@
       "depth": 0
     },
     {
-      "heading": "Review Client and Zscaler Data Center MTR",
+      "heading": "Review Client and Zscaler Service Location MTR",
       "level": 4
     },
     {
-      "text": "The following sections describe reviewing data center MTR."
+      "text": "The following sections describe reviewing service location MTR."
     },
     {
       "heading": "Collecting Forward MTR",
