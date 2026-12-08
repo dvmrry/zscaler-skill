@@ -35,9 +35,9 @@ Also called: nss endpoint dlp log; zia endpoint dlp logs
 - odeviceowner string: The obfuscated version of the device owner. This displays a random string.
 - devicehostname string: The device hostname
 - odevicehostname string: The obfuscated version of the device hostname. This displays a random string.
-- datacenter string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located
 - filesrcpath string: The file source path
 - ofilesrcpath string: The obfuscated version of the file source path. This displays a random string.
 - filedstpath string: The file destination path

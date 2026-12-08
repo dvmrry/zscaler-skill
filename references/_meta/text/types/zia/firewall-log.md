@@ -66,9 +66,9 @@ Also called: nss firewall log; zia firewall logs; firewall insights logs
 - bypassed_session (Bypassed Session) integer: Indicates whether the traffic bypassed the Zscaler Client Connector. It is a numeric value (1 or 0).
 - bypass_etime (Bypassed Session Event Time) string: The date and time when the traffic bypassed the Zscaler Client Connector
 - flow_type (Flow Type) string: The flow type of the transaction
-- datacenter (Data Center) string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter (Service Location) string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located
 - rdr_rulename (Forwarding Rule) string: The name of the redirect/forwarding policy
 - fwd_type (Forwarding Method) string: The type of forwarding method used
 - fwd_gw_name (Gateway Name) string: The name of the gateway defined in a forwarding rule

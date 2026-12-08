@@ -20,9 +20,9 @@ Also called: nss email dlp log; zia email dlp logs
 - rmth string: The month of the year as recorded in the feed time (%s{rtime})
 - ryyyy string: Year as recorded in the feed time (%s{rtime})
 - tz string: The time zone. This is the same as the time zone you specified when you configured the NSS feed.
-- datacenter string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located
 - company string: The name of the company
 - departmentname string: The name of the department
 - username string: The user who sent the email and is provisioned to Internet Access (ZIA)

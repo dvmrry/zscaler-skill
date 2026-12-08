@@ -39,9 +39,9 @@ Also called: nss web log; zia web logs; web insights logs; zia proxy logs
 - inst_level3_type (App Instance Level 3 Type) string: The level 3 type (e.g., Resource Type for Google Cloud Platform). The Instance Discovery Report provides visibility about the different cloud application instances accessed by users at various levels of a hierarchy. To learn more, see About the Instance Discovery Report.
 - inst_level3_id (App Instance Level 3) string: The level 3 ID associated with the discovered cloud application instance. To learn more, see About the Instance Discovery Report.
 - inst_level3_name string: Additional information regarding the discovered cloud application instance, if available.
-- datacenter (Data Center) string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter (Service Location) string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located
 - dlpdict (DLP Dictionaries) string: The DLP dictionaries that were matched, if any
 - dlpdicthitcount string: The number of hits for each of the dictionaries that were matched in the transaction
 - dlpeng (DLP Engine) string: The DLP engine that was matched, if any

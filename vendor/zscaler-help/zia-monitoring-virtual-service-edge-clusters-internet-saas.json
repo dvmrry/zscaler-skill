@@ -5,11 +5,11 @@
   "source": {
     "url": "https://help.zscaler.com/zia/monitoring-virtual-service-edge-clusters-internet-saas",
     "node": "1398876",
-    "revision": "3247574",
-    "updated": "2026-10-05",
+    "revision": "3263365",
+    "updated": "2026-12-04",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-08",
   "blocks": [
     {
       "text": "If you configure a GRE tunnel or Layer 2 forwarding from your router to a Virtual Service Edge for Internet & SaaS (ZIA), you can enable IPSLAs to monitor the tunnels. Additionally, Virtual Service Edges support NET-SNMP, a collection of applications that are used to implement the SNMP protocol. To learn more about NET-SNMP and the Management Information Base (MIB) files distributed with NET-SNMP, refer to the NET-SNMP documentation."
@@ -101,7 +101,7 @@
         ],
         [
           "VSE-MIB::ca_connectivity (.1.3.6.1.4.1.46262.9.2.1.5)",
-          "The Virtual Service Edge connection to Zscaler Central Authority (CA). It's set to 3 if the connection is established. The connection is not established between Virtual Service Edge and Zscaler Central Authority (CA) if one of the following values is returned: 0: Virtual Service Edge is not authenticated 1: Virtual Service Edge authentication is bypassed 2: Virtual Service Edge authentication is bypassed with probe 4: Virtual Service Edge is down"
+          "The Virtual Service Edge connection to Zscaler Central Authority (CA). It's set to 3 if the connection is established. The connection is not established between Virtual Service Edge and CA if one of the following values is returned: 0: Virtual Service Edge is not authenticated 1: Virtual Service Edge authentication is bypassed 2: Virtual Service Edge authentication is bypassed with probe 4: Virtual Service Edge is down"
         ],
         [
           "VSE-MIB::smsm_connectivity (.1.3.6.1.4.1.46262.9.2.1.6)",
@@ -612,6 +612,47 @@
     },
     {
       "text": "After the commands have been applied, you can use the LB to fetch the page and investigate the availability of a particular Virtual Service Edge. This does not include ICMP monitoring."
+    },
+    {
+      "text": "If you cannot monitor the health status of the Virtual Service Edge connectivity to the CA using the VSE-MIB::ca_connectivity MIB (listed in the Zscaler-Recommended MIBs for Monitoring Virtual Service Edges section), you can verify the connectivity status directly using the command-line interface (CLI)."
+    },
+    {
+      "text": "To check the connectivity status:"
+    },
+    {
+      "item": "Run the following command:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "sudo ZSINSTANCE=/sc/sme/ /sc/sme/bin/smmgr -ys show=auth",
+      "depth": 0
+    },
+    {
+      "item": "Verify the output. If the output shows the following line, the Virtual Service Edge connectivity to the CA is established and healthy:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "SMCA HEALTH = SMCROLE_HEALTHY",
+      "depth": 0
+    },
+    {
+      "item": "If the SMCA HEALTH parameter does not show SMCROLE_HEALTHY, verify that the network can reach the CA.",
+      "depth": 0
+    },
+    {
+      "item": "Run the following command to check the CA's reachability:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "sudo vzen test-firewall",
+      "depth": 0
+    },
+    {
+      "item": "If the reachability is good and the connectivity to the CA still remains unhealthy, contact Zscaler Support.",
+      "depth": 0
     }
   ]
 }
