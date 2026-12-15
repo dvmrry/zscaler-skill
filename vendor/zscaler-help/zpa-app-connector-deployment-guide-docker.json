@@ -5,11 +5,11 @@
   "source": {
     "url": "https://help.zscaler.com/zpa/app-connector-deployment-guide-docker",
     "node": "1484921",
-    "revision": "3249746",
-    "updated": "2026-10-05",
+    "revision": "3264876",
+    "updated": "2026-12-10",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-15",
   "blocks": [
     {
       "text": "The App Connector Docker image is available on Docker Hub for both the ARM64 and AMD64 platforms:"
@@ -26,7 +26,7 @@
       "text": "To learn more about the different repositories available, refer to the Docker Hub."
     },
     {
-      "text": "Docker support is not available for Kubernetes."
+      "text": "Docker support is available for Kubernetes. To learn more, see App Connector Deployment Guide for Kubernetes."
     },
     {
       "heading": "Prerequisites",
@@ -49,19 +49,19 @@
       "text": "To deploy the Docker image, create a new container using the run command and provisioning key."
     },
     {
-      "text": "Docker provides a random name for the container if you don’t include the “--name” option when you run the following command. If you want, you can replace “zpa-connector” with a different container name."
+      "text": "Docker provides a random name for the container if you don't include the \"--name\" option when you run the following command. If you want, you can replace \"zpa-connector\" with a different container name."
     },
     {
       "text": "The domain (e.g., api.private.com) in the echo statement will depend on what Private Access (ZPA) cloud you are on."
+    },
+    {
+      "text": "To ensure Private Access domains are available if a primary DNS server is unavailable when using Docker Compose or Swarm, deploy an App Connector with network_mode: host. Host networking lets DNS traffic use the host's network stack to resolve queries within the App Connector's 3-second response window."
     },
     {
       "text": "For example:"
     },
     {
       "text": "sudo docker run -d --init \\ --name zpa-connector \\ --cap-add cap_net_admin \\ --cap-add cap_net_bind_service \\ --cap-add cap_net_raw \\ --cap-add cap_sys_nice \\ --cap-add cap_sys_time \\ --cap-add cap_sys_resource \\ --restart always \\ -e ZPA_PROVISION_KEY=\"3|api.private.zscaler.com|...\" \\ zscaler/zpa-connector:latest.amd64"
-    },
-    {
-      "text": "To deploy the Docker image, create a new container using the run command and provisioning key."
     },
     {
       "text": "If needed, configure log rotation to ensure that container logs do not reach full capacity. You can also configure the networking for the deployed software component."
@@ -77,10 +77,13 @@
       "text": "To deploy the Docker image on ARM64 architecture, create a new container using the run command and provisioning key."
     },
     {
-      "text": "Docker provides a random name for the container if you don’t include the “--name” option when you run the following command. If you want, you can replace “zpa-connector” with a different container name."
+      "text": "Docker provides a random name for the container if you don't include the \"--name\" option when you run the following command. If you want, you can replace \"zpa-connector\" with a different container name."
     },
     {
-      "text": "The domain (e.g., api.private.com) in the echo statement will depend on what Private Access cloud you are on."
+      "text": "The domain (e.g., api.private.com) in the echo statement will depend on what Private Access (ZPA) cloud you are on."
+    },
+    {
+      "text": "To ensure Private Access domains are available if a primary DNS server is unavailable when using Docker Compose or Swarm, deploy an App Connector with network_mode: host. Host networking lets DNS traffic use the host's network stack to resolve queries within the App Connector's 3-second response window."
     },
     {
       "text": "For example:"

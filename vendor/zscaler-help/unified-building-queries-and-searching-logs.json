@@ -5,11 +5,11 @@
   "source": {
     "url": "https://help.zscaler.com/unified/building-queries-and-searching-logs",
     "node": "1545215",
-    "revision": "3259928",
-    "updated": "2026-11-16",
+    "revision": "3264393",
+    "updated": "2026-12-11",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-16",
+  "captured_at": "2026-12-15",
   "blocks": [
     {
       "text": "You can search logs ingested from sources connected to the Agentic Security Operations Platform (Agentic SecOps Platform) on the Logs page. You can use the basic query builder or write more complex analytical queries using an advanced query builder to search for specific log records and investigate critical information quickly."
@@ -49,10 +49,6 @@
       ]
     },
     {
-      "item": "See image.",
-      "depth": 1
-    },
-    {
       "item": "Click the + icon to add a new query tab.",
       "depth": 1,
       "number": 3,
@@ -62,6 +58,10 @@
           11
         ]
       ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
     },
     {
       "item": "If you have not previously created a query, you can select a prebuilt query from the list to get started or click Library and select a saved query.",
@@ -203,7 +203,7 @@
       "depth": 0
     },
     {
-      "item": "You can use the advanced query builder to write queries using PostgreSQL syntax. This allows you to have control over search logic to perform complex analysis, such as joins, nested queries, and aggregations, or who need access to a function library for dynamic data processing (e.g., string and date manipulation, aggregate or window functions).",
+      "item": "You can use the advanced query builder to write queries using PostgreSQL syntax. This allows you to have control over search logic to perform complex analysis, joins, nested queries, Common Table Expressions (CTEs), and aggregations, as well as have access to a function library for dynamic data processing (e.g., string and date manipulation, statistical calculations, and aggregate or window functions).",
       "depth": 0
     },
     {
@@ -233,10 +233,6 @@
       ]
     },
     {
-      "item": "See image.",
-      "depth": 1
-    },
-    {
       "item": "Click the + icon to add a new query tab.",
       "depth": 1,
       "number": 3,
@@ -248,15 +244,23 @@
       ]
     },
     {
-      "item": "In the query builder, click Basic to switch from basic to advanced mode.",
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "In the query builder, click Advanced to switch from basic to advanced mode.",
       "depth": 1,
       "number": 4,
       "strong": [
         [
           28,
-          33
+          36
         ]
       ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
     },
     {
       "item": "To filter results to a specific time frame, use the time filter. To learn more, see Using Filters.",
@@ -279,19 +283,31 @@
       ]
     },
     {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
       "item": "A drawer opens with details about the source.",
       "depth": 1
     },
     {
-      "item": "Click Query this table to generate a sample SQL query.",
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "(Optional) Click Query This Table to generate a sample SQL query.",
       "depth": 1,
       "number": 7,
       "strong": [
         [
-          6,
-          22
+          17,
+          33
         ]
       ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
     },
     {
       "item": "The sample query replaces the current query on the Query tab.",
@@ -304,11 +320,7 @@
       ]
     },
     {
-      "item": "See image.",
-      "depth": 1
-    },
-    {
-      "item": "In the query field, modify the sample query as necessary.",
+      "item": "In the query field, create a new query or modify the sample query as necessary.",
       "depth": 1,
       "number": 8
     },
@@ -322,6 +334,10 @@
           12
         ]
       ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
     },
     {
       "item": "The query results appear.",
@@ -341,6 +357,894 @@
     {
       "item": "See image.",
       "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Language Query Best Practices",
+      "level": 1
+    },
+    {
+      "item": "For assistance with creating advanced queries for your business use cases, contact Zscaler Support.",
+      "depth": 0
+    },
+    {
+      "item": "When creating PostgreSQL syntax queries:",
+      "depth": 0
+    },
+    {
+      "item": "Since data is read only, you cannot create queries that write or update stored data, such as INSERT, UPDATE, DELETE, CREATE, ALTER, or DROP statements.",
+      "depth": 1
+    },
+    {
+      "item": "Use LIMIT clauses to limit the amount of data returned when tuning your query. When your query works as you expect, remove the LIMIT to see the full results.",
+      "depth": 1
+    },
+    {
+      "item": "Use WHERE clauses to filter field values to increase the precision of the returned output (e.g., WHERE \"sub_technique\" = 'LSASS Memory').",
+      "depth": 1
+    },
+    {
+      "item": "View supported SQL functions.",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports a curated subset of PostgreSQL-compatible SQL functions for advanced search. These functions have been validated for use with the platform's Mach5-based query engine. Other Mach5 SQL functions might be accepted by the engine, but they haven't been validated and aren't supported for production use.",
+      "depth": 0
+    },
+    {
+      "item": "For each supported function, review its signature to determine what arguments it accepts, the data type of the arguments, and the data type of its return. To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "Special Functions",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "Function",
+          "Description",
+          "Signature",
+          "Example SQL"
+        ],
+        [
+          "SEARCH()",
+          "Runs a search for the query across all fields in a table row.",
+          "SEARCH(query string) -> BOOLEAN",
+          "SELECT * FROM logs WHERE SEARCH('johndoe@zscaler.com');"
+        ]
+      ]
+    },
+    {
+      "item": "PostgreSQL String Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following string functions:",
+      "depth": 0
+    },
+    {
+      "item": "LOWER()",
+      "depth": 1
+    },
+    {
+      "item": "UPPER()",
+      "depth": 1
+    },
+    {
+      "item": "LENGTH()",
+      "depth": 1
+    },
+    {
+      "item": "SUBSTRING()",
+      "depth": 1
+    },
+    {
+      "item": "CONCAT()",
+      "depth": 1
+    },
+    {
+      "item": "CONCAT_WS()",
+      "depth": 1
+    },
+    {
+      "item": "LEFT()",
+      "depth": 1
+    },
+    {
+      "item": "bRIGHT()",
+      "depth": 1
+    },
+    {
+      "item": "LPAD()",
+      "depth": 1
+    },
+    {
+      "item": "RPAD()",
+      "depth": 1
+    },
+    {
+      "item": "LTRIM()",
+      "depth": 1
+    },
+    {
+      "item": "RTRIM()",
+      "depth": 1
+    },
+    {
+      "item": "BTRIM()",
+      "depth": 1
+    },
+    {
+      "item": "TRIM()",
+      "depth": 1
+    },
+    {
+      "item": "POSITION()",
+      "depth": 1
+    },
+    {
+      "item": "STRPOS()",
+      "depth": 1
+    },
+    {
+      "item": "REPLACE()",
+      "depth": 1
+    },
+    {
+      "item": "SPLIT_PART()",
+      "depth": 1
+    },
+    {
+      "item": "ASCII()",
+      "depth": 1
+    },
+    {
+      "item": "CHR()",
+      "depth": 1
+    },
+    {
+      "item": "STARTS_WITH()",
+      "depth": 1
+    },
+    {
+      "item": "ENDS_WITH()",
+      "depth": 1
+    },
+    {
+      "item": "REGEXP_MATCH()",
+      "depth": 1
+    },
+    {
+      "item": "REGEXP_REPLACE()",
+      "depth": 1
+    },
+    {
+      "item": "ENCODE()",
+      "depth": 1
+    },
+    {
+      "item": "DECODE()",
+      "depth": 1
+    },
+    {
+      "item": "MD5()",
+      "depth": 1
+    },
+    {
+      "item": "SHA256()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL String Examples",
+      "level": 2
+    },
+    {
+      "item": "Convert Zscaler to lowercase:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT LOWER('ZSCALER') AS value; -- 'zscaler'",
+      "depth": 0
+    },
+    {
+      "item": "Replace all occurrences of error in api-error-error with warn:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT REPLACE('api-error-error', 'error', 'warn') AS value; -- 'api-warn-warn'",
+      "depth": 0
+    },
+    {
+      "item": "Decode 6d61636835 into hex-formatted bytes:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT DECODE('6d61636835', 'hex') AS value;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Number Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following number functions:",
+      "depth": 0
+    },
+    {
+      "item": "ABS()",
+      "depth": 1
+    },
+    {
+      "item": "CEIL()",
+      "depth": 1
+    },
+    {
+      "item": "CEILING()",
+      "depth": 1
+    },
+    {
+      "item": "FLOOR()",
+      "depth": 1
+    },
+    {
+      "item": "ROUND()",
+      "depth": 1
+    },
+    {
+      "item": "TRUNC()",
+      "depth": 1
+    },
+    {
+      "item": "TRUNCATE()",
+      "depth": 1
+    },
+    {
+      "item": "MOD()",
+      "depth": 1
+    },
+    {
+      "item": "POWER()",
+      "depth": 1
+    },
+    {
+      "item": "SQRT()",
+      "depth": 1
+    },
+    {
+      "item": "EXP()",
+      "depth": 1
+    },
+    {
+      "item": "LN()",
+      "depth": 1
+    },
+    {
+      "item": "LOG()",
+      "depth": 1
+    },
+    {
+      "item": "LOG10()",
+      "depth": 1
+    },
+    {
+      "item": "SIGN()",
+      "depth": 1
+    },
+    {
+      "item": "RANDOM()",
+      "depth": 1
+    },
+    {
+      "item": "GREATEST()",
+      "depth": 1
+    },
+    {
+      "item": "LEAST()",
+      "depth": 1
+    },
+    {
+      "item": "WIDTH_BUCKET()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Number Examples",
+      "level": 2
+    },
+    {
+      "item": "Return the absolute value of -42:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT ABS(-42) AS value; -- 42",
+      "depth": 0
+    },
+    {
+      "item": "Round 123.456 to two decimal places:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT ROUND(123.456, 2) AS value; -- 123.46",
+      "depth": 0
+    },
+    {
+      "item": "Return the greatest value from a list of numbers:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT GREATEST(3, 7, 5) AS value; -- 7",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Conditional and NULL Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following conditional and NULL functions:",
+      "depth": 0
+    },
+    {
+      "item": "COALESCE()",
+      "depth": 1
+    },
+    {
+      "item": "NULLIF()",
+      "depth": 1
+    },
+    {
+      "item": "IF()",
+      "depth": 1
+    },
+    {
+      "item": "IFNULL()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Conditional and NULL Examples",
+      "level": 2
+    },
+    {
+      "item": "Return the first non-null value:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT COALESCE(NULL, 'fallback') AS value; -- 'fallback'",
+      "depth": 0
+    },
+    {
+      "item": "Return server_error when status is greater than or equal to 500; otherwise, return other:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT IF(status >= 500, 'server_error', 'other') AS status_class FROM weblog;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Date and Time Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following date and time functions:",
+      "depth": 0
+    },
+    {
+      "item": "NOW()",
+      "depth": 1
+    },
+    {
+      "item": "CURRENT_TIMESTAMP",
+      "depth": 1
+    },
+    {
+      "item": "CURRENT_DATE",
+      "depth": 1
+    },
+    {
+      "item": "DATE_TRUNC()",
+      "depth": 1
+    },
+    {
+      "item": "DATE_ADD()",
+      "depth": 1
+    },
+    {
+      "item": "DATE_DIFF()",
+      "depth": 1
+    },
+    {
+      "item": "MAKE_TIMESTAMP()",
+      "depth": 1
+    },
+    {
+      "item": "TO_CHAR()",
+      "depth": 1
+    },
+    {
+      "item": "TO_DATE()",
+      "depth": 1
+    },
+    {
+      "item": "TO_TIMESTAMP()",
+      "depth": 1
+    },
+    {
+      "item": "DATE_BIN()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Date and Time Examples",
+      "level": 2
+    },
+    {
+      "item": "Return destination_url values from events that occurred in the previous hour:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT destination_url FROM weblog WHERE event_timestamp > NOW() - INTERVAL '1' HOUR;",
+      "depth": 0
+    },
+    {
+      "item": "Format event_timestamp as YYYY-MM-DD HH24:MI text:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT TO_CHAR(event_timestamp, 'YYYY-MM-DD HH24:MI') AS minute FROM weblog;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Type Conversion Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following type conversion functions:",
+      "depth": 0
+    },
+    {
+      "item": "CAST()",
+      "depth": 1
+    },
+    {
+      "item": "TRY_CAST()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Type Conversion Examples",
+      "level": 2
+    },
+    {
+      "item": "Convert 500 from a string to an integer:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT CAST('500' AS INT) AS status_code;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Aggregate Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following aggregate functions:",
+      "depth": 0
+    },
+    {
+      "item": "COUNT()",
+      "depth": 1
+    },
+    {
+      "item": "COUNT DISTINCT()",
+      "depth": 1
+    },
+    {
+      "item": "SUM()",
+      "depth": 1
+    },
+    {
+      "item": "AVG()",
+      "depth": 1
+    },
+    {
+      "item": "MIN()",
+      "depth": 1
+    },
+    {
+      "item": "MAX()",
+      "depth": 1
+    },
+    {
+      "item": "STDDEV()",
+      "depth": 1
+    },
+    {
+      "item": "VARIANCE()",
+      "depth": 1
+    },
+    {
+      "item": "STRING_AGG()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_AGG()",
+      "depth": 1
+    },
+    {
+      "item": "BOOL_AND()",
+      "depth": 1
+    },
+    {
+      "item": "EVERY()",
+      "depth": 1
+    },
+    {
+      "item": "BOOL_OR()",
+      "depth": 1
+    },
+    {
+      "item": "BIT_AND()",
+      "depth": 1
+    },
+    {
+      "item": "BIT_OR()",
+      "depth": 1
+    },
+    {
+      "item": "BIT_XOR()",
+      "depth": 1
+    },
+    {
+      "item": "PERCENTILE_CONT()",
+      "depth": 1
+    },
+    {
+      "item": "PERCENTILE_DISC()",
+      "depth": 1
+    },
+    {
+      "item": "MODE()",
+      "depth": 1
+    },
+    {
+      "item": "CORR()",
+      "depth": 1
+    },
+    {
+      "item": "COVAR_POP()",
+      "depth": 1
+    },
+    {
+      "item": "JSON_AGG()",
+      "depth": 1
+    },
+    {
+      "item": "JSON_OBJECT_AGG()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Aggregate Examples",
+      "level": 2
+    },
+    {
+      "item": "Count all rows in weblog:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT COUNT(*) AS totals FROM weblog;",
+      "depth": 0
+    },
+    {
+      "item": "Concatenate destination host names in sorted order:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT STRING_AGG(destination_host_name, ',' ORDER BY destination_host_name) AS hosts FROM weblog;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Window and Analytic Functions",
+      "depth": 0
+    },
+    {
+      "item": "Window function performance is heavily impacted by large data sets. Narrow the rows processed by filtering with a WHERE clause or using LIMIT on a subquery.",
+      "depth": 0
+    },
+    {
+      "item": "Additionally, there are the following limitations:",
+      "depth": 0
+    },
+    {
+      "item": "Only one distinct OVER per SELECT is supported. Several functions can share the same OVER, but different OVER clauses in one SELECT fail. Use a subquery for a second one.",
+      "depth": 1
+    },
+    {
+      "item": "Aggregate functions (i.e., SUM, COUNT, etc.) defining OVER over an ordered window must set an explicit frame (e.g., SUM(x) OVER (ORDER BY event_timestamp ROWS UNBOUNDED PRECEDING)). If OVER is defined over a partition only, no frame is needed (e.g., COUNT(*) OVER (PARTITION BY user_id)).",
+      "depth": 1
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following window and analytic functions:",
+      "depth": 0
+    },
+    {
+      "item": "ROW_NUMBER()",
+      "depth": 1
+    },
+    {
+      "item": "RANK()",
+      "depth": 1
+    },
+    {
+      "item": "DENSE_RANK()",
+      "depth": 1
+    },
+    {
+      "item": "NTILE()",
+      "depth": 1
+    },
+    {
+      "item": "LAG()",
+      "depth": 1
+    },
+    {
+      "item": "LEAD()",
+      "depth": 1
+    },
+    {
+      "item": "FIRST_VALUE()",
+      "depth": 1
+    },
+    {
+      "item": "LAST_VALUE()",
+      "depth": 1
+    },
+    {
+      "item": "NTH_VALUE()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Window and Analytic Examples",
+      "level": 2
+    },
+    {
+      "item": "Assign a unique sequential number to each row in a window:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT service, timestamp, ROW_NUMBER() OVER (PARTITION BY service ORDER BY timestamp DESC) AS row_num FROM logs;",
+      "depth": 0
+    },
+    {
+      "item": "Rank rows by duration within each service:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT service, duration_ms, RANK() OVER (PARTITION BY service ORDER BY duration_ms DESC) AS duration_rank FROM logs;",
+      "depth": 0
+    },
+    {
+      "item": "Compare a row with the previous row in the same partition:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT service, timestamp, duration_ms, LAG(duration_ms, 1, 0) OVER (PARTITION BY service ORDER BY timestamp) AS previous_duration_ms FROM logs;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL JSON Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following JSON functions:",
+      "depth": 0
+    },
+    {
+      "item": "JSON_VALUE()",
+      "depth": 1
+    },
+    {
+      "item": "JSON_QUERY()",
+      "depth": 1
+    },
+    {
+      "item": "JSON_EXISTS()",
+      "depth": 1
+    },
+    {
+      "item": "JSON_ARRAY()",
+      "depth": 1
+    },
+    {
+      "item": "JSON_OBJECT()",
+      "depth": 1
+    },
+    {
+      "item": "JSONB_EXTRACT_PATH()",
+      "depth": 1
+    },
+    {
+      "item": "JSONB_EXTRACT_PATH_TEXT()",
+      "depth": 1
+    },
+    {
+      "item": "JSONB_STRIP_NULLS()",
+      "depth": 1
+    },
+    {
+      "item": "JSONB_PRETTY()",
+      "depth": 1
+    },
+    {
+      "item": "TO_JSON()",
+      "depth": 1
+    },
+    {
+      "item": "TO_JSONB()",
+      "depth": 1
+    },
+    {
+      "item": "ROW_TO_JSON()",
+      "depth": 1
+    },
+    {
+      "item": "JSONB_PATH_EXISTS()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL JSON Examples",
+      "level": 2
+    },
+    {
+      "item": "Extract a scalar value from JSON:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT JSON_VALUE('{\"a\":1,\"b\":\"text\"}', '$.a'); -- 1",
+      "depth": 0
+    },
+    {
+      "item": "Check whether a JSON path exists:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT JSON_EXISTS('{\"a\":1}', '$.a'); -- true",
+      "depth": 0
+    },
+    {
+      "item": "Build a JSON object with destination_host_name as host and http_response_size as bytes:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT JSON_OBJECT('host', destination_host_name, 'bytes', http_response_size) AS obj FROM weblog;",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "PostgreSQL Array Functions",
+      "depth": 0
+    },
+    {
+      "item": "The Agentic SecOps Platform supports the following array functions:",
+      "depth": 0
+    },
+    {
+      "item": "ARRAY_LENGTH()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_CONCAT()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_APPEND()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_PREPEND()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_POSITION()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_POSITIONS()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_REMOVE()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_REPLACE()",
+      "depth": 1
+    },
+    {
+      "item": "ARRAY_TO_STRING()",
+      "depth": 1
+    },
+    {
+      "item": "STRING_TO_ARRAY()",
+      "depth": 1
+    },
+    {
+      "item": "CARDINALITY()",
+      "depth": 1
+    },
+    {
+      "item": "UNNEST()",
+      "depth": 1
+    },
+    {
+      "heading": "PostgreSQL Array Examples",
+      "level": 2
+    },
+    {
+      "item": "Return the length of an array:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT ARRAY_LENGTH(STRING_TO_ARRAY('api,worker', ',')) AS value; -- 2",
+      "depth": 0
+    },
+    {
+      "item": "Append db to an array created from api,worker:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT ARRAY_APPEND(STRING_TO_ARRAY('api,worker', ','), 'db') AS value; -- [api, worker, db]",
+      "depth": 0
+    },
+    {
+      "item": "To learn more, refer to the Mach5 documentation.",
+      "depth": 0
+    },
+    {
+      "item": "View example queries.",
+      "depth": 0
+    },
+    {
+      "item": "The following query shows the transaction count per hour for a specific user, which can be used to determine their typical active hours:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT date_part('hour', \"event_timestamp\") HourOfDay, count(*) FROM \"Zscaler Internet Access Web Traffic\" WHERE user_login_name='john.doe@zscaler.com' GROUP BY date_part('hour', \"event_timestamp\") ORDER BY date_part('hour', \"event_timestamp\");",
+      "depth": 0
+    },
+    {
+      "item": "The following query shows assets that have violated a specific policy in the last 5 days:",
+      "depth": 0
+    },
+    {
+      "item": "SELECT \"asset_key\", \"policy_id\", \"severity\", \"severity_score\", \"is_violating\", \"source_key\" FROM \"Asset Policy Populations\" WHERE \"time\" >= NOW() - INTERVAL '5 days' AND \"is_violating\" = true AND \"policy_id\" = 'w5kfvp' AND \"severity_score\" >= 7 LIMIT 100;",
+      "depth": 0
     },
     {
       "item": "Add a Query to the Queries Library",
@@ -367,8 +1271,7 @@
     },
     {
       "item": "See image.",
-      "depth": 1,
-      "number": 2
+      "depth": 1
     },
     {
       "item": "The Edit Details window appears.",
@@ -383,7 +1286,7 @@
     {
       "item": "In the Edit Details window, enter a name for the query and add a description.",
       "depth": 1,
-      "number": 3,
+      "number": 2,
       "strong": [
         [
           7,
@@ -394,7 +1297,7 @@
     {
       "item": "Click Save.",
       "depth": 1,
-      "number": 4,
+      "number": 3,
       "strong": [
         [
           6,
@@ -407,23 +1310,15 @@
       "depth": 1
     },
     {
-      "item": "See image.",
-      "depth": 1
-    },
-    {
       "item": "(Optional) Click Save as New to update the existing query and save it as a new query.",
       "depth": 1,
-      "number": 5,
+      "number": 4,
       "strong": [
         [
           17,
           28
         ]
       ]
-    },
-    {
-      "item": "See image.",
-      "depth": 1
     },
     {
       "item": "To run a saved search:",
@@ -443,6 +1338,10 @@
           31
         ]
       ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
     },
     {
       "item": "The Queries Library window appears.",
@@ -466,6 +1365,10 @@
       ]
     },
     {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
       "item": "Click Search.",
       "depth": 1,
       "number": 3,
@@ -479,6 +1382,10 @@
     {
       "item": "The query results appear.",
       "depth": 1
+    },
+    {
+      "item": "To learn more, see Using the Queries Library.",
+      "depth": 0
     },
     {
       "item": "Filter Search Results",

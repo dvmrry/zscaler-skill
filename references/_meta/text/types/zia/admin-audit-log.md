@@ -18,7 +18,7 @@ Also called: nss admin audit log; zia admin audit logs; zia audit log; zscalerns
 - subcategory string: The sublocation in the Zscaler Admin Console where the action was performed
 - resource string: The specific location within a subcategory
 - interface string: The means by which the user performs their actions
-- adminid string: The admin ID. Possible field values include: The login ID of a user from your organization's Internet Access (ZIA) tenant The login ID of a Zscaler partner Zscaler Remote Assistance Service Support (i.e., when a partner accesses your organization’s Internet Access tenant from the Zscaler Management Portal for Partners) Partner Template (i.e., when a Policy Template is created and applied from the Management Portal for Partners to your organization’s Internet Access tenant)
+- adminid string: The admin ID. Possible field values include: The login ID of a user from your organization's Internet & SaaS (ZIA) tenant The login ID of a Zscaler partner Zscaler Remote Assistance Service Support (i.e., when a partner accesses your organization’s Internet & SaaS tenant from the Multi-Tenant Portal for Partners) Partner Template (i.e., when a Policy Template is created and applied from the Multi-Tenant Portal for Partners to your organization’s Internet & SaaS tenant)
 - clientip string: The source IP address for the admin
 - result string: The outcome of an action
 - errorcode string: An optional field that exists only if the result is a failure

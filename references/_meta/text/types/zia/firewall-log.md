@@ -72,4 +72,4 @@ Also called: nss firewall log; zia firewall logs; firewall insights logs
 - rdr_rulename (Forwarding Rule) string: The name of the redirect/forwarding policy
 - fwd_type (Forwarding Method) string: The type of forwarding method used
 - fwd_gw_name (Gateway Name) string: The name of the gateway defined in a forwarding rule
-- zpa_app_seg_name (Application Segment) string: The name of the Zscaler Private Access (ZPA) application segment
+- zpa_app_seg_name (Application Segment) string: The name of the Private Access (ZIA) application segment

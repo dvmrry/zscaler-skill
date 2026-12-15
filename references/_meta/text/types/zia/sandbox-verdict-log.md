@@ -21,8 +21,8 @@ Also called: nss sandbox verdict log; zia sandbox verdict logs
 - rmth string: The month of the year as recorded in the feed time (%s{rtime})
 - ryyyy string: Year as recorded in the feed time (%s{rtime})
 - tz string: The time zone. This is the same as the time zone you specified when you configured the NSS feed.
-- eventtime string: The event time (i.e., when the Sandbox analysis response is processed by the Public Service Edge for Internet Access (ZIA)). The Public Service Edge sends the payload to the Sandbox for analysis at time X and processes the response from the Sandbox at time X+2, which is the event time.
-- int_eventtime string: The event time (i.e., when the Sandbox analysis response is processed by the Public Service Edge for Internet Access) in integer format
+- eventtime string: The event time (i.e., when the Sandbox analysis response is processed by the Public Service Edge for Internet & SaaS (ZIA)). The Public Service Edge sends the payload to the Sandbox for analysis at time X and processes the response from the Sandbox at time X+2, which is the event time.
+- int_eventtime string: The event time (i.e., when the Sandbox analysis response is processed by the Public Service Edge for Internet & SaaS) in integer format
 - datacenter string: The name of the service location
 - datacentercity string: The city where the service location is located
 - datacentercountry string: The country where the service location is located
@@ -33,7 +33,7 @@ Also called: nss sandbox verdict log; zia sandbox verdict logs
 - filetype string: The file type
 - filetypecategory string: The file type category
 - file_md5 string: The file MD5 hash
-- bamd5url string: The encoded link to the Sandbox MD5 report, which can be retrieved using the Sandbox Submission API. This field is included in the feed output by default.
+- bamd5url string: The encoded link to the Sandbox MD5 report, which can be retrieved using the Zscaler Sandbox Submission API. This field is included in the feed output by default.
 - file_sha256 string: The file SHA-256 hash
 - verdict string: The verdict of the Sandbox analysis. Verdicts include Benign, Suspicious, Threat Category, or Sandbox subtypes (i.e., Ransomware, Sandbox Offensive Security Tools, etc.). Sent for Analysis is not included.
 - threatname string: The name of the threat that was detected in the transaction, if any
