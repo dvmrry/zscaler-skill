@@ -56,7 +56,7 @@
     },
     {
       "label": "What end users see.",
-      "text": "{{consoles-shown}} {{consoles-list}} {{microtenants-section}} {{portal-icons}} {{session-timeout}}"
+      "text": "{{consoles-shown}} {{consoles-list}} {{microtenants-section}} {{portal-icons}} Whether this still holds is open {{gap:session-timeout}}."
     },
     {
       "label": "Protocols and login.",
@@ -238,19 +238,6 @@
           "quotes": [
             "The privileged consoles an end user can see are based on access policies for the application segments that are assigned to the privileged consoles.",
             "Any privileged consoles with the policy rule set to Deny are not visible to the end user."
-          ]
-        }
-      ]
-    },
-    "session-timeout": {
-      "statement": "The PRA Portal is dependent on the default timeout policy rule's authentication timeout.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zpa-accessing-privileged-remote-access-portal.json",
-          "quotes": [
-            "The PRA Portal is dependent on the default timeout policy rule's authentication timeout."
           ]
         }
       ]
@@ -441,6 +428,16 @@
       "detail": "The User Account for SSH Access window page says only SSH private keys generated with an RSA or DSA algorithm can be used. The privileged credential object has its own rule on the Configuring Privileged Credentials page: \"You can only use SSH private keys that are 2048-bit length or smaller.\" (zpa.pra.credentials:ssh-key-size). The Python SDK checks a credential against several private-key header patterns, one of which is an EC private key header (zpa.api.pra-wire:credential-type-values), and no DSA pattern is quoted there. The objects differ (a login window against a stored credential) and no source ties the rules together, so this is not recorded as a divergence. A lab test of an EC key in each place would resolve it.",
       "resolves_with": [
         "lab-test"
+      ]
+    },
+    "session-timeout": {
+      "kind": "semantic",
+      "title": "Whether the PRA Portal follows the default timeout rule",
+      "status": "open",
+      "detail": "Until December 2026 the page on accessing the PRA Portal said: \"The PRA Portal is dependent on the default timeout policy rule's authentication timeout.\" The page no longer says it (checked 2026-12-16), and no other captured page does. The PRA Portal's own timeout rule is in [[zpa.policy.timeout-rules]].",
+      "resolves_with": [
+        "lab-test",
+        "support-ticket"
       ]
     }
   }

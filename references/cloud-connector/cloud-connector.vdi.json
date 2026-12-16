@@ -63,7 +63,7 @@
       "heading": "What it needs"
     },
     {
-      "text": "{{os-requirements}} {{connector-prerequisite}} {{connector-platforms}} {{aws-gcp-unsupported}} The vendor's own articles disagree on AWS {{divergence:aws-support}}."
+      "text": "{{os-requirements}} {{connector-prerequisite}} {{connector-platforms}} {{aws-route}} Whether AWS and GCP are supported is open {{gap:aws-gcp-unsupported}}."
     },
     {
       "heading": "Identity, inspection and Private Access"
@@ -239,19 +239,6 @@
           "path": "zero-trust-cloud-step-step-configuration-guide-zscaler-client-connector-vdi.json",
           "quotes": [
             "Before you begin configuring Zscaler Client Connector for VDI, you must deploy Zscaler Cloud Connector to a cloud provider or Zscaler Branch Connector to a hypervisor host."
-          ]
-        }
-      ]
-    },
-    "aws-gcp-unsupported": {
-      "statement": "The step-by-step configuration guide says Amazon Web Services (AWS) and Google Cloud Platform (GCP) are not supported by Client Connector for VDI.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-step-step-configuration-guide-zscaler-client-connector-vdi.json",
-          "quotes": [
-            "Amazon Web Services (AWS) and Google Cloud Platform (GCP) are not supported by Zscaler Client Connector for VDI."
           ]
         }
       ]
@@ -457,36 +444,23 @@
           ]
         }
       ]
+    },
+    "aws-route": {
+      "statement": "The MSI install-options article lists AWS as a deployment route for the Client Connector for VDI MSI, and says an AWS golden image can host pools in AWS VDI and AWS WorkSpaces.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "zero-trust-cloud-customizing-zscaler-client-connector-vdi-install-options-msi.json",
+          "quotes": [
+            "using Microsoft Azure, Amazon Web Services (AWS), Citrix XenCenter, or other device management methods that support Microsoft Software Installer (MSI) files, you can download and use the MSI file.",
+            "After the golden image is created, you can use it to host pools in AWS VDI and AWS WorkSpaces."
+          ]
+        }
+      ]
     }
   },
   "divergences": {
-    "aws-support": {
-      "summary": "The configuration guide says AWS is not supported by Client Connector for VDI; the MSI install-options article lists AWS as a deployment route and has an AWS golden-image section.",
-      "positions": [
-        {
-          "evidence": {
-            "source": "zscaler-help",
-            "path": "zero-trust-cloud-step-step-configuration-guide-zscaler-client-connector-vdi.json",
-            "quotes": [
-              "Amazon Web Services (AWS) and Google Cloud Platform (GCP) are not supported by Zscaler Client Connector for VDI."
-            ]
-          },
-          "says": "AWS and GCP are not supported by Client Connector for VDI."
-        },
-        {
-          "evidence": {
-            "source": "zscaler-help",
-            "path": "zero-trust-cloud-customizing-zscaler-client-connector-vdi-install-options-msi.json",
-            "quotes": [
-              "using Microsoft Azure, Amazon Web Services (AWS), Citrix XenCenter, or other device management methods that support Microsoft Software Installer (MSI) files, you can download and use the MSI file.",
-              "After the golden image is created, you can use it to host pools in AWS VDI and AWS WorkSpaces."
-            ]
-          },
-          "says": "AWS is a deployment route for the MSI, and an AWS golden image can host pools in AWS VDI and AWS WorkSpaces."
-        }
-      ],
-      "impact": "Whether Client Connector for VDI is supported for desktops hosted in AWS is unresolved; the guide also says only Azure Virtual Desktop and Citrix have been tested."
-    },
     "mtu-location": {
       "summary": "The overview says the MTU is adjusted from within the VDI Template; the VDI group form carries the MTU field, and the guide says VDI groups apply MTU values.",
       "positions": [
@@ -582,6 +556,15 @@
       "detail": "A case-insensitive search for vdi found no VDI template, forwarding-profile, group or device object in the Cloud Connector API reference and components files, the ZTC Terraform provider, or the Go and Python ZTW SDK trees; the only SDK hit is the ZPA client type. A search that finds nothing is not a statement that no API exists. Client Connector for VDI release notes were not checked, so the 1.1.0.8 and 1.7.0.4 version gates in the install subject have no release-note source.",
       "resolves_with": [
         "source-read"
+      ]
+    },
+    "aws-gcp-unsupported": {
+      "kind": "semantic",
+      "title": "Whether Client Connector for VDI supports AWS and GCP",
+      "status": "open",
+      "detail": "Until December 2026 the step-by-step configuration guide said: \"The step-by-step configuration guide says Amazon Web Services (AWS) and Google Cloud Platform (GCP) are not supported by Client Connector for VDI.\" The page no longer says it (checked 2026-12-16), and no other captured page does. The MSI install-options article lists AWS as a deployment route and has an AWS golden-image section (claim aws-route).",
+      "resolves_with": [
+        "support-ticket"
       ]
     }
   }

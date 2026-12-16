@@ -77,7 +77,7 @@
     },
     {
       "label": "Limits and sizing.",
-      "text": "{{tenant-limit-100}} {{ranges-limits-100}} The group-level maximum is open, and the container guides' per-group threshold of 100 for provisioning-key use is quoted in the gap {{gap:max-connectors-per-group}}. {{sizing-lives-in-prerequisites}} {{sizing-baseline}} {{sizing-instance-types}} {{sizing-cpu-benchmark}} {{sizing-zdx}} {{sizing-appprotection}} {{sizing-vmware-reservation}} {{throughput-500}} {{throughput-double-encryption}} {{throughput-varies}} {{scale-out-small-and-two-minimum}} {{platform-prerequisites}} The Hyper-V guide's own core counts differ {{divergence:hyper-v-vm-cores}}, and the architecture requirement differs from the Docker page {{divergence:docker-arm64}}. A concurrent-user sizing statement is unsourced {{gap:vm-sizing}}."
+      "text": "{{tenant-limit-100}} {{ranges-limits}} The two pages disagree {{divergence:app-connectors-per-tenant}}. The group-level maximum is open, and the container guides' per-group threshold of 100 for provisioning-key use is quoted in the gap {{gap:max-connectors-per-group}}. {{sizing-lives-in-prerequisites}} {{sizing-baseline}} {{sizing-instance-types}} {{sizing-cpu-benchmark}} {{sizing-zdx}} {{sizing-appprotection}} {{sizing-vmware-reservation}} {{throughput-500}} {{throughput-double-encryption}} {{throughput-varies}} {{scale-out-small-and-two-minimum}} {{platform-prerequisites}} The Hyper-V guide's own core counts differ {{divergence:hyper-v-vm-cores}}, and the architecture requirement differs from the Docker page {{divergence:docker-arm64}}. A concurrent-user sizing statement is unsourced {{gap:vm-sizing}}."
     },
     {
       "label": "Reference Terraform modules and July 2026 remote settings.",
@@ -1147,7 +1147,7 @@
         }
       ]
     },
-    "ranges-limits-100": {
+    "ranges-limits": {
       "statement": "The ranges and limitations help article, whose values are per organization unless noted otherwise, lists in its Private Access (ZPA) section 200 App Connectors, 100 App Connector groups and 100 App Connector provisioning keys under App Connector Management.",
       "tier": "A",
       "evidence": [
@@ -1303,6 +1303,32 @@
         }
       ],
       "impact": "The x86_64/AMD64 requirement cannot be read as covering every App Connector form: the Docker page supports ARM64, while the Kubernetes and OpenShift guides allow only x86 for the same image. The prerequisites page does not say it excludes the Docker deployment."
+    },
+    "app-connectors-per-tenant": {
+      "summary": "How many App Connectors a tenant can have by default: the ranges and limitations page says 200, the App Connector troubleshooting page 100.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "ranges-limitations-zia.json",
+            "quotes": [
+              "| App Connectors | 200 App Connectors |"
+            ]
+          },
+          "says": "An organization can have 200 App Connectors."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "troubleshooting-app-connectors.json",
+            "quotes": [
+              "Within the Zscaler Admin Console, you can have up to 100 App Connectors. This total includes both App Connectors enrolled that are active and App Connectors that are disabled, but not deleted."
+            ]
+          },
+          "says": "A tenant can have up to 100 App Connectors, and Zscaler Support can raise it."
+        }
+      ],
+      "impact": "The limits page changed from 100 to 200 by December 2026; the troubleshooting page did not. Plan for 100 until the tenant's own limit is confirmed with Zscaler Support."
     }
   },
   "gaps": {
