@@ -61,6 +61,8 @@ case "$url" in
   https://automate.zscaler.com/docs/tools/postman/adding-oneapi-postman-collection)
     if [[ "$MOCK_CURL_MODE" == "requested-port" ]]; then
       source_file="$MOCK_CURL_FIXTURES/page-requested-port.html"
+    elif [[ "$MOCK_CURL_MODE" == "minified" ]]; then
+      source_file="$MOCK_CURL_FIXTURES/page-minified.html"
     else
       source_file="$MOCK_CURL_FIXTURES/page.html"
     fi ;;
@@ -69,6 +71,8 @@ case "$url" in
   https://automate.zscaler.com/assets/js/main.test.js)
     if [[ "$MOCK_CURL_MODE" == "numbered-source" ]]; then
       source_file="$MOCK_CURL_FIXTURES/main-numbered.txt"
+    elif [[ "$MOCK_CURL_MODE" == "minified" ]]; then
+      source_file="$MOCK_CURL_FIXTURES/main-minified.txt"
     else
       source_file="$MOCK_CURL_FIXTURES/main.txt"
     fi ;;
@@ -157,6 +161,14 @@ test("discovers and validates the current collection through the Docusaurus page
 test("finds the page chunk when the route table names the source file with its old number prefix", (t) => {
   const state = makeState(t);
   const result = run(state, "numbered-source");
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /OneAPI_postman_collection_07_10_2026\.json/);
+});
+
+test("finds the page chunk in the site's minified build: unquoted script addresses, chunk IDs as strings", (t) => {
+  const state = makeState(t);
+  const result = run(state, "minified");
 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /OneAPI_postman_collection_07_10_2026\.json/);

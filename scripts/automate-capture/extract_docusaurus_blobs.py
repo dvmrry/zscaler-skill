@@ -96,6 +96,16 @@ def webpack_int(raw: str) -> int:
     return int(float(raw))
 
 
+def number_forms(value: str) -> str:
+    """A regex for every way a minifier writes the whole number `value`: 489000 as 489e3, 14419999 as 0xdc081f."""
+    number = webpack_int(value)
+    digits = str(number)
+    zeros = len(digits) - len(digits.rstrip("0")) if number else 0
+    forms = [digits, hex(number)]
+    forms += [f"{digits[:-n]}e{n}" for n in range(1, zeros + 1)]
+    return "(?:" + "|".join(forms) + ")"
+
+
 def retryable_os_error(exc: OSError) -> bool:
     return (
         isinstance(exc, (ConnectionError, TimeoutError, http.client.RemoteDisconnected))

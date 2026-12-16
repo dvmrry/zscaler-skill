@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { editClass, RENAMES } from "./kb-reanchor-diff.mjs";
+import { editClass, RENAMES, renamedLabel } from "./kb-reanchor-diff.mjs";
 import { checkPrompt, checkStatement, diffable, entryItems, heldFor, holdDivergences, laterCommits, LEFT, lineSpans, plain, proposeAll, reportMarkdown, STAYS_BROKEN, summary } from "./kb-reanchor.mjs";
 
 /** A page capture's text and line spans, from its captureText. */
@@ -81,8 +81,23 @@ test("a term the vendor renamed is the same thing, and nothing else in the quote
   const change = { old: "a primary data center", new_quote: "a secondary service location" };
   assert.match(checkPrompt("S.", [change], []), /now calls a "data center" a "service location"/);
   assert.doesNotMatch(checkPrompt("S.", [{ old: "a rule", new_quote: "a policy" }], []), /now calls a/);
+  // A quote that had both names already is judged on what changed.
+  assert.equal(editClass("Connect your data center to the nearest service location", "Connect your data center to the nearest Service Location.").cls, "format");
+  assert.equal(editClass("a data center near a service location", "the data center near a service location").cls, "function");
   // Global regexes keep no position between calls.
   assert.ok(RENAMES.every((r) => r.old.lastIndex === 0));
+});
+
+test("a renamed label the statement names is for a person; the same words in running text are not", async () => {
+  const d = { verdict: "valid", edit: "rename", old: "Data Center: Filter by the Zscaler data center.", new_quote: "Service Location: Filter by the Zscaler service location." };
+  const label = "The logs have a Data Center filter.";
+  assert.deepEqual(renamedLabel(label, d.old, d.new_quote), { from: "Data Center", to: "service location" });
+  const never = () => assert.fail("no model is asked");
+  assert.equal((await checkStatement(label, [], [d], never)).holds, "no");
+  assert.equal(heldFor({ decisions: [d], check: await checkStatement(label, [], [d], never) }, false), "statement");
+  assert.equal(await checkStatement("Logs can be filtered by data center.", [], [d], never), undefined);
+  // A label the page kept is not renamed.
+  assert.equal(renamedLabel(label, "Data Center: the data center", "Data Center: the data center"), undefined);
 });
 
 test("a content change is written only when the model says the statement still holds as written", async () => {

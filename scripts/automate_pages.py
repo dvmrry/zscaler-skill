@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "automate-capture"))
-from extract_docusaurus_blobs import chunk_maps, site_scripts  # noqa: E402
+from extract_docusaurus_blobs import chunk_maps, number_forms, site_scripts, webpack_int  # noqa: E402
 
 BASE = "https://automate.zscaler.com"
 AGENT = {"User-Agent": "zscaler-skill automate_pages.py"}
@@ -59,14 +59,19 @@ class Site:
         kind, key = ("doc", fields["content"]) if "content" in fields else ("index", fields.get("__props"))
         if not key:
             raise SystemExit(f"route {p} has neither content nor props")
-        # A loader is `()=>t.e(C)` or, with shared component chunks, `()=>Promise.all([t.e(A),t.e(C)])`.
+        # A loader is `()=>t.e(C)` or, with shared component chunks, `()=>Promise.all([t.e(A),t.e(C)])`, its chunk IDs
+        # numbers or, since 2026-12-03, strings. It is matched in full: a looser pattern ran on into the next page's
+        # entry when a number was written in a form it did not know, and returned that page's text for this one.
+        numeric = key.isdecimal() and (key == "0" or not key.startswith("0"))
         entry = re.search(
-            r'(?:"' + key + '"|\\b' + key + r'):\[\(\)=>(.*?)\.then\(\w+(?:\.t)?\.bind\(\w+,(\d+)(?:,\d+)?\)\),"([^"]+)",\d+\]',
+            r'(?:"' + key + '"|(?<![\\w"])' + (number_forms(key) if numeric else key) + r'):\[\(\)=>'
+            r'((?:Promise\.all\(\[)?(?:[\w$]+\.e\("?\d+(?:e\d+)?"?\),?)+(?:\]\))?)'
+            r'\.then\([\w$]+(?:\.t)?\.bind\([\w$]+,(\d+(?:e\d+)?)(?:,\d+)?\)\),"([^"]+)",\d+(?:e\d+)?\]',
             self.main,
         )
         if not entry:
             raise SystemExit(f"no registry entry {key} for {p}")
-        chunks = [int(c) for c in re.findall(r'\.e\("?(\d+)"?\)', entry.group(1))]
+        chunks = [webpack_int(c) for c in re.findall(r'\.e\("?(\d+(?:e\d+)?)"?\)', entry.group(1))]
         return {"path": p, "kind": kind, "chunks": chunks, "module": entry.group(2), "source": entry.group(3)}
 
     def chunk_with(self, chunk_ids: list[int], module: str) -> tuple[str, str]:
@@ -76,7 +81,7 @@ class Site:
                 continue
             name = f"{self.prefix.get(chunk_id, chunk_id)}.{self.hash[chunk_id]}.js"
             text = _get(f"{BASE}/assets/js/{name}")
-            if re.search(r"[,{]" + module + r"\(", text):
+            if re.search(r"[,{]" + number_forms(module) + r"\(", text):
                 return name, text
         raise SystemExit(f"module {module} is in none of chunks {chunk_ids}")
 
@@ -274,7 +279,7 @@ class _Parser:
 
 def parse_mdx(chunk: str, module: str) -> tuple[str, list]:
     """(title, tree) of the compiled MDX module `module` in a chunk."""
-    start = re.search(r"[,{]" + module + r"\(\w+,\w+,\w+\)\{", chunk)
+    start = re.search(r"[,{]" + number_forms(module) + r"\(\w+,\w+,\w+\)\{", chunk)
     if not start:
         raise ValueError(f"module {module} not in chunk")
     meta = re.search(r"JSON\.parse\('((?:[^'\\]|\\.)*)'\)", chunk[start.end():])

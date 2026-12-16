@@ -159,12 +159,13 @@ const fs = require("node:fs");
 const pageUrl = process.argv[2];
 const html = fs.readFileSync(process.argv[3], "utf8");
 const urls = new Set();
-const scriptPattern = /<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;
+// The site's HTML is minified: since 2026-12-03 its attribute values come without quotes.
+const scriptPattern = /<script\b[^>]*?\ssrc=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/gi;
 
 for (const match of html.matchAll(scriptPattern)) {
   let url;
   try {
-    url = new URL(match[1], pageUrl);
+    url = new URL(match[1] ?? match[2] ?? match[3], pageUrl);
   } catch {
     continue;
   }
@@ -225,8 +226,9 @@ const chunkIds = new Set();
 for (const content of contents) {
   for (const marker of content.matchAll(sourceMarker)) {
     const loader = content.slice(Math.max(0, marker.index - 800), marker.index);
-    for (const match of loader.matchAll(/\.e\((\d+)\)/g)) {
-      chunkIds.add(match[1]);
+    // A chunk ID is a number or, since 2026-12-03, a string.
+    for (const match of loader.matchAll(/\.e\("?(\d+(?:e\d+)?)"?\)/g)) {
+      chunkIds.add(String(Number(match[1])));
     }
   }
 }
