@@ -24,4 +24,4 @@ Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/unified/unified.zagent.md (ZAgent: the Admin Console's conversational AI, its agents, entitlements and history retention)
 
 Configured via and see also (open one only if the answer needs it):
-- see-also references/_meta/text/zia/zia.traffic-capture.md (Traffic Capture Essentials and Traffic Capture for NDR: storage, rules, limits and obfuscation)
+- see-also references/_meta/text/zia/zia.traffic-capture.md (Traffic Capture Essentials and Traffic Capture Advanced: storage, rules, limits and obfuscation)

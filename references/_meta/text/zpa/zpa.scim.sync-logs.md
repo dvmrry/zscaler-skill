@@ -1,9 +1,9 @@
 # SCIM Sync Logs in Private Access (zpa.scim.sync-logs)
 Also called: SCIM Sync Logs page; Sync Log Details; SCIM logs; IdP SCIM Entity ID
 
-SCIM Sync Logs are the audit of operations between the IdP and the SCIM service; operations that change the state of users and groups appear on the SCIM Sync Logs page. They are used to troubleshoot group membership or user attribute updates, and a SCIM-enabled IdP is selected to list the logs. [zpa.scim.sync-logs:what]
+SCIM Sync Logs are the audit of operations between the IdP and the SCIM service; operations that change the state of users and groups appear on the SCIM Sync Logs page. They are used to troubleshoot group membership or user attribute updates, and the table can be filtered by Identity Provider, the SCIM-enabled IdP. [zpa.scim.sync-logs:what]
 
-**Time range.** The table can be filtered over a period between 7 Days and 14 Days or a Custom Range whose start and end date must be within the last two weeks; by default it is set to two weeks. [zpa.scim.sync-logs:time-range] How long entries are kept beyond the filter window is open [gap:zpa.scim.sync-logs:retention].
+**Time range.** The table can be filtered over a period between 7 Days and 14 Days or a Custom Range whose start and end date must be within the last two weeks. [zpa.scim.sync-logs:time-range] How long entries are kept beyond the filter window is open [gap:zpa.scim.sync-logs:retention].
 
 **Filters.** The filters are Entity Name, IdP SCIM Entity ID, Internal Entity ID, Payload Search Entity ID, Entity Type (user or group), Response Status Code (200, 201, 204, 400, 403, 404, 409), HTTP Method (POST, PUT, PATCH, DELETE), and response duration of up to 200 milliseconds, up to 500 milliseconds, up to 1 second, up to 3 seconds or more than 3 seconds. By default no filters are selected. [zpa.scim.sync-logs:filters] What each status code means for a push is open [gap:zpa.scim.sync-logs:status-code-meanings].
 
@@ -12,7 +12,7 @@ SCIM Sync Logs are the audit of operations between the IdP and the SCIM service;
 Timing of the first sync and the wait before SCIM policies are in [When SCIM data is ready for ZPA policy](kb:zpa.scim.provisioning-timing); enabling SCIM is in [Enabling SCIM for Private Access: endpoint, token, policy setting and IdP guides](kb:zpa.scim.setup).
 
 What to check:
-1. Whether the SCIM-enabled IdP is selected and the time filter covers the change, which is limited to the last two weeks.
+1. Whether an Identity Provider filter hides the entry and the time filter covers the change, which is limited to the last two weeks.
 2. Which entity, method and status code the entry shows, filtering on the entity or its internal ID.
 
 Not known (open gaps):

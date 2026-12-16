@@ -32,8 +32,8 @@ Sources disagree (name both sides):
   - sdk-python: The Python SDK maps `src_workload_groups_ids` and `dest_workload_groups_ids` to `srcWorkloadGroups` and `destWorkloadGroups` in the request body, and documents the destination list as valid for the `LOCAL_SWITCH` forward method.
   - sdk-python: The Python accessor's docstring ties destination workload groups to `LOCAL_SWITCH`.
   - tf-ztc: The ZTC provider sends `src_workload_groups` as the SDK's `SrcWorkloadGroups`; the Go model it uses has no destination field.
-  - zscaler-help: The console offers source workload groups on rules of several methods and destination workload groups only for the Local method.
-  Impact: The console and the Python SDK show that destination workload groups exist, but the contract documents neither list and the Go SDK and Terraform cannot send a destination list; a destination-workload-group rule can be written only through the Python SDK or a raw call, and no source shows the API's handling of either key.
+  - zscaler-help: The console help offers source workload groups on forwarding rules, applicable only to Cloud Connector traffic forwarding policies, and lists no destination workload groups.
+  Impact: Until 2026-12-15 the console help offered destination workload groups only for the Local method; it no longer lists them. The Python SDK shows that destination workload groups exist, but the contract documents neither list and the Go SDK and Terraform cannot send a destination list; a destination-workload-group rule can be written only through the Python SDK or a raw call, and no source shows the API's handling of either key.
 - Under which keys a forwarding rule write carries ZPA application segments and segment groups. [divergence:cloud-connector.api.rules-wire:zpa-segments-key]
   - api-specs: The contract's create and update bodies carry `zpaAppSegments` and neither `zpaApplicationSegments` nor `zpaApplicationSegmentGroups`; those two appear only in the rule as read back.
   - api-specs: The contract's rule listing returns `zpaApplicationSegments`.

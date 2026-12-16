@@ -33,7 +33,7 @@ Area: zbi.api, its subjects in references/_meta/spine/zbi/zbi.api.json
 
 Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/business-insights/business-insights.api.md (The Business Insights API: custom applications, report configurations and report downloads)
-- links-to references/_meta/text/shared/shared.terminology.product-names.md (Product names and SDK or API names with a source: Internet & SaaS, Private Access, Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC)
+- links-to references/_meta/text/shared/shared.terminology.product-names.md (Product names and SDK or API names with a source: Internet & SaaS, Private Access, service location (data center), Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC)
 - links-to references/_meta/text/zia/zia.api.url-filtering-wire.md (URL Filtering rule fields where the Python SDK, Terraform provider and help disagree)
 - links-to references/_meta/text/zpa/zpa.api.cbi-appprotection-wire.md (Cloud Browser Isolation and AppProtection API: paths, writes and version handling)
 - links-to references/_meta/text/zpa/zpa.api.sdk-coverage.md (Which ZPA services the Go and Python SDKs cover differently, and the Go packages behind Python-only module names)
