@@ -78,7 +78,7 @@
     },
     {
       "label": "Connector selection.",
-      "text": "{{closer-to-app}} The pages differ on the protocols Closer to Application supports {{divergence:closer-to-app-protocols}}. {{closer-needs-health}} {{forcenew-removed}} Other Terraform lifecycle effects on segments are in [[zpa.terraform.app-segment-lifecycle]]."
+      "text": "{{closer-to-app}} The pages differ on the protocols Closer to Application supports {{divergence:closer-to-app-protocols}}. {{closer-needs-health}} {{forcenew-removed}} {{tf-udp-close-to-app}} Other Terraform lifecycle effects on segments are in [[zpa.terraform.app-segment-lifecycle]]."
     },
     {
       "label": "Adaptive Traffic Steering.",
@@ -519,6 +519,22 @@
           ]
         }
       ]
+    },
+    "tf-udp-close-to-app": {
+      "statement": "From Terraform provider v4.4.20, application segments can set UDP ports together with `select_connector_close_to_app = true`. Earlier versions rejected that configuration before calling the API, saying App Connector Closest to App supports only TCP applications. The changelog says the feature now supports UDP applications in Limited Availability, and that the API decides whether the tenant supports it.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-zpa",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "## 4.4.20 (December 7, 2026)",
+            "UDP ports can now be configured together with `select_connector_close_to_app = true`",
+            "App Connector Closest to App now supports UDP applications in Limited Availability.",
+            "The provider rejected the configuration before calling the API with `the protocol configuration for the application is invalid. App Connector Closest to App supports only TCP applications`; the check is removed, and the API decides whether the tenant supports it."
+          ]
+        }
+      ]
     }
   },
   "divergences": {
@@ -573,7 +589,7 @@
           "says": "Closer to Application supports TCP and UDP applications, and UDP is enabled by contacting Zscaler Support."
         }
       ],
-      "impact": "Whether Closer to Application applies to a UDP application is not settled; the claim closer-to-app states no protocol scope."
+      "impact": "Whether Closer to Application applies to a UDP application depends on the tenant: the Terraform provider's v4.4.20 changelog agrees with the Defined Application Segments page that UDP is supported, in Limited Availability (claim tf-udp-close-to-app). The claim closer-to-app states no protocol scope."
     },
     "health-reporting-default-differs": {
       "summary": "The help article and the Terraform schema give different defaults for Health Reporting.",

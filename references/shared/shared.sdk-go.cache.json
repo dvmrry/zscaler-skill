@@ -21,7 +21,7 @@
   ],
   "prose": [
     {
-      "text": "The SDK can cache GET responses and collapse identical GETs into one request. Providers that turn this on inherit its behavior on every read. {{zia-provider-enables-cache}} {{expired-entry-survives-cleanup}}"
+      "text": "The SDK can cache GET responses and collapse identical GETs into one request. Providers that turn this on inherit its behavior on every read. {{zia-provider-enables-cache}} {{expired-entry-survives-cleanup}} {{fresh-context-skips-cache}}"
     },
     {
       "label": "Deduplication.",
@@ -210,7 +210,25 @@
             "c.oauth2Credentials.CacheManager.Set(key, cache.CopyResponse(resp))",
             "not caching response that overlapped a write"
           ],
-          "after": "// A write that overlaps this read can make its response stale: it is // then not cached (see the cache logic after the request)."
+          "at": [
+            "v3.8.58",
+            "v3.8.64"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/oneapiconfig.go",
+          "after": "// A write that overlaps this read can make its response stale: it is // then not cached (see the cache logic after the request).",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "cacheRead = c.cacheWrites.BeginRead(key)",
+            "if cacheRead.Done() {",
+            "c.oauth2Credentials.CacheManager.Set(key, cache.CopyResponse(resp))",
+            "not caching response that overlapped a write"
+          ]
         },
         {
           "source": "sdk-go",
@@ -402,6 +420,32 @@
         "zia-provider-enables-cache"
       ],
       "conditions": "Rests on the cache library's behavior (bigcache's `LifeWindow` marks entries expired and `CleanWindow` sets how often expired entries are removed; a read does not check age). That library is not a registered source and the SDK's own `Get` does not check age either, so the survival of an expired entry between cleanups is an inference from the library, not something any source here states."
+    },
+    "fresh-context-skips-cache": {
+      "statement": "From v3.8.65, a GET made with a context from `zscaler.ContextWithFreshCache` skips the cache lookup and the wait for an identical GET in flight, always reaches the API, and has its response cached as usual. Other requests keep using the cache. The changelog recommends it for polling an object's status: without it a poll can read its first cached response for the whole cache lifetime, 10 minutes by default.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "sdk-go",
+          "path": "zscaler/oneapiconfig.go",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "// The caller asked for the current state (ContextWithFreshCache): skip // the cache lookup and the in-flight deduplication, and cache the // fresh response below."
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "# 3.8.65 (December 8, 2026)",
+            "A `GET` made with the returned context skips the cache lookup and always reaches the API, and its response is cached as usual, so later reads that use the cache get the fresh copy. Every other request keeps using the cache.",
+            "Use it for reads that poll an object until its status changes: until now such a poll got the first response it read for the whole cache TTL (10 minutes by default)"
+          ]
+        }
+      ]
     }
   },
   "gaps": {
