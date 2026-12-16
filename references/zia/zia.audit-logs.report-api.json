@@ -489,7 +489,7 @@
       "conditions": "Read from the Go Delete function and the Python cancel() body, which builds the request with empty parameters; whether the service accepts a cancel without statusId was not observed."
     },
     "download-csv": {
-      "statement": "The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns. Before Go SDK v3.8.65 every Go download failed, because the SDK parsed the CSV body as JSON.",
+      "statement": "The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns. Before Go SDK v3.8.65 every Go download failed, because the SDK parsed the CSV body as JSON; v3.8.65 reads the body raw, through the OneAPI client's request call.",
       "tier": "A",
       "evidence": [
         {
@@ -542,9 +542,21 @@
             "# 3.8.65 (December 8, 2026)",
             "so every download failed with `invalid character 'R' looking for beginning of value` on the first character of the CSV header."
           ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/ziarequests.go",
+          "after": "func (c *Client) ReadRaw(",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "resp, _, _, err := c.ExecuteRequest(ctx, \"GET\", endpoint, nil, nil, acceptContentType)"
+          ]
         }
       ],
-      "conditions": "Changed upstream in Go SDK v3.8.65 (checked 2026-12-16): previously \"The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns.\""
+      "conditions": "Changed upstream in Go SDK v3.8.65 (checked 2026-12-16): previously \"The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns.\" Code reading, not run: unlike `Read`, `ReadRaw` has no branch for the legacy client, so the fix is shown for the OneAPI client only."
     },
     "status-shape": {
       "statement": "The status response carries status (INIT, EXECUTING, COMPLETE, CANCELLED, ERRORED, VALIDATING or STOP), progressItemsComplete, progressEndTime, errorMessage and errorCode.",

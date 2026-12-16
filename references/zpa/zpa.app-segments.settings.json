@@ -521,7 +521,7 @@
       ]
     },
     "tf-udp-close-to-app": {
-      "statement": "From Terraform provider v4.4.20, application segments can set UDP ports together with `select_connector_close_to_app = true`. Earlier versions rejected that configuration before calling the API, saying App Connector Closest to App supports only TCP applications. The changelog says the feature now supports UDP applications in Limited Availability, and that the API decides whether the tenant supports it.",
+      "statement": "From Terraform provider v4.4.20, application segments can set UDP ports together with `select_connector_close_to_app = true`. Versions 2.7.2 through 4.4.19 rejected that configuration before calling the API, saying App Connector Closest to App supports only TCP applications. The changelog says the feature now supports UDP applications in Limited Availability, and that the API decides whether the tenant supports it.",
       "tier": "A",
       "evidence": [
         {
@@ -532,6 +532,17 @@
             "UDP ports can now be configured together with `select_connector_close_to_app = true`",
             "App Connector Closest to App now supports UDP applications in Limited Availability.",
             "The provider rejected the configuration before calling the API with `the protocol configuration for the application is invalid. App Connector Closest to App supports only TCP applications`; the check is removed, and the API decides whether the tenant supports it."
+          ]
+        },
+        {
+          "source": "tf-zpa",
+          "path": "zpa/utils.go",
+          "at": [
+            "v2.7.2",
+            "v4.4.19"
+          ],
+          "quotes": [
+            "the protocol configuration for the application is invalid. App Connector Closest to App supports only TCP applications"
           ]
         }
       ]

@@ -1179,7 +1179,7 @@
       ]
     },
     "pra-update-returns-read-after-update": {
-      "statement": "The PRA segment update's error returns cover only its initial Get, the SDK Update and, before provider v4.4.20, port validation; on its normal path it ends by returning the result of a Read, with existing apps matched by domain to keep their IDs but no comparison of the configured nested apps against what was sent.",
+      "statement": "The PRA segment update's error returns cover only its initial Get and the SDK Update, plus port validation through provider v4.4.19 and, at v4.4.16, the step that copies existing app IDs; on its normal path it ends by returning the result of a Read, with existing apps matched by domain to keep their IDs but no comparison of the configured nested apps against what was sent.",
       "tier": "A",
       "evidence": [
         {
@@ -1212,9 +1212,20 @@
             "## 4.4.20 (December 7, 2026)",
             "the check is removed, and the API decides whether the tenant supports it."
           ]
+        },
+        {
+          "source": "tf-zpa",
+          "path": "zpa/resource_zpa_application_segment_pra.go",
+          "after": "func resourceApplicationSegmentPRAUpdate(",
+          "at": [
+            "v4.4.16"
+          ],
+          "quotes": [
+            "setAppIDsInCommonAppsDto("
+          ]
         }
       ],
-      "conditions": "At v4.4.10, v4.4.16 and v4.4.20, `awk '/^func resourceApplicationSegmentPRAUpdate\\(/,/^}/' zpa/resource_zpa_application_segment_pra.go | grep -n -E '==|!=|Equal|reflect|len\\(|HasChange'` returns only `microTenantID != \"\"` and four `err != nil` checks (the Get, setAppIDsInCommonAppsDto, validateAppPorts and the Update), and at v4.4.20 two (the Get and the Update); nothing compares the configured nested apps with what was sent. Changed upstream in v4.4.20 (checked 2026-12-16): previously \"The PRA segment update's error returns cover only its initial Get, port validation and the SDK Update\""
+      "conditions": "At v4.4.10 and v4.4.16, `awk '/^func resourceApplicationSegmentPRAUpdate\\(/,/^}/' zpa/resource_zpa_application_segment_pra.go | grep -n -E '==|!=|Equal|reflect|len\\(|HasChange'` returns only `microTenantID != \"\"` and four `err != nil` checks (the Get, setAppIDsInCommonAppsDto, validateAppPorts and the Update), and at v4.4.20 two (the Get and the Update); nothing compares the configured nested apps with what was sent. Changed upstream in v4.4.20 (checked 2026-12-16): previously \"The PRA segment update's error returns cover only its initial Get, port validation and the SDK Update\""
     },
     "server-groups-flatten-single-block": {
       "statement": "On read, the provider turns the server groups the API returns for a segment into one `server_groups` block whose `id` is a set of the non-empty group IDs, and into nothing when none has an ID; the base, Browser Access, PRA and Inspection segment resources all set `server_groups` this way.",
