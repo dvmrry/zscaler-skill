@@ -246,6 +246,10 @@ empties the record when the next run is recorded, so record any run in flight fi
       new text. Otherwise the statement is **held** with its repaired quotes
       and the model's reason. When one position of a divergence is left for a
       person, its other positions are held too;
+    - a repair that changed only by a term the vendor renamed everywhere (`RENAMES` in
+      `kb-reanchor-diff.mjs`, such as "data center" to "service location") is written too, and the
+      statement keeps its wording. Add a rename there only when both names mean the same thing, with
+      a claim in `shared.terminology.product-names` that shows it;
     - a quote with nothing on the new page that its passage became (the
       section was restructured, or the passage removed) is left for a person,
       marked **no counterpart**, with the page's most similar sentences.
