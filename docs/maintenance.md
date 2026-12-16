@@ -393,6 +393,10 @@ issue labelled `refresh-watch` open while anything below holds, and fails:
   App's Commit statuses permission).
 - **The last two refresh runs failed.** Read the latest run's log; a merge
   conflict outside the generated layers is the usual cause.
+- **The last two discovery runs failed.** The daily refresh runs only after a
+  successful discovery, so until it is fixed only the weekly one does. The run's
+  report names the source that could not be read; a change to that site's HTML
+  is the usual cause.
 - **The refresh pull request is over a week old.** Review and merge it, so
   the next refresh starts small. #360 ran 12 days and 1,281 files.
 

@@ -38,6 +38,16 @@ ARBITRARY_RUNTIME_SHAPE = (
     'r.u=$rt=>"assets/js/"+({88e3:"6e4ad5f2",123:"plain"}[$rt]||$rt)'
     '+"."+{88e3:"b9fddd12",123:"abcdef01"}[$rt]+".js"'
 )
+# Since the site's build changed on 2026-12-03: parenthesized maps, and chunk IDs as strings.
+PARENTHESIZED_RUNTIME_SHAPE = (
+    'o.u=e=>"assets/js/"+(({88e3:"6e4ad5f2",123:"plain"})[e]||e)'
+    '+"."+({88e3:"b9fddd12",123:"abcdef01"})[e]+".js",o.miniCssF=e=>""+e+".css"'
+)
+QUOTED_CHUNK_ROUTE_SHAPE = (
+    '"00418107":[()=>Promise.all([t.e("424014"),t.e("335329"),t.e("354152")])'
+    '.then(t.bind(t,7961)),"@site/docs/api-reference-and-guides/api-reference/'
+    'ai-security/airedteaming/aiapp/ai-app-resource-create-ai-app.api.mdx",7961],'
+)
 ARBITRARY_ROUTE_SHAPE = (
     'routeKey:[()=>Promise.all([multiChar9.e(88e3),multiChar9.e(123)])'
     '.then(multiChar9.bind(multiChar9,2899)),"@site/docs/api-reference-and-guides/api-reference/'
@@ -116,6 +126,21 @@ def test_site_scripts_accepts_only_same_origin_https_assets():
     ]
 
 
+def test_site_scripts_reads_minified_attributes_without_quotes():
+    index_html = (
+        "<script src=/assets/js/runtime~main.123.js defer=defer></script>"
+        "<script defer src='/assets/js/main.456.js'></script>"
+        "<script data-src=/assets/js/lazy.1.js></script><script>var x=1</script>"
+    )
+
+    assert extract.site_scripts(index_html) == [
+        "https://automate.zscaler.com/assets/js/runtime~main.123.js",
+        "https://automate.zscaler.com/assets/js/main.456.js",
+    ]
+    with pytest.raises(RuntimeError, match="refusing script URL"):
+        extract.site_scripts("<script src=https://attacker.invalid/assets/js/main.js></script>")
+
+
 @pytest.mark.parametrize(
     "script_url",
     [
@@ -178,7 +203,7 @@ def test_prepare_generated_output_dirs_rejects_stale_absent_product(tmp_path):
 
 @pytest.mark.parametrize(
     "runtime_js",
-    [OLD_RUNTIME_SHAPE, CURRENT_RUNTIME_SHAPE, ARBITRARY_RUNTIME_SHAPE],
+    [OLD_RUNTIME_SHAPE, CURRENT_RUNTIME_SHAPE, ARBITRARY_RUNTIME_SHAPE, PARENTHESIZED_RUNTIME_SHAPE],
 )
 def test_chunk_maps_accept_old_and_current_minifier_symbols(runtime_js):
     prefix_map, hash_map = extract.chunk_maps(runtime_js)
@@ -198,6 +223,11 @@ def test_chunk_maps_accept_old_and_current_minifier_symbols(runtime_js):
         ),
         (
             CURRENT_ROUTE_SHAPE,
+            "ai-security/airedteaming/aiapp/ai-app-resource-create-ai-app",
+            354152,
+        ),
+        (
+            QUOTED_CHUNK_ROUTE_SHAPE,
             "ai-security/airedteaming/aiapp/ai-app-resource-create-ai-app",
             354152,
         ),

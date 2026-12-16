@@ -93,6 +93,8 @@ test("parses .gitmodules/index gitlinks, sitemap lastmod, and only main/runtime 
     { url: "https://automate.zscaler.com/assets/js/main.1.js", role: "main" },
     { url: "https://automate.zscaler.com/assets/js/runtime~main.1.js", role: "runtime" },
   ]);
+  // The minified site leaves attribute values unquoted; a data-src is not a script's source.
+  assert.deepEqual(extractAutomateAssetUrls(AUTOMATE_HOME.replaceAll('"', "").replace("</html>", "<script data-src=/assets/js/main.9.js></script></html>")), extractAutomateAssetUrls(AUTOMATE_HOME));
 });
 
 test("CLI requires explicit external JSON/Markdown paths and validates since", () => {

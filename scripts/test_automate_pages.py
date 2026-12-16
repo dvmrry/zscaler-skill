@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from automate_pages import blocks_of, parse_mdx  # noqa: E402
+from automate_pages import Site, blocks_of, parse_mdx  # noqa: E402
 from help_capture import text_of  # noqa: E402
 from postman_capture import LINK  # noqa: E402
 
@@ -40,6 +40,23 @@ def test_compiled_mdx_is_read_as_data_into_capture_blocks():
     assert {"code": "curl -X POST \\\n  https://x"} in blocks
     assert blocks[-1] == {"heading": "Next — steps", "level": 2}
     assert "| Heavy | 4 |" in text_of(blocks)
+
+
+def test_the_sites_new_build_declares_the_element_map_with_let():
+    chunk = CHUNK.replace("{t.r(i);const n=", "{t.r(i);var n=").replace("{const o={", "{let o={")
+    assert "let o={" in chunk
+    assert parse_mdx(chunk, "4242") == parse_mdx(CHUNK, "4242")
+
+
+def test_a_route_is_read_whether_its_chunk_ids_are_numbers_or_strings():
+    site = Site.__new__(Site)
+    for q in ("", '"'):
+        site.main = (
+            'path:"/docs/guides/x/",component:l("/docs/guides/x/","c1f"),exact:!0,'
+            '"/docs/guides/x/-c1f":{"__comp":"17896441","content":"006251fc"},'
+            f'"006251fc":[()=>Promise.all([t.e({q}424014{q}),t.e({q}379633{q})]).then(t.bind(t,382553)),"@site/docs/guides/x.mdx",382553]'
+        )
+        assert site.route("/docs/guides/x")["chunks"] == [424014, 379633]
 
 
 def test_the_postman_page_link_is_read_from_the_compiled_page():

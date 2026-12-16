@@ -8,6 +8,8 @@
 //     and was committed more than STALE_HOURS ago, with no `kb-repair` status or one that is not success: the repair
 //     job did not run, or could not reach its model;
 //   - the last REFRESH_FAILS refresh runs all failed: nothing new reaches the pull request;
+//   - the last REFRESH_FAILS discovery runs all failed: no one is told what the vendor published. From 2026-12-03 to
+//     12-16 every discovery run failed on a change to the Automate site's HTML, and nothing said so;
 //   - a refresh pull request open more than MAX_OPEN_DAYS: failures compound and its review grows.
 // Each is an alarm. The job prints them, keeps one issue (label `refresh-watch`) saying what is wrong now, closes it
 // when nothing is, and fails while anything is, so the failure notice reaches the maintainer too.
@@ -26,9 +28,9 @@ const HOUR = 3600000;
 /**
  * The alarms, from what GitHub says: `prs` [{ number, ref, opened, head: { sha, committed, hygiene, repair } }] where
  * hygiene is the latest completed `hygiene` conclusion and repair the `kb-repair` status ({ state, description } or
- * null); `runs` the latest completed refresh runs, newest first ([{ conclusion, url }]).
+ * null); `runs` and `discovery` the latest completed refresh and discovery runs, newest first ([{ conclusion, url }]).
  */
-export function alarms({ prs, runs, now = new Date() }) {
+export function alarms({ prs, runs, discovery = [], now = new Date() }) {
   const out = [];
   for (const pr of prs) {
     const { head } = pr;
@@ -47,8 +49,10 @@ export function alarms({ prs, runs, now = new Date() }) {
     const days = (now - new Date(pr.opened)) / (24 * HOUR);
     if (pr.ref === "kb-refresh" && days > MAX_OPEN_DAYS) out.push({ kind: "age", pr: pr.number, message: `#${pr.number} has been open ${Math.floor(days)} days: review and merge it, so the next refresh starts small` });
   }
-  const recent = runs.slice(0, REFRESH_FAILS);
-  if (recent.length === REFRESH_FAILS && recent.every((r) => r.conclusion === "failure")) out.push({ kind: "refresh", message: `the last ${REFRESH_FAILS} refresh runs failed (latest: ${recent[0].url})` });
+  for (const [kind, list] of [["refresh", runs], ["discovery", discovery]]) {
+    const recent = list.slice(0, REFRESH_FAILS);
+    if (recent.length === REFRESH_FAILS && recent.every((r) => r.conclusion === "failure")) out.push({ kind, message: `the last ${REFRESH_FAILS} ${kind} runs failed (latest: ${recent[0].url})` });
+  }
   return out;
 }
 
@@ -82,10 +86,10 @@ function observe(repo) {
       head: { sha, committed: commit.commit.committer.date, subject: commit.commit.message.split("\n")[0], hygiene: runs.at(-1)?.conclusion ?? null, repair: statuses[0] ? { state: statuses[0].state, description: statuses[0].description } : null },
     });
   }
-  const runs = api(`repos/${repo}/actions/workflows/kb-refresh.yml/runs?status=completed&per_page=10`).workflow_runs
+  const latest = (workflow) => api(`repos/${repo}/actions/workflows/${workflow}/runs?status=completed&per_page=10`).workflow_runs
     .filter((r) => r.conclusion !== "skipped" && r.conclusion !== "cancelled")
     .map((r) => ({ conclusion: r.conclusion, url: r.html_url }));
-  return { prs, runs };
+  return { prs, runs: latest("kb-refresh.yml"), discovery: latest("refresh-discovery.yml") };
 }
 
 function report(repo, list) {

@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "automate-capture"))
-from extract_docusaurus_blobs import chunk_maps  # noqa: E402
+from extract_docusaurus_blobs import chunk_maps, site_scripts  # noqa: E402
 
 BASE = "https://automate.zscaler.com"
 AGENT = {"User-Agent": "zscaler-skill automate_pages.py"}
@@ -37,9 +37,9 @@ class Site:
 
     def __init__(self) -> None:
         index = _get(f"{BASE}/docs")
-        scripts = re.findall(r'src="(/assets/js/(?:runtime~main|main)\.[0-9a-f]+\.js)"', index)
-        runtime = _get(BASE + next(s for s in scripts if "runtime~main" in s))
-        self.main = _get(BASE + next(s for s in scripts if "/main." in s))
+        scripts = site_scripts(index)
+        runtime = _get(next(s for s in scripts if "/assets/js/runtime~main." in s))
+        self.main = _get(next(s for s in scripts if "/assets/js/main." in s))
         self.prefix, self.hash = chunk_maps(runtime)
 
     def route(self, path: str) -> dict:
@@ -66,12 +66,14 @@ class Site:
         )
         if not entry:
             raise SystemExit(f"no registry entry {key} for {p}")
-        chunks = [int(c) for c in re.findall(r"\.e\((\d+)\)", entry.group(1))]
+        chunks = [int(c) for c in re.findall(r'\.e\("?(\d+)"?\)', entry.group(1))]
         return {"path": p, "kind": kind, "chunks": chunks, "module": entry.group(2), "source": entry.group(3)}
 
     def chunk_with(self, chunk_ids: list[int], module: str) -> tuple[str, str]:
         """(file name, text) of the chunk among `chunk_ids` that defines `module`."""
         for chunk_id in reversed(chunk_ids):
+            if chunk_id not in self.hash:  # a shared chunk the runtime has already installed: it has no file of its own
+                continue
             name = f"{self.prefix.get(chunk_id, chunk_id)}.{self.hash[chunk_id]}.js"
             text = _get(f"{BASE}/assets/js/{name}")
             if re.search(r"[,{]" + module + r"\(", text):
@@ -279,9 +281,10 @@ def parse_mdx(chunk: str, module: str) -> tuple[str, list]:
     title = ""
     if meta:
         title = json.loads(_Parser("'" + meta.group(1) + "'", 0, {}).string()).get("title", "")
-    # The content function: `function c(e){const i={p:"p",...};return(0,r.jsxs)(...)}` for Markdown pages,
+    # The content function: `function c(e){const i={p:"p",...};return(0,r.jsxs)(...)}` for Markdown pages
+    # (`let i=` since the site's build changed on 2026-12-03),
     # or `function u(e){return(0,t.jsxs)("div",...)}` for generated reference pages with no element map.
-    fn = re.compile(r"function [\w$]+\([\w$]+\)\{(?:const ([\w$]+)=\{|return\(0,)").search(chunk, start.end())
+    fn = re.compile(r"function [\w$]+\([\w$]+\)\{(?:(?:const|let) ([\w$]+)=\{|return\(0,)").search(chunk, start.end())
     if not fn:
         raise ValueError("no MDX content function")
     if fn.group(1):
