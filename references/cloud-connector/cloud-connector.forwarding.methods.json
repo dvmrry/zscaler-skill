@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "{{ingress-nat}} Release notes reportedly extend Layer 4 ingress NAT to AWS as well {{gap:nat-cloud-scope}}."
+      "text": "{{ingress-nat}} {{nat-clouds}} The SNAT and DNAT request schema and evaluation order are not stated {{gap:nat-cloud-scope}}."
     },
     {
       "label": "Action settings.",
@@ -326,14 +326,30 @@
       "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"destination NAT and port translation to the virtual IP and fixed single port of the internal load balancer that spreads ingress traffic over the workload servers\""
     },
     "ingress-nat": {
-      "statement": "The Traffic Forwarding overview lists NAT (SNAT and DNAT) for ingress traffic in Azure and GCP, including SNAT to the Cloud Connector service IP to resolve asymmetric routing.",
+      "statement": "The Traffic Forwarding overview lists NAT (SNAT and DNAT) for ingress traffic in Azure and GCP, including SNAT to the Cloud Connector service IP to resolve asymmetric routing, and DNAT and DPAT to the virtual IP address and fixed single port of the Internal Load Balancer distributing ingress traffic to the workload servers.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "cbc-about-traffic-forwarding.json",
           "quotes": [
-            "Facilitate NAT (SNAT and DNAT) for ingress traffic in Azure and GCP, including SNAT to the Cloud Connector service IP address, which helps resolve asymmetric routing issues."
+            "Facilitate NAT (SNAT and DNAT) for ingress traffic in Azure and GCP, including SNAT to the Cloud Connector service IP address, which helps resolve asymmetric routing issues.",
+            "Facilitate DNAT and DPAT to the virtual IP address and the fixed, single port of the Internal Load Balancer distributing ingress traffic to the workload servers."
+          ]
+        }
+      ]
+    },
+    "nat-clouds": {
+      "statement": "The release summary's L4 Ingress Support entry says Cloud & Branch Connector provides SNAT and DNAT capabilities in AWS, Azure and GCP, and supports Azure Gateway Load Balancer via Terraform.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "cbc-release-upgrade-summary-2026.json",
+          "after": "L4 Ingress Support for Cloud & Branch Connector",
+          "quotes": [
+            "Cloud & Branch Connector provides Source Network Address Translation (SNAT) and Destination Network Address Translation (DNAT) capabilities in AWS, Azure, and GCP.",
+            "Cloud & Branch Connector supports Azure Gateway Load Balancer via Terraform."
           ]
         }
       ]
@@ -439,10 +455,9 @@
       "tier": "B",
       "derived_from": [
         "eczpa-token",
-        "local-switch-token",
-        "zia.workload-groups.rule-scoping:cloud-connector-source"
+        "local-switch-token"
       ],
-      "conditions": "Inferred, both halves. ZPA to ECZPA rests on the SDK comment that segment members apply only to ECZPA (used for Cloud Connector) and on the Terraform example; the contract's request enum lists both ZPA and ECZPA, so bare ZPA is not ruled out. Local to LOCAL_SWITCH rests on destination workload groups being Local-only in the help and LOCAL_SWITCH-only in the Python SDK; the Go SDK and the contract list ECSELF and no LOCAL_SWITCH. No source states either mapping."
+      "conditions": "Inferred, both halves. ZPA to ECZPA rests on the SDK comment that segment members apply only to ECZPA (used for Cloud Connector) and on the Terraform example; the contract's request enum lists both ZPA and ECZPA, so bare ZPA is not ruled out. Local to LOCAL_SWITCH rests on destination workload groups being Local-only in the help until December 2026 (no longer listed) and LOCAL_SWITCH-only in the Python SDK; the Go SDK and the contract list ECSELF and no LOCAL_SWITCH. No source states either mapping."
     },
     "contract-enums": {
       "statement": "The API contract lists eight `forwardMethod` values for creating or updating a traffic forwarding rule (INVALID, DIRECT, PROXYCHAIN, ZIA, ZPA, ECZPA, ECSELF, DROP); rules read back may also carry ENATDEDIP and GEOIP. LOCAL_SWITCH is not among the request values.",
@@ -604,10 +619,10 @@
     },
     "nat-cloud-scope": {
       "kind": "semantic",
-      "title": "Clouds covered by Layer 4 ingress SNAT and DNAT",
+      "title": "Request schema and evaluation order of Layer 4 ingress SNAT and DNAT",
       "status": "open",
-      "detail": "Unverified legacy statement: the July 6, 2026 release added SNAT and DNAT for AWS, Azure and GCP and announced Azure Gateway Load Balancer support through Terraform. The release-summary capture holds only its introduction; the Traffic Forwarding overview names Azure and GCP for ingress NAT, while the help's ZIA-method DNAT option named AWS, Azure and GCP until 2026-12-15 and no longer does. The SNAT/DNAT request schema and evaluation order are not stated.",
-      "blocks": "whether ingress NAT can be used for an AWS deployment",
+      "detail": "The SNAT/DNAT request schema and evaluation order are not stated in the captured help or release summary.",
+      "blocks": "configuring ingress NAT through the API or Terraform",
       "resolves_with": [
         "source-read"
       ]

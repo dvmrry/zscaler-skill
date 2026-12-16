@@ -49,7 +49,7 @@
     },
     {
       "label": "Soft removal.",
-      "text": "{{soft-remove}} {{pending-over-a-day}} {{user-deprovision}}"
+      "text": "{{soft-remove}} The state a soft removed device shows is stated two ways {{divergence:state-after-soft-remove}}. {{pending-over-a-day}} {{user-deprovision}}"
     },
     {
       "label": "Force removal.",
@@ -265,7 +265,7 @@
       ]
     },
     "soft-remove": {
-      "statement": "A soft remove takes effect when Client Connector sends its next keepalive; the help page says the device state changes to Removed immediately in the Zscaler Admin Console and that device removal can take up to an hour. Client Connector logs the user out without uninstalling, and the user does not experience service interruption or authentication errors.",
+      "statement": "A soft remove takes effect when Client Connector sends its next keepalive; the help page says the device state changes to Removed immediately in the Zscaler Admin Console and that device removal can take up to an hour. Client Connector logs the user out without uninstalling, and the user does not experience service interruption or authentication errors. Only devices in a Registered device state can be soft removed.",
       "tier": "A",
       "evidence": [
         {
@@ -275,7 +275,8 @@
             "Soft removing a device does not immediately remove it from the Zscaler Admin Console.",
             "When you remove a device, Zscaler Client Connector logs out the user but does not uninstall the app from the device.",
             "In the Zscaler Admin Console, the device is removed and its device state changes to Removed immediately.",
-            "Device removal can take up to an hour."
+            "Device removal can take up to an hour.",
+            "You can only soft remove devices that are in a Registered device state."
           ]
         },
         {
@@ -462,6 +463,42 @@
         }
       ],
       "impact": "Anything that waits on the keepalive (a soft remove, a log fetch) can take up to 80 minutes rather than an hour, so a device still pending at 60 minutes is not yet evidence of a stuck client."
+    },
+    "state-after-soft-remove": {
+      "summary": "Which state a soft removed device is in before Client Connector's next keepalive.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "soft-removing-device-zscaler-admin-console.json",
+            "quotes": [
+              "In the Zscaler Admin Console, the device is removed and its device state changes to Removed immediately."
+            ]
+          },
+          "says": "The device state changes to Removed immediately."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "device-states-enrolled-devices.json",
+            "quotes": [
+              "The administrator soft removed the device from the Zscaler Admin Console, and Zscaler Client Connector hasn't sent a keepalive message."
+            ]
+          },
+          "says": "A soft removed device is Removal Pending until Client Connector sends a keepalive."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "soft-removing-device-zscaler-admin-console.json",
+            "quotes": [
+              "A device can be in Device Removal Pending if the admin soft removed the device from the Zscaler Admin Console or removed the user from User Management in Internet & SaaS."
+            ]
+          },
+          "says": "A soft removed device can be in Device Removal Pending (same page as the first position)."
+        }
+      ],
+      "impact": "Removal Pending devices count against the device limit and Removed devices do not (zcc.devices.lifecycle:device-limit), so the two readings differ for a device whose soft remove has not yet taken effect."
     }
   },
   "gaps": {
