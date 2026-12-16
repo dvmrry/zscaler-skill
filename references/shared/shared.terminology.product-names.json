@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "shared.terminology.product-names",
-  "title": "Product names and SDK or API names with a source: Internet & SaaS, Private Access, Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC",
+  "title": "Product names and SDK or API names with a source: Internet & SaaS, Private Access, service location (data center), Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC",
   "aliases": [
     "internet & saas",
     "internet and saas",
@@ -18,7 +18,9 @@
     "deeptrace",
     "deep trace",
     "ztc",
-    "zero trust cloud"
+    "zero trust cloud",
+    "service location",
+    "data center"
   ],
   "related": [
     {
@@ -35,6 +37,10 @@
       "text": "{{service-names}}"
     },
     {
+      "label": "Data centers.",
+      "text": "{{service-location}}"
+    },
+    {
       "label": "Client Connector.",
       "text": "{{zscaler-app}} {{zscaler-app-alias}}"
     },
@@ -49,7 +55,7 @@
   ],
   "claims": {
     "service-names": {
-      "statement": "Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example \"Public Service Edges for Internet & SaaS (ZIA)\", \"Public Service Edges for Internet Access (ZIA)\" and \"Private Access (ZPA)\".",
+      "statement": "Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example \"Public Service Edges for Internet & SaaS (ZIA)\", \"Public Service Edge for Internet Access (ZIA)\" and \"Private Access (ZPA)\".",
       "tier": "A",
       "evidence": [
         {
@@ -68,12 +74,13 @@
         },
         {
           "source": "zscaler-help",
-          "path": "nss-feed-output-format-web-logs.json",
+          "path": "zia-nss-deployment-guide-hyper-v.json",
           "quotes": [
-            "| %s{trafficredirectmethod} | The traffic forwarding method to Public Service Edges for Internet Access (ZIA)"
+            "Zscaler does not recommend or support forwarding outbound traffic from the NSS to or through the Public Service Edge for Internet Access (ZIA) as this can result in networking, latency, and administration issues."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"\"Public Service Edges for Internet Access (ZIA)\"\""
     },
     "zscaler-app": {
       "statement": "The NSS web log lists the Client Connector forwarding method value as \"Zscaler Client Connector (Zscaler App)\", with Zscaler App in parentheses.",
@@ -189,6 +196,42 @@
           "quotes": [
             "The ZTC provider is a Terraform plugin that allows for the full lifecycle management of Zscaler Zero Trust Cloud resources."
           ]
+        }
+      ]
+    },
+    "service-location": {
+      "statement": "Help pages now call a data center a service location: a Zscaler data center (\"Zscaler service location (DC)\") and also a customer's own on-premises one. The pages keep the old name in their addresses, such as about-data-center-exclusion-based-traffic-forwarding-method and about-on-premises-data-centers. Claims here may use either name.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "zia-about-data-center-exclusion-based-traffic-forwarding-method.json",
+          "quotes": [
+            "If a Zscaler service location (DC) is having an issue that affects the service"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "zia-about-data-center-exclusion-based-traffic-forwarding-method.json",
+          "pointer": "/source",
+          "expect": {
+            "url": "https://help.zscaler.com/zia/about-data-center-exclusion-based-traffic-forwarding-method"
+          }
+        },
+        {
+          "source": "zscaler-help",
+          "path": "dspm-about-on-premises-data-centers.json",
+          "quotes": [
+            "An on-premises service location refers to a facility that hosts various IT infrastructure components"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "dspm-about-on-premises-data-centers.json",
+          "pointer": "/source",
+          "expect": {
+            "url": "https://help.zscaler.com/dspm/about-on-premises-data-centers"
+          }
         }
       ]
     }

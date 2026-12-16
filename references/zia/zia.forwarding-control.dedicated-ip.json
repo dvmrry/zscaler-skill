@@ -49,7 +49,7 @@
     },
     {
       "label": "Migrating from Source IP Anchoring.",
-      "text": "{{migration-steps}} Whether the resolver rules the article names are the predefined ones is open {{gap:resolver-rule-names}}."
+      "text": "{{migration-steps}}"
     }
   ],
   "claims": {
@@ -147,7 +147,7 @@
       ]
     },
     "migration-steps": {
-      "statement": "Zscaler recommends starting a migration from Source IP Anchoring with a small controlled group of users. A DNS Control rule that allows DNS traffic for the target applications must be placed above the Forward to ZPA Resolver rules, and is optional if the applications are resolved within the organizational infrastructure. The dedicated IP forwarding rules get a higher rule order (a lower rule number) than the existing Source IP Anchoring forwarding rule, so they are evaluated first. To revert, the DNS rule and the dedicated IP forwarding rule are disabled, and after all users have moved and traffic is stable the Private Access (Source IP Anchoring) forwarding rules are disabled and the associated App Connectors deprovisioned.",
+      "statement": "Zscaler recommends starting a migration from Source IP Anchoring with a small controlled group of users. The dedicated IP forwarding rules get a higher rule order (a lower rule number) than the existing Source IP Anchoring forwarding rule, so they are evaluated first. To revert, the DNS policy rule and dedicated IP forwarding rule created in the previous steps are disabled, and after all users have moved and traffic is stable the Private Access (Source IP Anchoring) forwarding rules are disabled and the associated App Connectors deprovisioned.",
       "tier": "A",
       "evidence": [
         {
@@ -155,15 +155,13 @@
           "path": "zia-migrating-applications-customer-managed-zscaler-managed-dedicated-ip.json",
           "quotes": [
             "Before you start migrating applications, Zscaler recommends that you select a small controlled group of users who are using Source IP Anchoring for initial deployment.",
-            "You must configure a DNS Control policy rule that allows DNS traffic for the target applications to migrate to Zscaler-managed dedicated IP addresses.",
-            "If the applications are resolved within the organizational infrastructure, this configuration is optional.",
-            "You must place this DNS Control policy rule above the Forward to ZPA Resolver rules.",
             "Assign a higher rule order (i.e., a lower rule number) to these rules than your existing Source IP Anchoring forwarding rule. This ensures the dedicated IP rules are evaluated first.",
             "If issues occur during the transition, you can revert the users to the original Source IP Anchoring settings by disabling the DNS policy rule and dedicated IP forwarding rule created in the previous steps.",
             "After successfully transitioning all users to the dedicated IP addresses and verifying that the traffic flow is stable, disable the Private Access (Source IP Anchoring) forwarding rules and deprovision the associated App Connectors."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"A DNS Control rule that allows DNS traffic for the target applications must be placed above the Forward to ZPA Resolver rules, and is optional if the applications are resolved within the organizational infrastructure.\""
     }
   },
   "gaps": {
@@ -185,16 +183,6 @@
       "resolves_with": [
         "lab-test",
         "support-ticket"
-      ]
-    },
-    "resolver-rule-names": {
-      "kind": "semantic",
-      "title": "Whether the migration article's Forward to ZPA Resolver rules are the predefined DNS Control resolver rules",
-      "status": "open",
-      "detail": "The migration article names Forward to ZPA Resolver rules, while zia.dns-control.predefined-rules names ZPA Resolver for Locations and ZPA Resolver for the Road Warrior. The captured articles do not say whether these are the same rules.",
-      "resolves_with": [
-        "source-read",
-        "tenant-data"
       ]
     }
   }

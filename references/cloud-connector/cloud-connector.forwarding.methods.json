@@ -200,18 +200,19 @@
       ]
     },
     "zia-dnat": {
-      "statement": "A ZIA rule can also carry destination NAT options for AWS, Azure and GCP: DNAT from the internal load balancer's virtual IP to a Zscaler virtual IP solves forwarding problems caused by overlapping IP ranges, with a destination IP and optionally a port.",
+      "statement": "A ZIA rule's NAT section also has a destination NAT option: DNAT from the internal load balancer's virtual IP to a Zscaler virtual IP solves forwarding problems caused by overlapping IP ranges, with a destination IP and optionally a port.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "cbc-configuring-traffic-forwarding-rule.json",
           "quotes": [
-            "Additionally, you can configure destination NAT options for AWS, Azure, and Google Cloud Platform (GCP):",
             "By using DNAT from the internal load balancer's virtual IP address to a Zscaler virtual IP address, you solve the forwarding issue caused by overlapping IP address ranges. Enter a destination IP address. You also have the option to enter a destination port."
-          ]
+          ],
+          "after": "Configuring Forwarding Rules Using Internet & SaaS"
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"A ZIA rule can also carry destination NAT options for AWS, Azure and GCP\""
     },
     "zpa-method": {
       "statement": "The ZPA method forwards private application traffic that matches the rule to Private Access over an encrypted tunnel.",
@@ -227,7 +228,7 @@
       ]
     },
     "zpa-default-gateway": {
-      "statement": "A forwarding gateway cannot be configured for Private Access; only the default gateway is used, and the rule's Forward to ZPA Gateway field is fixed to Default Gateway.",
+      "statement": "A forwarding gateway cannot be configured for Private Access; only the default gateway is used, and the rule's Forward to Private Access Gateway field is fixed to Default Gateway.",
       "tier": "A",
       "evidence": [
         {
@@ -235,10 +236,11 @@
           "path": "cbc-configuring-traffic-forwarding-rule.json",
           "quotes": [
             "You cannot configure a forwarding gateway for Private Access. You can only use the default gateway as the forwarding gateway for Private Access.",
-            "Forward to ZPA Gateway: This field is set to Default Gateway and cannot be configured."
+            "Forward to Private Access Gateway: This field is set to Default Gateway and cannot be configured."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"the rule's Forward to ZPA Gateway field\""
     },
     "direct-method": {
       "statement": "The Direct method bypasses Internet & SaaS or Private Access and forwards traffic directly to the destination server using the Zscaler service IP address.",
@@ -308,7 +310,7 @@
       ]
     },
     "local-nat": {
-      "statement": "A Local rule can also apply source NAT, translating workload source IPs to the Cloud Connector service IP, and destination NAT and port translation to the virtual IP and fixed single port of the internal load balancer that spreads ingress traffic over the workload servers.",
+      "statement": "A Local rule's NAT section can apply source NAT, translating workload source IPs to the Cloud Connector service IP, and a destination NAT option: DNAT from the internal load balancer's virtual IP to a Zscaler virtual IP solves forwarding problems caused by overlapping IP ranges, with a destination IP and optionally a port.",
       "tier": "A",
       "evidence": [
         {
@@ -316,10 +318,12 @@
           "path": "cbc-configuring-traffic-forwarding-rule.json",
           "quotes": [
             "The source NAT (SNAT) translates workload source IP addresses to the Cloud Connector service IP address.",
-            "Facilitate Destination NAT (DNAT) and Destination Port Address Translation (DPAT) to the virtual IP address and to the fixed, single port of the internal load balancer that distributes ingress traffic to the workload servers."
-          ]
+            "By using DNAT from the internal load balancer's virtual IP address to a Zscaler virtual IP address, you solve the forwarding issue caused by overlapping IP address ranges. Enter a destination IP address. You also have the option to enter a destination port."
+          ],
+          "after": "Configuring Forwarding Rules Using Local"
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"destination NAT and port translation to the virtual IP and fixed single port of the internal load balancer that spreads ingress traffic over the workload servers\""
     },
     "ingress-nat": {
       "statement": "The Traffic Forwarding overview lists NAT (SNAT and DNAT) for ingress traffic in Azure and GCP, including SNAT to the Cloud Connector service IP to resolve asymmetric routing.",
@@ -335,7 +339,7 @@
       ]
     },
     "proxy-gateway": {
-      "statement": "A rule's action can optionally forward to a proxy gateway; in the Go SDK the `proxyGateway` member applies only to the Proxy Chaining method, and under Proxy Chaining only TCP-based network services are considered for policy match.",
+      "statement": "A ZIA rule's Actions section takes a gateway selected from a drop-down menu; in the Go SDK the `proxyGateway` member applies only to the Proxy Chaining method, and under Proxy Chaining only TCP-based network services are considered for policy match.",
       "tier": "A",
       "binds": [
         "ztw/forwarding-rules#proxyGateway"
@@ -345,7 +349,7 @@
           "source": "zscaler-help",
           "path": "cbc-configuring-traffic-forwarding-rule.json",
           "quotes": [
-            "Forward to Proxy Gateway: (Optional) From the drop-down menu, select a proxy gateway"
+            "Gateway: From the drop-down menu, select a gateway"
           ]
         },
         {
@@ -356,7 +360,8 @@
             "// The proxy gateway for which the rule is applicable. This field is applicable only for the Proxy Chaining forwarding method."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"A rule's action can optionally forward to a proxy gateway\""
     },
     "wan-selection": {
       "statement": "WAN Selection is None by default, which follows the Traffic Distribution setting of the branch configuration template; Balanced distributes traffic evenly and Best Link always uses the best-performing WAN link. It applies only to hardware devices deployed in gateway mode.",
@@ -580,7 +585,7 @@
       "former_ids": [
         "cloud-connector-09"
       ],
-      "detail": "`ENATDEDIP` and `GEOIP` have no console label in the Cloud & Branch Connector help; they appear only in read responses of the contract and in the Go SDK comment. For `PROXYCHAIN`, only the proxy-gateway action field and the TCP-only service match are sourced; where the proxy gateway sits, authentication and failover are not. Which values the ecRdr endpoint accepts (LOCAL_SWITCH, bare ZPA, PROXYCHAIN) needs a tenant.",
+      "detail": "`ENATDEDIP` and `GEOIP` have no console label in the Cloud & Branch Connector help; they appear only in read responses of the contract and in the Go SDK comment. For `PROXYCHAIN`, only the Go SDK's proxy-gateway field and the TCP-only service match are sourced; where the proxy gateway sits, authentication and failover are not. Which values the ecRdr endpoint accepts (LOCAL_SWITCH, bare ZPA, PROXYCHAIN) needs a tenant.",
       "blocks": "reading rules that carry these methods and writing rules with them",
       "resolves_with": [
         "lab-test",
@@ -601,7 +606,7 @@
       "kind": "semantic",
       "title": "Clouds covered by Layer 4 ingress SNAT and DNAT",
       "status": "open",
-      "detail": "Unverified legacy statement: the July 6, 2026 release added SNAT and DNAT for AWS, Azure and GCP and announced Azure Gateway Load Balancer support through Terraform. The release-summary capture holds only its introduction; the Traffic Forwarding overview names Azure and GCP for ingress NAT, while the ZIA-method DNAT option names AWS, Azure and GCP. The SNAT/DNAT request schema and evaluation order are not stated.",
+      "detail": "Unverified legacy statement: the July 6, 2026 release added SNAT and DNAT for AWS, Azure and GCP and announced Azure Gateway Load Balancer support through Terraform. The release-summary capture holds only its introduction; the Traffic Forwarding overview names Azure and GCP for ingress NAT, while the help's ZIA-method DNAT option named AWS, Azure and GCP until 2026-12-15 and no longer does. The SNAT/DNAT request schema and evaluation order are not stated.",
       "blocks": "whether ingress NAT can be used for an AWS deployment",
       "resolves_with": [
         "source-read"

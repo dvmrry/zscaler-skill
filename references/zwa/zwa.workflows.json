@@ -49,7 +49,7 @@
     },
     {
       "label": "Templates.",
-      "text": "{{predefined-templates}} {{templates-counts}} The Workflow Templates page and the custom workflow description differ on whether a template is required {{divergence:template-required}}. {{resolution-label-template-name}} {{channel-fields-conditional}}"
+      "text": "{{predefined-templates}} {{templates-counts}} The Workflow Templates page and the workflow overview both say a custom workflow needs no template {{divergence:template-required}}. {{resolution-label-template-name}} {{channel-fields-conditional}}"
     },
     {
       "label": "Predefined workflow fields.",
@@ -85,19 +85,20 @@
   ],
   "claims": {
     "manual-or-automatic": {
-      "statement": "Admins remediate incidents either manually from the Incidents and Incident Details pages (for example investigate, notify user, escalate, create ticket, close) or through predefined and custom workflows that automatically perform actions such as notify user, escalate, create ticket and close incident, and can use both.",
+      "statement": "Admins remediate incidents either manually from the Incidents page and Incident Details drawer (for example investigate, notify user, escalate, create ticket, close) or through predefined and custom workflows that automatically perform actions such as notify user, escalate, create ticket and close incident, and can use both.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "understanding-workflows-workflow-automation.json",
           "quotes": [
-            "Manually perform different actions (e.g., investigate, notify user, escalate, create ticket, and close incident) for one or more incidents using the Incidents page and Incident Details page.",
+            "Manually perform different actions (e.g., investigate, notify user, escalate, create ticket, and close incident) for one or more incidents using the Incidents page and Incident Details drawer.",
             "Configure predefined and custom workflows that automatically perform the different actions (e.g., notify user, escalate, create ticket, and close incident) for one or more incidents.",
             "Admins can use one or both of these methods to remediate the incidents."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"from the Incidents and Incident Details pages\""
     },
     "same-responses": {
       "statement": "Users, managers and approvers respond to actions a workflow generates in the same way as to the same actions performed manually.",
@@ -143,17 +144,18 @@
       "conditions": "Read from the capture: the list after \"Workflow Automation provides the following workflow templates that you can use:\" has nine items, and the block after it is the custom-workflow paragraph (\"When you configure a custom workflow\"); no sentence states the count."
     },
     "custom": {
-      "statement": "A custom workflow is built by choosing and configuring its steps and actions without a template.",
+      "statement": "A custom workflow can be created from scratch, without a template; Workflow Automation lets the admin define its steps and actions.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "understanding-workflows-workflow-automation.json",
           "quotes": [
-            "When you configure a custom workflow, you choose and configure the different steps and actions required for the workflow without using one of the templates."
+            "If you do not want to use a template, you can create a custom workflow from scratch. Workflow Automation allows you to define the workflow steps and actions, and customize settings such as notification channels and response duration to meet your requirements."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"A custom workflow is built by choosing and configuring its steps and actions without a template\""
     },
     "mapping-required": {
       "statement": "After configuring a predefined or custom workflow, the admin must map it to one or more incident transaction attributes; the workflow then triggers automatically for incidents with those attributes.",
@@ -254,20 +256,21 @@
       "conditions": "Rests on the API reference's tag list, the Python ZWAService's two properties, and the Go SDK's zwa/services tree holding only common, customeraudit and dlp_incidents at the pin. MCP, Terraform and Ansible were searched for workflow automation by the legacy reference and found nothing; a private or newer API is not ruled out."
     },
     "templates-counts": {
-      "statement": "The Workflow Templates page lists each template with its name, description and Counts, the number of workflow definitions created from it; that page says adding a workflow for your organization requires selecting one of the provided templates.",
+      "statement": "The Workflow Templates page lists each template with its name, description and Counts, the number of workflow definitions created from it; that page says that to add a workflow, you can select one of the predefined templates provided or manually create a custom workflow without a template.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zwa-managing-workflow-templates.json",
           "quotes": [
-            "To add a workflow for your organization, you must select one of the templates provided.",
+            "To add a workflow for your organization, you can select one of the predefined templates provided, or you can manually create a custom workflow without using a template.",
             "Template Name: The name of the template.",
-            "Template Description: The description for the template.",
+            "Template Description: The description of the template.",
             "Counts: The number of workflow definitions that have been created using this workflow template."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"that page says adding a workflow for your organization requires selecting one of the provided templates\""
     },
     "resolution-label-template-name": {
       "statement": "The Add Workflow procedure for the resolution label template names it Auto Close Data Loss Protection Incident With Resolution Label, and its Workflow Template field defaults to that name.",
@@ -529,30 +532,30 @@
   },
   "divergences": {
     "template-required": {
-      "summary": "The Workflow Templates page says adding a workflow requires selecting one of the provided templates, and the workflow overview says a custom workflow is configured without using one of the templates.",
+      "summary": "The Workflow Templates page says a workflow can be added from a predefined template or as a custom workflow without a template, and the workflow overview says a custom workflow can be created from scratch if no template is wanted.",
       "positions": [
         {
           "evidence": {
             "source": "zscaler-help",
             "path": "zwa-managing-workflow-templates.json",
             "quotes": [
-              "To add a workflow for your organization, you must select one of the templates provided."
+              "To add a workflow for your organization, you can select one of the predefined templates provided, or you can manually create a custom workflow without using a template."
             ]
           },
-          "says": "Adding a workflow requires selecting one of the provided templates."
+          "says": "A workflow can be added from one of the predefined templates, or manually as a custom workflow without a template."
         },
         {
           "evidence": {
             "source": "zscaler-help",
             "path": "understanding-workflows-workflow-automation.json",
             "quotes": [
-              "When you configure a custom workflow, you choose and configure the different steps and actions required for the workflow without using one of the templates."
+              "If you do not want to use a template, you can create a custom workflow from scratch."
             ]
           },
-          "says": "A custom workflow is configured without using one of the templates."
+          "says": "If a template is not wanted, a custom workflow can be created from scratch."
         }
       ],
-      "impact": "The templates page does not say it applies only to predefined workflows."
+      "impact": "The two pages now agree that a custom workflow does not need a template. Changed on the help page by 2026-12-15 (checked 2026-12-16): previously the Workflow Templates page said \"you must select one of the templates provided\", and the overview said a custom workflow is configured without using one of the templates"
     }
   }
 }
