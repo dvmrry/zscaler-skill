@@ -13,7 +13,8 @@
 // sentence its old one became, and a quote that is repeated now gets the heading or list lead-in above it as its
 // `after` anchor. A quote with no counterpart (its section was restructured, or the passage removed) is left for a
 // person, with the page's most similar sentences. Then the words that changed decide what happens:
-//   - only spacing, punctuation, case or articles (a number's sign, decimal point, percent or plus is not punctuation):
+//   - only spacing, punctuation, case or articles (a number's sign, decimal point, percent or plus is not punctuation),
+//     or a term the vendor renamed everywhere ("data center" to "service location", RENAMES in kb-reanchor-diff.mjs):
 //     the repair is written;
 //   - anything else, or a context anchor whose line is gone and stood in for: the model is asked one question, whether
 //     the statement still holds exactly as written with the new text in place of the old. "yes" writes the repairs; "no", an unclear reply, or no model configured holds
@@ -83,7 +84,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allEvidence, anchorEvidence, anchorIn, anchorTextOf, buildGraph, loadPublic, normalizeWs } from "./kb-lib.mjs";
-import { align, editClass, occurrences, proposeEntry } from "./kb-reanchor-diff.mjs";
+import { align, editClass, occurrences, proposeEntry, renamesIn } from "./kb-reanchor-diff.mjs";
 import { repointEntry } from "./kb-reanchor-pointer.mjs";
 import { renameClaim } from "./kb-move.mjs";
 import { regen } from "./kb-regen.mjs";
@@ -767,6 +768,8 @@ export function checkPrompt(statement, changes, kept, context) {
     ? [`Statement: ${statement}`, "", "Quotes the statement cites, whose text the vendor changed:"]
     : [`What the sources disagree on: ${context}`, `Statement (what this source says): ${statement}`, "", "Quotes the statement cites, whose text the vendor changed:"];
   changes.forEach((c, i) => lines.push(`${i + 1}. ${c.anchor ? "OLD (the line its quotes are under)" : "OLD"}: ${c.old}`, `   NEW: ${c.new_quote}`));
+  const renames = new Set(changes.flatMap((c) => renamesIn(c.old, c.new_quote)));
+  for (const r of renames) lines.push("", `The vendor now calls a "${r.from}" a "${r.to}": they are the same thing, and the statement may use either name. That change alone is not a reason to answer "no".`);
   if (kept.length) lines.push("", "Its other quotes, unchanged:", ...kept.slice(0, 12).map((k) => `- ${k.quote}`));
   lines.push(
     "",

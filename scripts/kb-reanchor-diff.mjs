@@ -319,11 +319,31 @@ const SIGNS = /[<>≤≥=±]|(?<![\p{L}\p{N}])[-+]?\d+(?:[.,]\d+)*(?:%|\+)?/gu;
 const signsOf = (s) => s.match(SIGNS) ?? [];
 
 /**
+ * Terms the vendor renamed across its help site, meaning the same thing: one thing's new name, never a feature that
+ * replaced another. A quote that changed only by one of them says what it said, so it is repaired like a change of
+ * case, and the statement keeps its own words. Each is read from the old name to the new one only. `DC` alone is not
+ * listed: pages also use it for a domain controller and a data collector.
+ */
+export const RENAMES = [
+  // 184 pages in the refresh of 2026-12-08.
+  { from: "data center", to: "service location", old: /\bdata cent(?:er|re)(s?)\b(?: \(DCs?\))?/giu },
+];
+const renamed = (s) => RENAMES.reduce((t, r) => t.replace(r.old, (_, plural) => `${r.to}${plural.toLowerCase()}`), s);
+
+/** The renames `oldQ` has the old name of and `newQ` the new one. */
+export const renamesIn = (oldQ, newQ) => RENAMES.filter((r) => oldQ.search(r.old) !== -1 && newQ.toLowerCase().includes(r.to));
+
+/**
  * What changed between two quotes, word by word: { cls, del, ins }. `cls` is "format" when they have the same words
- * and the same numbers and signs (case, punctuation, hyphenation and spacing aside), "function" when only articles
- * differ besides, and "content" otherwise; `del` and `ins` are the other words, numbers and signs removed and added.
+ * and the same numbers and signs (case, punctuation, hyphenation and spacing aside), "rename" when only a vendor
+ * rename (RENAMES) differs besides, "function" when only articles do, and "content" otherwise; `del` and `ins` are
+ * the other words, numbers and signs removed and added.
  */
 export function editClass(oldQ, newQ) {
+  if (renamesIn(oldQ, newQ).length) {
+    const e = editClass(renamed(oldQ), newQ);
+    return e.cls === "format" ? { ...e, cls: "rename" } : e;
+  }
   const so = signsOf(oldQ);
   const sn = signsOf(newQ);
   if (so.join(" ") !== sn.join(" ")) return { cls: "content", del: so.filter((x) => !sn.includes(x)), ins: sn.filter((x) => !so.includes(x)) };
