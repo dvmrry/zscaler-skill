@@ -1,0 +1,742 @@
+{
+  "schema_version": 1,
+  "id": "shared.agentic-operations.tools",
+  "title": "Agentic Operations tools: the hosted catalog, risk tiers, approval and staged activation, and how it differs from the open-source MCP server",
+  "aliases": [
+    "agentic operations tools",
+    "agentic operations supported tools",
+    "agentic operations tool catalog",
+    "low-impact change",
+    "zia_get_user_access_snapshot",
+    "zia_get_access_policy_snapshot",
+    "zia_get_dlp_policy_snapshot",
+    "zia_create_temporary_url_filtering_rule",
+    "zia_activate_changes",
+    "zia_get_service_status",
+    "zia_replace_atp_security_exceptions",
+    "zia_replace_atp_malicious_url_list",
+    "list_skills",
+    "get_skill_reference",
+    "zins_execute_queries",
+    "hosted vs open-source mcp tools"
+  ],
+  "related": [
+    {
+      "rel": "depends-on",
+      "to": "shared.agentic-operations",
+      "because": "shared.agentic-operations.tools:classifications"
+    },
+    {
+      "rel": "interacts-with",
+      "to": "zia.api.activation",
+      "because": "shared.agentic-operations.tools:activation-org-wide"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.mcp-server.tool-inventory"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.agentic-operations.connect"
+    }
+  ],
+  "prose": [
+    {
+      "text": "{{auto-selection}} {{skills}} The coverage and the role tiers are in [[shared.agentic-operations]]."
+    },
+    {
+      "heading": "Risk tiers and approval"
+    },
+    {
+      "text": "{{classifications}} {{approval}} {{client-rendered}}"
+    },
+    {
+      "heading": "Staging and activation"
+    },
+    {
+      "text": "{{staged}} {{activation-org-wide}} How saving and activating work in ZIA itself is in [[zia.api.activation]]."
+    },
+    {
+      "heading": "The catalog"
+    },
+    {
+      "text": "{{snapshots}} {{list-users}} {{temporary-rule}} {{ssl-dnd-only}} {{list-edits}} {{full-replace}} {{dlp-update-effect}} {{vpn-delete}} {{lookup-limits}} {{read-only-areas}} {{analytics-tools}} The parameters of each tool are not in the captured pages {{gap:tool-parameters}}."
+    },
+    {
+      "label": "Example workflows.",
+      "text": "{{why-blocked}} {{preview-first}} {{dlp-engine-example}} The ATP denylist example names a different tool and role from the catalog {{divergence:atp-denylist-example}}."
+    },
+    {
+      "heading": "Compared with the open-source server"
+    },
+    {
+      "text": "{{os-scope}} {{shared-names}} {{renamed}} {{os-writes}} {{security-exceptions-tier}} {{hosted-only}} {{analytics-differ}} {{skills-differ}} {{approval-differ}} How the open-source server confirms deletes is in [[shared.mcp-server.delete-confirmation]]. The open-source server decides which write tools exist from its startup flags, not from a role tier: [[shared.mcp-server.tool-inventory:write-gate]]."
+    }
+  ],
+  "checks": [
+    {
+      "do": "Before activating, call zia_get_service_status to see whether other admins' changes are pending, since activation is organization-wide.",
+      "uses": [
+        "activation-org-wide",
+        "staged"
+      ]
+    },
+    {
+      "do": "Whether change tools are set to Ask in the assistant, since an Always allow setting removes the only approval prompt.",
+      "uses": [
+        "approval",
+        "client-rendered"
+      ]
+    },
+    {
+      "do": "Whether a list tool adds or removes entries or replaces the whole list, before running it on a denylist or exception list.",
+      "uses": [
+        "list-edits",
+        "full-replace",
+        "atp-denylist-example"
+      ]
+    },
+    {
+      "do": "When moving a prompt or skill between the hosted and the open-source server, map the tool names, since several equivalent tools are named differently.",
+      "uses": [
+        "shared-names",
+        "renamed"
+      ]
+    }
+  ],
+  "claims": {
+    "auto-selection": {
+      "statement": "The assistant picks and calls tools from the catalog according to the intent in the prompt; admins do not call MCP tools directly.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "The AI assistant automatically selects and invokes tools from the catalog based on the operational intent expressed in your prompt. Administrators do not call MCP tools directly."
+          ]
+        }
+      ]
+    },
+    "skills": {
+      "statement": "The server publishes skills, guidance on combining tools for a task, which the assistant reads with three read tools: `list_skills`, `get_skill` (a skill's text and its reference files) and `get_skill_reference`.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "The MCP server publishes skills, which provide guidance on how to combine tools for a task. The AI assistant reads them to choose the right tools in the right order.",
+            "| list_skills | Read | Lists the skills published by the MCP server. |",
+            "| get_skill | Read | Retrieves the full text of a skill by name, with the list of its reference files. |",
+            "| get_skill_reference | Read | Retrieves a reference file that belongs to a skill. |"
+          ]
+        }
+      ]
+    },
+    "classifications": {
+      "statement": "Each tool is classed Read, Low-impact change (standalone objects such as custom categories or DLP dictionaries, with no effect until a rule references them), Change (creating or updating rules, editing list entries, activating) or Delete (deleting rules or objects, or replacing whole lists). Viewer gets Read; Editor adds Low-impact change and Change; only Super Admin gets Delete.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| Read | Queries configurations and policies, without making any modifications. | Yes | Yes | Yes |",
+            "| Low-impact change | Creates standalone definitions or policy objects (such as custom categories or DLP dictionaries) that have no operational effect until referenced by a policy rule. | No | Yes | Yes |",
+            "| Change | Creates or updates policy rules, modifies list entries, or activates changes. | No | Yes | Yes |",
+            "| Delete | Deletes policy rules or other objects, or replaces entire lists. | No | No | Yes |"
+          ]
+        }
+      ]
+    },
+    "approval": {
+      "statement": "Every modification tool, low-impact change tools included, is marked as requiring explicit admin approval, and the gateway requests that approval for writes and deletes: the assistant presents the proposed action and asks for confirmation before it calls the tool.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "Every change and delete operation requires explicit admin approval before execution."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "For write-enabled roles (Agentic Ops Editor and Agentic Ops Super Admin), all modification tools are marked so that they require explicit admin approval."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "For high-impact actions (e.g., write or delete operations), the gateway requests explicit administrator approval."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "The AI assistant presents the proposed action and prompts the administrator for confirmation before calling the tool."
+          ]
+        }
+      ]
+    },
+    "client-rendered": {
+      "statement": "The confirmation prompt itself is drawn by the AI assistant, not by the gateway: a tool set to Always allow in the assistant runs without it, so the guide says to keep change tools on Ask.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "The confirmation prompt is rendered by your AI assistant's interface, not by the Agentic Operations Gateway. If you configure a tool to always allow within your assistant settings, the client bypasses this approval prompt. Always keep change tools configured to Ask before executing."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "If you set a tool to Always allow in your assistant, the assistant no longer requires explicit approval."
+          ]
+        }
+      ]
+    },
+    "staged": {
+      "statement": "A change tool saves the change to a pending, staged state in ZIA, as ZIA's two-phase model does; it does not reach live traffic until an admin activates it.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "To maintain policy integrity and prevent disruption to active network traffic, Agentic Operations adheres to the two-phase staging model used in ZIA.",
+            "the change is saved to a pending, staged state in ZIA. It is not immediately applied to live traffic enforcement layer."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "No. Changes in ZIA are saved, not activated. Changes must be explicitly activated by an admin to take effect on live traffic."
+          ]
+        }
+      ]
+    },
+    "activation-org-wide": {
+      "statement": "`zia_activate_changes` (a Change tool) activates every saved change for the whole organization, including changes other admins saved in the Admin Console; `zia_get_service_status` shows whether unactivated changes are waiting and should be checked first.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-example-workflows.json",
+          "quotes": [
+            "Activation applies to the whole organization. The zia_activate_changes tool activates all staged changes, including pending changes that other admins saved in the Zscaler Admin Console. Always check zia_get_service_status first to see whether other changes are waiting."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_get_service_status | Read | Shows whether there are saved changes that aren't activated yet. |",
+            "| zia_activate_changes | Change | Activates all saved changes for the organization, including pending changes staged by other administrators. Check zia_get_service_status first. |"
+          ]
+        }
+      ]
+    },
+    "snapshots": {
+      "statement": "Three snapshot tools gather several engines in one call: `zia_get_user_access_snapshot` (a user's effective URL Filtering, Firewall Filtering and SSL/TLS Inspection configuration and custom categories), `zia_get_access_policy_snapshot` (those three rule sets, for reviewing order and finding shadowed rules) and `zia_get_dlp_policy_snapshot` (DLP dictionaries, engines and web DLP rules).",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_get_user_access_snapshot | Read | Retrieves a user's profile of effective security configurations, including URL Filtering, Firewall Filtering, SSL/TLS Inspection, and applied custom categories in a single call. |",
+            "| zia_get_access_policy_snapshot | Read | Retrieves the URL Filtering, Firewall Filtering, and SSL/TLS Inspection rules, so you can review evaluation order and identify shadowed rules (i.e., rules that never match). |",
+            "| zia_get_dlp_policy_snapshot | Read | Retrieves DLP dictionaries, DLP engines, and web DLP rules in a single call. |"
+          ]
+        }
+      ]
+    },
+    "list-users": {
+      "statement": "`zia_list_users` finds users by name, not by full email address (a full address returns nothing, so search `jdoe` for jdoe@company.com), and filters by department or group name rather than numeric ID; the example workflows also say to query users by display name.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_list_users | Read | Finds users by name and returns their ID, email address, department, and groups.",
+            "Search by name, not by full email address. For example, for jdoe@company.com, search for jdoe, because a full email address returns no results.",
+            "To filter by department or group, use its name (for example, Service Admin), not its numeric ID."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-example-workflows.json",
+          "quotes": [
+            "Always query users by display name, not by email address."
+          ]
+        }
+      ]
+    },
+    "temporary-rule": {
+      "statement": "`zia_create_temporary_url_filtering_rule` (Change) creates a URL Filtering rule that applies only between given start and end times.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_create_temporary_url_filtering_rule | Change | Creates a URL Filtering rule that applies only between specified start and end times. |"
+          ]
+        }
+      ]
+    },
+    "ssl-dnd-only": {
+      "statement": "`zia_create_ssl_inspection_rule` creates only Do Not Decrypt exception rules, for URL categories or cloud applications that break under inspection; it does not create rules that decrypt.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_create_ssl_inspection_rule | Change | Creates a Do Not Decrypt exception rule for URL categories or cloud applications that break under inspection. Rules that decrypt traffic are not created with this tool. |"
+          ]
+        }
+      ]
+    },
+    "list-edits": {
+      "statement": "Custom URL categories and the ATP malicious URL denylist are edited entry by entry, keeping the other entries: adding is a Change tool (`zia_add_url_to_category`, `zia_add_atp_malicious_urls`) and removing is a Delete tool (`zia_remove_url_from_category`, `zia_remove_atp_malicious_urls`).",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_add_url_to_category | Change | Adds URLs to a custom category, while preserving existing entries. |",
+            "| zia_remove_url_from_category | Delete | Removes URLs from a custom category, while preserving the remaining entries. |",
+            "| zia_add_atp_malicious_urls | Change | Adds URLs or domains to the ATP malicious URL denylist, while preserving existing entries. |",
+            "| zia_remove_atp_malicious_urls | Delete | Removes URLs or domains from the ATP malicious URL denylist, while preserving the remaining entries. |"
+          ]
+        }
+      ]
+    },
+    "full-replace": {
+      "statement": "`zia_replace_atp_security_exceptions` replaces the whole list of ATP security exceptions (URLs that skip threat scanning) and is a Delete tool.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_replace_atp_security_exceptions | Delete | Replaces the full list of ATP security exceptions (URLs that skip threat scanning). |"
+          ]
+        }
+      ]
+    },
+    "dlp-update-effect": {
+      "statement": "`zia_update_dlp_dictionary` replaces a custom dictionary's whole definition, so engines and rules that use it detect differently once activated; `zia_update_dlp_engine` likewise replaces a custom engine's name, description and expression.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_update_dlp_dictionary | Change | Replaces the definition of a custom DLP dictionary. Engines and rules that use it detect differently once activated. |",
+            "| zia_update_dlp_engine | Change | Replaces the name, description, and expression of a custom DLP engine. |"
+          ]
+        }
+      ]
+    },
+    "vpn-delete": {
+      "statement": "`zia_delete_vpn_credential` (Delete) deletes an IPSec VPN credential, and tunnels that use it stop.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_delete_vpn_credential | Delete | Deletes a VPN credential. Tunnels that use it stop. |"
+          ]
+        }
+      ]
+    },
+    "lookup-limits": {
+      "statement": "`zia_lookup_url_category` looks up the predefined categories of up to 100 sites, and `zia_start_audit_log_report` exports the admin audit log for a range of up to 30 days within the last 180 days.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_lookup_url_category | Read | Looks up the predefined URL categories of up to 100 sites. |",
+            "| zia_start_audit_log_report | Read | Starts an export of the admin audit log for a date range of up to 30 days within the last 180 days. |"
+          ]
+        }
+      ]
+    },
+    "read-only-areas": {
+      "statement": "For IPS Control, Sandbox, malware and ATP threat settings, Forwarding Control, Bandwidth Control, File Type Control, admin users and roles, and NSS servers the catalog lists only read tools.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_list_ips_rules | Read | Lists IPS Control rules in the evaluation order. |",
+            "| zia_list_sandbox_rules | Read | Lists Sandbox rules in the evaluation order. |",
+            "| zia_get_malware_settings | Read | Retrieves which malware types (such as viruses, ransomware, and spyware) are blocked. |",
+            "| zia_get_atp_threat_settings | Read | Retrieves the ATP risk tolerance and which threat categories are blocked. |",
+            "| zia_list_forwarding_rules | Read | Lists Forwarding Control rules in the evaluation order. |",
+            "| zia_list_bandwidth_rules | Read | Lists Bandwidth Control rules in the evaluation order. |",
+            "| zia_list_file_type_rules | Read | Lists File Type Control rules in the evaluation order. |",
+            "| zia_list_admin_roles | Read | Lists administrator roles and what each one allows. |",
+            "| zia_list_nss_servers | Read | Lists the NSS servers that stream web or firewall logs to your SIEM, with their status and health. |"
+          ]
+        }
+      ]
+    },
+    "analytics-tools": {
+      "statement": "The Analytics tools, on Beta tenants only, are five read tools that work through a query catalog: `zins_list_available_domains`, `zins_search_queries`, `zins_get_domain_details`, `zins_get_query_details` and `zins_execute_queries`, which runs queries for a time window.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zins_list_available_domains | Read | Lists the Analytics data domains that you can query. |",
+            "| zins_search_queries | Read | Searches the Analytics query catalog by keyword. |",
+            "| zins_get_domain_details | Read | Retrieves every query in an Analytics domain, with arguments and response fields. |",
+            "| zins_get_query_details | Read | Retrieves the arguments, defaults, and response fields of one Analytics query. |",
+            "| zins_execute_queries | Read | Runs one or more Analytics queries for a time window and returns the results. |",
+            "Agentic Operations currently supports ZIA capabilities. Beta tenants additionally support Analytics query tools."
+          ]
+        }
+      ]
+    },
+    "why-blocked": {
+      "statement": "For why a user is blocked, the example workflow (Viewer or higher) resolves the user with `zia_list_users`, gets the effective rules with `zia_get_user_access_snapshot`, and returns the deciding rule with its order and action.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-example-workflows.json",
+          "quotes": [
+            "Queries the user account using zia_list_users (resolving the user's name to an internal user identity).",
+            "Retrieves all effective policy rules that apply to the user using zia_get_user_access_snapshot.",
+            "Identifies and returns the specific rule that decides the outcome, including its evaluation order and configured action (such as Block or Caution)."
+          ]
+        }
+      ]
+    },
+    "preview-first": {
+      "statement": "In the temporary-access and containment examples the assistant first produces a dry-run preview with the create tool (`zia_create_temporary_url_filtering_rule`, `zia_create_firewall_rule` at rule order 1) and asks the admin to confirm before creating the rule.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-example-workflows.json",
+          "quotes": [
+            "Generates a dry-run preview of the rule using zia_create_temporary_url_filtering_rule.",
+            "Generates a dry-run preview of the firewall policy at rule order 1 using zia_create_firewall_rule.",
+            "Requests explicit admin confirmation before applying and creating the firewall rule."
+          ]
+        }
+      ]
+    },
+    "dlp-engine-example": {
+      "statement": "To combine dictionaries, the example gets their IDs from `zia_get_dlp_policy_snapshot` and creates an engine with `zia_create_dlp_engine` using a Boolean expression such as `(D61 AND D2)`; the returned engine ID is then used in web DLP rules.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-example-workflows.json",
+          "quotes": [
+            "Retrieves dictionary identifiers using zia_get_dlp_policy_snapshot.",
+            "Creates the new DLP engine using zia_create_dlp_engine, applying a Boolean expression such as (D61 AND D2).",
+            "Returns the newly created engine ID, which can then be referenced when defining Web DLP rules."
+          ]
+        }
+      ]
+    },
+    "os-scope": {
+      "statement": "As of open-source release 0.15.4, the server's generated tool reference covers ZIA, ZPA, ZDX, ZCC, ZTW, ZIdentity, EASM, Z-Insights, ZMS and ZCell, with 84 read-only and 82 write tools for ZIA alone; the hosted catalog covers ZIA, plus Analytics on Beta tenants.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "The tables below are rebuilt from the live tool inventory by `zscaler-mcp --generate-docs`.",
+            "- [ZIA — Internet Access](#zia--internet-access) - [ZPA — Private Access](#zpa--private-access) - [ZDX — Digital Experience](#zdx--digital-experience) - [ZCC — Client Connector](#zcc--client-connector) - [ZTW — Workload Segmentation](#ztw--workload-segmentation) - [ZIdentity](#zidentity)",
+            "- [EASM — External Attack Surface Management](#easm--external-attack-surface-management) - [Z-Insights](#z-insights) - [ZMS — Microsegmentation](#zms--microsegmentation) - [ZCell — Cellular](#zcell--cellular)",
+            "84 read-only tools, 82 write tools."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "Agentic Operations currently supports ZIA capabilities. Beta tenants additionally support Analytics query tools."
+          ]
+        },
+        {
+          "source": "mcp-server",
+          "path": "pyproject.toml",
+          "quotes": [
+            "version = \"0.15.4\""
+          ]
+        }
+      ]
+    },
+    "shared-names": {
+      "statement": "Some tools carry the same name on both servers, for example `zia_create_url_filtering_rule`, `zia_create_ssl_inspection_rule` and `zia_add_atp_malicious_urls`. A shared name does not mean the same gating, since the open-source server registers write tools only when its write settings allow, nor the same behavior: the hosted `zia_create_ssl_inspection_rule` creates only Do Not Decrypt rules, where the open-source one creates an SSL Inspection rule.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "| `zia_create_url_filtering_rule` | `zia_url_filtering` | Write |",
+            "| `zia_create_ssl_inspection_rule` | `zia_ssl_inspection` | Write | Create a ZIA SSL Inspection rule (write).",
+            "| `zia_add_atp_malicious_urls` | `zia_atp_policy` | Write |",
+            "All tools marked as \"Write\" require the `--enable-write-tools` flag and an explicit `--write-tools` allowlist to be enabled."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_create_url_filtering_rule | Change | Creates a URL Filtering rule with an Allow or Block action. |",
+            "| zia_add_atp_malicious_urls | Change |"
+          ]
+        }
+      ],
+      "derived_from": [
+        "shared.agentic-operations.tools:ssl-dnd-only"
+      ]
+    },
+    "renamed": {
+      "statement": "Equivalent tools are often named differently: the open-source server's `zia_activate_configuration` and `zia_get_activation_status` against the hosted `zia_activate_changes` and `zia_get_service_status`; `zia_create_cloud_firewall_rule` against `zia_create_firewall_rule`; `zia_add_urls_to_category` against `zia_add_url_to_category`; and `get_zia_users` against `zia_list_users`.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "| `zia_activate_configuration` | `zia_admin` | Write |",
+            "| `zia_get_activation_status` | `zia_admin` | Read-only |",
+            "| `zia_create_cloud_firewall_rule` | `zia_cloud_firewall` | Write |",
+            "| `zia_add_urls_to_category` | `zia_url_categories` | Write |",
+            "| `get_zia_users` | `zia_users` | Read-only |"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_activate_changes | Change |",
+            "| zia_get_service_status | Read |",
+            "| zia_create_firewall_rule | Change | Creates a Firewall Filtering rule. |",
+            "| zia_add_url_to_category | Change |",
+            "| zia_list_users | Read |"
+          ]
+        }
+      ]
+    },
+    "os-writes": {
+      "statement": "The open-source server has write tools for ATP settings, malware settings and Sandbox rules (`zia_update_atp_settings`, `zia_update_malware_settings`, `zia_create_sandbox_rule`), where the hosted catalog lists only reads for those areas.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "| `zia_update_atp_settings` | `zia_atp_policy` | Write |",
+            "| `zia_update_malware_settings` | `zia_atp_malware` | Write |",
+            "| `zia_create_sandbox_rule` | `zia_sandbox` | Write |"
+          ]
+        }
+      ],
+      "derived_from": [
+        "shared.agentic-operations.tools:read-only-areas"
+      ]
+    },
+    "security-exceptions-tier": {
+      "statement": "Replacing the ATP security-exception list is an ordinary write tool on the open-source server (`zia_update_atp_security_exceptions`, a full-list write) but a Delete tool on the hosted server (`zia_replace_atp_security_exceptions`), available only to Agentic Ops Super Admin.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "| `zia_update_atp_security_exceptions` | `zia_atp_policy` | Write | Replace the ZIA ATP security-exception allowlist (full-list write)."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_replace_atp_security_exceptions | Delete |",
+            "| Delete | Deletes policy rules or other objects, or replaces entire lists. | No | No | Yes |"
+          ]
+        }
+      ],
+      "derived_from": [
+        "shared.agentic-operations.tools:full-replace",
+        "shared.agentic-operations.tools:classifications"
+      ]
+    },
+    "hosted-only": {
+      "statement": "The open-source server's reference lists DLP dictionaries and engines only as read tools (`get_zia_dlp_dictionaries`, `get_zia_dlp_engines`), where the hosted catalog can create, update and delete custom ones; the hosted catalog also has Email DLP rule tools, audit log export, NSS server status and the snapshot tools, which the open-source reference does not list.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "| `get_zia_dlp_dictionaries` | `zia_dlp` | Read-only |",
+            "| `get_zia_dlp_engines` | `zia_dlp` | Read-only |"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zia_create_dlp_dictionary | Low-impact change | Creates a custom DLP dictionary with patterns and phrases. |",
+            "| zia_delete_dlp_engine | Delete | Deletes a custom DLP engine. |",
+            "| zia_create_email_dlp_rule | Change |",
+            "| zia_download_audit_log_report | Read | Downloads the completed audit log export. |",
+            "| zia_get_nss_server | Read | Retrieves the status and health of an NSS server. |"
+          ]
+        }
+      ],
+      "derived_from": [
+        "shared.agentic-operations.tools:snapshots"
+      ]
+    },
+    "analytics-differ": {
+      "statement": "Analytics is reached differently: the open-source server has 16 read-only Z-Insights tools, each a fixed report such as `zins_get_web_traffic_by_location`, all but `zins_get_iot_device_stats` over a 7- or 14-day window, while the hosted server exposes the Analytics query catalog through five generic tools.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "All 16 tools are read-only.",
+            "| `zins_get_web_traffic_by_location` | `zins_web_traffic` | Read-only | Get web traffic aggregated per location.",
+            "Window must be a 7- or 14-day historical interval (see the time-window inputs).",
+            "| `zins_get_iot_device_stats` | `zins_iot` | Read-only | Get IoT device statistics and classifications.",
+            "No time window — this reflects the present network state."
+          ]
+        }
+      ],
+      "derived_from": [
+        "shared.agentic-operations.tools:analytics-tools"
+      ]
+    },
+    "skills-differ": {
+      "statement": "Both projects ship skills, differently: the hosted server serves them to the assistant through MCP tools (`list_skills`, `get_skill`), while the open-source server's documentation describes 42 skills it ships across 8 services and one cross-product workflow.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docsrc/skills/index.rst",
+          "quotes": [
+            "The Zscaler MCP Server ships **42 skills** across 8 services and one cross-product workflow."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| list_skills | Read | Lists the skills published by the MCP server. |",
+            "| get_skill | Read | Retrieves the full text of a skill by name, with the list of its reference files. |"
+          ]
+        }
+      ]
+    },
+    "approval-differ": {
+      "statement": "Deletes are confirmed differently: on the open-source server a delete tool's first call returns a confirmation prompt rather than deleting, a server-side step, while the hosted server's approval is a prompt the assistant draws, which an Always allow setting skips.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "mcp-server",
+          "path": "docs/guides/supported-tools.md",
+          "quotes": [
+            "| `zia_delete_url_filtering_rule` | `zia_url_filtering` | Write | Delete a ZIA URL Filtering rule (destructive). Activate after. Confirmation required — the first call returns a prompt, not a deletion."
+          ]
+        }
+      ],
+      "derived_from": [
+        "shared.agentic-operations.tools:client-rendered"
+      ]
+    }
+  },
+  "divergences": {
+    "atp-denylist-example": {
+      "summary": "Which tool and role add a domain to the ATP malicious URL denylist.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-using-agentic-operations-example-workflows.json",
+            "quotes": [
+              "## Add a Domain to the ATP Denylist Required Role: Agentic Ops Super Admin",
+              "Requests explicit admin confirmation and updates the full list using zia_replace_atp_malicious_url_list.",
+              "The underlying tool performs a full list replacement."
+            ]
+          },
+          "says": "The example workflow, headed Required Role: Agentic Ops Super Admin, reads the list and replaces it whole with `zia_replace_atp_malicious_url_list`."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+            "quotes": [
+              "replacing entire lists (e.g., replacing the full ATP denylist). This role must be used with caution. If a client has no Agentic Operations role assigned, the client cannot discover any tools although the connection might succeed. Any direct tool call returns an HTTP 403 Forbidden error. 4. Go back"
+            ]
+          },
+          "says": "The role descriptions reserve replacing whole lists, the full ATP denylist for example, for Agentic Ops Super Admin."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+            "quotes": [
+              "| zia_add_atp_malicious_urls | Change | Adds URLs or domains to the ATP malicious URL denylist, while preserving existing entries. |"
+            ]
+          },
+          "says": "The catalog has no `zia_replace_atp_malicious_url_list`; it adds entries with `zia_add_atp_malicious_urls`, a Change tool that Agentic Ops Editor can use."
+        }
+      ],
+      "impact": "An Editor can add a denylist entry without replacing the list. If an assistant offers a full replacement, check that the existing entries are all in it before approving."
+    }
+  },
+  "gaps": {
+    "tool-parameters": {
+      "kind": "semantic",
+      "title": "The parameters and result shapes of the hosted tools, and the skills the server publishes",
+      "status": "open",
+      "detail": "The About page points to Supported Tools for the tools' parameters, but that page gives each tool's name, class and one-line description only. Input schemas, result shapes, the dry-run mode the examples use and the text of the published skills are visible only to a connected client.",
+      "blocks": "writing a prompt or automation that names tool arguments",
+      "resolves_with": [
+        "lab-test",
+        "source-read"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Explore the full catalog of available tools, risk tiers, and parameters in Supported Tools."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,830 @@
+{
+  "schema_version": 1,
+  "kind": "automate-doc",
+  "title": "Connect Your AI Assistant",
+  "source": {
+    "url": "https://automate.zscaler.com/docs/agentic-operations/about-agentic-operations/connect-your-ai-assistant",
+    "revision": "61a0dae4.ac6d1fb4.js",
+    "updated": "2026-12-17",
+    "updated_basis": "first-seen"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "AI client registration and connection methods differ depending on your client type and authorization model:"
+    },
+    {
+      "item": "Interactive Commercial AI Clients (OAuth 2.1 Authorization Code with PKCE): Clients, such as Claude Desktop and ChatGPT, connect using dynamic resolution of Client ID Metadata Document (CIMD) and single sign-on.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          33
+        ]
+      ]
+    },
+    {
+      "item": "Developer Tools and Programmatic Clients (OAuth 2.0 Client Credentials): Tools such as Devin and Codex connect over streamable HTTP by passing an OAuth 2.0 bearer access token in the Authorization request header.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "heading": "Choose Your Client Authorization Model",
+      "level": 1
+    },
+    {
+      "text": "You must first identify the authorization model required for your AI client:"
+    },
+    {
+      "table": [
+        [
+          "Feature",
+          "Authorization Code Flow with PKCE",
+          "Client Credentials Flow"
+        ],
+        [
+          "Client Types",
+          "Interactive commercial AI agents (Claude, ChatGPT, Claude Code) and custom public clients",
+          "Developer agents, CI/CD scripts, autonomous runners (Devin, Claude Desktop, Codex CLI, custom scripts)"
+        ],
+        [
+          "Identity Context",
+          "User-bound; acts on behalf of an authenticated human admin.",
+          "Workload-bound; Operates as an autonomous Non-Human Identity (NHI) service account."
+        ],
+        [
+          "Authentication Credential",
+          "Proof Key for Code Exchange (PKCE) (S256) with human SSO; no client secret.",
+          "Client ID and generated client secret"
+        ],
+        [
+          "Client Registration",
+          "Added using predefined Client ID Metadata Documents (CIMD) or registered as a custom client in Authentication Service.",
+          "Manually registered in Authentication Service."
+        ],
+        [
+          "Token Verification",
+          "Verified at connection time via interactive browser SSO and consent screen.",
+          "Verified by generating a bearer access token using a CLI script."
+        ]
+      ]
+    },
+    {
+      "text": "A single client supports either Authorization Code or Client Credentials flow, not both."
+    },
+    {
+      "heading": "Client Credentials Flow",
+      "level": 1
+    },
+    {
+      "text": "Complete the following steps to register and connect an AI assistant using the OAuth 2.0 Client Credentials model:"
+    },
+    {
+      "heading": "Step 1: Register API Client and Assign Roles",
+      "level": 2
+    },
+    {
+      "text": "Register your API client by selecting the Client Credentials grant type in the Zscaler Admin Console. To learn how to register an API client, see Adding an API Client or AI Agent."
+    },
+    {
+      "text": "You must assign your client the following resource scope:"
+    },
+    {
+      "item": "AgenticOps: Assign exactly one Agentic Operations role tier:",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "item": "Agentic Ops Viewer: Recommended for initial onboarding. Allows the AI agent to inspect, review, diagnose, and explain policies and configurations. The agent cannot invoke any modification or deletion tools.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Agentic Ops Editor: Required to test staged changes, such as creating URL filtering rules, configuring temporary access policies, and updating Advanced Threat Protection (ATP) denylists.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Agentic Ops Super Admin: Reserved for high-impact actions, such as deleting policy rules or replacing entire lists (e.g., replacing the full ATP denylist). This role must be used with caution. If a client has no Agentic Operations role assigned, the client cannot discover any tools although the connection might succeed. Any direct tool call returns an HTTP 403 Forbidden error.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "ZIA: Assign the required product role corresponding to the permissions you want the assistant to have in ZIA. As a prerequisite to assigning this role, you must have configured API roles for ZIA. To learn how to create API roles, see Adding API Roles.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "text": "Agentic Operations enforces least privilege through the intersection of both roles. For example, if a client has Super Admin access to ZIA but is only granted the Viewer role for Agentic Operations, the client is restricted to read-only MCP tools."
+    },
+    {
+      "heading": "Step 2: Obtain an Access Token",
+      "level": 2
+    },
+    {
+      "text": "Generate an access token via terminal to verify your API credentials."
+    },
+    {
+      "text": "macOS and Linux (Bash/Zsh):",
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "text": "Open your terminal and run the following commands, replacing <tenant>, <client ID>, and <client secret> with your organization-specific values:"
+    },
+    {
+      "code": "export AGENTICOPS_TOKEN_URL=\"https://<tenant>.zslogin.net/oauth2/v1/token\"\nexport AGENTICOPS_CLIENT_ID=\"<client ID>\"\nread -rs AGENTICOPS_CLIENT_SECRET && export AGENTICOPS_CLIENT_SECRET\n\ncurl -s -X POST \"$AGENTICOPS_TOKEN_URL\" \\\n  --data-urlencode \"grant_type=client_credentials\" \\\n  --data-urlencode \"client_id=$AGENTICOPS_CLIENT_ID\" \\\n  --data-urlencode \"client_secret=$AGENTICOPS_CLIENT_SECRET\" \\\n  --data-urlencode \"audience=https://api.zscaler.com\""
+    },
+    {
+      "text": "Windows (PowerShell):",
+      "strong": [
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "text": "Open PowerShell and run the following script:"
+    },
+    {
+      "code": "$TokenUrl = \"https://<tenant>.zslogin.net/oauth2/v1/token\"\n$Secret = Read-Host \"Client secret\" -AsSecureString\n\n$Body = @{\n    grant_type    = \"client_credentials\"\n    client_id     = \"<client ID>\"\n    client_secret = [System.Net.NetworkCredential]::new(\"\", $Secret).Password\n    audience      = \"https://api.zscaler.com\"\n}\n\n$Response = Invoke-RestMethod -Uri $TokenUrl -Method Post -Body $Body\n$Response | ConvertTo-Json"
+    },
+    {
+      "text": "Expected Response:",
+      "strong": [
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    {
+      "text": "A successful response returns a JSON payload containing a bearer token:"
+    },
+    {
+      "code": "{\n  \"access_token\": \"eyJraWQiOi...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 86399\n}"
+    },
+    {
+      "text": "The access_token string is the bearer token used to authenticate MCP requests."
+    },
+    {
+      "heading": "Step 3: Connect Your Assistant",
+      "level": 2
+    },
+    {
+      "text": "Select your AI assistant to view configuration steps:"
+    },
+    {
+      "text": "Claude Desktop connects to the remote MCP gateway via its built-in Custom Connector interface. The same connector can be used on claude.ai."
+    },
+    {
+      "item": "Open Claude Desktop and go to Customize > + Add > Add Custom Connector.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          30,
+          39
+        ],
+        [
+          42,
+          47
+        ],
+        [
+          50,
+          70
+        ]
+      ]
+    },
+    {
+      "item": "Configure the following fields:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Name: Enter a name for the connector (e.g., zscaler-agentic-ops).",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "item": "URL: Enter https://api.zsapi.net/agenticops/mcp (or https://api.beta.zsapi.net/agenticops/mcp for Beta tenants).",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "item": "Authentication: Select No sign-in.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          14
+        ],
+        [
+          23,
+          33
+        ]
+      ]
+    },
+    {
+      "item": "Under Request headers, configure the authorization header:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Header: Select Authorization.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          6
+        ],
+        [
+          15,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Value: Paste your bearer access token previously generated. Enter only the token string in the Value field. Do not prefix it with the word Bearer.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "item": "Click Add to save the connector.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "In the top-right corner of the connector details view, select the three-dots menu (...) and click Refresh tools list to confirm available tools at any given time.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          98,
+          116
+        ]
+      ]
+    },
+    {
+      "text": "Organization-level custom connectors (e.g., Claude Team or Enterprise) are shared across all team members and execute using the connector's API client permissions for every user. For user-bound attribution, connect individual client accounts or use interactive OAuth 2.1 SSO."
+    },
+    {
+      "text": "Claude Code supports programmatic remote MCP connections. It can run a headers helper program each time it connects. You can set up Claude Code to use a headers helper script to automatically retrieve and insert a new token when connecting or upon encountering an HTTP 401 Unauthorized error."
+    },
+    {
+      "item": "Add a script directory (e.g., ~/bin or ~/.zscaler) and create a file named agentic-ops-headers:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "code": "mkdir -p ~/bin\ntouch ~/bin/agentic-ops-headers\nchmod 700 ~/bin/agentic-ops-headers"
+    },
+    {
+      "item": "Paste the following script into ~/bin/agentic-ops-headers. The script securely reads credentials from environment variables and outputs the required JSON header:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "code": "#!/usr/bin/env bash\n# Generates {\"Authorization\":\"Bearer <token>\"} for Claude Code headersHelper\nset -euo pipefail\n# Use https://<tenant>.zslogin.net for Production and https://<tenant>.zsloginbeta.net for Beta \nZID_TOKEN_URL=\"${AGENTIC_OPS_TOKEN_URL:-https://<tenant>.zslogin.net/oauth2/v1/token}\"\n\nTOKEN=$(curl -sS \"$ZID_TOKEN_URL\" \\\n  -H 'Content-Type: application/x-www-form-urlencoded' \\\n  --data-urlencode \"client_id=$AGENTIC_OPS_CLIENT_ID\" \\\n  --data-urlencode \"client_secret=$AGENTIC_OPS_CLIENT_SECRET\" \\\n  --data-urlencode 'grant_type=client_credentials' \\\n  --data-urlencode 'audience=https://api.zscaler.com' | jq -r .access_token)\n\njq -cn --arg t \"$TOKEN\" '{\"Authorization\": (\"Bearer \" + $t)}'"
+    },
+    {
+      "item": "Set your environment variables in your active shell or profile (~/.bashrc, ~/.zshrc):",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "code": "export AGENTICOPS_TOKEN_URL=\"https://<tenant>.zslogin.net/oauth2/v1/token\"\nexport AGENTICOPS_CLIENT_ID=\"<client_id>\"\nexport AGENTICOPS_CLIENT_SECRET=\"<client_secret>\""
+    },
+    {
+      "item": "Zscaler recommends using headersHelper rather than declaring static tokens in the headers block. The helper script ensures automated token renewal and prevents authorization failures when tokens expire. Add Agentic Operations to your Claude Code MCP configuration file (~/.claude.json for global access, or .mcp.json in your project root):",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "code": "{\n  \"mcpServers\": {\n    \"agenticops\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.zsapi.net/agenticops/mcp\",\n      \"headersHelper\": \"~/bin/agentic-ops-headers\"\n    }\n  }\n}"
+    },
+    {
+      "item": "Run the following verification command in your terminal:",
+      "depth": 0,
+      "number": 5
+    },
+    {
+      "item": "The terminal should report Connected. Within an active Claude Code session, you can enter /mcp to list available tools.",
+      "depth": 0
+    },
+    {
+      "code": "claude mcp get agenticops"
+    },
+    {
+      "text": "Devin CLI supports environment variables directly within its MCP configuration file."
+    },
+    {
+      "item": "Add the Agentic Operations server to ~/.config/devin/mcp_config.json:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "code": "{\n  \"mcpServers\": {\n    \"agenticops\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.zsapi.net/agenticops/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${AGENTICOPS_ACCESS_TOKEN}\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "item": "Export the access token in your terminal before launching Devin:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "code": "export AGENTICOPS_ACCESS_TOKEN=$(curl -s \"https://<tenant>.zslogin.net/oauth2/v1/token\" \\\n  -d grant_type=client_credentials \\\n  -d audience=https://api.zscaler.com \\\n  -d client_id=\"<client_id>\" \\\n  -d client_secret=\"<client_secret>\" | jq -r .access_token)"
+    },
+    {
+      "text": "Launch Devin. When the token expires, re-export AGENTICOPS_ACCESS_TOKEN and restart your session."
+    },
+    {
+      "text": "Codex CLI reads your access token directly from an environment variable specified in its configuration file."
+    },
+    {
+      "item": "Add the following configuration to ~/.codex/config.toml:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "code": "[mcp_servers.agenticops]\nurl = \"https://api.zsapi.net/agenticops/mcp\"\nbearer_token_env_var = \"AGENTICOPS_ACCESS_TOKEN\""
+    },
+    {
+      "item": "Export the token in your terminal before launching Codex:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "code": "export AGENTICOPS_ACCESS_TOKEN=\"<access_token>\""
+    },
+    {
+      "heading": "Generic HTTP Assistants",
+      "level": 3
+    },
+    {
+      "text": "Any AI assistant or IDE extension supporting remote HTTP MCP servers (such as Cursor, Gemini CLI, and custom IDEs) with custom headers can connect to Agentic Operations:"
+    },
+    {
+      "item": "Server URL: Point the client configuration to https://api.zsapi.net/agenticops/mcp (or https://api.beta.zsapi.net/agenticops/mcp for Beta tenants).",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "item": "Authorization Header: Pass the request header:",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "code": "Authorization: Bearer <access_token>"
+    },
+    {
+      "text": "Refer to the official documentation of your AI assistant to verify whether it supports dynamic header execution (similar to Claude Code headersHelper) or static environment variable insertion."
+    },
+    {
+      "heading": "Step 4: Test the Connection",
+      "level": 2
+    },
+    {
+      "text": "To verify that your AI assistant can discover tools and communicate with the MCP gateway:"
+    },
+    {
+      "item": "Open a new chat session with your AI assistant.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Verify that the Agentic Operations connector is enabled.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Verify that the assistant lists the Agentic Operations tools. If no tools appear or tool discovery fails, verify that your API client is assigned an Agentic Operations role tier.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "For best results, use the most capable model available in your assistant. Smaller models plan multi-step changes less reliably. Run a read-only test prompt. For example: \"Can you list all my cloud app control rules for ZIA?\" or \"List the URL filtering rules in evaluation order.\"",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "Depending on your assistant's settings, you might be prompted for confirmation before the assistant invokes the MCP tool. You need to approve the request to proceed.",
+      "depth": 0
+    },
+    {
+      "heading": "Single Sign-On (SSO) Flow",
+      "level": 1
+    },
+    {
+      "text": "Complete the following steps to register and connect an AI assistant using the OAuth 2.1 Authorization Code with PKCE:"
+    },
+    {
+      "heading": "Step 1: Register API Client",
+      "level": 2
+    },
+    {
+      "text": "Register your AI agent by selecting the Authorization Code grant type in the Zscaler Admin Console. You can manually configure an API client or select a predefined AI client, such as ChatGPT or Claude. To learn how to register an API client, see Adding an API Client or AI Agent."
+    },
+    {
+      "heading": "Step 2: Assign Roles",
+      "level": 2
+    },
+    {
+      "text": "In the SSO flow, AI agent access is bound to an individual admin. The agent inherits only the administrative entitlements assigned to that user and explicitly delegated during authentication."
+    },
+    {
+      "text": "To assign Agentic Operations and product roles to a user:"
+    },
+    {
+      "item": "In the Zscaler Admin Console, from the navigation menu, go to Role Management > Administrative Entitlements.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          62,
+          77
+        ],
+        [
+          80,
+          107
+        ]
+      ]
+    },
+    {
+      "item": "Click Zero Trust Exchange Agentic Operations.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          6,
+          44
+        ]
+      ]
+    },
+    {
+      "item": "Assign one of the following roles available for Agentic Operations to the user you want:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Agentic Ops Viewer: Recommended for initial onboarding. Allows the AI agent to inspect, review, diagnose, and explain policies and configurations. The agent cannot invoke any modification or deletion tools.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Agentic Ops Editor: Required to test staged changes, such as creating URL filtering rules, configuring temporary access policies, and updating Advanced Threat Protection (ATP) denylists.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Agentic Ops Super Admin: Reserved for high-impact actions, such as deleting policy rules or replacing entire lists (e.g., replacing the full ATP denylist). This role must be used with caution. If a client has no Agentic Operations role assigned, the client cannot discover any tools although the connection might succeed. Any direct tool call returns an HTTP 403 Forbidden error.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Go back to the Administrative Entitlements page and click Zscaler Internet Access.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          15,
+          42
+        ],
+        [
+          58,
+          81
+        ]
+      ]
+    },
+    {
+      "item": "Assign the required product role corresponding to the permissions you want the user to have in ZIA.",
+      "depth": 0,
+      "number": 5
+    },
+    {
+      "text": "To learn more, see Assigning Entitlements to Users and User Groups."
+    },
+    {
+      "text": "Agentic Operations enforces least privilege through the intersection of both roles. For example, if a client has Super Admin access to ZIA but is only granted the Viewer role for Agentic Operations, the client is restricted to read-only MCP tools."
+    },
+    {
+      "heading": "Step 3: Connect Your Assistant",
+      "level": 2
+    },
+    {
+      "text": "You can connect an assistant, such as Claude Desktop, using the SSO flow by following these steps:"
+    },
+    {
+      "item": "Open Claude Desktop and go to Customize > + Add > Add Custom Connector.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          30,
+          39
+        ],
+        [
+          42,
+          47
+        ],
+        [
+          50,
+          70
+        ]
+      ]
+    },
+    {
+      "item": "Enter values in the following fields:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Name: Enter a name for the connector (e.g., zscaler-agentic-ops).",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "item": "URL: Enter https://api.zsapi.net/agenticops/mcp (or https://api.beta.zsapi.net/agenticops/mcp for Beta tenants).",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "item": "Click Continue.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          6,
+          14
+        ]
+      ]
+    },
+    {
+      "item": "Under Authentication, select Sign-in.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          6,
+          20
+        ],
+        [
+          29,
+          36
+        ]
+      ]
+    },
+    {
+      "item": "Under Settings > Connectors, locate the zte-agentic-ops connector and select Connect. This launches the browser-based OAuth 2.1 authorization flow with PKCE. A new browser window opens for you to start the authentication process.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          6,
+          14
+        ],
+        [
+          17,
+          27
+        ],
+        [
+          77,
+          84
+        ]
+      ]
+    },
+    {
+      "item": "Log in with your Authentication Service credentials.",
+      "depth": 0,
+      "number": 6
+    },
+    {
+      "item": "Review the requested permissions on the consent screen, then select Allow Access.",
+      "depth": 0,
+      "number": 7,
+      "strong": [
+        [
+          68,
+          80
+        ]
+      ]
+    },
+    {
+      "item": "Your account should now be connected and a success message appears.",
+      "depth": 0
+    },
+    {
+      "item": "Click Return to Claude.",
+      "depth": 0,
+      "number": 8,
+      "strong": [
+        [
+          6,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "On the Connectors page, verify that zte-agentic-ops displays an Active or Connected status.",
+      "depth": 0,
+      "number": 9,
+      "strong": [
+        [
+          7,
+          17
+        ]
+      ]
+    },
+    {
+      "item": "Click the connector name to inspect the catalog of discovered MCP tools available to your assigned role tier.",
+      "depth": 0,
+      "number": 10
+    },
+    {
+      "heading": "Step 4: Test the Connection",
+      "level": 2
+    },
+    {
+      "text": "If you are connecting Claude Desktop, you can verify that Claude can discover tools and communicate with the MCP gateway using these steps:"
+    },
+    {
+      "item": "Open a new chat session in Claude.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Select Add (+) in the bottom-left corner > Connectors.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          7,
+          14
+        ],
+        [
+          43,
+          53
+        ]
+      ]
+    },
+    {
+      "item": "Verify that zte-agentic-ops is toggled on.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "In the chat prompt, enter a read-only query, such as \"Can you list all my cloud app control rules for ZIA?\" Depending on your client-side settings, Claude might prompt you for explicit confirmation before invoking an MCP tool.",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "heading": "Token Expiration and Renewal",
+      "level": 1
+    },
+    {
+      "text": "Access tokens generated via the Client Credentials flow expire after the specified validity period (maximum 24 hours). When an assistant encounters authorization errors (for example, HTTP 401 Unauthorized), refresh the token according to your client type:"
+    },
+    {
+      "item": "Claude Desktop: Claude Desktop does not support inline editing of custom connector headers. In Claude Desktop, go to the Connectors page, remove the Agentic Operations connector, and re-add it with a fresh access token.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "item": "Claude Code: No manual action is required. Claude Code executes headersHelper automatically to acquire a new token when it receives an HTTP 401 response.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Devin and Codex CLI: Rerun the export command in your terminal with a newly generated token, and restart the assistant.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Interactive Clients (OAuth 2.1 PKCE): Token refresh is handled automatically in the background using refresh token rotation. Re-authentication via SSO is only required when the configured grant lifetime (1 to 365 days) expires or an admin revokes the grant.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          36
+        ]
+      ]
+    },
+    {
+      "heading": "Next Steps",
+      "level": 1
+    },
+    {
+      "item": "Explore the full catalog of available tools, risk tiers, and parameters in Supported Tools.",
+      "depth": 0
+    },
+    {
+      "item": "Review and try the Example Workflows.",
+      "depth": 0
+    }
+  ]
+}

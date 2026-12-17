@@ -1,0 +1,913 @@
+{
+  "schema_version": 1,
+  "kind": "automate-doc",
+  "title": "Supported Tools",
+  "source": {
+    "url": "https://automate.zscaler.com/docs/agentic-operations/using-agentic-operations/supported-tools",
+    "revision": "a8c2de42.61c534c8.js",
+    "updated": "2026-12-17",
+    "updated_basis": "first-seen"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "Zscaler Zero Trust Exchange Agentic Operations provides structured Model Context Protocol (MCP) tools that enable AI assistants to inspect configurations, diagnose access issues, and execute other administrative workflows across Zscaler services."
+    },
+    {
+      "text": "The AI assistant automatically selects and invokes tools from the catalog based on the operational intent expressed in your prompt. Administrators do not call MCP tools directly."
+    },
+    {
+      "text": "Agentic Operations currently supports ZIA capabilities. Beta tenants additionally support Analytics query tools."
+    },
+    {
+      "heading": "Tool Classifications and Role Tiers",
+      "level": 1
+    },
+    {
+      "text": "The Agentic Ops role assigned to your API client in Authentication Service determines which tools the AI assistant can discover in its catalog and invoke."
+    },
+    {
+      "table": [
+        [
+          "Tool Classification",
+          "Description",
+          "Agentic Ops Viewer",
+          "Agentic Ops Editor",
+          "Agentic Ops Super Admin"
+        ],
+        [
+          "Read",
+          "Queries configurations and policies, without making any modifications.",
+          "Yes",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Low-impact change",
+          "Creates standalone definitions or policy objects (such as custom categories or DLP dictionaries) that have no operational effect until referenced by a policy rule.",
+          "No",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Change",
+          "Creates or updates policy rules, modifies list entries, or activates changes.",
+          "No",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Delete",
+          "Deletes policy rules or other objects, or replaces entire lists.",
+          "No",
+          "No",
+          "Yes"
+        ]
+      ]
+    },
+    {
+      "text": "Every change and delete operation requires explicit admin approval before execution. To learn more, see Security and Change Controls."
+    },
+    {
+      "heading": "Skills and Guidance",
+      "level": 2
+    },
+    {
+      "text": "The MCP server publishes skills, which provide guidance on how to combine tools for a task. The AI assistant reads them to choose the right tools in the right order."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "list_skills",
+          "Read",
+          "Lists the skills published by the MCP server."
+        ],
+        [
+          "get_skill",
+          "Read",
+          "Retrieves the full text of a skill by name, with the list of its reference files."
+        ],
+        [
+          "get_skill_reference",
+          "Read",
+          "Retrieves a reference file that belongs to a skill."
+        ]
+      ]
+    },
+    {
+      "heading": "Access Troubleshooting and Identity",
+      "level": 2
+    },
+    {
+      "text": "These tools inspect user identity attributes and generate holistic access snapshots across multiple security engines."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_get_user_access_snapshot",
+          "Read",
+          "Retrieves a user's profile of effective security configurations, including URL Filtering, Firewall Filtering, SSL/TLS Inspection, and applied custom categories in a single call."
+        ],
+        [
+          "zia_get_access_policy_snapshot",
+          "Read",
+          "Retrieves the URL Filtering, Firewall Filtering, and SSL/TLS Inspection rules, so you can review evaluation order and identify shadowed rules (i.e., rules that never match)."
+        ],
+        [
+          "zia_list_users",
+          "Read",
+          "Finds users by name and returns their ID, email address, department, and groups. Search by name, not by full email address. For example, for jdoe@company.com, search for jdoe, because a full email address returns no results. Check the returned email address to confirm the user. To filter by department or group, use its name (for example, Service Admin), not its numeric ID."
+        ],
+        [
+          "zia_get_user",
+          "Read",
+          "Retrieves information about a user by ID, with their department and group associations."
+        ],
+        [
+          "zia_list_user_groups",
+          "Read",
+          "Lists user groups and their IDs."
+        ],
+        [
+          "zia_list_departments",
+          "Read",
+          "Lists departments and their IDs."
+        ]
+      ]
+    },
+    {
+      "heading": "URL Filtering and Firewall Rules",
+      "level": 2
+    },
+    {
+      "text": "These tools support rule inspection, addition, and modification across URL Filtering and Firewall Filtering policies."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_url_filtering_rules",
+          "Read",
+          "Lists URL Filtering rules in the evaluation order."
+        ],
+        [
+          "zia_get_url_filtering_rule",
+          "Read",
+          "Retrieves information about a URL Filtering rule."
+        ],
+        [
+          "zia_create_url_filtering_rule",
+          "Change",
+          "Creates a URL Filtering rule with an Allow or Block action."
+        ],
+        [
+          "zia_create_temporary_url_filtering_rule",
+          "Change",
+          "Creates a URL Filtering rule that applies only between specified start and end times."
+        ],
+        [
+          "zia_update_url_filtering_rule",
+          "Change",
+          "Updates a URL Filtering rule (e.g., rule state, categories, or order)."
+        ],
+        [
+          "zia_delete_url_filtering_rule",
+          "Delete",
+          "Deletes a URL Filtering rule."
+        ],
+        [
+          "zia_list_firewall_rules",
+          "Read",
+          "Lists Firewall Filtering rules in the evaluation order."
+        ],
+        [
+          "zia_get_firewall_rule",
+          "Read",
+          "Retrieves information about a Firewall Filtering rule."
+        ],
+        [
+          "zia_create_firewall_rule",
+          "Change",
+          "Creates a Firewall Filtering rule."
+        ],
+        [
+          "zia_update_firewall_rule",
+          "Change",
+          "Updates a custom Firewall Filtering rule (e.g., rule state or action)."
+        ],
+        [
+          "zia_delete_firewall_rule",
+          "Delete",
+          "Deletes a Firewall Filtering rule."
+        ],
+        [
+          "zia_list_time_intervals",
+          "Read",
+          "Lists the recurring time intervals (such as business hours) that rules can reference."
+        ]
+      ]
+    },
+    {
+      "heading": "DNS and IPS Control Rules",
+      "level": 2
+    },
+    {
+      "text": "These tools support rule inspection and creation across DNS and IPS Control policies."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_dns_rules",
+          "Read",
+          "Lists DNS Control rules in the evaluation order."
+        ],
+        [
+          "zia_get_dns_rule",
+          "Read",
+          "Retrieves information about a DNS Control rule."
+        ],
+        [
+          "zia_create_dns_rule",
+          "Change",
+          "Creates a DNS Control rule, for example to block DNS tunneling or DNS over HTTPS."
+        ],
+        [
+          "zia_delete_dns_rule",
+          "Delete",
+          "Deletes a DNS Control rule."
+        ],
+        [
+          "zia_list_ips_rules",
+          "Read",
+          "Lists IPS Control rules in the evaluation order."
+        ]
+      ]
+    },
+    {
+      "heading": "SSL/TLS Inspection",
+      "level": 2
+    },
+    {
+      "text": "These tools support rule inspection and creation for SSL/TLS Inspection policy."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_get_ssl_settings",
+          "Read",
+          "Lists SSL/TLS Inspection rules in the evaluation order, with their criteria."
+        ],
+        [
+          "zia_get_ssl_inspection_rule",
+          "Read",
+          "Retrieves information about an SSL/TLS Inspection rule."
+        ],
+        [
+          "zia_create_ssl_inspection_rule",
+          "Change",
+          "Creates a Do Not Decrypt exception rule for URL categories or cloud applications that break under inspection. Rules that decrypt traffic are not created with this tool."
+        ],
+        [
+          "zia_list_ssl_policy_cloud_applications",
+          "Read",
+          "Finds the cloud applications that SSL/TLS Inspection rules can match."
+        ]
+      ]
+    },
+    {
+      "heading": "URL Categories and Threat Protection Lists",
+      "level": 2
+    },
+    {
+      "text": "These tools manage custom URL filtering categories and threat denylists."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_url_categories",
+          "Read",
+          "Lists custom URL categories."
+        ],
+        [
+          "zia_get_url_category",
+          "Read",
+          "Retrieves the URLs in a custom category."
+        ],
+        [
+          "zia_lookup_url_category",
+          "Read",
+          "Looks up the predefined URL categories of up to 100 sites."
+        ],
+        [
+          "zia_create_url_category",
+          "Low-impact change",
+          "Creates a custom URL category."
+        ],
+        [
+          "zia_add_url_to_category",
+          "Change",
+          "Adds URLs to a custom category, while preserving existing entries."
+        ],
+        [
+          "zia_remove_url_from_category",
+          "Delete",
+          "Removes URLs from a custom category, while preserving the remaining entries."
+        ],
+        [
+          "zia_get_atp_malicious_url_list",
+          "Read",
+          "Retrieves the Advanced Threat Protection (ATP) malicious URL denylist."
+        ],
+        [
+          "zia_add_atp_malicious_urls",
+          "Change",
+          "Adds URLs or domains to the ATP malicious URL denylist, while preserving existing entries."
+        ],
+        [
+          "zia_remove_atp_malicious_urls",
+          "Delete",
+          "Removes URLs or domains from the ATP malicious URL denylist, while preserving the remaining entries."
+        ],
+        [
+          "zia_get_atp_security_exceptions",
+          "Read",
+          "Retrieves the URLs that bypass Threat Inspection (ATP)."
+        ],
+        [
+          "zia_replace_atp_security_exceptions",
+          "Delete",
+          "Replaces the full list of ATP security exceptions (URLs that skip threat scanning)."
+        ],
+        [
+          "zia_get_atp_threat_settings",
+          "Read",
+          "Retrieves the ATP risk tolerance and which threat categories are blocked."
+        ],
+        [
+          "zia_get_atp_malware_inspection",
+          "Read",
+          "Shows whether ATP malware inspection covers inbound traffic, outbound traffic, or both."
+        ],
+        [
+          "zia_get_atp_malware_protocols",
+          "Read",
+          "Shows which protocols ATP malware inspection covers."
+        ]
+      ]
+    },
+    {
+      "heading": "Sandbox and Malware Protection",
+      "level": 2
+    },
+    {
+      "text": "These tools query Sandbox reporting quotas and threat intelligence reports."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_get_sandbox_quota",
+          "Read",
+          "Retrieves the daily Sandbox analysis report allowance and remaining quota."
+        ],
+        [
+          "zia_get_sandbox_report",
+          "Read",
+          "Retrieves the Sandbox analysis report for a file MD5 hash, including threat score and classification."
+        ],
+        [
+          "zia_get_sandbox_md5_deny_list",
+          "Read",
+          "Retrieves the list of file MD5 hashes that Sandbox always blocks."
+        ],
+        [
+          "zia_list_sandbox_rules",
+          "Read",
+          "Lists Sandbox rules in the evaluation order."
+        ],
+        [
+          "zia_get_malware_policy",
+          "Read",
+          "Shows whether files that cannot be scanned and password-protected archives are blocked or allowed."
+        ],
+        [
+          "zia_get_malware_settings",
+          "Read",
+          "Retrieves which malware types (such as viruses, ransomware, and spyware) are blocked."
+        ]
+      ]
+    },
+    {
+      "heading": "Data Loss Prevention (DLP)",
+      "level": 2
+    },
+    {
+      "text": "These tools support inspection and management of DLP dictionaries, engines, and policy rules."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_get_dlp_policy_snapshot",
+          "Read",
+          "Retrieves DLP dictionaries, DLP engines, and web DLP rules in a single call."
+        ],
+        [
+          "zia_list_dlp_dictionaries",
+          "Read",
+          "Lists DLP dictionaries (predefined and custom), without their patterns."
+        ],
+        [
+          "zia_get_dlp_dictionary",
+          "Read",
+          "Retrieves a DLP dictionary with its patterns, phrases, and match settings."
+        ],
+        [
+          "zia_create_dlp_dictionary",
+          "Low-impact change",
+          "Creates a custom DLP dictionary with patterns and phrases."
+        ],
+        [
+          "zia_update_dlp_dictionary",
+          "Change",
+          "Replaces the definition of a custom DLP dictionary. Engines and rules that use it detect differently once activated."
+        ],
+        [
+          "zia_delete_dlp_dictionary",
+          "Delete",
+          "Deletes a custom DLP dictionary."
+        ],
+        [
+          "zia_list_dlp_engines",
+          "Read",
+          "Lists DLP engines (predefined and custom) with their expressions."
+        ],
+        [
+          "zia_get_dlp_engine",
+          "Read",
+          "Retrieves a DLP engine with its expression."
+        ],
+        [
+          "zia_create_dlp_engine",
+          "Low-impact change",
+          "Creates a DLP engine that combines dictionaries, for example (D61 AND D2)."
+        ],
+        [
+          "zia_update_dlp_engine",
+          "Change",
+          "Replaces the name, description, and expression of a custom DLP engine."
+        ],
+        [
+          "zia_delete_dlp_engine",
+          "Delete",
+          "Deletes a custom DLP engine."
+        ],
+        [
+          "zia_list_web_dlp_rules",
+          "Read",
+          "Lists web DLP rules in the evaluation order."
+        ],
+        [
+          "zia_get_web_dlp_rule",
+          "Read",
+          "Retrieves information about a web DLP rule."
+        ],
+        [
+          "zia_create_web_dlp_rule",
+          "Change",
+          "Creates a web DLP rule that uses DLP engines, with Allow or Block action."
+        ],
+        [
+          "zia_update_web_dlp_rule",
+          "Change",
+          "Updates a web DLP rule (e.g., rule state, action, engines, or scope)."
+        ],
+        [
+          "zia_delete_web_dlp_rule",
+          "Delete",
+          "Deletes a web DLP rule."
+        ],
+        [
+          "zia_list_email_dlp_rules",
+          "Read",
+          "Lists Email DLP rules."
+        ],
+        [
+          "zia_get_email_dlp_rule",
+          "Read",
+          "Retrieves information about an Email DLP rule."
+        ],
+        [
+          "zia_create_email_dlp_rule",
+          "Change",
+          "Creates an Email DLP rule that applies DLP engines to outbound mail, with Allow or Block action."
+        ],
+        [
+          "zia_update_email_dlp_rule",
+          "Change",
+          "Updates an Email DLP rule."
+        ],
+        [
+          "zia_delete_email_dlp_rule",
+          "Delete",
+          "Deletes an Email DLP rule."
+        ],
+        [
+          "zia_list_dlp_incident_receivers",
+          "Read",
+          "Lists the incident receiver servers that DLP rules can send matched content to."
+        ],
+        [
+          "zia_list_dlp_notification_templates",
+          "Read",
+          "Lists the DLP notification templates that rules can use."
+        ],
+        [
+          "zia_list_domain_profiles",
+          "Read",
+          "Lists the domain profiles that DLP rules use to include or exclude destination domains."
+        ],
+        [
+          "zia_list_email_recipient_profiles",
+          "Read",
+          "Lists the email recipient profiles that Email DLP rules use."
+        ],
+        [
+          "zia_list_icap_servers",
+          "Read",
+          "Lists the ICAP servers that DLP-matched content can be sent to."
+        ]
+      ]
+    },
+    {
+      "heading": "Cloud App Control",
+      "level": 2
+    },
+    {
+      "text": "These tools inspect Cloud App Control policies, application risks, and cloud application instances."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_cloud_app_rule_types",
+          "Read",
+          "Lists the Cloud App Control rule types, such as FILE_SHARE, SOCIAL_NETWORKING, AI_ML, and WEBMAIL."
+        ],
+        [
+          "zia_list_cloud_app_control_rules",
+          "Read",
+          "Lists the Cloud App Control rules for a single rule type."
+        ],
+        [
+          "zia_get_cloud_app_control_rule",
+          "Read",
+          "Retrieves information about a Cloud App Control rule."
+        ],
+        [
+          "zia_list_cloud_app_rule_actions",
+          "Read",
+          "Lists the activities (such as view, upload, or download) that a rule of a given type can allow or block for specific applications."
+        ],
+        [
+          "zia_create_cloud_app_control_rule",
+          "Change",
+          "Creates a Cloud App Control rule that sets per-activity actions for chosen applications, for example allow ChatGPT but block uploads."
+        ],
+        [
+          "zia_update_cloud_app_control_rule",
+          "Change",
+          "Updates a Cloud App Control rule (e.g., rule state, applications, or actions)."
+        ],
+        [
+          "zia_delete_cloud_app_control_rule",
+          "Delete",
+          "Deletes a Cloud App Control rule."
+        ],
+        [
+          "zia_list_cloud_applications",
+          "Read",
+          "Finds cloud applications and returns their risk scores."
+        ],
+        [
+          "zia_list_cloud_applications_lite",
+          "Read",
+          "Pages through the cloud application catalog as ID and display name."
+        ],
+        [
+          "zia_list_cloud_app_instances",
+          "Read",
+          "Lists cloud application instances (e.g., corporate Microsoft 365 tenant)."
+        ],
+        [
+          "zia_get_cloud_app_instance",
+          "Read",
+          "Retrieves a cloud application instance with the domains or tenant IDs it covers."
+        ],
+        [
+          "zia_list_tenancy_restriction_profiles",
+          "Read",
+          "Lists the tenancy restriction profiles, which show which corporate tenants (such as Microsoft 365 or Google) are allowed."
+        ],
+        [
+          "zia_get_url_cac_advanced_settings",
+          "Read",
+          "Retrieves the URL Filtering and Cloud App Control advanced options, such as Safe Search and newly registered domain handling."
+        ]
+      ]
+    },
+    {
+      "heading": "Network Objects and Rule Labels",
+      "level": 2
+    },
+    {
+      "text": "These tools manage policy objects and rule labels."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_ip_destination_groups",
+          "Read",
+          "Lists the IPv4 destination groups that rules can match."
+        ],
+        [
+          "zia_create_ip_destination_group",
+          "Low-impact change",
+          "Creates an IPv4 destination group of addresses, ranges, or domains."
+        ],
+        [
+          "zia_delete_ip_destination_group",
+          "Delete",
+          "Deletes an IPv4 destination group."
+        ],
+        [
+          "zia_list_network_applications",
+          "Read",
+          "Searches the network applications that the Firewall recognizes."
+        ],
+        [
+          "zia_list_network_services",
+          "Read",
+          "Lists the network services, with their ports, that Firewall rules can match."
+        ],
+        [
+          "zia_list_rule_labels",
+          "Read",
+          "Lists the rule labels used to group and filter rules, with how many rules use each."
+        ],
+        [
+          "zia_create_rule_label",
+          "Low-impact change",
+          "Creates a rule label. Labels do not change what a rule matches."
+        ],
+        [
+          "zia_update_rule_label",
+          "Change",
+          "Renames a rule label or changes its description."
+        ],
+        [
+          "zia_delete_rule_label",
+          "Delete",
+          "Deletes a rule label."
+        ]
+      ]
+    },
+    {
+      "heading": "Locations and Connectivity",
+      "level": 2
+    },
+    {
+      "text": "These tools inspect and manage policies, such as Bandwidth Control, File Type Control, and Forwarding Control, and location policy objects."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_locations",
+          "Read",
+          "Lists the locations (such as offices and branches) that forward traffic, with their IDs."
+        ],
+        [
+          "zia_list_location_groups",
+          "Read",
+          "Lists static and dynamic location groups."
+        ],
+        [
+          "zia_list_gre_tunnels",
+          "Read",
+          "Lists the provisioned GRE tunnels."
+        ],
+        [
+          "zia_list_static_ips",
+          "Read",
+          "Lists the static IP addresses provisioned for your organization."
+        ],
+        [
+          "zia_list_vpn_credentials",
+          "Read",
+          "Lists IPSec VPN credentials and the locations they are linked to."
+        ],
+        [
+          "zia_delete_vpn_credential",
+          "Delete",
+          "Deletes a VPN credential. Tunnels that use it stop."
+        ],
+        [
+          "zia_list_forwarding_rules",
+          "Read",
+          "Lists Forwarding Control rules in the evaluation order."
+        ],
+        [
+          "zia_list_bandwidth_classes",
+          "Read",
+          "Lists the bandwidth classes that Bandwidth Control rules use."
+        ],
+        [
+          "zia_list_bandwidth_rules",
+          "Read",
+          "Lists Bandwidth Control rules in the evaluation order."
+        ],
+        [
+          "zia_list_file_type_rules",
+          "Read",
+          "Lists File Type Control rules in the evaluation order."
+        ]
+      ]
+    },
+    {
+      "heading": "Administration and Auditing",
+      "level": 2
+    },
+    {
+      "text": "These tools include administration and auditing capabilities."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_list_admin_users",
+          "Read",
+          "Lists administrator accounts with their role and scope."
+        ],
+        [
+          "zia_list_admin_roles",
+          "Read",
+          "Lists administrator roles and what each one allows."
+        ],
+        [
+          "zia_start_audit_log_report",
+          "Read",
+          "Starts an export of the admin audit log for a date range of up to 30 days within the last 180 days."
+        ],
+        [
+          "zia_get_audit_log_report_status",
+          "Read",
+          "Shows the status of the running or most recent audit log export."
+        ],
+        [
+          "zia_download_audit_log_report",
+          "Read",
+          "Downloads the completed audit log export."
+        ],
+        [
+          "zia_list_nss_servers",
+          "Read",
+          "Lists the NSS servers that stream web or firewall logs to your SIEM, with their status and health."
+        ],
+        [
+          "zia_get_nss_server",
+          "Read",
+          "Retrieves the status and health of an NSS server."
+        ]
+      ]
+    },
+    {
+      "heading": "Analytics",
+      "level": 2
+    },
+    {
+      "text": "These tools query Zscaler Analytics data."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zins_list_available_domains",
+          "Read",
+          "Lists the Analytics data domains that you can query."
+        ],
+        [
+          "zins_search_queries",
+          "Read",
+          "Searches the Analytics query catalog by keyword."
+        ],
+        [
+          "zins_get_domain_details",
+          "Read",
+          "Retrieves every query in an Analytics domain, with arguments and response fields."
+        ],
+        [
+          "zins_get_query_details",
+          "Read",
+          "Retrieves the arguments, defaults, and response fields of one Analytics query."
+        ],
+        [
+          "zins_execute_queries",
+          "Read",
+          "Runs one or more Analytics queries for a time window and returns the results."
+        ]
+      ]
+    },
+    {
+      "heading": "Activation",
+      "level": 2
+    },
+    {
+      "text": "These tools inspect the staging status of configuration changes and activate updates across the organization."
+    },
+    {
+      "table": [
+        [
+          "Tool",
+          "Classification",
+          "Description"
+        ],
+        [
+          "zia_get_service_status",
+          "Read",
+          "Shows whether there are saved changes that aren't activated yet."
+        ],
+        [
+          "zia_activate_changes",
+          "Change",
+          "Activates all saved changes for the organization, including pending changes staged by other administrators. Check zia_get_service_status first."
+        ]
+      ]
+    },
+    {
+      "heading": "Next Step",
+      "level": 1
+    },
+    {
+      "text": "Try the Example Workflows."
+    }
+  ]
+}

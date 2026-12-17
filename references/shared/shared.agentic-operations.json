@@ -1,0 +1,748 @@
+{
+  "schema_version": 1,
+  "id": "shared.agentic-operations",
+  "title": "Zero Trust Exchange Agentic Operations: Zscaler's hosted MCP server, what it covers, its two role layers and its controls",
+  "aliases": [
+    "agentic operations",
+    "agenticops",
+    "agentic ops",
+    "zero trust exchange agentic operations",
+    "zte agentic operations",
+    "zscaler hosted mcp server",
+    "hosted mcp server",
+    "agentic operations gateway",
+    "api.zsapi.net/agenticops/mcp",
+    "AgenticOps resource scope",
+    "Agentic Ops Viewer",
+    "Agentic Ops Editor",
+    "Agentic Ops Super Admin"
+  ],
+  "related": [
+    {
+      "rel": "depends-on",
+      "to": "zidentity.api-clients",
+      "because": "shared.agentic-operations:registration"
+    },
+    {
+      "rel": "depends-on",
+      "to": "shared.oneapi",
+      "because": "shared.agentic-operations:how-it-works"
+    },
+    {
+      "rel": "scoped-by",
+      "to": "zidentity.entitlements",
+      "because": "shared.agentic-operations:sso-roles"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.agentic-operations.connect"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.agentic-operations.tools"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.mcp-server"
+    }
+  ],
+  "prose": [
+    {
+      "text": "{{what-it-is}} {{how-it-works}} It is a different product from the open-source server described in [[shared.mcp-server]], which you run yourself; how the two tool catalogs compare is in [[shared.agentic-operations.tools]]."
+    },
+    {
+      "label": "Availability.",
+      "text": "{{availability}} {{enablement}} [[shared.mcp-server:hosted-server-availability]] What enabling it involves beyond contacting Support is open {{gap:enablement-terms}}. Whether it will reach ZPA and ZDX, which the log pages mention, is open {{gap:other-products}}. Whether it is offered on other clouds is open {{gap:other-clouds}}."
+    },
+    {
+      "label": "Endpoints.",
+      "text": "{{endpoints}} {{prerequisites}}"
+    },
+    {
+      "heading": "Two role layers"
+    },
+    {
+      "text": "{{two-roles}} {{one-tier}} {{role-tiers}} {{no-tier}} {{intersection}}"
+    },
+    {
+      "label": "Where the roles are assigned.",
+      "text": "{{registration}} {{sso-roles}}"
+    },
+    {
+      "heading": "What it does not do"
+    },
+    {
+      "text": "{{control-plane-only}} {{not-included}} {{diagnosis-from-config}} The Analytics query tools on Beta tenants run queries over a time window; what they can read, and how that fits the control-plane statement, is open {{gap:analytics-scope}}."
+    },
+    {
+      "heading": "Limits"
+    },
+    {
+      "text": "{{rate-limit}} Whether the limit is counted per tenant is stated differently {{divergence:rate-limit-scope}}. {{downstream-limits}}"
+    },
+    {
+      "heading": "Audit and data handling"
+    },
+    {
+      "text": "{{attribution}} {{no-value-retention}} {{audit-store}} {{request-id}} {{retention}} {{console-visibility}} Where the tool invocation records themselves can be read is open {{gap:audit-record-access}}."
+    },
+    {
+      "text": "{{data-to-provider}} {{no-response-storage}}"
+    },
+    {
+      "label": "Revoking access.",
+      "text": "{{revocation}} {{secret-lifetime}}"
+    },
+    {
+      "label": "Where to read next.",
+      "text": "Registering a client, getting a token, connecting each assistant and the error table are in [[shared.agentic-operations.connect]]; the tool catalog, the approval and staging rules and the comparison with the open-source server are in [[shared.agentic-operations.tools]]."
+    }
+  ],
+  "checks": [
+    {
+      "do": "Which Agentic Operations role tier the API client or admin holds, and which ZIA role, since the agent gets only what both allow.",
+      "uses": [
+        "two-roles",
+        "one-tier",
+        "intersection"
+      ]
+    },
+    {
+      "do": "Whether the tenant is Beta or Production, which decides the gateway and token endpoints, the audit retention and whether the Analytics query tools are offered.",
+      "uses": [
+        "endpoints",
+        "availability",
+        "retention"
+      ]
+    },
+    {
+      "do": "When a question is about traffic, whether the answer can come from configuration alone: the server reads no transaction logs or hit counts, and what the Beta Analytics query tools reach is unknown.",
+      "uses": [
+        "control-plane-only",
+        "not-included",
+        "diagnosis-from-config",
+        "analytics-scope"
+      ]
+    },
+    {
+      "do": "For a failed call, the `x-oneapi-request-id` header or the `(request id: <uuid>)` in the tool result, to correlate it with OneAPI and Authentication Service logs.",
+      "uses": [
+        "request-id"
+      ]
+    }
+  ],
+  "claims": {
+    "what-it-is": {
+      "statement": "Zero Trust Exchange Agentic Operations lets admins manage and troubleshoot Zscaler services through AI agents: built on the Model Context Protocol (MCP), it exposes administrative workflows, diagnostic utilities and configuration policies as callable tools that any remote MCP-compatible assistant can use from natural-language requests.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Zero Trust Exchange Agentic Operations allows admins to manage and troubleshoot Zscaler services using compatible AI agents.",
+            "Built on the open Model Context Protocol (MCP), it provides a secure operational interface that exposes administrative workflows, diagnostic utilities, and configuration policies as structured, callable tools.",
+            "Network and security admins can use these tools through any remote MCP-compatible AI assistant to handle complex tasks using natural language."
+          ]
+        }
+      ]
+    },
+    "how-it-works": {
+      "statement": "The server is hosted behind Zscaler OneAPI. A client sends MCP tool-discovery or invocation requests over HTTPS to the Agentic Operations Gateway, which validates the Authentication Service bearer token, filters the tool catalog by the caller's entitlements, validates parameters against the tool schemas, and translates each call into versioned Zscaler public API calls executed through OneAPI with the API client's delegated identity. Read results are returned directly; changes are staged in the target service.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Agentic Operations bridges external AI agents with Zscaler platform services and operational capabilities through a hosted MCP server running behind Zscaler OneAPI.",
+            "MCP Transport: The client sends an MCP tool-discovery or invocation request over HTTPS to the Agentic Operations Gateway endpoint (i.e., hosted MCP server).",
+            "Identity & Entitlement Verification: The gateway validates the inbound bearer token issued by Authentication Service, determines the caller's administrative entitlements, and filters the tool catalog accordingly.",
+            "The gateway validates request parameters against tool schemas for all actions.",
+            "the gateway translates the tool invocation into corresponding versioned Zscaler public API calls executed via OneAPI using your API client's delegated identity.",
+            "Changes are staged in the target service, requiring explicit activation by an administrator. Structured execution results are returned to the client. Read request results are returned directly."
+          ]
+        }
+      ]
+    },
+    "availability": {
+      "statement": "Agentic Operations is available in Beta and Production tenants and supports ZIA capabilities; Beta tenants also get Analytics query tools.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Agentic Operations is available in Beta and Production tenants and currently supports Zscaler Internet Access (ZIA) capabilities. Beta tenants additionally support Analytics query tools."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "Agentic Operations currently supports ZIA capabilities. Beta tenants additionally support Analytics query tools."
+          ]
+        }
+      ]
+    },
+    "enablement": {
+      "statement": "Access to Agentic Operations is obtained by contacting Zscaler Support.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "To access Agentic Operations, contact Zscaler Support."
+          ]
+        }
+      ]
+    },
+    "endpoints": {
+      "statement": "Production tenants use the gateway `https://api.zsapi.net/agenticops/mcp` and the token endpoint `https://<tenant>.zslogin.net/oauth2/v1/token`; Beta tenants use `https://api.beta.zsapi.net/agenticops/mcp` and `https://<tenant>.zsloginbeta.net/oauth2/v1/token`. Both use the token audience `https://api.zscaler.com`, and `<tenant>` is the organization's Authentication Service tenant identifier.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-prerequisites.json",
+          "quotes": [
+            "| Token Endpoint | https://<tenant>.zsloginbeta.net/oauth2/v1/token | https://<tenant>.zslogin.net/oauth2/v1/token |",
+            "| Agentic Operations Gateway (MCP) | https://api.beta.zsapi.net/agenticops/mcp | https://api.zsapi.net/agenticops/mcp |",
+            "| Token Audience | https://api.zscaler.com | https://api.zscaler.com |",
+            "In the token endpoint, replace <tenant> with your organization's specific Authentication Service tenant identifier."
+          ]
+        }
+      ]
+    },
+    "prerequisites": {
+      "statement": "Setting it up needs admin privileges to configure API clients and role entitlements in Authentication Service, a ZIA tenant with admin privileges to create and assign API roles, and an AI client that supports remote MCP servers over streamable HTTP.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-prerequisites.json",
+          "quotes": [
+            "Admin privileges to configure API clients and manage role entitlements in Authentication Service.",
+            "Access to a ZIA tenant with admin privileges to create and assign API roles.",
+            "An AI client or developer environment that supports remote Model Context Protocol (MCP) servers over streamable HTTP"
+          ]
+        }
+      ]
+    },
+    "two-roles": {
+      "statement": "Two roles govern what the assistant can do: the Agentic Operations role decides which MCP tools it can discover and invoke, and the ZIA role decides its permissions inside ZIA, which it cannot bypass or exceed.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Agentic Operations Role: Determines which MCP tools the AI assistant can discover in its catalog and invoke.",
+            "ZIA Role: Controls what permissions the API client has within ZIA. The agent strictly operates under this role's authority and cannot bypass or elevate permissions beyond what the role permits."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Requests operate under a strict two-layer Role-Based Access Control (RBAC) model:"
+          ]
+        }
+      ]
+    },
+    "one-tier": {
+      "statement": "Each API client is assigned exactly one Agentic Operations role tier: Viewer, Editor or Super Admin.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Each API client is assigned exactly one role tier – either Viewer, Editor, or Super Admin."
+          ]
+        }
+      ]
+    },
+    "role-tiers": {
+      "statement": "Agentic Ops Viewer, recommended for onboarding, lets the agent inspect, diagnose and explain policies and configuration but use no modification or deletion tools. Agentic Ops Editor adds the low-impact change and change tools; only Agentic Ops Super Admin gets the delete tools, which delete rules or objects or replace whole lists.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "AgenticOps: Assign exactly one Agentic Operations role tier: - Agentic Ops Viewer: Recommended for initial onboarding. Allows the AI agent to inspect, review, diagnose, and explain policies and configurations. The agent cannot invoke any modification or deletion tools."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| Tool Classification | Description | Agentic Ops Viewer | Agentic Ops Editor | Agentic Ops Super Admin |",
+            "| Read | Queries configurations and policies, without making any modifications. | Yes | Yes | Yes |",
+            "| Low-impact change | Creates standalone definitions or policy objects (such as custom categories or DLP dictionaries) that have no operational effect until referenced by a policy rule. | No | Yes | Yes |",
+            "| Change | Creates or updates policy rules, modifies list entries, or activates changes. | No | Yes | Yes |",
+            "| Delete | Deletes policy rules or other objects, or replaces entire lists. | No | No | Yes |"
+          ]
+        }
+      ]
+    },
+    "no-tier": {
+      "statement": "A client with no Agentic Operations role can still connect but discovers no tools, and any direct tool call returns HTTP 403 Forbidden.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| HTTP 403 Forbidden | The API client is authenticated but has no Agentic Operations role tier assigned, or lacks permissions for the invoked tool. | Edit the API client and assign exactly one Agentic Operations role tier. |"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "This role must be used with caution. If a client has no Agentic Operations role assigned, the client cannot discover any tools although the connection might succeed. Any direct tool call returns an HTTP 403 Forbidden error. - ZIA:"
+          ]
+        }
+      ]
+    },
+    "intersection": {
+      "statement": "Least privilege is the intersection of the two roles: a client with ZIA Super Admin but the Agentic Ops Viewer role gets only read-only MCP tools, and a call the ZIA role does not permit fails with a ZIA permission error, since Agentic Operations never widens the ZIA role.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Agentic Operations enforces least privilege through the intersection of both roles."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "For example, if a client has Super Admin access to ZIA but is only granted the Viewer role for Agentic Operations, the client is restricted to read-only MCP tools. ## Step 2: Obtain an Access Token"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| Tool call fails with a ZIA permission error | The API client's underlying ZIA role lacks administrative privileges for the target feature. | Agentic Operations enforces least privilege and never widens permissions beyond the assigned ZIA role."
+          ]
+        }
+      ]
+    },
+    "registration": {
+      "statement": "For a Client Credentials client, the API client is registered in the Zscaler Admin Console with the Client Credentials grant type and given two resource scopes: AgenticOps with one role tier, and ZIA with a ZIA API role, which must exist first.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Register your API client by selecting the Client Credentials grant type in the Zscaler Admin Console.",
+            "You must assign your client the following resource scope:",
+            "AgenticOps: Assign exactly one Agentic Operations role tier:",
+            "ZIA: Assign the required product role corresponding to the permissions you want the assistant to have in ZIA. As a prerequisite to assigning this role, you must have configured API roles for ZIA."
+          ]
+        }
+      ]
+    },
+    "sso-roles": {
+      "statement": "In the SSO flow the agent's access is bound to one admin and inherits only that admin's administrative entitlements that were delegated during sign-in; the Agentic Operations tier is assigned under Role Management > Administrative Entitlements > Zero Trust Exchange Agentic Operations, and the ZIA role under Zscaler Internet Access on the same page.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "In the SSO flow, AI agent access is bound to an individual admin. The agent inherits only the administrative entitlements assigned to that user and explicitly delegated during authentication.",
+            "In the Zscaler Admin Console, from the navigation menu, go to Role Management > Administrative Entitlements.",
+            "Click Zero Trust Exchange Agentic Operations.",
+            "Go back to the Administrative Entitlements page and click Zscaler Internet Access."
+          ]
+        }
+      ]
+    },
+    "control-plane-only": {
+      "statement": "Agentic Operations works only on the control plane (policy definition and configuration management) and does not access or process data plane telemetry.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Agentic Operations operates strictly on the control plane (policy definition and configuration management). It does not access or process data plane telemetry."
+          ]
+        }
+      ]
+    },
+    "not-included": {
+      "statement": "It cannot inspect live sessions, decrypt traffic or capture packets, cannot query web or firewall transaction logs or rule hit counts, and provides no real-time alert streams for DLP incidents or other security events.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Live Traffic Inspection: Cannot inspect active network sessions, decrypt traffic streams, or capture packet data.",
+            "Real-Time Log Analytics: Cannot query web or firewall transaction logs or rule hit counts.",
+            "Security Incident Alerting: Does not provide real-time alert streams for DLP incidents or other security events."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "No. Agentic Operations reviews and changes configuration. Agentic Operations does not include web transaction logs, rule hit counts, or DLP incidents."
+          ]
+        }
+      ]
+    },
+    "diagnosis-from-config": {
+      "statement": "When asked a diagnostic question about traffic, the assistant evaluates the effective policy configuration, not traffic records.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "When answering diagnostic questions about traffic, the AI assistant evaluates effective policy configuration rules."
+          ]
+        }
+      ]
+    },
+    "rate-limit": {
+      "statement": "The gateway allows 1,000 requests per minute; over it, it returns HTTP 429 Too Many Requests with an `x-ratelimit-reset` header that says when calls can resume (the troubleshooting table calls it the backoff duration, in Unix epoch seconds).",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Rate Limiting: Agentic Operations enforces a rate limit of 1,000 requests per minute",
+            "When a client exceeds this limit, the gateway sends an HTTP 429 Too Many Requests response and includes an x-ratelimit-reset header indicating when execution can resume."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "Inspect the x-ratelimit-reset response header to identify the backoff duration in Unix epoch seconds. Implement exponential backoff in automated runners."
+          ]
+        }
+      ]
+    },
+    "downstream-limits": {
+      "statement": "The ZIA API's own rate limits apply separately from the gateway's, and some ZIA endpoints have per-second limits: a 429 from the ZIA API means one of those was hit, and the guide advises pausing for several seconds before retrying the tool call.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| HTTP 429 Too Many Requests (ZIA API) | The underlying ZIA service API rate limit was exceeded. Certain ZIA endpoints enforce specific per-second call thresholds. | Rate limits for downstream ZIA services operate independently of the gateway. Pause execution for several seconds before retrying the tool call. |"
+          ]
+        }
+      ]
+    },
+    "attribution": {
+      "statement": "Actions through a Client Credentials client are logged against its API client ID as a non-human identity; actions through an interactive OAuth 2.1 PKCE client are attributed to the consenting admin's user identity.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "These interactions are treated as Non-Human Identities (NHI), and all logged audit actions are bound directly to the dedicated API Client ID.",
+            "Commercial assistants such as Claude Desktop and ChatGPT connect via OAuth 2.1 with Proof Key for Code Exchange (PKCE).",
+            "Tokens are issued through an interactive SSO login, and actions are explicitly attributed to the consenting administrator's user identity in the audit trail."
+          ]
+        }
+      ]
+    },
+    "no-value-retention": {
+      "statement": "Agentic Operations stores no tool argument values or credentials in any form; its audit logs record only the parameter names and JSON types of each call, and argument values are discarded at the gateway.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Zero Parameter Value Retention: Agentic Operations does not store tool argument values or credentials in any form (plaintext, hashed, or encrypted).",
+            "Audit logs capture strictly structural metadata, recording only the declared parameter names and JSON data types submitted in the call. All argument values are discarded at the Agentic Operations Gateway boundary."
+          ]
+        }
+      ]
+    },
+    "audit-store": {
+      "statement": "Every MCP tool invocation, status response and associated API transaction is written to a write-once audit log.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Immutable Audit Records: Every MCP tool invocation, status response, and associated API transaction is written to a write-once audit log."
+          ]
+        }
+      ]
+    },
+    "request-id": {
+      "statement": "Every MCP tool response carries an execution ID as `(request id: <uuid>)` plus the `x-oneapi-request-id` response header, which correlates a chat transcript with OneAPI and Authentication Service backend logs; Support asks for it, with the tenant, cloud, timestamp, prompt and error message.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Every MCP tool response includes a unique execution identifier formatted as (request id: <uuid>), accompanied by the x-oneapi-request-id HTTP response header.",
+            "Administrators and support teams can use this ID to correlate an assistant's chat transcript directly with OneAPI and Authentication Service backend logs."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "Your organization tenant name, deployment cloud (e.g., zscaler.net, zscalerbeta.net), and the request timestamp (including timezone).",
+            "The exact natural language prompt submitted to the assistant and the complete error message returned in the client interface.",
+            "The ID associated with the failed call. You can extract this from the x-oneapi-request-id response header or the (request id: <uuid>) trailer returned in tool error messages."
+          ]
+        }
+      ]
+    },
+    "retention": {
+      "statement": "Audit records are kept for 30 days in Beta tenants and 365 days in Production tenants.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Retention Periods: Audit records are retained for 30 days in Beta tenants and 365 days in Production tenants."
+          ]
+        }
+      ]
+    },
+    "console-visibility": {
+      "statement": "Admins can review grant lifecycles and authentication events in the Zscaler Admin Console, and review and revoke all active user-consented grants from one place.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Central Visibility: Administrators can review grant lifecycles and authentication events in the Zscaler Admin Console."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Visible & Revocable Access: Admins can review all active user-consented grants and revoke access from a centralized location."
+          ]
+        }
+      ]
+    },
+    "data-to-provider": {
+      "statement": "Tool results (rule names, department memberships, URL lists and the like) go to the client that called the tool and are processed by the chosen AI provider under the organization's agreement with that provider.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "When an AI assistant invokes an MCP tool, the retrieved data (such as rule names, department memberships, or URL lists) is returned directly to the client runtime that issued the request:",
+            "AI Provider Processing: Tool responses are processed by your chosen AI assistant (e.g., Claude, ChatGPT) under your organization's commercial agreement and privacy terms with that provider."
+          ]
+        }
+      ]
+    },
+    "no-response-storage": {
+      "statement": "Agentic Operations does not store tool responses, replicate tenant configuration or share payloads with third parties.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Data Isolation: Agentic Operations serves solely as a secure gateway between your assistant and OneAPI. It does not store tool responses, replicate tenant configuration data, or share payloads with third parties."
+          ]
+        }
+      ]
+    },
+    "revocation": {
+      "statement": "To cut off an assistant at once, disable its API client and delete its client secret, or revoke its active grants in Authentication Service.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Instant Revocation: To immediately revoke an assistant's access, disable the API client and delete its client secret, or revoke active grants in Authentication Service."
+          ]
+        }
+      ]
+    },
+    "secret-lifetime": {
+      "statement": "API client secrets are valid for between 30 and 365 days and must be rotated before they expire; the guide recommends a dedicated API client for Agentic Operations with the lowest tier that does the job.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Client Secret Rotation: API client secrets are configured with a validity lifespan between 30 and 365 days. Be sure to rotate secrets before expiration to prevent authentication failures in automated workflows.",
+            "Enforce Least Privilege: Use dedicated API clients specifically created for Agentic Operations, and assign the lowest Agentic Operations role tier necessary for the intended tasks (start with Agentic Ops Viewer)."
+          ]
+        }
+      ]
+    }
+  },
+  "divergences": {
+    "rate-limit-scope": {
+      "summary": "What the gateway's 1,000 requests per minute is counted against.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+            "quotes": [
+              "Rate Limiting: Agentic Operations enforces a rate limit of 1,000 requests per minute per region."
+            ]
+          },
+          "says": "The security page gives the limit per region."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+            "quotes": [
+              "The API client exceeded the rate limit threshold of 1,000 requests per minute per tenant, per region."
+            ]
+          },
+          "says": "The troubleshooting table gives it per tenant, per region, and attributes it to the API client."
+        }
+      ],
+      "impact": "Whether several clients or tenants in one region share the budget is unclear; plan automation as if every client of the tenant shares one budget, and back off on the `x-ratelimit-reset` time."
+    }
+  },
+  "gaps": {
+    "enablement-terms": {
+      "kind": "semantic",
+      "title": "What enabling Agentic Operations involves beyond contacting Support",
+      "status": "open",
+      "detail": "The guide says only to contact Zscaler Support for access, and the ZIA release notes list it in limited availability. Whether it needs a subscription or license, which tenants qualify, and when it becomes generally available are not stated.",
+      "blocks": "telling a tenant whether it can turn Agentic Operations on",
+      "resolves_with": [
+        "support-ticket",
+        "source-read"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "To access Agentic Operations, contact Zscaler Support."
+          ]
+        }
+      ]
+    },
+    "other-clouds": {
+      "kind": "semantic",
+      "title": "Whether Agentic Operations is offered on clouds other than the commercial Production and Beta ones, such as government clouds",
+      "status": "open",
+      "detail": "The endpoints table has columns for Beta and Production tenants only, with the zsapi.net and zslogin.net or zsloginbeta.net hosts. Whether tenants on other Zscaler clouds, such as the government clouds, have a gateway, and at which address, is not stated.",
+      "blocks": "connecting an assistant to a tenant on another cloud",
+      "resolves_with": [
+        "support-ticket",
+        "source-read"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-prerequisites.json",
+          "quotes": [
+            "| Configuration Parameter | Beta Tenants | Production Tenants |"
+          ]
+        }
+      ]
+    },
+    "analytics-scope": {
+      "kind": "semantic",
+      "title": "Which Analytics data the Beta tenants' Analytics query tools can read",
+      "status": "open",
+      "detail": "The guide says Agentic Operations cannot query web or firewall transaction logs or rule hit counts, and that Beta tenants also get Analytics query tools that run queries for a time window. Which Analytics domains those tools reach, and how that squares with the control-plane-only statement, is not stated; the domains are listed at run time by zins_list_available_domains.",
+      "blocks": "answering a traffic-volume question through the hosted server",
+      "resolves_with": [
+        "lab-test",
+        "source-read"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-using-agentic-operations-supported-tools.json",
+          "quotes": [
+            "| zins_execute_queries | Read | Runs one or more Analytics queries for a time window and returns the results. |"
+          ]
+        }
+      ]
+    },
+    "audit-record-access": {
+      "kind": "semantic",
+      "title": "Where admins read the Agentic Operations audit records of tool invocations",
+      "status": "open",
+      "detail": "The security page says every tool invocation is written to a write-once audit log kept 30 or 365 days, and that grant lifecycles and authentication events are visible in the Admin Console. It does not say where the tool invocation records themselves are shown, whether they can be exported or streamed, or whether the ZIA admin audit log also records the changes made through the gateway.",
+      "blocks": "auditing what an assistant did in a tenant",
+      "resolves_with": [
+        "lab-test",
+        "support-ticket"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "All interactions are logged to an immutable, tamper-resistant audit store to ensure traceability and regulatory compliance:"
+          ]
+        }
+      ]
+    },
+    "other-products": {
+      "kind": "semantic",
+      "title": "Whether Agentic Operations has, or will have, ZPA and ZDX tools",
+      "status": "open",
+      "detail": "The guide says Agentic Operations currently supports ZIA, with Analytics query tools on Beta tenants, and its catalog lists only ZIA, Analytics and skill tools. The log fair-use pages of ZPA and ZDX each say the logs may include data about supported ZPA or ZDX MCP tool invocations, in the same sentence the ZIA page uses for ZIA. Whether that wording anticipates tools not yet released, or is template text, is not stated.",
+      "blocks": "telling whether a ZPA or ZDX question can be answered through the hosted server",
+      "resolves_with": [
+        "source-read",
+        "support-ticket"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "logs-fair-use-zpa-logs.json",
+          "quotes": [
+            "Zero Trust Exchange Agentic Operations logs may include operational or audit data associated with supported ZPA and Analytics API MCP tool invocations."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "logs-fair-use-zdx-logs.json",
+          "quotes": [
+            "Zero Trust Exchange Agentic Operations logs may include operational or audit data associated with supported ZDX and Analytics API MCP tool invocations."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Agentic Operations is available in Beta and Production tenants and currently supports Zscaler Internet Access (ZIA) capabilities."
+          ]
+        }
+      ]
+    }
+  }
+}

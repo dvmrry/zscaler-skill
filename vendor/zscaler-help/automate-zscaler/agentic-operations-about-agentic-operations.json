@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "kind": "automate-doc",
+  "title": "About Agentic Operations",
+  "source": {
+    "url": "https://automate.zscaler.com/docs/agentic-operations/about-agentic-operations/",
+    "revision": "d506ba18.272ab7f9.js",
+    "updated": "2026-12-17",
+    "updated_basis": "first-seen",
+    "aliases": [
+      "https://automate.zscaler.com/docs/agentic-operations/about-agentic-operations"
+    ]
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "Zero Trust Exchange Agentic Operations allows admins to manage and troubleshoot Zscaler services using compatible AI agents. Built on the open Model Context Protocol (MCP), it provides a secure operational interface that exposes administrative workflows, diagnostic utilities, and configuration policies as structured, callable tools. Network and security admins can use these tools through any remote MCP-compatible AI assistant to handle complex tasks using natural language. Instead of manually navigating admin consoles or maintaining static API scripts, admins can describe an operational goal (or intent) in natural language, such as investigating why a user cannot access an application. The AI assistant can evaluate relevant policies by coordinating the required MCP tools across services and carry out diagnostic and remediation steps."
+    },
+    {
+      "item": "To access Agentic Operations, contact Zscaler Support.",
+      "depth": 0
+    },
+    {
+      "item": "Agentic Operations is available in Beta and Production tenants and currently supports Zscaler Internet Access (ZIA) capabilities. Beta tenants additionally support Analytics query tools.",
+      "depth": 0
+    },
+    {
+      "heading": "Key Concepts",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations is built on the following core concepts:"
+    },
+    {
+      "item": "Intent-Based Orchestration: Operational tasks are structured around administrative objectives (or intents), such as troubleshooting user access issues or investigating network incidents. The AI assistant interprets the intent, discovers required tools, gathers context across relevant policy engines, and determines the appropriate remediation path. The MCP server publishes skills that the AI assistant can review to choose the right tools in the right order.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "Governed Execution: Operations execute against versioned public APIs governed by least-privilege role-based access control (RBAC), multi-tiered risk classifications, and human-in-the-loop (HITL) approval.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Standardized Protocol Transport: Agentic Operations implements MCP over streamable HTTP, providing an interoperable interface for commercial AI clients (such as Claude and ChatGPT), developer AI assistants (such as Devin, Cursor, and Codex), and customer-built agents.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          31
+        ]
+      ]
+    },
+    {
+      "heading": "How Agentic Operations Works",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations bridges external AI agents with Zscaler platform services and operational capabilities through a hosted MCP server running behind Zscaler OneAPI."
+    },
+    {
+      "text": "Every administrative interaction follows this multi-step sequence:"
+    },
+    {
+      "item": "Intent Formulation: An administrator or automation tool submits an operational objective in natural language or structured prompt syntax within an MCP-compatible client.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "MCP Transport: The client sends an MCP tool-discovery or invocation request over HTTPS to the Agentic Operations Gateway endpoint (i.e., hosted MCP server).",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "item": "Identity & Entitlement Verification: The gateway validates the inbound bearer token issued by Authentication Service, determines the caller's administrative entitlements, and filters the tool catalog accordingly.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          35
+        ]
+      ]
+    },
+    {
+      "item": "Guardrail Evaluation: The gateway validates request parameters against tool schemas for all actions. For high-impact actions (e.g., write or delete operations), the gateway requests explicit administrator approval.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "item": "API Translation & Execution: Upon validation and approval, the gateway translates the tool invocation into corresponding versioned Zscaler public API calls executed via OneAPI using your API client's delegated identity.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          27
+        ]
+      ]
+    },
+    {
+      "item": "Staging & Response: Changes are staged in the target service, requiring explicit activation by an administrator. Structured execution results are returned to the client. Read request results are returned directly.",
+      "depth": 0,
+      "number": 6,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "text": "Two distinct roles govern what the AI assistant can access and perform:"
+    },
+    {
+      "item": "Agentic Operations Role: Determines which MCP tools the AI assistant can discover in its catalog and invoke.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "ZIA Role: Controls what permissions the API client has within ZIA. The agent strictly operates under this role's authority and cannot bypass or elevate permissions beyond what the role permits.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "text": "Agentic Operations enforces least privilege through the intersection of both roles."
+    },
+    {
+      "heading": "What You Can Do",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations translates natural language administrative objectives into coordinated MCP tool executions across Zscaler services."
+    },
+    {
+      "text": "The following table lists common operational workflows and example natural language prompts:"
+    },
+    {
+      "table": [
+        [
+          "Capability",
+          "Scope of Operation",
+          "Example Prompt"
+        ],
+        [
+          "Access Diagnostics",
+          "Identifies blocking rules, inspects user and location policy inheritance, and explains policy matching logic.",
+          "Why is Alice Smith unable to access salesforce.com? Which rule determines it?"
+        ],
+        [
+          "Policy Review",
+          "Reviews rule order, flags redundant or shadowed rules, and identifies unreferenced custom categories.",
+          "List the URL filtering rules in evaluation order and flag any rule that never matches."
+        ],
+        [
+          "Policy Configuration",
+          "Creates or modifies policy rules, custom objects, and security exceptions, staging them for admin review.",
+          "Create a URL filtering rule that allows access to the Partners custom category for the Corporate HQ location."
+        ],
+        [
+          "Threat Protection Management",
+          "Updates custom threat lists and blocklists in Advanced Threat Protection (ATP).",
+          "Show the ATP malicious URL blocklist, then add badactor-phish.example."
+        ],
+        [
+          "Data Protection Definition",
+          "Inspects and defines custom Data Loss Prevention (DLP) dictionaries.",
+          "Create a custom DLP dictionary for our internal project code names with exact keyword matching."
+        ]
+      ]
+    },
+    {
+      "text": "To learn more about individual tools and parameters, see Supported Tools."
+    },
+    {
+      "heading": "What Is Not Included",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations operates strictly on the control plane (policy definition and configuration management). It does not access or process data plane telemetry."
+    },
+    {
+      "text": "The following capabilities are outside the scope of Agentic Operations:"
+    },
+    {
+      "item": "Live Traffic Inspection: Cannot inspect active network sessions, decrypt traffic streams, or capture packet data.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Real-Time Log Analytics: Cannot query web or firewall transaction logs or rule hit counts.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Security Incident Alerting: Does not provide real-time alert streams for DLP incidents or other security events.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "text": "When answering diagnostic questions about traffic, the AI assistant evaluates effective policy configuration rules."
+    },
+    {
+      "heading": "Connection Models",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations supports two primary connection and authorization models. Which model is used depends on whether the AI agent operates interactively with an admin or programmatically as an automated system (i.e., headless agent):"
+    },
+    {
+      "table": [
+        [
+          "Connection Model",
+          "Supported Clients",
+          "Setup & Authentication Flow",
+          "Authorization Context"
+        ],
+        [
+          "Interactive Commercial Agents",
+          "Claude (Web, Team, Enterprise), ChatGPT",
+          "Preconfigured in Authentication Service via Client ID Metadata Documents (CIMD); interactive OAuth 2.1 Authorization Code Flow with PKCE (S256) via the organization's existing sign-in process.",
+          "Scoped to the admin's scope and the administrative privileges explicitly granted by the admin on the consent screen."
+        ],
+        [
+          "Headless Agents & Developer Tools",
+          "Claude Desktop, Devin, Cursor, Codex CLI, custom scripts",
+          "Requires API Client registration in Authentication Service; OAuth 2.0 Client Credentials Flow (bearer token).",
+          "Workload-bound (Non-Human Identity). Scoped directly to the API client roles configured in Authentication Service."
+        ]
+      ]
+    },
+    {
+      "text": "Commercial AI clients (such as Claude and ChatGPT) use predefined metadata and vendor-hosted CIMD configurations. You can add these AI clients in Authentication Service using the predefined metadata without manual configurations."
+    },
+    {
+      "heading": "Security & Governance Controls",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations incorporates the following platform safeguards and enterprise controls:"
+    },
+    {
+      "item": "Client Authorization & Explicit Consent: Admins control which AI clients (such as Claude or ChatGPT) can connect to their tenant. During interactive agent onboarding, admins authenticate through the organization’s sign-in process and explicitly consent to specific administrative permissions inherited from their role to delegate to the AI client.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          39
+        ]
+      ]
+    },
+    {
+      "item": "Cryptographic Tenancy: Access is strictly scoped to your tenant using cryptographically signed access tokens (JWTs).",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "Visible & Revocable Access: Admins can review all active user-consented grants and revoke access from a centralized location.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "Safe by Design: For high-impact actions, such as rule creation and deletion, explicit admin approval is required before executing changes.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "item": "Two-Phase Staged Activation: Changes are staged in a pending state before an admin explicitly activates them organization-wide.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          27
+        ]
+      ]
+    },
+    {
+      "item": "Zero Parameter Value Retention: Agentic Operations does not store tool argument values or credentials in any form.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "text": "To learn more, see Security and Change Controls."
+    },
+    {
+      "heading": "Next Steps",
+      "level": 2
+    },
+    {
+      "item": "Review the Prerequisites.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Connect your AI assistant.",
+      "depth": 0,
+      "number": 2
+    }
+  ]
+}
