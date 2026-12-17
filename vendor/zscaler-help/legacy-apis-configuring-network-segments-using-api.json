@@ -1,0 +1,458 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Configuring Network Segments Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/configuring-network-segments-using-api",
+    "node": "1546901",
+    "revision": "3264491",
+    "updated": "2026-12-09",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) network segment use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and About Network Segments."
+    },
+    {
+      "heading": "Getting Details of All Network Segments",
+      "level": 1
+    },
+    {
+      "text": "To get a paginated list of all network segments for a customer, with optional search and sorting:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/lansubnets?search={search}&page={page}&pagesize={pagesize}&sortBy={sortBy}&sortDir={sortDir}µtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "search: The search string used to support search by features and fields for the API. This field is not required, and the value is a string. The search string values are in the format fieldName operator fieldValue. Only search string values that correspond to the values for valid fields and filters are supported. For example, the string name EQ Example Network Segment is supported for the Name filter, using the Equals (EQ) operator, for the filter value set to Example Network Segment.",
+      "depth": 1,
+      "strong": [
+        [
+          338,
+          369
+        ],
+        [
+          391,
+          395
+        ],
+        [
+          414,
+          425
+        ],
+        [
+          464,
+          487
+        ]
+      ]
+    },
+    {
+      "item": "page: Indicates the page. If not provided, the default value is 1. This field is not required, and the value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "pagesize: Indicates the page size. If not provided, the default page size is 20. The max page size is 500. This field is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "sortBy: Indicates the sortBy field name that is used to sort the results. If not provided, the results are sorted by modifiedTime. This field is not required, and the value is a string. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "id",
+      "depth": 2
+    },
+    {
+      "item": "name",
+      "depth": 2
+    },
+    {
+      "item": "creationTime",
+      "depth": 2
+    },
+    {
+      "item": "modifiedTime",
+      "depth": 2
+    },
+    {
+      "item": "sortDir: Specifies the sort direction (i.e., ascending or descending order). This field is not required, and the value is an enum. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "ASC: Sorts in ascending order.",
+      "depth": 2
+    },
+    {
+      "item": "DSC: Sorts in descending order.",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/lansubnets?page=1&pagesize=20&sortBy=name&sortDir=ASCµtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"currentCount\": 1, \"list\": [ { \"id\": 145260601092866514, \"customerId\": 72059816683503616, \"name\": \"Corp LAN\", \"description\": \"HQ subnets\", \"subnet\": \"10.10.0.0/24,10.10.1.0/24\", \"fqdns\": [\"*.corp.example.com\"], \"npserverips\": [\"10.10.0.5\"], \"assistantGroupIds\": [145260601092866500], \"microtenantId\": 0, \"shareToScopeIds\": [], \"unmappedMembers\": [{\"id\": 145260601092866515, \"subnet\": \"10.10.1.0/24\"}] } ], \"message\": null, \"totalCount\": 1, \"totalPages\": 1 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting Details of a Network Segment",
+      "level": 1
+    },
+    {
+      "text": "To get details of a network segment by its unique identifier:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/lansubnet/{lanSubnetId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "lanSubnetId: The unique identifier of the network segment.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/lansubnet/145260601092866514?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"id\": 145260601092866514, \"customerId\": 72059816683503616, \"name\": \"Corp LAN\", \"description\": \"HQ subnets\", \"subnet\": \"10.10.0.0/24,10.10.1.0/24\", \"fqdns\": [\"*.corp.example.com\"], \"npserverips\": [\"10.10.0.5\"], \"assistantGroupIds\": [145260601092866500], \"microtenantId\": 0, \"shareToScopeIds\": [], \"unmappedMembers\": [{\"id\": 145260601092866515, \"subnet\": \"10.10.1.0/24\"}], \"creationTime\": 1792627200, \"modifiedTime\": 1792627200, \"modifiedBy\": 145260601092866482, \"isDeleted\": 0 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting the Regions",
+      "level": 1
+    },
+    {
+      "text": "To get the names and unique identifiers of regions available to a customer:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npRegions/summary.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npRegions/summary.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "[ { \"enabled\": true, \"id\": 145260601092866514, \"name\": \"us-west\" }, { \"enabled\": true, \"id\": 145260601092866515, \"name\": \"us-east\" } ]",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Creating a Network Segment",
+      "level": 1
+    },
+    {
+      "text": "To create a network segment:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/lansubnet?microtenantId={microtenantId}&checkOverlap={checkOverlap}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "checkOverlap: When set to true, this field checks for non-exact overlap with existing clients and network segments. By default, this field is set to false. This field is not required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/lansubnet?microtenantId=0&checkOverlap=true.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer. This fields is required, and the value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "name: The name of the network segment. Only letters, digits, spaces, hyphens, underscores, and periods are supported. This field is required and must be unique within the Microtenant. The value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "description: The description of the network segment. This field is not required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "subnet: A comma-separated list of individual IPv4 addresses or IPv4 addresses in Class Inter-Domain Routing (CIDR) notation. Bare IPv4 addresses are treated as /32 hosts. This field is required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "fqdns: The FQDNs associated with the subnet. FQDNs must be configured together with npserverIps. This field is not required, and the value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "npserverIps: The VPN (for Legacy Apps) server IPv4 addresses. Each address must be inside one of the network segments. This field is not required, and the value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "assistantGroupId: The deprecated single Network Connector group identifier. This field is required when the assistantGroupIds value is empty. This field is not required, and the value is an integer. To learn more, see Managing App Connectors Using API.",
+      "depth": 1
+    },
+    {
+      "item": "assistantGroupIds: The unique identifiers of the Network Connector groups. Each group must exist in the selected Microtenant. This field is not required, and the value is an array of integers. To learn more, see Managing App Connectors Using API.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "sharedToScopeIds: The unique identifiers of the Microtenants that the network segments are shared to. This field is not required, and the value is an array of integers.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": <integer>, \"name\": \"<string>\", \"description\": \"<string>\", \"subnet\": \"<string>,<string>\", \"fqdns\": [\"<string>\"], \"npserverips\": [\"<string>\"], \"assistantGroupIds\": [<integer>], \"shareToScopeIds\": [] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": 72059816683503616, \"name\": \"Corp LAN\", \"description\": \"HQ subnets\", \"subnet\": \"10.10.0.0/24,10.10.1.0/24\", \"fqdns\": [\"*.corp.example.com\"], \"npserverips\": [\"10.10.0.5\"], \"assistantGroupIds\": [145260601092866500], \"shareToScopeIds\": [] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating a Network Segment",
+      "level": 1
+    },
+    {
+      "text": "To update a network segment:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/lansubnet/{lanSubnetId}?microtenantId={microtenantId}&checkOverlap={checkOverlap}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "lanSubnetId: The unique identifier of the network segment.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "checkOverlap: When set to true, this field checks for non-exact overlap with existing clients and network segments. By default, this field is set to false. This field is not required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/lansubnet/145260601092866514?microtenantId=0&checkOverlap=true.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer. This fields is required, and the value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "name: The name of the network segment. Only letters, digits, spaces, hyphens, underscores, and periods are supported. This field is required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "description: The description of the network segment. This field is not required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "subnet: A comma-separated list of individual IPv4 addresses or IPv4 addresses in Class Inter-Domain Routing (CIDR) notation. Bare IPv4 addresses are treated as /32 hosts. This field is required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "fqdns: The FQDNs associated with the subnet. FQDNs must be configured together with npserverIps. This field is not required, and the value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "npserverIps: The VPN (for Legacy Apps) server IPv4 addresses. Each address must be inside one of the network segments. This field is not required, and the value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "assistantGroupIds: The unique identifiers of the Network Connector groups. Each group must exist in the selected Microtenant. This field is not required, and the value is an array of integers. To learn more, see Managing App Connectors Using API.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "sharedToScopeIds: The unique identifiers of the Microtenants that the network segments are shared to. This field is not required, and the value is an array of integers.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": <integer>, \"name\": \"<string>\", \"description\": \"<string>\", \"subnet\": \"<string>,<string>\", \"fqdns\": [\"<string>\"], \"npserverips\": [\"<string>\"], \"assistantGroupIds\": [<integer>], \"shareToScopeIds\": [] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": 72059816683503616, \"name\": \"Corp LAN Updated\", \"description\": \"Updated HQ subnets\", \"subnet\": \"10.10.0.0/24,10.10.1.0/24\", \"fqdns\": [\"*.corp.example.com\"], \"npserverips\": [\"10.10.0.5\"], \"assistantGroupIds\": [145260601092866500], \"microtenantId\": 0, \"shareToScopeIds\": [] }",
+      "depth": 0
+    },
+    {
+      "text": "Each subnet must be a valid IPv4 IP address, or a valid IP address in CIDR notation. Catch-all subnets, noncanonical IP addresses in CIDR notation with host bits set, duplicate subnets, exact overlap with network segments, client subnets, or applicable application segment IP addresses are rejected. Multiple IP addresses with CIDR notation require the multi-subnet feature. Removing a member mapped to a Border Gateway Protocol (BGP) summary route is not allowed."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Deleting a Network Segment",
+      "level": 1
+    },
+    {
+      "text": "To delete a network segment and its mappings:"
+    },
+    {
+      "item": "Send a DELETE request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/lansubnet/{lanSubnetId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "lanSubnetId: The unique identifier of the network segment.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/lansubnet/145260601092866514?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "A network segment with a member mapped to a BGP summary route cannot be deleted."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Automate Docusaurus Snapshot
 
-Captured at: `2026-12-17T03:28:34.093103+00:00`
+Captured at: `2026-12-17T13:09:54.866864+00:00`
 Main JS: `https://automate.zscaler.com/assets/js/main.c936c079.js`
 Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.32c38eaa.js`
 
@@ -10,10 +10,10 @@ Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.32c38eaa.js`
 - API MDX route candidates matched: **1764 / 1764**
 - API blobs decoded: **1764**
 - Decode failures: **0**
-- Existing committed contract ops: **1761**
-- Live-only route keys: **3**
+- Existing committed contract ops: **1764**
+- Live-only route keys: **0**
 - Existing-only route keys: **0**
-- Live-only loose method/path signatures: **3**
+- Live-only loose method/path signatures: **0**
 - Existing-only loose method/path signatures: **0**
 
 ## Retained Publication Absences
@@ -24,7 +24,7 @@ Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.32c38eaa.js`
 
 | product | live blobs | existing scrape | route-key common ops | loose path common sigs | live-only route keys | existing-only route keys | request nested | response nested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ai-security` | 133 | 131 | 131 | 131 | 2 | 0 | 157 | 1343 |
+| `ai-security` | 133 | 133 | 133 | 133 | 0 | 0 | 157 | 1364 |
 | `aiguard` | 47 | 47 | 47 | 46 | 0 | 0 | 24 | 132 |
 | `bi` | 10 | 10 | 10 | 10 | 0 | 0 | 48 | 116 |
 | `easm` | 11 | 11 | 11 | 11 | 0 | 0 | 0 | 79 |
@@ -35,7 +35,7 @@ Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.32c38eaa.js`
 | `zcell` | 36 | 36 | 36 | 36 | 0 | 0 | 15 | 205 |
 | `zcloudconnector` | 190 | 190 | 190 | 190 | 0 | 0 | 2406 | 6045 |
 | `zdx` | 148 | 148 | 148 | 129 | 0 | 0 | 562 | 5947 |
-| `zia` | 638 | 637 | 637 | 637 | 1 | 0 | 5355 | 14710 |
+| `zia` | 638 | 638 | 638 | 638 | 0 | 0 | 5369 | 14714 |
 | `zid` | 31 | 31 | 31 | 29 | 0 | 0 | 24 | 265 |
 | `zpa` | 448 | 448 | 448 | 448 | 0 | 0 | 20131 | 40713 |
 
@@ -45,7 +45,7 @@ Route-key renames are paired by method/path before additions and removals are co
 
 | product | matched | added ops | removed ops | route changes | route-key changes | schema-changed ops | schema annotation Δ | product metadata Δ | request +/−/Δ | response +/−/Δ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ai-security` | 131 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
+| `ai-security` | 133 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `aiguard` | 47 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `bi` | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `easm` | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
@@ -56,19 +56,17 @@ Route-key renames are paired by method/path before additions and removals are co
 | `zcell` | 36 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zcloudconnector` | 190 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zdx` | 148 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `zia` | 637 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
+| `zia` | 638 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zid` | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zpa` | 448 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 
 ### Product metadata changes
 
-- `zia` `title` values: added `ZIA API`; retained `Internet Access API`; current operation distribution `Internet Access API`=637, `ZIA API`=1.
+- None.
 
 ### Added operations
 
-- `ai-security` — `GET /v1/assets/artifacts/{id}` (`ai-security/aisecurity/v1-assets-artifacts/artifacts-get-artifact`)
-- `ai-security` — `GET /v1/assets/artifacts` (`ai-security/aisecurity/v1-assets-artifacts/artifacts-list-artifacts`)
-- `zia` — `PATCH /locations/bulkUpdate` (`zia/location-management/bulk-update-locations`)
+- None.
 
 ### Per-operation removals
 
@@ -86,59 +84,43 @@ Route-key renames are paired by method/path before additions and removals are co
 
 ### `path_params`
 
-- Existing top-level fields across common ops: 1537
-- Blob top-level fields across common ops: 1537
-- Blob flattened fields across common ops: 1537
+- Existing top-level fields across common ops: 1538
+- Blob top-level fields across common ops: 1538
+- Blob flattened fields across common ops: 1538
 - Blob nested fields across common ops: 0
 - Blob top-level fields new vs committed contract: 0
 - Committed contract top-level fields missing from blob: 0
 
 ### `query_params`
 
-- Existing top-level fields across common ops: 2116
-- Blob top-level fields across common ops: 2116
-- Blob flattened fields across common ops: 2116
+- Existing top-level fields across common ops: 2129
+- Blob top-level fields across common ops: 2129
+- Blob flattened fields across common ops: 2129
 - Blob nested fields across common ops: 0
 - Blob top-level fields new vs committed contract: 0
 - Committed contract top-level fields missing from blob: 0
 
 ### `request_body`
 
-- Existing top-level fields across common ops: 7303
-- Blob top-level fields across common ops: 7303
-- Blob flattened fields across common ops: 36497
-- Blob nested fields across common ops: 29254
+- Existing top-level fields across common ops: 7305
+- Blob top-level fields across common ops: 7305
+- Blob flattened fields across common ops: 36513
+- Blob nested fields across common ops: 29268
 - Blob top-level fields new vs committed contract: 0
 - Committed contract top-level fields missing from blob: 0
 
 ### `response_schema`
 
-- Existing top-level fields across common ops: 16390
-- Blob top-level fields across common ops: 16390
-- Blob flattened fields across common ops: 82620
-- Blob nested fields across common ops: 70233
+- Existing top-level fields across common ops: 16427
+- Blob top-level fields across common ops: 16427
+- Blob flattened fields across common ops: 82682
+- Blob nested fields across common ops: 70258
 - Blob top-level fields new vs committed contract: 0
 - Committed contract top-level fields missing from blob: 0
 
 ## Live-Only Samples
 
-### `ai-security`
-- `ai-security/aisecurity/v1-assets-artifacts/artifacts-get-artifact`
-- `ai-security/aisecurity/v1-assets-artifacts/artifacts-list-artifacts`
-
-### `zia`
-- `zia/location-management/bulk-update-locations`
-
 ## Loose Method/Path-Only Samples
-
-### `ai-security`
-- Live-only loose signatures:
-  - `GET /v1/assets/artifacts`
-  - `GET /v1/assets/artifacts/{}`
-
-### `zia`
-- Live-only loose signatures:
-  - `PATCH /locations/bulkUpdate`
 
 ## Nested Schema Examples
 

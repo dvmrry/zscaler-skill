@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Configuring VPN Service Edges Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/configuring-vpn-service-edges-using-api",
+    "node": "1546848",
+    "revision": "3263014",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) VPN Service Edge use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and About VPN Service Edges."
+    },
+    {
+      "heading": "Getting All Regions for a VPN Service Edge",
+      "level": 1
+    },
+    {
+      "text": "To get the names and unique identifiers of all regions available to a customer:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npRegions/summary.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npRegions/summary.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "[ { \"enabled\": true, \"id\": 145260601092866514, \"name\": \"us-west\" }, { \"enabled\": true, \"id\": 145260601092866515, \"name\": \"us-east\" } ]",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting VPN Service Edge Details",
+      "level": 1
+    },
+    {
+      "text": "To get a paginated list of VPN Service Edges for a customer with optional search and sorting:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/nptenantgateway?search={search}&page={page}&pagesize={pagesize}&sortBy={sortBy}&sortDir={sortDir}µtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "search: The search string used to support search by features and fields for the API. This field is a string. The search string values are in the format fieldName operator fieldValue. Only search string values that correspond to the values for valid fields and filters are supported. For example, the string name EQ Globex - Allow RDP for SRE would is supported for the Name filter, using the Equals (EQ) operator, for the filter value set to Globex - Allow RDP for SRE would.",
+      "depth": 1,
+      "strong": [
+        [
+          307,
+          347
+        ],
+        [
+          369,
+          373
+        ],
+        [
+          392,
+          403
+        ],
+        [
+          442,
+          474
+        ]
+      ]
+    },
+    {
+      "item": "page: Indicates the page. If not provided, the default value is 1. This field is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "pagesize: Indicates the page size. If not provided, the default page size is 20. The max page size is 500. This field is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "sortBy: Indicates the sortBy field name that is used to sort the results. If not provided, the results are sorted by modifiedTime. This field is a string, and the supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "id",
+      "depth": 2
+    },
+    {
+      "item": "name",
+      "depth": 2
+    },
+    {
+      "item": "creationTime",
+      "depth": 2
+    },
+    {
+      "item": "modifiedTime",
+      "depth": 2
+    },
+    {
+      "item": "sortDir: Specifies the sort direction (i.e., ascending or descending order). This value is an enum, and the supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "ASC: Sorts in ascending order.",
+      "depth": 2
+    },
+    {
+      "item": "DSC: Sorts in descending order.",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/nptenantgateway?page=1&pagesize=20&sortBy=name&sortDir=ASCµtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"currentCount\": 1, \"list\": [ { \"id\": 217311604503481345, \"customerId\": 72059816683503616, \"name\": \"us-east-1-gateway\", \"description\": \"Primary gateway for US East\", \"regionId\": 217311604503470080, \"regionName\": \"us-east-1\", \"listenerIPAddress\": \"203.0.113.10\", \"listenerPort\": 443, \"gatewayState\": \"ONLINE\", \"mtu\": 1400, \"redundantModeEnabled\": true, \"localRouterId\": \"240.0.0.7\", \"overrideMode\": false, \"forceReloadConfig\": false, \"microtenantId\": 0, \"npClientSubnets\": [{\"id\": 217311604503482112, \"subnet\": \"192.168.10.0/24\", \"microtenantId\": 0}] } ], \"message\": null, \"totalCount\": 1, \"totalPages\": 1 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Creating a VPN Service Edge",
+      "level": 1
+    },
+    {
+      "text": "To create a VPN Service Edge and start enrollment and provisioning:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/nptenantgateway?microtenantId={microtenantId}&checkOverlap={checkOverlap}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "checkOverlap: When set to true, the non-exact overlap between an existing client and LAN subnets is rejected using HTTP 409. The default value is set to false. This field is not required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/nptenantgateway?microtenantId=0&checkOverlap=true.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "name: The name of the VPN Service Edge.",
+      "depth": 1
+    },
+    {
+      "item": "regionId: The unique identifier of the region for the VPN Service Edge. This field is required when updating a VPN Service Edge, and cannot be updated after it is created. You must send the existing value. This value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "listenerPort: The external listener port. The minimum supported value is 1. This field is required when updating a VPN Service Edge, and cannot be updated after it is created. You must send the existing value. This value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "View the minimum criteria JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": <customer ID>, \"name\": \"<VPN Service Edge name>\", \"regionId\": <region ID>, \"listenerPort\": <listener port> }",
+      "depth": 0
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": <customer ID>, \"name\": \"<VPN Service Edge name>\", \"description\": \"<description>\", \"regionId\": <region ID>, \"clientSubnets\": [\"<list of client IPv4 IP addresses using CIDR>\"], \"listenerPort\": <listener port>, \"mtu\": <496–65,535>, \"overrideMode\": <true or false>, \"forceReloadConfig\": <true or false> }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": 72059816683503616, \"name\": \"us-east-1-gateway\", \"description\": \"Primary gateway for US East\", \"regionId\": 217311604503470080, \"clientSubnets\": [\"192.168.10.0/24\", \"192.168.11.0/24\"], \"listenerPort\": 443, \"mtu\": 1400, \"overrideMode\": false, \"forceReloadConfig\": false }",
+      "depth": 0
+    },
+    {
+      "text": "Creating a VPN Service Edge requires a valid certificate and region. The service allocates an internal listener port from ports 53,000 through 55,000, and creates a Border Gateway Protocol (BGP) configuration when VPN redundancy is enabled. When checkOverlap is set to true and non-exact overlap is detected, the endpoint returns HTTP 409 Conflict with overlapping client subnets and LAN subnets. After creation, the state of the VPN Service Edge defaults to ENROLLING, mtu defaults to the system value, forceReloadConfig defaults to false, and localRouterId is allocated automatically when VPN redundancy is enabled."
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating a VPN Service Edge",
+      "level": 1
+    },
+    {
+      "text": "To update an existing VPN Service Edge and replace its desired client subnet configuration:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/nptenantgateway/{npTenantGatewayId}?microtenantId={microtenantId}&checkOverlap={checkOverlap}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "npTenantGatewayId: The unique identifier of the VPN Service Edge. To learn more, see Getting VPN Service Edge Details.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "checkOverlap: When set to true, the non-exact overlap between an existing client and LAN subnets is rejected using HTTP 409. The default value is set to false. This field is not required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/nptenantgateway/217311604503481345?microtenantId=0&checkOverlap=true.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "name: The name of the VPN Service Edge.",
+      "depth": 1
+    },
+    {
+      "item": "regionId: The unique identifier of the region for the VPN Service Edge. This field is required when updating a VPN Service Edge, and cannot be updated after it is created. You must send the existing value. This value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "clientSubnets: The desired complete list of client IPv4 IP addresses using Classless Inter-Domain Routing (CIDR) notation. This field is required to update a VPN Service Edge. To remove all subnets, use an empty array. The supported value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "listenerPort: The external listener port. The minimum supported value is 1. This field is required when updating a VPN Service Edge, and cannot be updated after it is created. You must send the existing value. This value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "mtu: The Maximum Transmission Unit (MTU) of the VPN Service Edge. Remove this field to use the default MTU. This field is an integer, and the supported values are 496 through 65,535.",
+      "depth": 1
+    },
+    {
+      "item": "overrideMode: Uses a configuration override instead of the generated BGP configuration when set to true. This field is not required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "forceReloadConfig: Forces a configuration reload on the next check in. This field is not required, and the value is a Boolean. The default value is false.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": <customer ID>, \"name\": \"<VPN Service Edge name>\", \"description\": \"<description>\", \"regionId\": <region ID>, \"clientSubnets\": [\"<list of client IPv4 IP addresses using CIDR>\"], \"listenerPort\": <listener port>, \"mtu\": <496–65,535>, \"overrideMode\": <true or false>, \"forceReloadConfig\": <true or false> }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": 72059816683503616, \"name\": \"us-east-1-gateway-updated\", \"description\": \"Primary gateway for US East\", \"regionId\": 217311604503470080, \"clientSubnets\": [\"192.168.10.0/24\", \"192.168.20.0/24\"], \"listenerPort\": 443, \"mtu\": 1400, \"overrideMode\": false, \"forceReloadConfig\": false }",
+      "depth": 0
+    },
+    {
+      "text": "Client subnets must use explicit IPv4 CIDR notation, cannot be catch-all, and cannot use prefixes /31 or /32. Exact overlap with existing client or LAN subnets is always rejected. Non-exact overlap is allowed unless checkOverlap=true. The gateway cannot be updated while its gatewayState is UNENROLLING."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Deleting a VPN Service Edge",
+      "level": 1
+    },
+    {
+      "text": "To start the VPN Service Edge reprovisioning and delete workflow:"
+    },
+    {
+      "item": "Send a DELETE request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/nptenantgateway/{npTenantGatewayId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "npTenantGatewayId: The unique identifier of the VPN Service Edge. To learn more, see Getting VPN Service Edge Details.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/nptenantgateway/217311604503481345?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "The endpoint changes gatewayState to UNENROLLING and creates a deprovisioning task. Deletion is rejected if its already in progress, or if enrollment is in progress with a provisioning task in CREATED or STARTED states."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}
