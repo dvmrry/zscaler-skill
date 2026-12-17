@@ -19,11 +19,30 @@ generator: "scripts/automate-capture/rosetta.py"
 - `ro!` — readonly/computed treatment disagrees
 - `type` — contract-vs-Go primitive type drift
 
+## Contract change radar
+
+This section carries true operation additions/removals, route corrections, and field-level body drift from the latest Automate snapshot comparison into the cross-surface view. Schema annotations and product titles are public-documentation metadata; their drift does not by itself establish a feature launch, endpoint availability, or tenant entitlement.
+
+| product | publication | current/previous ops | added | removed | route Δ | route-key Δ | schema Δ | schema annotation Δ | product metadata Δ | request +/−/Δ | response +/−/Δ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ai-security` | `current-public-route-table` | 133/131 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
+| `zia` | `current-public-route-table` | 638/637 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
+
+### `ai-security` changes
+
+- Added: `GET /v1/assets/artifacts/{id}` (`ai-security/aisecurity/v1-assets-artifacts/artifacts-get-artifact`).
+- Added: `GET /v1/assets/artifacts` (`ai-security/aisecurity/v1-assets-artifacts/artifacts-list-artifacts`).
+
+### `zia` changes
+
+- Product metadata `title` values: added `ZIA API`; retained `Internet Access API`; current operation distribution `Internet Access API`=637, `ZIA API`=1.
+- Added: `PATCH /locations/bulkUpdate` (`zia/location-management/bulk-update-locations`).
+
 ## Boundaries
 
 - Postman: reference-only; not a constraint-bearing reconciliation leg.
 - Contract-only products:
-  - `ai-security` (AI Security): 131 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
+  - `ai-security` (AI Security): 133 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `aiguard` (AI Guard): 47 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `bi` (Business Insights): 10 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.
   - `easm` (EASM): 11 captured operations; Contract captured, but DAV-21 did not establish a multi-surface reconciliation footprint.

@@ -9,7 +9,10 @@
     "mcp server version",
     "zscaler_mcp",
     "mcp 2026-07-28",
-    "mcp protocol revision"
+    "mcp protocol revision",
+    "agentic operations",
+    "zero trust exchange agentic operations",
+    "zscaler hosted mcp server"
   ],
   "related": [
     {
@@ -36,6 +39,10 @@
   "prose": [
     {
       "text": "This walks the subjects that describe the Zscaler MCP server as a tool: which tools it registers, how writes and deletes are gated, what a tool result contains, and how an HTTP deployment is secured. Product-specific MCP tool behavior is described in the product subjects that use it. {{release}}"
+    },
+    {
+      "label": "Hosted server.",
+      "text": "{{hosted-server}} {{hosted-server-availability}} {{hosted-server-logs}} Everything else here describes the open-source server you run yourself; how the hosted one is enabled, and which tools and limits it has, is open {{gap:hosted-server-details}}."
     },
     {
       "label": "Under the tools.",
@@ -194,6 +201,84 @@
             "# Companion to `conformance-baseline.yml`, which gates CI against the published\n# 2025-11-25 scenarios using the pinned stable runner.",
             "`make conformance-next`, which runs the 2026-07-28 scenarios using a\n# **prerelease** runner (0.2.x is alpha-only at the time of writing).",
             "Why it does not gate CI: an alpha runner can add, rename or reinterpret"
+          ]
+        }
+      ]
+    },
+    "hosted-server": {
+      "statement": "Zscaler also hosts an MCP server itself: Zero Trust Exchange Agentic Operations runs behind OneAPI over streamable HTTP, so admins can connect AI assistants such as Claude, ChatGPT, Devin and Cursor to Zscaler services.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/getting-started.json",
+          "quotes": [
+            "For AI-assisted workflows, Zscaler Zero Trust Exchange Agentic Operations operates as a hosted Model Context Protocol (MCP) server running behind OneAPI over streamable HTTP.",
+            "It enables admins to connect compatible AI assistants (such as Claude, ChatGPT, Devin, and Cursor) with Zscaler services and perform various operations through natural language interactions."
+          ]
+        }
+      ]
+    },
+    "hosted-server-availability": {
+      "statement": "The ZIA release notes list Agentic Operations under Feature in Limited Availability on 19 November 2026, for inspecting, troubleshooting and managing ZIA policies and configurations. API clients are registered and given roles in Authentication Service, and access is governed by a two-layer role model.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "zia-release-upgrade-summary-2026-july.json",
+          "quotes": [
+            "#### November 19, 2026",
+            "Zscaler introduces Zero Trust Exchange Agentic Operations, which exposes a Model Context Protocol (MCP) server over streamable HTTP to connect AI assistants with Zscaler services and perform various operations.",
+            "API client registration and role assignment are managed using Authentication Service, with access governed by a two-layer role model that enforces the least privilege.",
+            "##### Feature in Limited Availability ###### Zero Trust Exchange Agentic Operations"
+          ]
+        }
+      ]
+    },
+    "hosted-server-logs": {
+      "statement": "Agentic Operations logs may include operational or audit data about supported ZIA, ZPA, ZDX and Analytics API MCP tool invocations.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "logs-fair-use-zia-logs.json",
+          "quotes": [
+            "Zero Trust Exchange Agentic Operations logs may include operational or audit data associated with supported ZIA and Analytics API MCP tool invocations."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "logs-fair-use-zpa-logs.json",
+          "quotes": [
+            "Zero Trust Exchange Agentic Operations logs may include operational or audit data associated with supported ZPA and Analytics API MCP tool invocations."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "logs-fair-use-zdx-logs.json",
+          "quotes": [
+            "Zero Trust Exchange Agentic Operations logs may include operational or audit data associated with supported ZDX and Analytics API MCP tool invocations."
+          ]
+        }
+      ]
+    }
+  },
+  "gaps": {
+    "hosted-server-details": {
+      "kind": "semantic",
+      "title": "How the hosted Agentic Operations MCP server is enabled, and which tools and limits it has",
+      "status": "partial",
+      "detail": "The captured pages say the hosted server exists, is in limited availability (2026-11-19) and takes its clients and roles from Authentication Service. Its own guide section (automate.zscaler.com/docs/agentic-operations: prerequisites, connecting an assistant, supported tools, security and change controls, troubleshooting) is not captured, so the enablement steps, the two role layers, the tool list, the limits and how its tools compare with the open-source server's are not recorded.",
+      "blocks": "setting up the hosted server or comparing its tools with the open-source one",
+      "resolves_with": [
+        "source-read"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/getting-started.json",
+          "quotes": [
+            "To learn more, see About Agentic Operations."
           ]
         }
       ]

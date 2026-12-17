@@ -11,7 +11,11 @@
     "sub_loc terraform",
     "profile values",
     "description 1024",
-    "sublocation data source"
+    "sublocation data source",
+    "location bulk update",
+    "locations/bulkUpdate",
+    "bulk edit locations api",
+    "change many locations at once"
   ],
   "binds": [
     "zia/locations",
@@ -63,12 +67,16 @@
       "text": "{{bulk-delete-100}} {{description-1024}}"
     },
     {
+      "label": "Bulk update.",
+      "text": "{{bulk-update}} {{bulk-update-results}} {{bulk-update-fields}} {{bulk-update-side-effects}} {{bulk-update-extranet}} {{bulk-update-no-client}} The unit it gives for bandwidth is not the one the other location calls give: [[zia.locations.bandwidth]]."
+    },
+    {
       "label": "Terraform.",
       "text": "{{tf-one-resource}} {{tf-sublocation-search}} The data source also drops group arrays: [[zia.terraform.data-source-fidelity]]. Group-related arguments: [[zia.locations.group-assignment]]."
     },
     {
       "label": "Ansible.",
-      "text": "{{profile-values}} {{ansible-extranet-fields}} The module's sublocation lookup goes through the parent: [[zia.locations.sublocations]]."
+      "text": "{{profile-values}} The API contract's own operations do not list the same values either {{divergence:profile-choices}}. {{ansible-extranet-fields}} The module's sublocation lookup goes through the parent: [[zia.locations.sublocations]]."
     },
     {
       "text": "SDK lookup defects that return \"not found\" on errors are in [[zia.sdk-go.service-defects]]; do not repeat that diagnosis here."
@@ -111,6 +119,385 @@
       "binds": [
         "zia/locations"
       ]
+    },
+    "bulk-update": {
+      "statement": "PATCH /locations/bulkUpdate applies one set of `changes` to up to 1,000 locations named in `locationIds`. It is a partial update, so omitted fields keep their values, and each location is validated on its own, so some can succeed while others fail.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch",
+          "expect": {
+            "operationId": "Bulk Update Locations",
+            "description": "<p>Updates specified fields for up to 1,000 locations in a single batch request. This operation performs a partial update; fields omitted from the request body remain unchanged. Each location is validated and processed independently, allowing partial success. The response payload returns only the locations that failed to update, including field-level error messages.</p>"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema",
+          "expect": {
+            "required": [
+              "locationIds",
+              "changes"
+            ]
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/locationIds",
+          "expect": {
+            "description": "The IDs of locations to update, allowed up to 1,000 per request. Duplicate IDs are automatically removed.",
+            "maxItems": 1000
+          }
+        }
+      ],
+      "binds": [
+        "zia/locations"
+      ]
+    },
+    "bulk-update-results": {
+      "statement": "It answers 200 when every location was updated, 207 when some failed, and 400 when all of them failed validation or the body is invalid (missing `locationIds`, empty `changes`, an unknown or invalid field, or more than 1,000 IDs). `results` lists only the locations that failed, with an `errorCode` and messages by field name.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/responses/200",
+          "expect": {
+            "description": "All locations were updated (status is `SUCCESS`)"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/responses/207",
+          "expect": {
+            "description": "Some locations were updated and some failed (status is `PARTIAL_SUCCESS`). See results for the failures."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/responses/400",
+          "expect": {
+            "description": "All locations failed validation (status is FAILED), or the request body is invalid: missing locationIds, empty changes, an unknown or invalid field, or more than 1000 IDs."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/responses/207/content/application~1json/schema/properties/results",
+          "expect": {
+            "description": "Details for each location that failed, if any. Successful locations are not listed."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/responses/207/content/application~1json/schema/properties/results/items/properties/errorCode",
+          "expect": {
+            "description": "Reason for failure of the update",
+            "enum": [
+              "VALIDATION_ERROR",
+              "NOT_FOUND",
+              "SYSTEM_ERROR"
+            ]
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/responses/207/content/application~1json/schema/properties/results/items/properties/errors",
+          "expect": {
+            "description": "Field-level error messages, indicated by field name."
+          }
+        }
+      ]
+    },
+    "bulk-update-fields": {
+      "statement": "Bulk update changes only these fields: authentication (`authRequired`), Caution (`cautionEnabled`), AUP (`aupEnabled`, `aupTimeoutInDays`, `aupForceSslInspection`, `aupBlockInternetUntilAccepted`), `ofwEnabled`, `ipsControl`, `xffForwardEnabled`, `profile`, `upBandwidth`, `dnBandwidth`, `defaultExtranetDns` and `defaultExtranetTsPool`. Any other field in `changes` returns 400, so names, IP addresses, VPN credentials and surrogate IP settings cannot be changed this way.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes",
+          "expect": {
+            "description": "The location fields to update. Only the fields included here are updated; all other fields retain their current values. Sending an unsupported field in this object returns a `400` error."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupBlockInternetUntilAccepted",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupEnabled",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupForceSslInspection",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupTimeoutInDays",
+          "expect": {
+            "type": "integer"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/authRequired",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/cautionEnabled",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/defaultExtranetDns",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/defaultExtranetTsPool",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/dnBandwidth",
+          "expect": {
+            "type": "integer"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/ipsControl",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/ofwEnabled",
+          "expect": {
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/profile",
+          "expect": {
+            "type": "string"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/upBandwidth",
+          "expect": {
+            "type": "integer"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/xffForwardEnabled",
+          "expect": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "conditions": "Closed list: `jq -r '.paths[\"/locations/bulkUpdate\"].patch.requestBody.content[\"application/json\"].schema.properties.changes.properties | keys[]' automate-zscaler/openapi/zia.openapi.json` returns exactly these names in the capture of 2026-12-17."
+    },
+    "bulk-update-side-effects": {
+      "statement": "Some bulk changes carry others with them: setting `authRequired` to true turns `aupEnabled` off and sets `aupTimeoutInDays` to 0, and setting `aupEnabled` to false also sets the timeout to 0. `authRequired` cannot be enabled together with `cautionEnabled` or `aupEnabled`, `ipsControl` needs `ofwEnabled`, `aupBlockInternetUntilAccepted` and `aupForceSslInspection` need `aupEnabled`, the AUP timeout runs from 1 to 180 days while AUP is on, and the two bandwidth fields must be set together.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/authRequired",
+          "expect": {
+            "description": "Enforces authentication. This field cannot be enabled together with <b>cautionEnabled</b> or <b>aupEnabled</b>, and is not supported for extranet parent locations. Setting this field to `true` automatically sets <b>aupEnabled</b> to `false` and <b>aupTimeoutInDays</b> to `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupEnabled",
+          "expect": {
+            "description": "Enables the Acceptable Use Policy (AUP). This field is not supported for extranet locations. Setting this field to `false` automatically sets <b>aupTimeoutInDays</b> to `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/ipsControl",
+          "expect": {
+            "description": "Enables IPS Control. Requires <b>ofwEnabled</b> to be set to `true`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/upBandwidth",
+          "expect": {
+            "description": "Upload bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>dnBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/dnBandwidth",
+          "expect": {
+            "description": "Download bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>upBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupTimeoutInDays",
+          "expect": {
+            "description": "AUP timeout in days: 1 to 180 when <b>aupEnabled</b> is `true`, `0` when it is `false`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupBlockInternetUntilAccepted",
+          "expect": {
+            "description": "Blocks internet access until the AUP is accepted. Requires <b>aupEnabled</b> to be set to `true`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupForceSslInspection",
+          "expect": {
+            "description": "Forces SSL/TLS Inspection for the AUP. Requires <b>aupEnabled</b> to be set to `true`. This field is not supported for extranet locations."
+          }
+        }
+      ]
+    },
+    "bulk-update-extranet": {
+      "statement": "Extranet locations are restricted in bulk update: AUP (`aupEnabled`, `aupForceSslInspection`) and Caution are not supported for them, authentication and XFF forwarding are not supported for extranet parent locations, and their bandwidth fields must be 0. A non-extranet location cannot be changed to the EXTRANET profile, and sublocations of an extranet parent must stay EXTRANET.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupEnabled",
+          "expect": {
+            "description": "Enables the Acceptable Use Policy (AUP). This field is not supported for extranet locations. Setting this field to `false` automatically sets <b>aupTimeoutInDays</b> to `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/aupForceSslInspection",
+          "expect": {
+            "description": "Forces SSL/TLS Inspection for the AUP. Requires <b>aupEnabled</b> to be set to `true`. This field is not supported for extranet locations."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/cautionEnabled",
+          "expect": {
+            "description": "Enables caution notifications. This field is not supported for extranet locations."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/authRequired",
+          "expect": {
+            "description": "Enforces authentication. This field cannot be enabled together with <b>cautionEnabled</b> or <b>aupEnabled</b>, and is not supported for extranet parent locations. Setting this field to `true` automatically sets <b>aupEnabled</b> to `false` and <b>aupTimeoutInDays</b> to `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/xffForwardEnabled",
+          "expect": {
+            "description": "Enables <b>X-Forwarded-For</b>(XFF) forwarding. This field is not supported for extranet parent locations."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/upBandwidth",
+          "expect": {
+            "description": "Upload bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>dnBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/dnBandwidth",
+          "expect": {
+            "description": "Download bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>upBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/profile",
+          "expect": {
+            "description": "Location profile. A non-extranet location cannot be changed to `EXTRANET`, and sub-locations of an extranet parent must remain `EXTRANET`."
+          }
+        }
+      ]
+    },
+    "bulk-update-no-client": {
+      "statement": "No vendored client calls bulk update: the Python and Go SDKs, the MCP server, the ZIA Terraform provider and the ZIA Ansible collection have no reference to /locations/bulkUpdate.",
+      "tier": "B",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch",
+          "expect": {
+            "operationId": "Bulk Update Locations"
+          }
+        }
+      ],
+      "conditions": "Absence by search: `grep -rn 'locations/bulkUpdate'` over vendor/zscaler-sdk-python, zscaler-sdk-go, zscaler-mcp-server, terraform-provider-zia and ziacloud-ansible at their pins returns nothing; the bulkUpdate calls they do have are for Shadow IT applications."
     },
     "description-1024": {
       "statement": "A location or sublocation description cannot exceed 1,024 characters.",
@@ -178,9 +565,17 @@
       ]
     },
     "profile-values": {
-      "statement": "Terraform lists `profile` values NONE, CORPORATE, SERVER, GUESTWIFI, IOT and WORKLOAD; the Ansible module lists NONE, CORPORATE, SERVER, GUESTWIFI, IOT and EXTRANET.",
+      "statement": "The Terraform provider accepts `profile` values NONE, CORPORATE, SERVER, GUESTWIFI, IOT, WORKLOAD and EXTRANET, though its docs page omits EXTRANET; the Ansible module lists NONE, CORPORATE, SERVER, GUESTWIFI, IOT and EXTRANET.",
       "tier": "A",
       "evidence": [
+        {
+          "source": "tf-zia",
+          "path": "zia/resource_zia_location_management.go",
+          "after": "\"profile\": {",
+          "quotes": [
+            "\"NONE\", \"CORPORATE\", \"SERVER\", \"GUESTWIFI\", \"IOT\", \"WORKLOAD\", \"EXTRANET\","
+          ]
+        },
         {
           "source": "tf-zia",
           "path": "docs/resources/zia_location_management.md",
@@ -223,7 +618,7 @@
   },
   "divergences": {
     "profile-choices": {
-      "summary": "Terraform and Ansible list different `profile` values for a location: WORKLOAD only in Terraform, EXTRANET only in Ansible.",
+      "summary": "The `profile` values listed for a location differ: the Terraform docs omit EXTRANET though the provider accepts it, the Ansible module omits WORKLOAD, and the API contract lists both only for bulk update, not for creating a location.",
       "positions": [
         {
           "evidence": {
@@ -233,7 +628,18 @@
               "The supported options are: `NONE`, `CORPORATE`, `SERVER`, `GUESTWIFI`, `IOT`, `WORKLOAD`."
             ]
           },
-          "says": "WORKLOAD is a supported profile; EXTRANET is not listed."
+          "says": "The Terraform docs list WORKLOAD and not EXTRANET."
+        },
+        {
+          "evidence": {
+            "source": "tf-zia",
+            "path": "zia/resource_zia_location_management.go",
+            "after": "\"profile\": {",
+            "quotes": [
+              "\"NONE\", \"CORPORATE\", \"SERVER\", \"GUESTWIFI\", \"IOT\", \"WORKLOAD\", \"EXTRANET\","
+            ]
+          },
+          "says": "The Terraform provider's validation accepts both WORKLOAD and EXTRANET."
         },
         {
           "evidence": {
@@ -244,9 +650,44 @@
             ]
           },
           "says": "EXTRANET is a supported profile; WORKLOAD is not listed."
+        },
+        {
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/zia.openapi.json",
+            "pointer": "/paths/~1locations/post/requestBody/content/application~1json/schema/properties/profile",
+            "expect": {
+              "enum": [
+                "NONE",
+                "CORPORATE",
+                "SERVER",
+                "GUESTWIFI",
+                "IOT"
+              ]
+            }
+          },
+          "says": "The contract's create operation, POST /locations, lists neither WORKLOAD nor EXTRANET."
+        },
+        {
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/zia.openapi.json",
+            "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/profile",
+            "expect": {
+              "enum": [
+                "CORPORATE",
+                "SERVER",
+                "GUESTWIFI",
+                "IOT",
+                "WORKLOAD",
+                "EXTRANET"
+              ]
+            }
+          },
+          "says": "The contract's bulk update lists both WORKLOAD and EXTRANET, and not NONE."
         }
       ],
-      "impact": "A tool cannot set a Workload profile through Ansible or an Extranet profile through the documented Terraform list,."
+      "impact": "A Workload profile cannot be set through the Ansible module, and a reader of the Terraform docs would think an Extranet profile cannot be set there. Whether POST /locations accepts either value is not settled by its own contract."
     }
   },
   "gaps": {

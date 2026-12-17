@@ -6,7 +6,7 @@ This report is structural validation for the inline OpenAPI snapshot. It is not 
 
 | product | operations | paths | issues | publication |
 |---|---:|---:|---:|---|
-| `ai-security` | 131 | 122 | 0 | current public route table |
+| `ai-security` | 133 | 124 | 0 | current public route table |
 | `aiguard` | 47 | 29 | 0 | current public route table |
 | `bi` | 10 | 6 | 0 | current public route table |
 | `easm` | 11 | 11 | 0 | current public route table |
@@ -17,7 +17,7 @@ This report is structural validation for the inline OpenAPI snapshot. It is not 
 | `zcell` | 36 | 28 | 0 | current public route table |
 | `zcloudconnector` | 190 | 113 | 145 | current public route table |
 | `zdx` | 148 | 121 | 2 | current public route table |
-| `zia` | 637 | 405 | 0 | current public route table |
+| `zia` | 638 | 406 | 0 | current public route table |
 | `zid` | 31 | 18 | 0 | current public route table |
 | `zpa` | 448 | 307 | 0 | current public route table |
 

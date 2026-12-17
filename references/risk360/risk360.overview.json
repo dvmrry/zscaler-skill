@@ -45,6 +45,10 @@
     {
       "rel": "see-also",
       "to": "shared.cloud-architecture.cloud-names"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.analytics.graphql"
     }
   ],
   "prose": [
@@ -69,15 +73,16 @@
       "heading": "Automation"
     },
     {
-      "text": "{{no-client-surface}} {{mcp-no-service}} {{zidentity-resource-server}} Whether a Risk360 API or export automation exists is open {{gap:api-surface}}. The Risk360 cloud domain is in [[shared.cloud-architecture.cloud-names:other-services]]."
+      "text": "{{api-data-domain}} Report generation and download are in [[risk360.frameworks-and-reports:report-generate-graphql]] and [[risk360.frameworks-and-reports:report-download-api]]. Which scores, factors and estimates the API returns, and the role it needs, is open {{gap:api-surface}}. {{no-client-surface}} {{mcp-no-service}} {{zidentity-resource-server}} The Risk360 cloud domain is in [[shared.cloud-architecture.cloud-names:other-services]]."
     }
   ],
   "checks": [
     {
-      "do": "Answer Risk360 automation questions as having no captured client or contract, and say the API question is open, rather than inferring endpoints from the ZIdentity resource-server entry.",
+      "do": "For Risk360 automation, whether the question is about reports, which the API covers, or about scores, factors or estimates, whose queries are not captured; either way the caller writes its own requests, since no SDK, provider or MCP tool covers Risk360.",
       "uses": [
+        "api-data-domain",
         "no-client-surface",
-        "zidentity-resource-server",
+        "risk360.frameworks-and-reports:report-download-api",
         "api-surface"
       ]
     },
@@ -300,8 +305,29 @@
         }
       ]
     },
+    "api-data-domain": {
+      "statement": "Risk360 can be reached programmatically through OneAPI: most of its data is served through the Risk domain of the Analytics GraphQL API, and a REST endpoint covers what GraphQL cannot, downloading generated report files.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/risk360.openapi.json",
+          "pointer": "/info",
+          "expect": {
+            "description": "API Reference Guide for Risk360 REST endpoints. Most Risk360 data is served through the Risk domain of the Analytics GraphQL API; these endpoints cover operations that GraphQL cannot, such as downloading generated report files."
+          }
+        },
+        {
+          "source": "zscaler-help",
+          "path": "risk360-release-upgrade-summary-2026.json",
+          "quotes": [
+            "Risk360 supports the following report APIs to list, generate, check status of, and download reports, all accessible programmatically via the unified OneAPI gateway:"
+          ]
+        }
+      ]
+    },
     "no-client-surface": {
-      "statement": "No vendored client covers Risk360: the Go and Python SDKs have no Risk360 service, and the Terraform providers, Ansible collections, MCP server, OneAPI Postman collection and captured Automate contract have no Risk360 resource, module, tool or operation.",
+      "statement": "No vendored client covers Risk360: the Go and Python SDKs have no Risk360 service, and the Terraform providers, Ansible collections and MCP server have no Risk360 resource, module or tool.",
       "tier": "B",
       "evidence": [
         {
@@ -312,7 +338,7 @@
           ]
         }
       ],
-      "conditions": "Rests on an absence. The Python README's product list (introduced by the quoted line) names no Risk360 API. At the pins, `git grep -i risk360` finds no Risk360 code in the Go SDK, the ZIA, ZPA, ZCC or ZTC providers or the Ansible collections; in the Python SDK it finds only a recorded ZIdentity response (zidentity-resource-server); in the MCP server only the entitlement comment (mcp-no-service) and its test; the OneAPI Postman collection has no match."
+      "conditions": "Rests on an absence. The Python README's product list (introduced by the quoted line) names no Risk360 API. At the pins, `git grep -i risk360` finds no Risk360 code in the Go SDK, the ZIA, ZPA, ZCC or ZTC providers or the Ansible collections; in the Python SDK it finds only a recorded ZIdentity response (zidentity-resource-server); in the MCP server only the entitlement comment (mcp-no-service) and its test. The API itself exists without them: api-data-domain and risk360.frameworks-and-reports:report-download-api."
     },
     "mcp-no-service": {
       "statement": "The MCP server's entitlement filter, which maps the product codes in the OneAPI bearer token's service-info claim to its services, lists RISK360 among product codes with no MCP service: such codes are skipped, with a warning naming each one.",
@@ -346,7 +372,7 @@
           ]
         }
       ],
-      "conditions": "Rests on one recorded tenant response in a test cassette, not on vendor documentation; it shows Risk360 role scopes on the OneAPI resource server but no Risk360 endpoint."
+      "conditions": "Rests on one recorded tenant response in a test cassette, not on vendor documentation; it does not say which scope the report endpoint or the GraphQL queries need."
     }
   },
   "gaps": {
@@ -372,12 +398,12 @@
     },
     "api-surface": {
       "kind": "semantic",
-      "title": "Whether Risk360 has a programmable API or export automation",
-      "status": "open",
+      "title": "Which Risk360 scores, factors and financial estimates the API returns, and which role may read them",
+      "status": "partial",
       "former_ids": [
         "risk360-01"
       ],
-      "detail": "Unverified legacy statement: Risk360 programmability and export automation are unresolved; the sources show a product UI and help surface and an incidental ZIdentity role fixture, but no Risk360 SDK service, Terraform resource, Ansible module, MCP tool or Postman endpoint family. The help pages describe console CSV downloads (risk360.scoring:factor-csv-export), Reports page downloads (risk360.frameworks-and-reports), alert webhooks (risk360.alerts) and an audit-log Interface value of UI or API based (risk360.administration:audit-fields), but none documents a programmatic Risk360 API. The ZRA resource-server scopes suggest a OneAPI service, but no endpoint is captured.",
+      "detail": "Risk360 has an API (api-data-domain): reports can be generated and downloaded (risk360.frameworks-and-reports). Still open: the Risk domain's GraphQL query pages on automate.zscaler.com are not captured, so which scores, factors and financial estimates it returns, the arguments it takes and the role an API client needs are not recorded. The ZRA resource-server scopes (zidentity-resource-server) are Risk360 admin roles seen in one tenant, not a stated requirement.",
       "blocks": "telling an operator whether Risk360 scores, factors or financial estimates can be pulled programmatically",
       "resolves_with": [
         "source-read",

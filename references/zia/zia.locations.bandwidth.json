@@ -51,7 +51,7 @@
   "prose": [
     {
       "label": "Units.",
-      "text": "{{units}}"
+      "text": "{{units}} {{bulk-update-inherit}} The sources disagree on the unit {{divergence:bytes-or-kbps}}, and which is right is open {{gap:terraform-bandwidth-unit}}."
     },
     {
       "label": "How sublocations share.",
@@ -118,7 +118,37 @@
         "zia/locations#upBandwidth",
         "zia/locations#dnBandwidth"
       ],
-      "conditions": "The Terraform docs and schema describe the same fields as \"in bytes\"; see the divergence."
+      "conditions": "The Terraform docs and schema, and the API contract's bulk update operation, describe the same fields as \"in bytes\"; see the divergence."
+    },
+    "bulk-update-inherit": {
+      "statement": "In PATCH /locations/bulkUpdate, `upBandwidth` and `dnBandwidth` must be set together and run from -1 to 99999999; -1 makes a sublocation inherit its parent location's bandwidth and is not allowed on a parent location, and 0 disables the limit.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/upBandwidth",
+          "expect": {
+            "description": "Upload bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>dnBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`.",
+            "minimum": -1,
+            "maximum": 99999999
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/dnBandwidth",
+          "expect": {
+            "description": "Download bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>upBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`.",
+            "minimum": -1,
+            "maximum": 99999999
+          }
+        }
+      ],
+      "binds": [
+        "zia/locations#upBandwidth",
+        "zia/locations#dnBandwidth"
+      ]
     },
     "shared-by-default": {
       "statement": "All sublocations share the bandwidth limits of their location unless a sublocation is given a fixed bandwidth of its own.",
@@ -204,7 +234,7 @@
   },
   "divergences": {
     "bytes-or-kbps": {
-      "summary": "Bandwidth fields are kbps in the API and SDK and bytes in the Terraform docs.",
+      "summary": "Bandwidth fields are kbps in the API's location operations and the SDK, and bytes in the Terraform docs and the API's bulk update operation.",
       "positions": [
         {
           "evidence": {
@@ -226,9 +256,20 @@
             ]
           },
           "says": "Download bandwidth in bytes."
+        },
+        {
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/zia.openapi.json",
+            "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/dnBandwidth",
+            "expect": {
+              "description": "Download bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>upBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`."
+            }
+          },
+          "says": "PATCH /locations/bulkUpdate: download bandwidth in bytes, from -1 to 99999999; 0 disables the limit and -1 makes a sublocation inherit its parent's bandwidth."
         }
       ],
-      "impact": "A value copied from the console or an API read into Terraform, or the reverse, is off by a unit if either description is taken literally."
+      "impact": "A value copied from the console or an API read into Terraform or a bulk update, or the reverse, is off by a unit if either description is taken literally."
     }
   },
   "gaps": {
@@ -236,7 +277,7 @@
       "kind": "data",
       "title": "Whether `up_bandwidth` and `dn_bandwidth` are kbps or bytes",
       "status": "open",
-      "detail": "The API schema and Python SDK say kbps; the Terraform resource docs and schema description say \"Download bandwidth in bytes\". Resolve by applying a known value and reading it in the console in Mbps.",
+      "detail": "The API schema for reading, creating and updating one location and the Python SDK say kbps; the Terraform resource docs and schema description, and the API's bulk update operation, say \"Download bandwidth in bytes\". Resolve by applying a known value and reading it in the console in Mbps.",
       "resolves_with": [
         "lab-test"
       ],
@@ -261,6 +302,14 @@
           "quotes": [
             "Download bandwidth in kbps. The value 0 implies no Bandwidth Control enforcement. Default: 0."
           ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/zia.openapi.json",
+          "pointer": "/paths/~1locations~1bulkUpdate/patch/requestBody/content/application~1json/schema/properties/changes/properties/dnBandwidth",
+          "expect": {
+            "description": "Download bandwidth in bytes, from `-1` to `99999999`. This field value must be set together with <b>upBandwidth</b>. Setting `0` disables the limit. For sublocations, value can be set to `-1` to inherit the parent location's bandwidth. Parent locations cannot use `-1`, and extranet locations must use `0`."
+          }
         }
       ]
     },
