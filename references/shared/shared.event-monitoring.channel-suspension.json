@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "id": "shared.event-monitoring.channel-suspension",
+  "title": "Event Monitoring channel suspension: why a notification channel stops, who is told and how to restore it",
+  "aliases": [
+    "event monitoring channel suspended",
+    "suspended_reason",
+    "notification_emails",
+    "SNS_ACCESS_DENIED",
+    "SNS_TOPIC_NOT_FOUND",
+    "SNS_KMS_ACCESS_DENIED",
+    "WEBHOOK_GONE_410",
+    "GENERIC_FAILURE",
+    "event monitoring notifications stopped",
+    "event subscription stopped sending"
+  ],
+  "related": [
+    {
+      "rel": "depends-on",
+      "to": "shared.event-monitoring.channels",
+      "because": "shared.event-monitoring.channel-suspension:restore-sns"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.event-monitoring.api"
+    }
+  ],
+  "prose": [
+    {
+      "text": "{{health-monitoring}} {{only-failing-channel}}"
+    },
+    {
+      "label": "What triggers it.",
+      "text": "{{immediate-reasons}} {{generic-failure}}"
+    },
+    {
+      "label": "Seeing it.",
+      "text": "{{lifecycle-fields}} {{alert-email}}"
+    },
+    {
+      "label": "Who is told.",
+      "text": "{{notification-emails}} Whether the field can be left out is stated differently {{divergence:notification-emails-required}}."
+    },
+    {
+      "label": "Restoring delivery.",
+      "text": "{{no-self-recovery}} {{restore-sns}} {{restore-update}} Restoring a webhook at the same address, or an email channel, is not documented {{gap:restore-same-target}}. What that update must contain is also stated differently {{divergence:update-scope-required}}. Whether events missed during a suspension are sent later is open {{gap:missed-events}}."
+    },
+    {
+      "text": "Setting up and verifying a channel is in [[shared.event-monitoring.channels]]."
+    }
+  ],
+  "checks": [
+    {
+      "do": "Read GET /subscriptions/{id} and look at each entry in `channels` for `suspended: true` and its `suspended_reason`.",
+      "uses": [
+        "lifecycle-fields"
+      ]
+    },
+    {
+      "do": "For an SNS reason, fix the topic policy, the KMS key access or the topic in AWS, then call sns:verify with the same topic ARN, or update the subscription when the topic is a new one.",
+      "uses": [
+        "immediate-reasons",
+        "restore-sns",
+        "restore-update"
+      ]
+    },
+    {
+      "do": "For WEBHOOK_GONE_410 or GENERIC_FAILURE, fix the receiver, then update the subscription with a working target; if the address is unchanged, check `suspended` again afterwards, since the guide only describes a new one.",
+      "uses": [
+        "immediate-reasons",
+        "generic-failure",
+        "restore-update",
+        "restore-same-target"
+      ]
+    },
+    {
+      "do": "Whether `notification_emails` holds an address someone reads, since that is where the suspension alert goes.",
+      "uses": [
+        "notification-emails",
+        "alert-email"
+      ]
+    }
+  ],
+  "claims": {
+    "health-monitoring": {
+      "statement": "The Event Monitoring & Notification API monitors delivery on every configured channel (email, webhook and Amazon SNS) and suspends delivery to a channel that fails permanently or consistently.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "the Event Monitoring & Notification API continuously monitors the delivery health of all configured channels (email, webhook, and Amazon SNS).",
+            "If a channel fails permanently or consistently, the Zscaler service automatically suspends delivery for that specific channel and alerts designated admins."
+          ]
+        }
+      ]
+    },
+    "only-failing-channel": {
+      "statement": "Only the failing channel is paused; the other healthy channels of the same subscription keep receiving events.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "Selective Channel Suspension: Only the failing channel is paused. Other healthy channels configured within the same subscription continue to receive events normally."
+          ]
+        }
+      ]
+    },
+    "immediate-reasons": {
+      "statement": "Four permanent errors suspend a channel on the first failed attempt: `SNS_ACCESS_DENIED` (an IAM role or topic policy problem), `SNS_TOPIC_NOT_FOUND` (the topic does not exist or was deleted), `SNS_KMS_ACCESS_DENIED` (access to the customer managed KMS key denied or revoked) and `WEBHOOK_GONE_410` (the endpoint returned HTTP 410 Gone).",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "| Permanent Errors | Suspended at first attempt | SNS_ACCESS_DENIED | SNS access denied or not properly configured (e.g., IAM role or topic policy issue). |",
+            "| SNS_TOPIC_NOT_FOUND | SNS topic not configured or found (e.g., topic does not exist or was deleted). |",
+            "| SNS_KMS_ACCESS_DENIED | AWS KMS customer managed key (CMK) access denied or permissions revoked. |",
+            "| WEBHOOK_GONE_410 | Webhook does not exist anymore (endpoint returned HTTP 410 Gone). |"
+          ]
+        }
+      ]
+    },
+    "generic-failure": {
+      "statement": "Repeated delivery timeouts or HTTP 5xx errors suspend a channel with `GENERIC_FAILURE` after three attempts within a 30-day window.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "| Generic/Transient Errors | Suspended after three attempts | GENERIC_FAILURE | Repeated delivery timeouts or HTTP 5xx errors after three retries (attempts to send events to the channel target) within a 30-day window. |"
+          ]
+        }
+      ]
+    },
+    "lifecycle-fields": {
+      "statement": "Each entry in a subscription's `channels` array carries four read-only fields: `suspended` (false by default), `suspended_at`, `suspended_reason` and `last_notified_at` (when the last suspension email was sent); the last three are null while the channel is active.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "The following channel lifecycle attributes are server managed (read-only) and included in API responses:",
+            "suspended: Indicates whether event delivery to this specific channel is paused. The default value is false.",
+            "suspended_at: Timestamp indicating when the channel was suspended. Value is set to null when active.",
+            "suspended_reason: Failure reason code (e.g., SNS_ACCESS_DENIED, SNS_TOPIC_NOT_FOUND, WEBHOOK_GONE_410). Value is set to null when active.",
+            "last_notified_at: Timestamp indicating when the last suspension alert email was sent. Value is set to null when active."
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+          "pointer": "/paths/~1subscriptions/post/responses/201/content/application~1json/schema/properties/channels/items/properties/suspended",
+          "expect": {
+            "description": "Indicates whether delivery to this channel is currently suspended.",
+            "type": "boolean"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+          "pointer": "/paths/~1subscriptions/post/responses/201/content/application~1json/schema/properties/channels/items/properties/suspended_at",
+          "expect": {
+            "description": "Time the channel was suspended, as an ISO 8601 timestamp.",
+            "type": "string"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+          "pointer": "/paths/~1subscriptions/post/responses/201/content/application~1json/schema/properties/channels/items/properties/suspended_reason",
+          "expect": {
+            "description": "Reason the channel was suspended.",
+            "type": "string"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+          "pointer": "/paths/~1subscriptions/post/responses/201/content/application~1json/schema/properties/channels/items/properties/last_notified_at",
+          "expect": {
+            "description": "Time the last suspension notification email was sent, as an ISO 8601 timestamp.",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "alert-email": {
+      "statement": "On a suspension Zscaler emails the addresses in the subscription's `notification_emails`, giving the subscription name and ID, the channel type and target, the failure reason, and the first and last failure times.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "Alert Email: When a channel is suspended, the Zscaler service sends an email to the addresses specified in the subscription's notification_emails field with the following information:",
+            "Subscription Name and ID",
+            "Affected Channel Type and Destination Target (e.g., SNS ARN or Webhook URL)",
+            "Failure Reason and Timestamps (first and last failure)"
+          ]
+        }
+      ]
+    },
+    "notification-emails": {
+      "statement": "`notification_emails` is a list on the subscription, up to 10 addresses, that receives channel health and suspension alerts; it is separate from the addresses in an email channel, which receive the events.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "You can also include a list of administrative email addresses (up to 10 entries) designated to receive channel health and suspension alerts."
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+          "pointer": "/paths/~1subscriptions/post/requestBody/content/application~1json/schema/properties/notification_emails",
+          "expect": {
+            "description": "Email addresses that receive notifications about this subscription, for example when a channel is suspended."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+          "pointer": "/paths/~1subscriptions/post/requestBody/content/application~1json/schema/properties/channels/items/properties/email",
+          "expect": {
+            "description": "Email address to deliver events to. Required when type is email."
+          }
+        }
+      ]
+    },
+    "no-self-recovery": {
+      "statement": "A suspended channel gets no more events until it is updated or verified again; the suspension does not expire.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "Indefinite Event Halting: After a channel is suspended, the API will not send any events to that channel indefinitely until the channel is updated or reverification is completed."
+          ]
+        }
+      ]
+    },
+    "restore-sns": {
+      "statement": "To restore the same SNS topic, fix the policy or configuration in AWS and call POST /subscriptions/channels/sns:verify with the same topic ARN; a successful verification clears the suspension on every subscription that uses that topic.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "you must make the required updates in AWS and send a POST request to /subscriptions/channels/sns:verify with the same SNS topic ARN to clear the suspension.",
+            "Successful verification automatically clears the suspension across all subscriptions using that SNS topic, allowing event delivery to resume immediately."
+          ]
+        }
+      ]
+    },
+    "restore-update": {
+      "statement": "To restore a channel with a new target, send PUT /subscriptions/<subscription-id> with the new `webhook_url` or SNS `topic_arn`; that clears the suspension and delivery resumes.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "If you update the subscription using the PUT /subscriptions/<subscription-id> request with a new endpoint or topic (such as a new webhook_url or new SNS topic_arn), the channel is automatically cleared of suspension and resumes event delivery as a fresh start."
+          ]
+        }
+      ]
+    }
+  },
+  "divergences": {
+    "notification-emails-required": {
+      "summary": "Whether `notification_emails` is required on a subscription.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+            "quotes": [
+              "You can also include a list of administrative email addresses (up to 10 entries) designated to receive channel health and suspension alerts."
+            ]
+          },
+          "says": "The guide presents it as something a caller can also include."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/response-codes-event-monitoring-notification-api-codes.json",
+            "quotes": [
+              "ensure that all required fields are present: name, description, scope, channels, and enabled."
+            ]
+          },
+          "says": "The response codes page's list of required fields does not include it."
+        },
+        {
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+            "pointer": "/paths/~1subscriptions/post/requestBody/content/application~1json/schema",
+            "expect": {
+              "required": [
+                "name",
+                "scope",
+                "channels",
+                "notification_emails",
+                "enabled"
+              ]
+            }
+          },
+          "says": "The OpenAPI create request lists `notification_emails` among the required fields."
+        }
+      ],
+      "impact": "A create or update request written from the older examples, without the field, may be rejected; sending at least one address satisfies both."
+    },
+    "update-scope-required": {
+      "summary": "Whether an update request must repeat the subscription's `scope`.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+            "quotes": [
+              "\"notification_emails\": [\"admin@example.com\"], \"channels\": [ { \"type\": \"webhook\", \"webhook_url\": \"https://hooks.example.com/new-endpoint\" } ], \"enabled\": true }'"
+            ]
+          },
+          "says": "The guide's PUT example sends name, description, notification_emails, channels and enabled, with no scope."
+        },
+        {
+          "evidence": {
+            "source": "api-specs",
+            "path": "automate-zscaler/openapi/event-monitoring.openapi.json",
+            "pointer": "/paths/~1subscriptions~1{subscriptionId}/put/requestBody/content/application~1json/schema",
+            "expect": {
+              "required": [
+                "name",
+                "scope",
+                "channels",
+                "notification_emails",
+                "enabled"
+              ]
+            }
+          },
+          "says": "The OpenAPI update request lists `scope` among the required fields."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/response-codes-event-monitoring-notification-api-codes.json",
+            "quotes": [
+              "ensure that all required fields are present: name, description, scope, channels, and enabled."
+            ]
+          },
+          "says": "The response codes page names scope (and description) among the required fields of a subscription request."
+        }
+      ],
+      "impact": "A PUT copied from the guide's example may be rejected for a missing scope; repeating the current scope and description satisfies all three."
+    }
+  },
+  "gaps": {
+    "missed-events": {
+      "kind": "semantic",
+      "title": "Whether events that occur while a channel is suspended are delivered after it is restored",
+      "status": "open",
+      "detail": "The guide says no events are sent to a suspended channel and that delivery resumes once it is restored (as a fresh start, for a channel given a new target). It does not say whether events from the suspended period are queued, replayed or lost.",
+      "blocks": "deciding whether to reconcile missed events after a suspension",
+      "resolves_with": [
+        "lab-test",
+        "support-ticket"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "After a channel is suspended, the API will not send any events to that channel indefinitely until the channel is updated or reverification is completed."
+          ]
+        }
+      ]
+    },
+    "restore-same-target": {
+      "kind": "semantic",
+      "title": "How to restore a suspended webhook whose URL has not changed, or a suspended email channel",
+      "status": "open",
+      "detail": "The guide gives two recovery paths: verifying an SNS topic again, and updating the channel with a new endpoint or topic. It does not say whether a PUT that repeats the same webhook_url clears a suspension, for example after an outage at the receiver, or how an email channel is restored.",
+      "blocks": "restoring a webhook after a temporary outage without changing its address",
+      "resolves_with": [
+        "lab-test",
+        "support-ticket"
+      ],
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/event-monitoring-working-with-the-event-monitoring-notification-api.json",
+          "quotes": [
+            "If you update the subscription using the PUT /subscriptions/<subscription-id> request with a new endpoint or topic (such as a new webhook_url or new SNS topic_arn), the channel is automatically cleared of suspension and resumes event delivery as a fresh start."
+          ]
+        }
+      ]
+    }
+  }
+}

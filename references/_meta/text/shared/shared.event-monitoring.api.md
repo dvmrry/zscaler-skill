@@ -13,7 +13,7 @@ The Event Monitoring & Notification API is a shared service for monitoring, aler
 
 **Audit.** All operations log the tenant ID, trace ID, API client ID, client IP address and the change details. [shared.event-monitoring.api:audit-logging]
 
-**Clients.** None of the pinned Python SDK, Go SDK, MCP server, ZIA provider or ZPA provider references the Event Monitoring paths, so the API is reached only by direct HTTP calls. [shared.event-monitoring.api:no-client-support] Notification channels, SNS setup and verification are in [Event Monitoring notification channels: email, webhook and Amazon SNS setup and verification](kb:shared.event-monitoring.channels).
+**Clients.** None of the pinned Python SDK, Go SDK, MCP server, ZIA provider or ZPA provider references the Event Monitoring paths, so the API is reached only by direct HTTP calls. [shared.event-monitoring.api:no-client-support] Notification channels, SNS setup and verification are in [Event Monitoring notification channels: email, webhook and Amazon SNS setup and verification](kb:shared.event-monitoring.channels). Channels that fail are suspended: [Event Monitoring channel suspension: why a notification channel stops, who is told and how to restore it](kb:shared.event-monitoring.channel-suspension).
 
 What to check:
 1. Whether the tenant has the service enabled and the API client holds both the Event Monitoring Subscribe role and a role from the monitored product's resource.
@@ -26,4 +26,5 @@ Area: shared.event-monitoring, its subjects in references/_meta/spine/shared/sha
 
 Linked (open a file only if the answer needs it):
 - depends-on references/_meta/text/shared/shared.oneapi.authentication.md (How a client gets and uses a OneAPI access token): The service must be enabled for the tenant by the Zscaler account team, and the API client needs the Event Monitoring Subscribe role (view-only on the catalog, full access to subscriptions) plus a role from the product resource whose notifications it subscribes to. [shared.event-monitoring.api:prerequisites]
+- links-to references/_meta/text/shared/shared.event-monitoring.channel-suspension.md (Event Monitoring channel suspension: why a notification channel stops, who is told and how to restore it)
 - links-to references/_meta/text/shared/shared.event-monitoring.channels.md (Event Monitoring notification channels: email, webhook and Amazon SNS setup and verification)

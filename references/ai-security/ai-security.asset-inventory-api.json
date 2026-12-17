@@ -15,7 +15,10 @@
     "ai datastores api",
     "next_cursor",
     "total_count zero",
-    "ai security rate limit"
+    "ai security rate limit",
+    "ai artifacts api",
+    "/v1/assets/artifacts",
+    "supply_chain_risk_level"
   ],
   "related": [
     {
@@ -33,11 +36,11 @@
   ],
   "prose": [
     {
-      "text": "The AI Infrastructure part of the AI Security API lists the AI assets and issues Zscaler's scanners have discovered: agents, gateways, guardrails, MCP servers and their tools, models, code repositories, data stores, software libraries, workloads, identities and issues, plus DLP dictionaries, DLP engines and document types. Its paths, filters and response fields are generated: run `node scripts/kb.mjs surface aisec` and read `vendor/zscaler-api-specs/automate-zscaler/openapi/ai-security.openapi.json`."
+      "text": "The AI Infrastructure part of the AI Security API lists the AI assets and issues Zscaler's scanners have discovered: agents, artifacts, gateways, guardrails, MCP servers and their tools, models, code repositories, data stores, software libraries, workloads, identities and issues, plus DLP dictionaries, DLP engines and document types. Its paths, filters and response fields are generated: run `node scripts/kb.mjs surface aisec` and read `vendor/zscaler-api-specs/automate-zscaler/openapi/ai-security.openapi.json`."
     },
     {
       "label": "What it is.",
-      "text": "{{purpose}} {{api-purpose}} {{api-auth}} Whether the API-key and bearer-token statements describe one mechanism is open {{gap:auth-mechanism}}. {{read-only}} {{no-client}} It is a different API from AI Guard's, which evaluates prompts and manages policy: [[ai-security.ai-guard.admin-api]]. Both families of the AI Security specification are in [[ai-security.family:api-families]]."
+      "text": "{{purpose}} {{api-purpose}} {{api-auth}} Whether the API-key and bearer-token statements describe one mechanism is open {{gap:auth-mechanism}}. {{read-only}} {{artifacts}} {{no-client}} It is a different API from AI Guard's, which evaluates prompts and manages policy: [[ai-security.ai-guard.admin-api]]. Both families of the AI Security specification are in [[ai-security.family:api-families]]."
     },
     {
       "label": "Paging.",
@@ -122,7 +125,7 @@
       ]
     },
     "read-only": {
-      "statement": "All 34 AI Infrastructure operations are GET operations, one per path; the API lists and reads assets, resources, identities and issues, and lists DLP dictionaries, DLP engines and document types.",
+      "statement": "All 36 AI Infrastructure operations are GET operations, one per path; the API lists and reads assets, resources, identities and issues, and lists DLP dictionaries, DLP engines and document types.",
       "tier": "A",
       "evidence": [
         {
@@ -130,7 +133,7 @@
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/info/x-zscaler-source-info/[title=AI Infrastructure]",
           "expect": {
-            "operation_count": 34
+            "operation_count": 36
           }
         },
         {
@@ -163,6 +166,22 @@
           "pointer": "/paths/~1v1~1assets~1agents~1{id}~1tools/get",
           "expect": {
             "operationId": "Agents Get Agent Tools"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get",
+          "expect": {
+            "operationId": "Artifacts List Artifacts"
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts~1{id}/get",
+          "expect": {
+            "operationId": "Artifacts Get Artifact"
           }
         },
         {
@@ -442,6 +461,28 @@
           "source": "api-specs",
           "path": "automate-zscaler/openapi/ai-security.openapi.json",
           "pointer": "/paths/~1v1~1assets~1agents~1{id}~1tools",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts",
+          "expect_absent": [
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts~1{id}",
           "expect_absent": [
             "post",
             "put",
@@ -781,6 +822,120 @@
         }
       ]
     },
+    "artifacts": {
+      "statement": "GET /v1/assets/artifacts lists AI artifacts found in cloud environments and source code repositories, each with a `type` of checkpoint, skill, plugin, memory_store, vector_store, notebook or agent_tool, a policy-based `risk_level`, a `supply_chain_risk_level` (malicious, trusted, needs_review or unknown) and a `sanction_status` (sanctioned, unsanctioned or pending); GET /v1/assets/artifacts/{id} reads one. The list filters by type, sub-type, supply chain verdict, sanction status, name, environment, region, cloud account and source, but not by `risk_level`, and sorts only by `name` or `last_discovered_at`.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get",
+          "expect": {
+            "description": "Returns a paginated list of AI artifacts (e.g., checkpoints, skills,\nplugins, memory stores, vector stores, notebooks, and agent tools)\ndiscovered across cloud environments and source code repositories.\n\n**Note on `total_count`:** The `total_count` field is populated only on the\nfirst page of results. Subsequent pages return `total_count` as `0` to avoid\nthe performance cost of counting on every request. Treat the first-page value\nas an **estimate** — concurrent changes (creates, deletes, status transitions)\nmay cause it to drift. Do not use `total_count` to control pagination; instead,\ncontinue fetching pages until `next_cursor` is empty."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/ai-security-api-reference.json",
+          "pointer": "/ai-security~1aisecurity~1v1-assets-artifacts~1artifacts-get-artifact/response_schema/[name=type]",
+          "expect": {
+            "enum": [
+              "checkpoint",
+              "skill",
+              "plugin",
+              "memory_store",
+              "vector_store",
+              "notebook",
+              "agent_tool"
+            ],
+            "description": "Type of the artifact."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/ai-security-api-reference.json",
+          "pointer": "/ai-security~1aisecurity~1v1-assets-artifacts~1artifacts-get-artifact/response_schema/[name=risk_level]",
+          "expect": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "no findings"
+            ],
+            "description": "Policy-based risk level of the artifact."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/ai-security-api-reference.json",
+          "pointer": "/ai-security~1aisecurity~1v1-assets-artifacts~1artifacts-get-artifact/response_schema/[name=supply_chain_risk_level]",
+          "expect": {
+            "enum": [
+              "malicious",
+              "trusted",
+              "needs_review",
+              "unknown"
+            ],
+            "description": "Supply chain risk verdict of the artifact."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/ai-security-api-reference.json",
+          "pointer": "/ai-security~1aisecurity~1v1-assets-artifacts~1artifacts-get-artifact/response_schema/[name=sanction_status]",
+          "expect": {
+            "enum": [
+              "sanctioned",
+              "unsanctioned",
+              "pending"
+            ],
+            "description": "Sanction status of the artifact."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get/parameters/[name=type]",
+          "expect": {
+            "description": "Filter by artifact type. Accepts multiple comma-separated values (e.g., `checkpoint,notebook`). Values are case-insensitive."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get/parameters/[name=sub_type]",
+          "expect": {
+            "description": "Filter by artifact sub-type. Accepts multiple comma-separated values (e.g., `AGENT-MEMORY,CHROMA`). Values are case-insensitive."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get/parameters/[name=supply_chain_risk_level]",
+          "expect": {
+            "description": "Filter by supply chain risk verdict. Accepts multiple comma-separated values (e.g., `malicious,trusted`). Values are case-insensitive."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get/parameters/[name=sanction_status]",
+          "expect": {
+            "description": "Filter by sanction status. Accepts multiple comma-separated values (e.g., `sanctioned,pending`). Values are case-insensitive."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get/parameters/[name=sort]",
+          "expect": {
+            "description": "Sort field. Prefix with `-` for descending order.\nOnly a single sort field is supported; multiple sort fields are not allowed.\nField names are case-sensitive and must exactly match a supported value.\nDefaults to `name` (ascending) when not specified.\n\nSupported values: `name`, `last_discovered_at`."
+          }
+        }
+      ],
+      "conditions": "Closed list of query parameters: `jq -r '.paths[\"/v1/assets/artifacts\"].get.parameters[].name' automate-zscaler/openapi/ai-security.openapi.json` returns cloud_account_id, cursor, environment, name, page_size, region, sanction_status, sort, source_id, source_type, sub_type, supply_chain_risk_level, type in the capture of 2026-12-17, and no risk_level."
+    },
     "no-client": {
       "statement": "No vendored SDK, Terraform provider, Ansible collection or MCP server tool calls the AI Infrastructure API.",
       "tier": "B",
@@ -817,7 +972,7 @@
       ]
     },
     "total-count": {
-      "statement": "On the agents list and the issues list, `total_count` is filled only on the first page and is 0 on later pages; the first-page value is an estimate that concurrent changes can make drift, so paging continues until `next_cursor` is empty rather than by count.",
+      "statement": "On the agents, artifacts and issues lists, `total_count` is filled only on the first page and is 0 on later pages; the first-page value is an estimate that concurrent changes can make drift, so paging continues until `next_cursor` is empty rather than by count.",
       "tier": "A",
       "evidence": [
         {
@@ -826,6 +981,14 @@
           "pointer": "/paths/~1v1~1assets~1agents/get",
           "expect": {
             "description": "Returns a paginated list of AI agents discovered across cloud environments\nand source code repositories.\n\n**Note on `total_count`:** The `total_count` field is populated only on the\nfirst page of results. Subsequent pages return `total_count` as `0` to avoid\nthe performance cost of counting on every request. Treat the first-page value\nas an **estimate** — concurrent changes (creates, deletes, status transitions)\nmay cause it to drift. Do not use `total_count` to control pagination; instead,\ncontinue fetching pages until `next_cursor` is empty."
+          }
+        },
+        {
+          "source": "api-specs",
+          "path": "automate-zscaler/openapi/ai-security.openapi.json",
+          "pointer": "/paths/~1v1~1assets~1artifacts/get",
+          "expect": {
+            "description": "Returns a paginated list of AI artifacts (e.g., checkpoints, skills,\nplugins, memory stores, vector stores, notebooks, and agent tools)\ndiscovered across cloud environments and source code repositories.\n\n**Note on `total_count`:** The `total_count` field is populated only on the\nfirst page of results. Subsequent pages return `total_count` as `0` to avoid\nthe performance cost of counting on every request. Treat the first-page value\nas an **estimate** — concurrent changes (creates, deletes, status transitions)\nmay cause it to drift. Do not use `total_count` to control pagination; instead,\ncontinue fetching pages until `next_cursor` is empty."
           }
         },
         {

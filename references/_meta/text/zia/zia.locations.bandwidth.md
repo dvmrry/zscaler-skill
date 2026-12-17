@@ -1,7 +1,7 @@
 # How a location and its sublocations share bandwidth limits (zia.locations.bandwidth)
 Also called: sublocation bandwidth; shared bandwidth; use location bandwidth; override bandwidth; up_bandwidth; dn_bandwidth; bandwidth isolation sublocation; guest wifi bandwidth
 
-**Units.** `upBandwidth` and `dnBandwidth` are in kbps and 0 means no Bandwidth Control enforcement; the console shows Mbps. [zia.locations.bandwidth:units]
+**Units.** `upBandwidth` and `dnBandwidth` are in kbps and 0 means no Bandwidth Control enforcement; the console shows Mbps. [zia.locations.bandwidth:units] In PATCH /locations/bulkUpdate, `upBandwidth` and `dnBandwidth` must be set together and run from -1 to 99999999; -1 makes a sublocation inherit its parent location's bandwidth and is not allowed on a parent location, and 0 disables the limit. [zia.locations.bandwidth:bulk-update-inherit] The sources disagree on the unit [divergence:zia.locations.bandwidth:bytes-or-kbps], and which is right is open [gap:zia.locations.bandwidth:terraform-bandwidth-unit].
 
 **How sublocations share.** All sublocations share the bandwidth limits of their location unless a sublocation is given a fixed bandwidth of its own. [zia.locations.bandwidth:shared-by-default] When the parent enforces bandwidth control, a sublocation is set to Use Location Bandwidth (the parent's limits), Override (its own limits, dedicated and not shared), or Disable (exempt from Bandwidth Management policies, limited to the available Shared Bandwidth). [zia.locations.bandwidth:three-modes] With Use Location Bandwidth or Disable selected, a sublocation's unused bandwidth returns to the parent's bandwidth; the Shared Bandwidth shown is the parent's bandwidth plus every sublocation using Use Location Bandwidth. [zia.locations.bandwidth:unused-returns-to-parent]
 
@@ -19,10 +19,11 @@ Inferred, not quoted (say so when an answer rests on one):
 - [zia.locations.bandwidth:override-is-isolation] Tier B: Derived from the dedicated-versus-shared wording; contention behavior between modes was not tested.
 
 Sources disagree (name both sides):
-- Bandwidth fields are kbps in the API and SDK and bytes in the Terraform docs. [divergence:zia.locations.bandwidth:bytes-or-kbps]
+- Bandwidth fields are kbps in the API's location operations and the SDK, and bytes in the Terraform docs and the API's bulk update operation. [divergence:zia.locations.bandwidth:bytes-or-kbps]
   - api-specs: Download bandwidth in kbps; 0 means no enforcement.
   - tf-zia: Download bandwidth in bytes.
-  Impact: A value copied from the console or an API read into Terraform, or the reverse, is off by a unit if either description is taken literally.
+  - api-specs: PATCH /locations/bulkUpdate: download bandwidth in bytes, from -1 to 99999999; 0 disables the limit and -1 makes a sublocation inherit its parent's bandwidth.
+  Impact: A value copied from the console or an API read into Terraform or a bulk update, or the reverse, is off by a unit if either description is taken literally.
 
 Not known (open gaps):
 - Whether `up_bandwidth` and `dn_bandwidth` are kbps or bytes [gap:zia.locations.bandwidth:terraform-bandwidth-unit] (data gap): filled by iac or operator; settled by lab-test

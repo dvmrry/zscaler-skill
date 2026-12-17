@@ -4,11 +4,11 @@
   "title": "Working with the Event Monitoring & Notification API",
   "source": {
     "url": "https://automate.zscaler.com/docs/api-reference-and-guides/guides/event-monitoring/working-with-the-event-monitoring-notification-api",
-    "revision": "c060fa3a.d7226a74.js",
-    "updated": "2026-10-18",
+    "revision": "c060fa3a.6882ff0f.js",
+    "updated": "2026-12-16",
     "updated_basis": "first-seen"
   },
-  "captured_at": "2026-10-18",
+  "captured_at": "2026-12-16",
   "blocks": [
     {
       "text": "This article explains how you can discover available event sources and create subscriptions to receive notifications when specific events occur in your Zscaler environment. The Event Monitoring & Notification API supports automated delivery of notifications using multiple channels, including email, webhook, and Amazon Simple Notification Service (SNS)."
@@ -165,19 +165,22 @@
       ]
     },
     {
-      "text": "You can create a subscription and configure an email or webhook notification channel, as shown in the following examples:"
+      "text": "You can also include a list of administrative email addresses (up to 10 entries) designated to receive channel health and suspension alerts. If delivery to any configured channel fails permanently, the Zscaler service notifies these addresses with remediation instructions."
+    },
+    {
+      "text": "The following examples show how to create a subscription and configure an email or webhook notification channel:"
     },
     {
       "text": "Email subscription:"
     },
     {
-      "code": "curl -X POST https://api.zsapi.net/event-monitoring/subscriptions \\\n\t-H \"Authorization: Bearer <Token>\" \\\n\t-H \"Content-Type: application/json\" \\\n\t-H \"x-em-cloud: prod.zpath.net\" \\\n\t-H \"x-em-tenant: 145254691217866752\" \\\n\t-d '{\n\t\"name\": \"ZPA Connector Status Down\",\n\t\"description\": \"Get notified when a ZPA connector goes down\",\n\t\"scope\": {\n\t\t\"source_key\": \"zpa\",\n\t\t\"source_type_key\": \"app_connector\",\n\t\t\"source_event_key\": \"status\"\n\t},\n\t\"channels\": [\n\t\t{\n\t\t\"type\": \"email\",\n\t\t\"email\": {\n\t\t\t\"to\": [\"admin@example.com\"],\n\t\t\t\"cc\": [\"team@example.com\"],\n\t\t\t\"bcc\": []\n\t\t}\n\t\t}\n\t],\n\t\"enabled\": true\n\t}'"
+      "code": "curl -X POST https://api.zsapi.net/event-monitoring/subscriptions \\\n\t-H \"Authorization: Bearer <Token>\" \\\n\t-H \"Content-Type: application/json\" \\\n\t-H \"x-em-cloud: prod.zpath.net\" \\\n\t-H \"x-em-tenant: 145254691217866752\" \\\n\t-d '{\n\t\"name\": \"ZPA Connector Status Down\",\n\t\"description\": \"Get notified when a ZPA connector goes down\",\n\t\"scope\": {\n\t\t\"source_key\": \"zpa\",\n\t\t\"source_type_key\": \"app_connector\",\n\t\t\"source_event_key\": \"status\"\n\t},\n    \"notification_emails\": [\n      \"secops-alerts@example.com\",\n      \"admin@example.com\"\n    ],\n\t\"channels\": [\n\t\t{\n\t\t\"type\": \"email\",\n\t\t\"email\": {\n\t\t\t\"to\": [\"admin@example.com\"],\n\t\t\t\"cc\": [\"team@example.com\"],\n\t\t\t\"bcc\": []\n\t\t}\n\t\t}\n\t],\n\t\"enabled\": true\n\t}'"
     },
     {
       "text": "Webhook subscription:"
     },
     {
-      "code": "curl -X POST https://api.zsapi.net/event-monitoring/subscriptions \\\n\t-H \"Authorization: Bearer <Token>\" \\\n\t-H \"Content-Type: application/json\" \\\n\t-H \"x-em-cloud: prod.zpath.net\" \\\n\t-H \"x-em-tenant: 145254691217866752\" \\\n\t-d '{\n\t\"name\": \"ZPA Connector Alerts - Webhook\",\n\t\"description\": \"Send connector alerts to our webhook\",\n\t\"scope\": {\n\t\t\"source_key\": \"zpa\",\n\t\t\"source_type_key\": \"app_connector\",\n\t\t\"source_event_key\": \"status\"\n\t},\n\t\"channels\": [\n\t\t{\n\t\t\"type\": \"webhook\",\n\t\t\"webhook_url\": \"https://hooks.example.com/em-alerts\"\n\t\t}\n\t],\n\t\"enabled\": true\n\t}'"
+      "code": "curl -X POST https://api.zsapi.net/event-monitoring/subscriptions \\\n\t-H \"Authorization: Bearer <Token>\" \\\n\t-H \"Content-Type: application/json\" \\\n\t-H \"x-em-cloud: prod.zpath.net\" \\\n\t-H \"x-em-tenant: 145254691217866752\" \\\n\t-d '{\n\t\"name\": \"ZPA Connector Alerts - Webhook\",\n\t\"description\": \"Send connector alerts to our webhook\",\n\t\"scope\": {\n\t\t\"source_key\": \"zpa\",\n\t\t\"source_type_key\": \"app_connector\",\n\t\t\"source_event_key\": \"status\"\n\t},\n    \"notification_emails\": [\n      \"secops-alerts@example.com\"\n    ],\n\t\"channels\": [\n\t\t{\n\t\t\"type\": \"webhook\",\n\t\t\"webhook_url\": \"https://hooks.example.com/em-alerts\"\n\t\t}\n\t],\n\t\"enabled\": true\n\t}'"
     },
     {
       "text": "You can also combine multiple channels in a single subscription. For example:"
@@ -269,13 +272,13 @@
       ]
     },
     {
-      "item": "Verify that Zscaler can access the topic: Send a POST request to /subscriptions/channels/sns:verify to confirm that the Event Monitoring & Notification API can access and publish to your SNS topic.",
+      "item": "Verify that the Zscaler service can access the topic: Send a POST request to /subscriptions/channels/sns:verify to confirm that the Event Monitoring & Notification API can access and publish to your SNS topic. You can also use this endpoint to recover and re-activate suspended SNS channels after you update your AWS configuration.",
       "depth": 0,
       "number": 5,
       "strong": [
         [
           0,
-          40
+          52
         ]
       ]
     },
@@ -410,6 +413,9 @@
       "text": "Use POST /subscriptions/channels/sns:verify to validate that Zscaler can successfully call sns:GetTopicAttributes on your SNS topic. This is a read-only check; no test message is published to the topic."
     },
     {
+      "text": "In addition to initial setup validation, this endpoint also serves as the recovery mechanism for suspended SNS channels. If an SNS channel is suspended due to delivery issues, you must make the required updates in AWS and send a POST request to /subscriptions/channels/sns:verify with the same SNS topic ARN to clear the suspension."
+    },
+    {
       "text": "Example request:"
     },
     {
@@ -503,7 +509,7 @@
       "text": "Example request:"
     },
     {
-      "code": "POST /subscriptions HTTP/1.1\nHost: api.zsapi.net\nAuthorization: Bearer <access-token>\nContent-Type: application/json\n\n{\n  \"name\": \"ZPA App Connector Status to SNS\",\n  \"description\": \"Forward ZPA App Connector UP/DOWN events to my SNS topic\",\n  \"scope\": {\n    \"source_key\": \"zpa\",\n    \"source_type_key\": \"app_connector\",\n    \"source_event_key\": \"status\"\n  },\n  \"channels\": [\n    {\n      \"type\": \"sns\",\n      \"topic_arn\": \"arn:aws:sns:us-west-2:123456789012:zscaler-em-events\",\n      \"region\": \"us-west-2\"\n    }\n  ],\n  \"enabled\": true\n}"
+      "code": "POST /subscriptions HTTP/1.1\nHost: api.zsapi.net\nAuthorization: Bearer <access-token>\nContent-Type: application/json\n\n{\n  \"name\": \"ZPA App Connector Status to SNS\",\n  \"description\": \"Forward ZPA App Connector UP/DOWN events to my SNS topic\",\n  \"scope\": {\n    \"source_key\": \"zpa\",\n    \"source_type_key\": \"app_connector\",\n    \"source_event_key\": \"status\"\n  },\n    \"notification_emails\": [\n      \"aws-admin@example.com\",\n      \"secops@example.com\"\n    ],\n  \"channels\": [\n    {\n      \"type\": \"sns\",\n      \"topic_arn\": \"arn:aws:sns:us-west-2:123456789012:zscaler-em-events\",\n      \"region\": \"us-west-2\"\n    }\n  ],\n  \"enabled\": true\n}"
     },
     {
       "text": "You can attach multiple channels (for example, email, webhook, and SNS) to a single subscription. Each qualifying event is delivered to all configured channels."
@@ -545,6 +551,59 @@
       "code": "curl -X GET \"https://api.zsapi.net/event-monitoring/subscriptions?page=0&pageSize=10\" \\\n  -H \"Authorization: Bearer <Token>\" \\\n  -H \"x-em-cloud: prod.zpath.net\" \\\n  -H \"x-em-tenant: 145254691217866752\""
     },
     {
+      "text": "Example response:"
+    },
+    {
+      "code": "{\n  \"subscriptions\": [\n    {\n      \"id\": \"sub-849201948102\",\n      \"name\": \"ZPA Connector Status to SNS\",\n      \"description\": \"Forward ZPA App Connector events to SNS\",\n      \"enabled\": true,\n      \"notification_emails\": [\n        \"secops-alerts@example.com\",\n        \"admin@example.com\"\n      ],\n      \"scope\": {\n        \"source_key\": \"zpa\",\n        \"source_type_key\": \"app_connector\",\n        \"source_event_key\": \"status\"\n      },\n      \"channels\": [\n        {\n          \"type\": \"sns\",\n          \"topic_arn\": \"arn:aws:sns:us-west-2:123456789012:zscaler-em-events\",\n          \"region\": \"us-west-2\",\n          \"suspended\": true,\n          \"suspended_at\": \"2026-07-08T14:32:00Z\",\n          \"suspended_reason\": \"SNS_ACCESS_DENIED\",\n          \"last_notified_at\": \"2026-07-08T14:35:12Z\"\n        }\n      ]\n    }\n  ]\n}"
+    },
+    {
+      "heading": "Channel Lifecycle Attributes",
+      "level": 3
+    },
+    {
+      "text": "The following channel lifecycle attributes are server managed (read-only) and included in API responses:"
+    },
+    {
+      "item": "suspended: Indicates whether event delivery to this specific channel is paused. The default value is false.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "suspended_at: Timestamp indicating when the channel was suspended. Value is set to null when active.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          12
+        ]
+      ]
+    },
+    {
+      "item": "suspended_reason: Failure reason code (e.g., SNS_ACCESS_DENIED, SNS_TOPIC_NOT_FOUND, WEBHOOK_GONE_410). Value is set to null when active.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "last_notified_at: Timestamp indicating when the last suspension alert email was sent. Value is set to null when active.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
       "heading": "Update a Subscription",
       "level": 2
     },
@@ -552,7 +611,10 @@
       "text": "The following example request shows how to update an existing subscription."
     },
     {
-      "code": "curl -X PUT https://api.zsapi.net/event-monitoring/subscriptions/<subscription-id> \\\n  -H \"Authorization: Bearer <Token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"x-em-cloud: prod.zpath.net\" \\\n  -H \"x-em-tenant: 145254691217866752\" \\\n  -d '{ ... updated subscription body ... }"
+      "code": "curl -X PUT https://api.zsapi.net/event-monitoring/subscriptions/<subscription-id> \\\n  -H \"Authorization: Bearer <Token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"x-em-cloud: prod.zpath.net\" \\\n  -H \"x-em-tenant: 145254691217866752\" \\\n  -d '{\n    \"name\": \"Updated ZPA Subscription\",\n    \"description\": \"Updated subscription description\",\n    \"notification_emails\": [\"admin@example.com\"],\n    \"channels\": [\n      {\n        \"type\": \"webhook\",\n        \"webhook_url\": \"https://hooks.example.com/new-endpoint\"\n      }\n    ],\n    \"enabled\": true\n  }'"
+    },
+    {
+      "text": "If a channel is suspended, updating the channel (e.g., specifying a new webhook URL or SNS topic ARN) automatically clears suspension for that channel and resumes event delivery."
     },
     {
       "heading": "Disable a Subscription",
@@ -573,6 +635,143 @@
     },
     {
       "text": "A successful delete request returns a 204 No Content response."
+    },
+    {
+      "heading": "Channel Health and Suspension Management",
+      "level": 1
+    },
+    {
+      "text": "To prevent silent notification gaps resulting from event delivery failures, the Event Monitoring & Notification API continuously monitors the delivery health of all configured channels (email, webhook, and Amazon SNS). If a channel fails permanently or consistently, the Zscaler service automatically suspends delivery for that specific channel and alerts designated admins."
+    },
+    {
+      "heading": "Suspension Rules and Triggers",
+      "level": 2
+    },
+    {
+      "text": "Depending on the failure reason and error, channels are suspended either immediately on the first attempt or after three delivery attempts:"
+    },
+    {
+      "table": [
+        [
+          "Failure Category",
+          "Trigger Threshold",
+          "Reason Code (suspended_reason)",
+          "Description"
+        ],
+        [
+          "Permanent Errors",
+          "Suspended at first attempt",
+          "SNS_ACCESS_DENIED",
+          "SNS access denied or not properly configured (e.g., IAM role or topic policy issue)."
+        ],
+        [
+          "SNS_TOPIC_NOT_FOUND",
+          "SNS topic not configured or found (e.g., topic does not exist or was deleted).",
+          "",
+          ""
+        ],
+        [
+          "SNS_KMS_ACCESS_DENIED",
+          "AWS KMS customer managed key (CMK) access denied or permissions revoked.",
+          "",
+          ""
+        ],
+        [
+          "WEBHOOK_GONE_410",
+          "Webhook does not exist anymore (endpoint returned HTTP 410 Gone).",
+          "",
+          ""
+        ],
+        [
+          "Generic/Transient Errors",
+          "Suspended after three attempts",
+          "GENERIC_FAILURE",
+          "Repeated delivery timeouts or HTTP 5xx errors after three retries (attempts to send events to the channel target) within a 30-day window."
+        ]
+      ]
+    },
+    {
+      "heading": "Suspension Behavior",
+      "level": 2
+    },
+    {
+      "text": "Review the following section for channel suspension-related details:"
+    },
+    {
+      "item": "Selective Channel Suspension: Only the failing channel is paused. Other healthy channels configured within the same subscription continue to receive events normally.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Indefinite Event Halting: After a channel is suspended, the API will not send any events to that channel indefinitely until the channel is updated or reverification is completed.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "Alert Email: When a channel is suspended, the Zscaler service sends an email to the addresses specified in the subscription's notification_emails field with the following information:",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Subscription Name and ID",
+      "depth": 1
+    },
+    {
+      "item": "Affected Channel Type and Destination Target (e.g., SNS ARN or Webhook URL)",
+      "depth": 1
+    },
+    {
+      "item": "Failure Reason and Timestamps (first and last failure)",
+      "depth": 1
+    },
+    {
+      "heading": "Restoring Suspended Channels",
+      "level": 2
+    },
+    {
+      "text": "After fixing the issue, you can restore event delivery using one of two recovery paths:"
+    },
+    {
+      "heading": "Reverify Existing AWS SNS Target",
+      "level": 3
+    },
+    {
+      "text": "If you make changes to your AWS SNS configuration (such as fixing IAM policies or topic permissions) and keep the same SNS topic ARN:"
+    },
+    {
+      "item": "Correct the configuration or policy in your AWS account.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Send a request to the verification API: POST /subscriptions/channels/sns:verify",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "text": "Successful verification automatically clears the suspension across all subscriptions using that SNS topic, allowing event delivery to resume immediately."
+    },
+    {
+      "heading": "Update Channel (New Endpoint or SNS ARN)",
+      "level": 3
+    },
+    {
+      "text": "If you update the subscription using the PUT /subscriptions/<subscription-id> request with a new endpoint or topic (such as a new webhook_url or new SNS topic_arn), the channel is automatically cleared of suspension and resumes event delivery as a fresh start."
     },
     {
       "heading": "Security Best Practices",
@@ -635,6 +834,10 @@
       "depth": 0
     },
     {
+      "item": "Inspect the channels array in the GET /subscriptions/{id} response. If \"suspended\": true, check suspended_reason and review your administrative inbox (notification_emails) for the suspension alert email containing failure details. Delivery remains halted indefinitely until the channel is reverified or updated.",
+      "depth": 0
+    },
+    {
       "heading": "Email Not Delivered",
       "level": 2
     },
@@ -658,6 +861,25 @@
     },
     {
       "item": "Check for TLS certificate issues when using HTTPS.",
+      "depth": 0
+    },
+    {
+      "item": "If the webhook does not exist anymore, the channel is suspended immediately on the first attempt. If it fails due to repeated timeouts or HTTP 5xx errors, it is suspended after three failed delivery attempts. Update the channel target to clear the suspension.",
+      "depth": 0
+    },
+    {
+      "heading": "Amazon SNS Delivery Issues",
+      "level": 2
+    },
+    {
+      "text": "If events are not arriving on your Amazon SNS topic and the SNS channel is suspended:"
+    },
+    {
+      "item": "Ensure that your SNS topic policy grants the Zscaler role ARN permission to perform sns:Publish and sns:GetTopicAttributes. After the role issue is resolved, call POST /subscriptions/channels/sns:verify to clear the suspension.",
+      "depth": 0
+    },
+    {
+      "item": "Verify that the SNS topic is configured. If the topic does not exist or was deleted, create a new topic and update your subscription using PUT /subscriptions/<id>.",
       "depth": 0
     }
   ]
