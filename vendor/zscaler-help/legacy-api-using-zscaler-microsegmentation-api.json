@@ -5,14 +5,14 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/using-zscaler-microsegmentation-api",
     "node": "1532646",
-    "revision": "3186185",
-    "updated": "2026-06-01",
+    "revision": "3265174",
+    "updated": "2026-12-14",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-15",
   "blocks": [
     {
-      "text": "The Microsegmentation API is available via the GraphQL API endpoint accessible via the OneAPI Gateway. A single endpoint allows clients to query multiple data domains relevant to Microsegmentation (e.g., agents, agent groups, versions, connection status, metadata)."
+      "text": "The Microsegmentation API is available via the GraphQL API endpoint accessible via the OneAPI Gateway. A single endpoint allows clients to query multiple data domains relevant to Microsegmentation (e.g., agents, agent groups, versions, connection status, metadata). For supported policy operations, the API also provides a concurrency control token (policyVersion) to prevent concurrent administrators from overwriting one another’s changes. To learn more, see Microsegmentation API GraphQL Schema Reference."
     },
     {
       "heading": "Prerequisites",
@@ -26,7 +26,7 @@
       "depth": 0
     },
     {
-      "item": "Enable and provision Microsegmentation in your Zscaler Private Access (ZPA) tenant.",
+      "item": "Enable and provision Microsegmentation in your Private Access (ZPA) tenant.",
       "depth": 0
     },
     {
@@ -185,7 +185,7 @@
       ]
     },
     {
-      "item": "Access Token URL: Enter the Authentication Service access token URL, <Authentication Service tenant domain>/oauth2/v1/token>.",
+      "item": "Access Token URL: Enter the Authentication Service access token URL, <Authentication Service tenant domain>/oauth2/v1/token.",
       "depth": 2,
       "number": 3,
       "strong": [
@@ -321,10 +321,10 @@
       "level": 3
     },
     {
-      "text": "The preferred method is to utilize the built-in introspection feature within the Postman client to retrieve the schema, as it automatically uses the preconfigured authentication credentials."
+      "text": "The preferred method is to use the built-in introspection feature within the Postman client to retrieve the schema, as it automatically uses the preconfigured authentication credentials."
     },
     {
-      "text": "After you have configured the endpoint URL and authentication as described in the earlier section, the Postman can use these credentials to automatically fetch the schema."
+      "text": "After you have configured the endpoint URL and authentication as described in the Setting Up Authentication in Postman section, Postman can use these credentials to automatically fetch the schema."
     },
     {
       "text": "To obtain the schema using introspection:"
@@ -352,7 +352,7 @@
       ]
     },
     {
-      "text": "The Postman loads the schema in the schema explorer and enables query auto-completion."
+      "text": "Postman loads the schema in the schema explorer and enables query auto-completion."
     },
     {
       "heading": "Alternative Method",
@@ -362,7 +362,7 @@
       "text": "Alternatively, you can fetch or download the schema directly."
     },
     {
-      "text": "These methods require a valid authorization header in the request, else the request would fail with a 403 Forbidden error."
+      "text": "These methods require a valid authorization header in the request. Otherwise, the request fails with a 403 Forbidden error."
     },
     {
       "text": "To get the schema manually, use any of the following methods:"
@@ -392,7 +392,7 @@
       "text": "For example, ACME/acme-insights-app/1.0.1 (iPhone; iOS 15.4) Region=US"
     },
     {
-      "heading": "Creating GraphQL Queries (Examples)",
+      "heading": "Creating GraphQL Queries Examples",
       "level": 2
     },
     {
@@ -406,7 +406,7 @@
       "text": "To create a query for fetching page 2 of agent group results with up to 10 records per page, for customer ID 97531 that matches the search term doc, ordered by createdDate in ascending order with the group description, admin region, and admin status:"
     },
     {
-      "item": "Select AgentGroups.",
+      "item": "Select agentGroups.",
       "depth": 0,
       "number": 1,
       "strong": [
@@ -417,7 +417,7 @@
       ]
     },
     {
-      "item": "Set the following arguments values in the query:",
+      "item": "Set the following argument values in the query:",
       "depth": 0,
       "number": 2
     },
@@ -465,7 +465,7 @@
       ]
     },
     {
-      "item": "Limit the number of returned nodes using pageSize and pageNumber.",
+      "item": "Limit the number of returned nodes using pageSize and page.",
       "depth": 0,
       "number": 4,
       "strong": [
@@ -475,18 +475,22 @@
         ],
         [
           54,
-          64
+          58
         ]
       ]
     },
     {
-      "item": "Click Query next to the URL field to make the request and fetch the response, which you can see in the response tab.",
+      "item": "Click Query next to the URL field to make the request and fetch the response, which appears in the Response tab.",
       "depth": 0,
       "number": 5,
       "strong": [
         [
           6,
           11
+        ],
+        [
+          99,
+          107
         ]
       ]
     },
@@ -511,7 +515,7 @@
       "depth": 0
     },
     {
-      "item": "query AgentGroups { agentGroups(customerId: \"97531\", page: 18) { nodes { adminStatus adminVPC agentCount } } agentVersionStatistics(customerId: \"97531\") { agentVersions { version } } agents(customerId: \"97531\", page: 18) { nodes { agentGroupAdminStatus agentGroupName } } policyRules(customerId: \"97531\") { nodes { action creationTime appZoneScopes { appZoneName } } } }",
+      "item": "query AgentGroups { agentGroups(customerId: \"97531\", page: 1, pageSize: 10) { nodes { id adminStatus adminVPC agentCount } } agentVersionStatistics(customerId: \"97531\") { agentVersions { version } } agents(customerId: \"97531\", page: 1, pageSize: 10) { nodes { id agentGroupName agentGroupAdminStatus } } policyRules(customerId: \"97531\") { nodes { id action creationTime appZoneScopes { appZoneName } } policyVersion } }",
       "depth": 0
     },
     {
@@ -533,6 +537,239 @@
     },
     {
       "text": "See image."
+    },
+    {
+      "heading": "Managing Policy Mutations with Optimistic Concurrency Control",
+      "level": 2
+    },
+    {
+      "text": "When multiple administrators edit the same customer's Microsegmentation policy configuration concurrently, saves based on stale data can overwrite another administrator's changes. To prevent lost updates, the Microsegmentation API supports optimistic concurrency control using a shared customer-level policyVersion token across policy rules, perimeter policy rules, resource groups with perimeters, and recommended policies."
+    },
+    {
+      "heading": "Key Principles",
+      "level": 3
+    },
+    {
+      "text": "To prevent lost updates when modifying policies via the API, the following four-step workflow is implemented:"
+    },
+    {
+      "item": "1. Read the Current Policy Version",
+      "depth": 0
+    },
+    {
+      "item": "Query the relevant policy, perimeter policy, recommended policy, or resource group endpoint and include policyVersion in the selection set.",
+      "depth": 0
+    },
+    {
+      "item": "Example Query (GetPolicyRules):",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "item": "query GetPolicyRules($customerId: ID!) { policyRules(customerId: $customerId) { nodes { id name action priority } pageInfo { hasNextPage hasPreviousPage } policyVersion } }",
+      "depth": 0
+    },
+    {
+      "item": "Variables:",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "{ \"customerId\": \"12345\" }",
+      "depth": 0
+    },
+    {
+      "item": "Response:",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "item": "{ \"data\": { \"policyRules\": { \"nodes\": [ { \"id\": \"rule-1\", \"name\": \"Allow HTTPS\", \"action\": \"ALLOW\", \"priority\": 100 } ], \"pageInfo\": { \"hasNextPage\": false, \"hasPreviousPage\": false }, \"policyVersion\": \"42\" } } }",
+      "depth": 0
+    },
+    {
+      "item": "2. Store the policyVersion",
+      "depth": 0
+    },
+    {
+      "item": "Extract and store the policyVersion value (e.g., \"42\") from the read response.",
+      "depth": 0
+    },
+    {
+      "item": "3. Perform the Mutation with policyVersion",
+      "depth": 0
+    },
+    {
+      "item": "Include the stored policyVersion token in the mutation request, and capture the incremented policyVersion returned in the response.",
+      "depth": 0
+    },
+    {
+      "item": "Example Mutation (PolicyRuleUpdate):",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "mutation PolicyRuleUpdate( $customerId: ID!, $id: String!, $policyRuleUpdateInput: PolicyRuleUpdateInput!, $policyVersion: String ) { policyRuleUpdate( customerId: $customerId id: $id policyRuleUpdateInput: $policyRuleUpdateInput policyVersion: $policyVersion ) { policyRule { id name action priority } policyVersion } }",
+      "depth": 0
+    },
+    {
+      "item": "Example Request:",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "mutation UpdatePolicyRule { policyRuleUpdate( customerId: \"12345\" id: \"rule-1\" policyRuleUpdateInput: { name: \"Allow HTTPS (Updated)\" priority: 150 } policyVersion: \"42\" ) { policyRule { id name priority } policyVersion } }",
+      "depth": 0
+    },
+    {
+      "item": "Response (Success):",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "{ \"data\": { \"policyRuleUpdate\": { \"policyRule\": { \"id\": \"rule-1\", \"name\": \"Allow HTTPS (Updated)\", \"priority\": 150 }, \"policyVersion\": \"43\" } } }",
+      "depth": 0
+    },
+    {
+      "item": "4. Handle Conflicts",
+      "depth": 0
+    },
+    {
+      "item": "If the client receives a 409 Conflict error, another administrator or session has modified the customer's policy configuration since the last read. To learn more, see Microsegmentation API GraphQL Schema Reference.",
+      "depth": 0
+    },
+    {
+      "item": "To recover from the conflict, perform the following steps:",
+      "depth": 0
+    },
+    {
+      "item": "Re-fetch the current data (see 1. Read the Current Policy Version).",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Update the local state with the latest policyVersion.",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "Re-apply the changes to the refreshed data.",
+      "depth": 1,
+      "number": 3
+    },
+    {
+      "item": "Retry the mutation (see 3. Perform the Mutation with policyVersion) using the refreshed policyVersion.",
+      "depth": 1,
+      "number": 4
+    },
+    {
+      "heading": "Best Practices",
+      "level": 3
+    },
+    {
+      "item": "Always include policyVersion in mutations: When optimistic concurrency control is enabled for your tenant, mutations without policyVersion are rejected with a 400 Bad Request error.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          14
+        ],
+        [
+          15,
+          28
+        ],
+        [
+          29,
+          42
+        ]
+      ]
+    },
+    {
+      "item": "Use the latest policyVersion: Always pass the policyVersion from the most recent read or mutation operation rather than a cached value.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          14
+        ],
+        [
+          15,
+          29
+        ]
+      ]
+    },
+    {
+      "item": "Update policyVersion after successful mutations: Use the updated policyVersion returned by a successful mutation for subsequent operations, or re-fetch the list and store the new policyVersion.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          6
+        ],
+        [
+          7,
+          20
+        ],
+        [
+          21,
+          48
+        ]
+      ]
+    },
+    {
+      "item": "Share a single version for bulk operations: When calling managePolicies, the entire bulk operation uses a single policyVersion token.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          43
+        ]
+      ]
+    },
+    {
+      "item": "Handle conflicts: Implement refresh-and-retry logic when a client receives a 409 Conflict error.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          17
+        ]
+      ]
     }
   ]
 }

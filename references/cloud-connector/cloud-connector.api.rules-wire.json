@@ -237,18 +237,18 @@
           }
         },
         {
-          "says": "The console offers source workload groups on rules of several methods and destination workload groups only for the Local method.",
+          "says": "The console help offers source workload groups on forwarding rules, applicable only to Cloud Connector traffic forwarding policies, and lists no destination workload groups.",
           "evidence": {
             "source": "zscaler-help",
             "path": "cbc-configuring-traffic-forwarding-rule.json",
             "after": "Configuring Forwarding Rules Using Local",
             "quotes": [
-              "Destination workload groups can only be applied to Cloud Connector traffic forwarding policies and are only applicable to the Local traffic forwarding method."
+              "Source workload groups are only applicable to Cloud Connector traffic forwarding policies."
             ]
           }
         }
       ],
-      "impact": "The console and the Python SDK show that destination workload groups exist, but the contract documents neither list and the Go SDK and Terraform cannot send a destination list; a destination-workload-group rule can be written only through the Python SDK or a raw call, and no source shows the API's handling of either key."
+      "impact": "Until 2026-12-15 the console help offered destination workload groups only for the Local method; it no longer lists them. The Python SDK shows that destination workload groups exist, but the contract documents neither list and the Go SDK and Terraform cannot send a destination list; a destination-workload-group rule can be written only through the Python SDK or a raw call, and no source shows the API's handling of either key."
     },
     "zpa-segments-key": {
       "summary": "Under which keys a forwarding rule write carries ZPA application segments and segment groups.",
@@ -329,7 +329,7 @@
       "former_ids": [
         "cloud-connector-23"
       ],
-      "detail": "Unverified legacy statement: the destination workload groups criterion is a real API field that serializes as `destWorkloadGroups`, valid only on Local (`LOCAL_SWITCH`) rules. The contract lists neither `LOCAL_SWITCH` among the forward methods nor `destWorkloadGroups` among the rule fields; Terraform and the Python SDK send `LOCAL_SWITCH`, and only the Python SDK sends destination workload groups. Whether the API accepts them, and rejects or ignores destination workload groups on rules of other methods, is not shown.",
+      "detail": "Unverified legacy statement: the destination workload groups criterion is a real API field that serializes as `destWorkloadGroups`, valid only on Local (`LOCAL_SWITCH`) rules. The contract lists neither `LOCAL_SWITCH` among the forward methods nor `destWorkloadGroups` among the rule fields; Terraform and the Python SDK send `LOCAL_SWITCH`, and only the Python SDK sends destination workload groups. The console help, which offered destination workload groups only for the Local method until 2026-12-15, no longer lists them. Whether the API accepts them, and rejects or ignores destination workload groups on rules of other methods, is not shown.",
       "blocks": "building Local forwarding rules with destination workload groups through the API",
       "resolves_with": [
         "lab-test"

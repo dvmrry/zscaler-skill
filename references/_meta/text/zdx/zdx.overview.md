@@ -37,7 +37,7 @@ Area: zdx.overview, its subjects in references/_meta/spine/zdx/zdx.overview.json
 Linked (open a file only if the answer needs it):
 - scoped-by references/_meta/text/zcc/zcc.entitlements.zdx.md (Digital Experience (ZDX) entitlement): With ZDX Enabled by Default on, ZDX is available to all users and cannot be assigned to a group or device group. [zcc.entitlements.zdx:default-for-all]
 - links-to references/_meta/text/shared/shared.admin-rbac.zdx.md (ZDX admin roles: predefined and custom roles, permissions, obfuscation and admin scope)
-- links-to references/_meta/text/shared/shared.terminology.product-names.md (Product names and SDK or API names with a source: Internet & SaaS, Private Access, Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC)
+- links-to references/_meta/text/shared/shared.terminology.product-names.md (Product names and SDK or API names with a source: Internet & SaaS, Private Access, service location (data center), Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC)
 - links-to references/_meta/text/zcc/zcc.web-privacy.collection.md (What each User Privacy setting collects or allows)
 - links-to references/_meta/text/zdx/zdx.administration.md (ZDX administration API: department and location lookups)
 - links-to references/_meta/text/zdx/zdx.alerts.md (ZDX alerts: how rules trigger, what an alert's status means, and reading alerts through the API)

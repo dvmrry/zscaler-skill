@@ -14,7 +14,7 @@ ZSDK limits apply per organization unless noted otherwise, and an organization t
 | Device profiles | An organization can have 200 device profiles, with 50 UUIDs per profile and 10 of each other attribute per profile. [shared.zsdk.limits:device-profiles] |
 | Private Service Edges | An organization can have 100 ZSDK Private Service Edges, 100 Private Service Edge groups and 100 Private Service Edge provisioning keys. [shared.zsdk.limits:private-service-edges] |
 
-The maximum number of segment groups is in dispute [divergence:shared.zsdk.limits:segment-group-limit], as is the number of application segments per policy rule [divergence:shared.zsdk.limits:segments-per-rule].
+The maximum number of segment groups is in dispute [divergence:shared.zsdk.limits:segment-group-limit], as is the number of application segments per policy rule [divergence:shared.zsdk.limits:segments-per-rule]. The number of App Connectors differs from the ZPA ranges and limitations page: [zpa.app-connectors.deployment:app-connectors-per-tenant](kb:zpa.app-connectors.deployment:app-connectors-per-tenant).
 
 What to check:
 1. Whether a design needs more than 48 App Connector groups behind one access policy rule, which the limit forbids even with all groups selected.
@@ -31,6 +31,9 @@ Sources disagree (name both sides):
   Impact: The same article defers to Ranges & Limitations for the rule limit while describing the selection menu as unlimited, so a rule needing more than 1,000 application segments should be checked against the limits page and Zscaler Support.
 
 Area: shared.zsdk, its subjects in references/_meta/spine/shared/shared.zsdk.json
+
+Linked (open a file only if the answer needs it):
+- links-to references/_meta/text/zpa/zpa.app-connectors.deployment.md (App Connector deployment, redundancy and limits)
 
 Configured via and see also (open one only if the answer needs it):
 - see-also references/_meta/text/shared/shared.zsdk.md (Zscaler SDK for Mobile Apps (ZSDK): what it is and where it is described)

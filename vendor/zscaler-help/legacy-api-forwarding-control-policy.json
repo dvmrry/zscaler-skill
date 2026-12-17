@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/forwarding-control-policy",
     "node": "1468171",
-    "revision": "3110119",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Forwarding%20Control%20Policy_15.json?VersionId=s2vLG0_g2yY4M1WW_BNfNZ0ggogq08u4",
-    "updated": "2025-05-28",
+    "revision": "3263703",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Forwarding%20Control%20Policy_20.json?VersionId=XyCieiCCv70T6JG4pa48_4FWg.kv9Wx0",
+    "updated": "2026-12-07",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-11-03",
+  "captured_at": "2026-12-08",
   "spec": {
     "swagger": "2.0",
     "info": {
@@ -29,6 +29,54 @@
       }
     ],
     "paths": {
+      "/geoLocalized": {
+        "get": {
+          "tags": [
+            "Forwarding Control Policy"
+          ],
+          "description": "Retrieves a list of available geolocalized IP addresses for an organization. To learn more, see <a href=\"/zia/understanding-geolocalization-ip\" target=\"_blank\">Understanding Geolocalization IP</a>.",
+          "operationId": "GeoLocalizedIpResource_getAllGeoLocalizedIpsByCountries",
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "query",
+              "in": "query",
+              "description": "A search term to filter the list of IP addresses",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "country",
+              "in": "query",
+              "description": "A country name or code to filter the list of IP addresses",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Operation",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/GeoLocalizedIpDTO"
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized Access"
+            },
+            "500": {
+              "description": "Internal Server Error"
+            }
+          }
+        }
+      },
       "/dedicatedIPGateways/lite": {
         "get": {
           "tags": [
@@ -651,6 +699,22 @@
       }
     },
     "definitions": {
+      "GeoLocalizedIpDTO": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "The location of the data center"
+          },
+          "ips": {
+            "type": "array",
+            "description": "The v4 IP address of the data center",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "DedicatedIPGateway": {
         "type": "object",
         "properties": {
@@ -5095,7 +5159,7 @@
             }
           }
         },
-        "description": "This is an immutable reference to an entity that mainly consists of id and name"
+        "description": "This is an immutable reference to an entity that mainly consists of an ID and name"
       },
       "AppSegment": {
         "type": "object",

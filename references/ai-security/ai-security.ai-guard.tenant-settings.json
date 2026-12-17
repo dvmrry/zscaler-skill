@@ -5,7 +5,7 @@
   "aliases": [
     "ai guard tenant settings",
     "store prompts responses",
-    "ai guard 90 days",
+    "ai guard 30 days",
     "ai guard prompt retention",
     "ai guard customer managed key",
     "ai guard kms",
@@ -72,7 +72,7 @@
   ],
   "checks": [
     {
-      "do": "Whether Store Prompts/Responses is on before expecting prompt text in history; it keeps 90 days.",
+      "do": "Whether Store Prompts/Responses is on before expecting prompt text in history; it keeps 30 days.",
       "uses": [
         "store-prompts",
         "history-opt-in"
@@ -109,17 +109,18 @@
       ]
     },
     "store-prompts": {
-      "statement": "Store Prompts/Responses keeps a history of all prompts and responses for the last 90 days for auditing.",
+      "statement": "Store Prompts/Responses keeps a history of all prompts and responses for the last 30 days for auditing.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ai-guard-managing-tenant-settings.json",
           "quotes": [
-            "Store Prompts/Responses: Keep a history of all prompts and responses for the last 90 days for auditing."
+            "Store Prompts/Responses: Keep a history of all prompts and responses for the last 30 days for auditing."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"the last 90 days\""
     },
     "history-opt-in": {
       "statement": "Prompt and response history is kept only when Store Prompts/Responses is enabled; with it off, prompt text should not be expected in AI Guard's history.",
@@ -251,7 +252,7 @@
       ]
     },
     "anthropic-webhook": {
-      "statement": "AI Guard can evaluate prompts through Anthropic Claude's inference hooks and answer allow or deny: in Claude the hook endpoint is `https://api.zseclipse.net/v1/webhook/execute` with Enforce verdicts on and a 1000 ms prompt verdict timeout, and Claude's signing secret is added in AI Guard with the organization's Anthropic UUID; a policy and policy control must then target the webhook traffic.",
+      "statement": "AI Guard can evaluate prompts through Anthropic Claude's inference hooks and answer allow or deny: in Claude the hook endpoint is `https://api.prod.zsaiguard.net/v1/webhook/execute` with Enforce verdicts on and a 1000 ms prompt verdict timeout, and Claude's signing secret is added in AI Guard with the organization's Anthropic UUID; a policy and policy control must then target the webhook traffic.",
       "tier": "A",
       "evidence": [
         {
@@ -260,7 +261,7 @@
           "quotes": [
             "AI Guard responds with an \"allow\" or \"deny\" verdict, which determines whether Claude proceeds to generate a response or the prompt is blocked.",
             "Enforce verdicts: Enable.",
-            "Inference hooks endpoint: Set to https://api.zseclipse.net/v1/webhook/execute",
+            "Inference hooks endpoint: Set to https://api.prod.zsaiguard.net/v1/webhook/execute",
             "Prompt verdict timeout (ms): 1000ms",
             "Signing secret: Copy this secret for use in AI Guard later.",
             "Signing Secret: Enter the signing secret you copied earlier.",
@@ -268,7 +269,8 @@
             "With the webhook integrated, create a policy to detect webhook traffic and create a policy control to set the match criteria so the policy applies to the traffic you intend."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"the hook endpoint is `https://api.zseclipse.net/v1/webhook/execute`\""
     },
     "network-access-control": {
       "statement": "The AI Guard for Apps Tenant Settings page has a Network Access Control Policy that takes up to 10 IPv4 CIDR ranges.",

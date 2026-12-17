@@ -7,7 +7,7 @@ The Internet & SaaS Device Management page displays all the devices in the organ
 
 **What the pages leave open.** Whether groups other than the predefined ones can be created is open [gap:zia.devices:group-creation]. Which OS types make up the predefined groups is open [gap:zia.devices:predefined-os-types]. How the choices that rule pages show in the Device Groups criterion relate to these groups is open [gap:zia.devices:criterion-choices]. What the VDI Devices and VDI Device Groups pages hold is open [gap:zia.devices:vdi-pages].
 
-The rules that select device groups are in [SSL/TLS inspection rule criteria and the ones that silently don't match](kb:zia.ssl-inspection.criteria), [What a Cloud App Control rule matches on](kb:zia.cloud-app-control.rule-criteria), [Traffic Capture Essentials and Traffic Capture for NDR: storage, rules, limits and obfuscation](kb:zia.traffic-capture) and [How IoT traffic is targeted by policy](kb:zia.iot.policy-use); the per-rule caps are in [Firewall rule, criteria and group limits](kb:zia.firewall.limits); the API coverage is in [Which ZIA services the Go and Python SDKs cover, and where](kb:zia.api.sdk-coverage).
+The rules that select device groups are in [SSL/TLS inspection rule criteria and the ones that silently don't match](kb:zia.ssl-inspection.criteria), [What a Cloud App Control rule matches on](kb:zia.cloud-app-control.rule-criteria), [Traffic Capture Essentials and Traffic Capture Advanced: storage, rules, limits and obfuscation](kb:zia.traffic-capture) and [How IoT traffic is targeted by policy](kb:zia.iot.policy-use); the per-rule caps are in [Firewall rule, criteria and group limits](kb:zia.firewall.limits); the API coverage is in [Which ZIA services the Go and Python SDKs cover, and where](kb:zia.api.sdk-coverage).
 
 Not known (open gaps):
 - Whether device groups other than the predefined OS-type groups can be created [gap:zia.devices:group-creation]: settled by tenant-data or lab-test
@@ -23,7 +23,7 @@ Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/zia/zia.firewall.limits.md (Firewall rule, criteria and group limits)
 - links-to references/_meta/text/zia/zia.iot.policy-use.md (How IoT traffic is targeted by policy)
 - links-to references/_meta/text/zia/zia.ssl-inspection.criteria.md (SSL/TLS inspection rule criteria and the ones that silently don't match)
-- links-to references/_meta/text/zia/zia.traffic-capture.md (Traffic Capture Essentials and Traffic Capture for NDR: storage, rules, limits and obfuscation)
+- links-to references/_meta/text/zia/zia.traffic-capture.md (Traffic Capture Essentials and Traffic Capture Advanced: storage, rules, limits and obfuscation)
 
 Configured via and see also (open one only if the answer needs it):
 - configured-via references/_meta/text/types/zia/devices.md (config type)

@@ -39,9 +39,9 @@ Also called: nss web log; zia web logs; web insights logs; zia proxy logs
 - inst_level3_type (App Instance Level 3 Type) string: The level 3 type (e.g., Resource Type for Google Cloud Platform). The Instance Discovery Report provides visibility about the different cloud application instances accessed by users at various levels of a hierarchy. To learn more, see About the Instance Discovery Report.
 - inst_level3_id (App Instance Level 3) string: The level 3 ID associated with the discovered cloud application instance. To learn more, see About the Instance Discovery Report.
 - inst_level3_name string: Additional information regarding the discovered cloud application instance, if available.
-- datacenter (Data Center) string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter (Service Location) string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located
 - dlpdict (DLP Dictionaries) string: The DLP dictionaries that were matched, if any
 - dlpdicthitcount string: The number of hits for each of the dictionaries that were matched in the transaction
 - dlpeng (DLP Engine) string: The DLP engine that was matched, if any
@@ -108,7 +108,7 @@ Also called: nss web log; zia web logs; web insights logs; zia proxy logs
 - srv_dport (Server Destination Port) integer: The server destination port. To enable logging for Server Destination Port, contact Zscaler Support.
 - proto (Protocol) string: The protocol type of the transaction
 - alpnprotocol (ALPN Protocol) string: The Application-Layer Protocol Negotiation (ALPN) protocol
-- trafficredirectmethod (Traffic Forwarding) string: The traffic forwarding method to Public Service Edges for Internet Access (ZIA)
+- trafficredirectmethod (Traffic Forwarding) string: The traffic forwarding method to Public Service Edges for Internet & SaaS (ZIA)
 - location (Location) string: The gateway location or sub-location of the source. To learn more, see About Locations.
 - userlocationname (User Location) string: Applicable to the web traffic processed via Zero Trust Browser (formerly Isolation). The field shows the actual traffic origination point, whereas the %s{location} field displays the isolation location. When the web traffic is not handled by Zero Trust Browser, the field value is None.
 - ruletype (Blocked Policy Type) string: The type of policy. Applies only to Block rules, not Allow.
@@ -140,7 +140,7 @@ Also called: nss web log; zia web logs; web insights logs; zia proxy logs
 - client_tls_keyex_alg (Client Side Key Exchange Algorithm) string: The TLS client key exchange algorithm
 - client_tls_sig_alg (Client Side Digital Signature Algorithm) string: The TLS client digital signature algorithm
 - srvsslcipher (Server Connection Cipher) string: The negotiated cipher suite for communication between Zscaler and the server
-- srvtlsversion (Server Connection TLS Version) string: The SSL/TLS version used for communication between the Public Service Edge for Internet Access and the server
+- srvtlsversion (Server Connection TLS Version) string: The SSL/TLS version used for communication between the Public Service Edge for Internet & SaaS and the server
 - serversslsessreuse (Server Session Reused) string: Server cipher reuse information
 - srvocspresult (Server Connection OCSP Result) string: The OCSP result/certificate revocation result
 - srvcertchainvalpass (Server Connection Cert Chain Validity) string: The validation of the certificate chain
@@ -148,7 +148,7 @@ Also called: nss web log; zia web logs; web insights logs; zia proxy logs
 - srvcertvalidationtype (Server Certificate Validation Type) string: The validation method of the server certificate
 - srvcertvalidityperiod (Server Certificate Validity Period) string: The expiration of the server certificate
 - is_ssluntrustedca (Certificate Chain Validity) string: Indicates whether the server certificate is signed by a Zscaler-trusted certificate authority or not
-- is_sslselfsigned (Server Certificate Self Signed) string: Indicates whether the certificate presented by the server to the Public Service Edge for Internet Access was self-signed
+- is_sslselfsigned (Server Certificate Self Signed) string: Indicates whether the certificate presented by the server to the Public Service Edge for Internet & SaaS was self-signed
 - is_sslexpiredca (Server Connection Cert Expiry) string: Indicates whether the certificate presented by the server is expired or not
 - server_tls_keyex_alg (Server Side Key Exchange Algorithm) string: The TLS server key exchange algorithm
 - server_tls_sig_alg (Server Side Digital Signature Algorithm) string: The TLS server digital signature algorithm

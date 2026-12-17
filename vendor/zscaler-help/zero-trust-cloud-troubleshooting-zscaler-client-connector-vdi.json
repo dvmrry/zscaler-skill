@@ -5,14 +5,14 @@
   "source": {
     "url": "https://help.zscaler.com/zero-trust-cloud/troubleshooting-zscaler-client-connector-vdi",
     "node": "1494866",
-    "revision": "3217547",
-    "updated": "2026-11-02",
+    "revision": "3264354",
+    "updated": "2026-12-09",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-15",
   "blocks": [
     {
-      "text": "This article provides troubleshooting information and guidelines for Zscaler Client Connector for Virtual Desktop Infrastructure (VDI) deployment. You can review issues and corresponding solutions for Zscaler Client Connector for VDI. If you cannot reach a solution, contact Zscaler Support. Additionally, ensure that you bypass services you want to keep local to Microsoft Azure or Citrix. To learn more about bypasses, see Configuring VDI Forwarding Profiles."
+      "text": "This article provides troubleshooting information and guidelines for Zscaler Client Connector for Virtual Desktop Infrastructure (VDI) deployment. You can review issues and corresponding solutions for Zscaler Client Connector for VDI. You can export logs by launching Zscaler Client Connector for VDI in Admin mode by clicking on the system tray icon in the bottom right of the screen. The logs are exported and stored in the ZCCVDI logs directory (%ProgramData%/ZCCVDI). If you cannot reach a solution, contact Zscaler Support. Additionally, ensure that you bypass services you want to keep local to Microsoft Azure or Citrix. To learn more about bypasses, see Configuring VDI Forwarding Profiles."
     },
     {
       "item": "Registration",
@@ -27,7 +27,7 @@
       "depth": 0
     },
     {
-      "item": "The following table lists Zscaler Client Connector for VDI registration issues and their corresponding troubleshooting actions.",
+      "item": "The following table lists Zscaler Client Connector for VDI registration issues and their corresponding troubleshooting actions:",
       "depth": 0
     },
     {
@@ -37,34 +37,32 @@
           "Troubleshooting Action"
         ],
         [
-          "Zscaler Client Connector for VDI is experiencing location fetch errors.",
-          "Location fetch errors can occur for multiple reasons. Collect Zscaler Client Connector for VDI's logs and contact Zscaler Support."
+          "Zscaler Client Connector for VDI is experiencing location fetch errors",
+          "Location fetch errors can occur for multiple reasons, including location API failing, invalid certificate, etc. Collect Zscaler Client Connector for VDI's logs and contact Zscaler Support."
         ],
         [
-          "The Zscaler Cloud & Branch Connector service interface is unreachable or Cloud & Branch Connector is displayed inactive.",
+          "Timeout exception",
+          "Check the connectivity to any Zscaler API endpoint URL or the Cloud Connector IP connectivity from the client machine."
+        ],
+        [
+          "The Zscaler Cloud & Branch Connector service interface is unreachable or Cloud & Branch Connector is displayed inactive",
           "Test whether the Cloud & Branch Connector service interface is reachable with and without Zscaler Client Connector for VDI. To learn more, see the Cloud Connector troubleshooting documentation."
         ],
         [
-          "The Zscaler Client Connector for VDI onboard parameter is not set.",
+          "The Zscaler Client Connector for VDI onboard parameter is not set",
           "Ensure that the onboarding behavior is set to either 1 or 0. The default is 1, which allows Zscaler Client Connector for VDI to onboard itself to the Workload Communications (WLC) tenant. Setting the behavior to 0 disables this automatic behavior. To learn more, see Customizing Zscaler Client Connector for VDI with Install Options for MSI."
         ],
         [
-          "Routing is not configured for 185.46.212.80.",
+          "Routing is not configured for 185.46.212.80",
           "By default, Zscaler Client Connector for VDI connects to 185.46.212.80. Ensure that a route is configured for this destination pointing toward the Cloud Connector, Branch Connector, or a load balancer."
-        ]
-      ],
-      "strong": [
-        [
-          0,
-          0,
-          0,
-          16
         ],
         [
-          0,
-          1,
-          0,
-          22
+          "Invalid token or provisioning URL issue or 401 API response",
+          "Ensure that you use the correct and valid token from the Zscaler Admin Console."
+        ],
+        [
+          "Zscaler Client Connector for VDI Agent goes to connection error after authentication",
+          "Ensure that the driver is running properly by running the following command: sc query zsawdrv"
         ]
       ]
     },
@@ -122,20 +120,6 @@
           "You do not see the correct user when navigating to ip.zscaler.com.",
           "Ensure that all bypasses and authentications are functioning. Collect the packet captures and ensure that traffic is tunneled properly."
         ]
-      ],
-      "strong": [
-        [
-          0,
-          0,
-          0,
-          16
-        ],
-        [
-          0,
-          1,
-          0,
-          22
-        ]
       ]
     },
     {
@@ -188,20 +172,6 @@
           "The incorrect policy is applied in Internet & SaaS.",
           "In the Zscaler Admin Console, check the Internet & SaaS insights logs and match them with the rule preceding the correct rule."
         ]
-      ],
-      "strong": [
-        [
-          0,
-          0,
-          0,
-          16
-        ],
-        [
-          0,
-          1,
-          0,
-          22
-        ]
       ]
     },
     {
@@ -250,19 +220,80 @@
           "DNS requests are not being received.",
           "Ensure that Cloud Connector is seeing DNS requests and able to match them to the Private Access application or FQDN. To learn more, see Step-by-Step Configuration Guide for Zscaler Client Connector for VDI."
         ]
-      ],
-      "strong": [
+      ]
+    },
+    {
+      "heading": "Collecting Data for Troubleshooting",
+      "level": 1
+    },
+    {
+      "text": "The following table shows the data required for troubleshooting Zscaler Client Connector VDI issues:"
+    },
+    {
+      "table": [
         [
-          0,
-          0,
-          0,
-          16
+          "Issue",
+          "ZCCVDI Logs",
+          "Server Side Logs",
+          "Client Side Pcaps",
+          "Server Side Pcaps",
+          "Client-Side Process Monitor Logs"
         ],
         [
-          0,
-          1,
-          0,
-          22
+          "Zscaler Client Connector for VDI Connection Error",
+          "Required",
+          "Not Required",
+          "Required",
+          "Good to Collect",
+          "Good to Collect"
+        ],
+        [
+          "Zscaler Client Connector for VDI Authentication issues",
+          "Required",
+          "Not Required",
+          "Required",
+          "Not Required",
+          "Good to Collect"
+        ],
+        [
+          "Zscaler Client Connector for VDI traffic-related issues",
+          "Required",
+          "Required",
+          "Required",
+          "Required",
+          "Good to Collect"
+        ],
+        [
+          "Private Access related issues",
+          "Required",
+          "Required",
+          "Required",
+          "Required",
+          "Not Required"
+        ],
+        [
+          "Azure Virtual Desktop related issues",
+          "Required",
+          "Good to Collect",
+          "Required",
+          "Required",
+          "Not Required"
+        ],
+        [
+          "Zscaler Client Connector for VDI Browser Pop-up issue",
+          "Required",
+          "Not Required",
+          "Required",
+          "Not Required",
+          "Required"
+        ],
+        [
+          "Zscaler Client Connector for VDI driver issues",
+          "Required",
+          "Not Required",
+          "Good to Collect",
+          "Not Required",
+          "Required"
         ]
       ]
     }

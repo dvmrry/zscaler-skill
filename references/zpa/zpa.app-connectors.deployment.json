@@ -77,7 +77,7 @@
     },
     {
       "label": "Limits and sizing.",
-      "text": "{{tenant-limit-100}} {{ranges-limits-100}} The group-level maximum is open, and the container guides' per-group threshold of 100 for provisioning-key use is quoted in the gap {{gap:max-connectors-per-group}}. {{sizing-lives-in-prerequisites}} {{sizing-baseline}} {{sizing-instance-types}} {{sizing-cpu-benchmark}} {{sizing-zdx}} {{sizing-appprotection}} {{sizing-vmware-reservation}} {{throughput-500}} {{throughput-double-encryption}} {{throughput-varies}} {{scale-out-small-and-two-minimum}} {{platform-prerequisites}} The Hyper-V guide's own core counts differ {{divergence:hyper-v-vm-cores}}, and the architecture requirement differs from the Docker page {{divergence:docker-arm64}}. A concurrent-user sizing statement is unsourced {{gap:vm-sizing}}."
+      "text": "{{tenant-limit-100}} {{ranges-limits}} The two pages disagree {{divergence:app-connectors-per-tenant}}. The group-level maximum is open, and the container guides' per-group threshold of 100 for provisioning-key use is quoted in the gap {{gap:max-connectors-per-group}}. {{sizing-lives-in-prerequisites}} {{sizing-baseline}} {{sizing-instance-types}} {{sizing-cpu-benchmark}} {{sizing-zdx}} {{sizing-appprotection}} {{sizing-vmware-reservation}} {{throughput-500}} {{throughput-double-encryption}} {{throughput-varies}} {{scale-out-small-and-two-minimum}} {{platform-prerequisites}} The Hyper-V guide's own core counts differ {{divergence:hyper-v-vm-cores}}, and the architecture requirement differs from the Docker page {{divergence:docker-arm64}}. A concurrent-user sizing statement is unsourced {{gap:vm-sizing}}."
     },
     {
       "label": "Reference Terraform modules and July 2026 remote settings.",
@@ -269,8 +269,8 @@
           "source": "zscaler-help",
           "path": "about-app-connectors.json",
           "quotes": [
-            "Zscaler distributes a standard virtual machine (VM) image for deployment in enterprise data centers, local private cloud environments such as VMware, or public cloud environments such as Amazon Web Services (AWS) EC2.",
-            "Additionally, Zscaler provides packages that can be installed on supported Linux distributioons."
+            "Zscaler distributes a standard virtual machine (VM) image for deployment in enterprise service locations, local private cloud environments such as VMware, or public cloud environments such as Amazon Web Services (AWS) EC2.",
+            "Additionally, Zscaler provides packages that can be installed on supported Linux distributions."
           ]
         }
       ],
@@ -1147,8 +1147,8 @@
         }
       ]
     },
-    "ranges-limits-100": {
-      "statement": "The ranges and limitations help article, whose values are per organization unless noted otherwise, lists in its Private Access (ZPA) section 100 App Connectors, 100 App Connector groups and 100 App Connector provisioning keys under App Connector Management.",
+    "ranges-limits": {
+      "statement": "The ranges and limitations help article, whose values are per organization unless noted otherwise, lists in its Private Access (ZPA) section 200 App Connectors, 100 App Connector groups and 100 App Connector provisioning keys under App Connector Management.",
       "tier": "A",
       "evidence": [
         {
@@ -1156,7 +1156,7 @@
           "path": "ranges-limitations-zia.json",
           "quotes": [
             "This article lists the ranges and limitations of rules, policies, fields, and other features. All values are per organization unless noted otherwise.",
-            "| App Connectors | 100 App Connectors |",
+            "| App Connectors | 200 App Connectors |",
             "| App Connector Groups | 100 groups |",
             "| App Connector Provisioning Keys | 100 keys |",
             "Private Access (ZPA) Ranges and Limitations",
@@ -1168,7 +1168,7 @@
         "zpa/app-connectors",
         "zpa/app-connector-groups"
       ],
-      "conditions": "The App Connector Management table notes no scope of its own, so the article's per-organization default applies: these are read as tenant-wide limits alongside tenant-limit-100. Whether any figure is a per-group maximum is open: see gap max-connectors-per-group, which quotes the Kubernetes and OpenShift guides' threshold of 100 'in an App Connector group'."
+      "conditions": "The App Connector Management table notes no scope of its own, so the article's per-organization default applies: these are read as tenant-wide limits. The Admin Console page behind tenant-limit-100 says 100 App Connectors by default. Whether any figure is a per-group maximum is open: see gap max-connectors-per-group, which quotes the Kubernetes and OpenShift guides' threshold of 100 'in an App Connector group'. Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"100 App Connectors\""
     },
     "get-network-interfaces-july13": {
       "statement": "The July 13, 2026 release summary lists support for a Get Network Interfaces command that collects a list of the network interfaces an App Connector uses, to help with remote troubleshooting.",
@@ -1303,6 +1303,42 @@
         }
       ],
       "impact": "The x86_64/AMD64 requirement cannot be read as covering every App Connector form: the Docker page supports ARM64, while the Kubernetes and OpenShift guides allow only x86 for the same image. The prerequisites page does not say it excludes the Docker deployment."
+    },
+    "app-connectors-per-tenant": {
+      "summary": "How many App Connectors a tenant can have by default: the ZPA ranges and limitations page says 200, the App Connector troubleshooting page and the Zscaler SDK for Mobile Apps ranges and limitations page say 100.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "ranges-limitations-zia.json",
+            "quotes": [
+              "| App Connectors | 200 App Connectors |"
+            ]
+          },
+          "says": "An organization can have 200 App Connectors."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "troubleshooting-app-connectors.json",
+            "quotes": [
+              "Within the Zscaler Admin Console, you can have up to 100 App Connectors. This total includes both App Connectors enrolled that are active and App Connectors that are disabled, but not deleted."
+            ]
+          },
+          "says": "A tenant can have up to 100 App Connectors, and Zscaler Support can raise it."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "zsdk-ranges-limitations.json",
+            "quotes": [
+              "| App Connectors | 100 App Connectors |"
+            ]
+          },
+          "says": "The Zscaler SDK for Mobile Apps ranges and limitations page lists 100 App Connectors per organization."
+        }
+      ],
+      "impact": "The limits page changed from 100 to 200 by December 2026; the troubleshooting page and the Zscaler SDK for Mobile Apps page did not. Plan for 100 until the tenant's own limit is confirmed with Zscaler Support."
     }
   },
   "gaps": {
@@ -1320,7 +1356,7 @@
       "kind": "semantic",
       "title": "Maximum App Connectors per group",
       "status": "partial",
-      "detail": "Tracked as legacy ledger item zpa-29. The help states a tenant-wide limit (100 by default, see tenant-limit-100). The App Connector Kubernetes and OpenShift guides say \"The threshold for App Connectors using the provisioning keys in an App Connector group is 100.\" That is the only per-group figure captured: it is stated in the container guides in the context of provisioning-key use by ephemeral pods, and it does not say whether 100 is a cap on connectors per group or the tenant limit, nor whether it applies outside container deployments. Legacy wording: \"Max connectors per group - high limits but not explicitly enumerated.\"",
+      "detail": "Tracked as legacy ledger item zpa-29. The help states a tenant-wide limit: 100 by default on the troubleshooting page (tenant-limit-100) and 200 on the ranges and limitations page (ranges-limits; see divergence app-connectors-per-tenant). The App Connector Kubernetes and OpenShift guides say \"The threshold for App Connectors using the provisioning keys in an App Connector group is 100.\" That is the only per-group figure captured: it is stated in the container guides in the context of provisioning-key use by ephemeral pods, and it does not say whether 100 is a cap on connectors per group or the tenant limit, nor whether it applies outside container deployments. Legacy wording: \"Max connectors per group - high limits but not explicitly enumerated.\"",
       "resolves_with": [
         "support-ticket",
         "source-read"

@@ -49,7 +49,7 @@
     },
     {
       "label": "Migrating from Source IP Anchoring.",
-      "text": "{{migration-steps}} Whether the resolver rules the article names are the predefined ones is open {{gap:resolver-rule-names}}."
+      "text": "{{migration-steps}}"
     }
   ],
   "claims": {
@@ -95,8 +95,8 @@
           "path": "zia-understanding-zscaler-managed-dedicated-ip.json",
           "quotes": [
             "Contact your Zscaler Account team to enable the Dedicated IP feature for your Internet & SaaS (ZIA) tenant.",
-            "Provide a list of Zscaler data centers where dedicated IP addresses are needed.",
-            "An organization is assigned two IP addresses for each data center they are subscribed to. It is possible to increase the number of IP addresses to be allocated at each data center based on your entitlement.",
+            "Provide a list of Zscaler service locations where dedicated IP addresses are needed.",
+            "An organization is assigned two IP addresses for each service location they are subscribed to. It is possible to increase the number of IP addresses to be allocated at each service location based on your entitlement.",
             "After provisioning, you can configure dedicated IP gateways."
           ]
         }
@@ -110,7 +110,7 @@
           "source": "zscaler-help",
           "path": "zia-understanding-zscaler-managed-dedicated-ip.json",
           "quotes": [
-            "Zscaler recommends subscribing to the Dedicated IP service at a minimum of two Zscaler data centers for redundancy."
+            "Zscaler recommends subscribing to the Dedicated IP service at a minimum of two Zscaler service locations for redundancy."
           ]
         }
       ]
@@ -123,9 +123,9 @@
           "source": "zscaler-help",
           "path": "zia-about-dedicated-ip-addresses.json",
           "quotes": [
-            "View and download the IP addresses that are dedicated to your organization at the Zscaler data centers that you choose.",
-            "Download all available data center details to a CSV file.",
-            "IPv4: The IPv4 address of the data center."
+            "View and download the IP addresses that are dedicated to your organization at the Zscaler service locations that you choose.",
+            "Download all available service location details to a CSV file.",
+            "IPv4: The IPv4 address of the service location."
           ]
         }
       ]
@@ -138,16 +138,16 @@
           "source": "zscaler-help",
           "path": "zia-configuring-dedicated-ip-gateways.json",
           "quotes": [
-            "Only the data centers available on the IP Addresses page (i.e., the data centers that have a dedicated IP address assigned to your organization) can be selected as the primary and secondary data centers.",
-            "By default, the primary data center is used to forward all traffic to the destination and the secondary data center acts as a backup.",
-            "Select Auto to allow the Zscaler service to automatically assign a data center based on geographical proximity to the Public Service Edge for Internet & SaaS (ZIA) servicing the traffic.",
+            "Only the service locations available on the IP Addresses page (i.e., the service locations that have a dedicated IP address assigned to your organization) can be selected as the primary and secondary service locations.",
+            "By default, the primary service location is used to forward all traffic to the destination and the secondary service location acts as a backup.",
+            "Select Auto to allow the Zscaler service to automatically assign a service location based on geographical proximity to the Public Service Edge for Internet & SaaS (ZIA) servicing the traffic.",
             "When dedicated IP addresses are allocated to your organization, the Zscaler service automatically creates a default gateway."
           ]
         }
       ]
     },
     "migration-steps": {
-      "statement": "Zscaler recommends starting a migration from Source IP Anchoring with a small controlled group of users. A DNS Control rule that allows DNS traffic for the target applications must be placed above the Forward to ZPA Resolver rules, and is optional if the applications are resolved within the organizational infrastructure. The dedicated IP forwarding rules get a higher rule order (a lower rule number) than the existing Source IP Anchoring forwarding rule, so they are evaluated first. To revert, the DNS rule and the dedicated IP forwarding rule are disabled, and after all users have moved and traffic is stable the Private Access (Source IP Anchoring) forwarding rules are disabled and the associated App Connectors deprovisioned.",
+      "statement": "Zscaler recommends starting a migration from Source IP Anchoring with a small controlled group of users. The dedicated IP forwarding rules get a higher rule order (a lower rule number) than the existing Source IP Anchoring forwarding rule, so they are evaluated first. To revert, the DNS policy rule and dedicated IP forwarding rule created in the previous steps are disabled, and after all users have moved and traffic is stable the Private Access (Source IP Anchoring) forwarding rules are disabled and the associated App Connectors deprovisioned.",
       "tier": "A",
       "evidence": [
         {
@@ -155,15 +155,13 @@
           "path": "zia-migrating-applications-customer-managed-zscaler-managed-dedicated-ip.json",
           "quotes": [
             "Before you start migrating applications, Zscaler recommends that you select a small controlled group of users who are using Source IP Anchoring for initial deployment.",
-            "You must configure a DNS Control policy rule that allows DNS traffic for the target applications to migrate to Zscaler-managed dedicated IP addresses.",
-            "If the applications are resolved within the organizational infrastructure, this configuration is optional.",
-            "You must place this DNS Control policy rule above the Forward to ZPA Resolver rules.",
             "Assign a higher rule order (i.e., a lower rule number) to these rules than your existing Source IP Anchoring forwarding rule. This ensures the dedicated IP rules are evaluated first.",
             "If issues occur during the transition, you can revert the users to the original Source IP Anchoring settings by disabling the DNS policy rule and dedicated IP forwarding rule created in the previous steps.",
             "After successfully transitioning all users to the dedicated IP addresses and verifying that the traffic flow is stable, disable the Private Access (Source IP Anchoring) forwarding rules and deprovision the associated App Connectors."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"A DNS Control rule that allows DNS traffic for the target applications must be placed above the Forward to ZPA Resolver rules, and is optional if the applications are resolved within the organizational infrastructure.\""
     }
   },
   "gaps": {
@@ -190,12 +188,13 @@
     "resolver-rule-names": {
       "kind": "semantic",
       "title": "Whether the migration article's Forward to ZPA Resolver rules are the predefined DNS Control resolver rules",
-      "status": "open",
+      "status": "resolved",
       "detail": "The migration article names Forward to ZPA Resolver rules, while zia.dns-control.predefined-rules names ZPA Resolver for Locations and ZPA Resolver for the Road Warrior. The captured articles do not say whether these are the same rules.",
       "resolves_with": [
         "source-read",
         "tenant-data"
-      ]
+      ],
+      "resolution": "Moot: by December 2026 the page no longer names the DNS Control rules the question was about."
     }
   }
 }

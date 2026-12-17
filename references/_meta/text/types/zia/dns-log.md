@@ -54,6 +54,6 @@ Also called: nss dns log; zia dns logs; dns insights logs
 - deviceostype (Device OS Type) string: The OS type of the device
 - deviceappversion (Enrolled Device appversion) string: The app version that the device uses
 - devicetype string: The type of device
-- datacenter (Data Center) string: The name of the data center
-- datacentercity string: The city where the data center is located
-- datacentercountry string: The country where the data center is located
+- datacenter (Service Location) string: The name of the service location
+- datacentercity string: The city where the service location is located
+- datacentercountry string: The country where the service location is located

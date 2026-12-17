@@ -1,9 +1,9 @@
 # ZIA SaaS Security log (NSS SaaS Security feed) (zia/saas-security-log)
 Also called: nss saas security log; zia saas security logs
 - Names: nss `saas-security`
-- datacenter string: The name of the data center [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
-- datacentercity string: The city where the data center is located [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
-- datacentercountry string: The country where the data center is located [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
+- datacenter string: The name of the service location [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
+- datacentercity string: The city where the service location is located [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
+- datacentercountry string: The country where the service location is located [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
 - policy string: The Data at Rest Scanning policy rule action [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
 - rulelabel string: The name of the rule that triggered on the session or aggregated sessions [Collaboration, CRM, Email, File, Gen AI, ITSM, Public Cloud Storage, Repository]
 - orulelabel string: The obfuscated name of the rule that triggered on the session or aggregated sessions [Collaboration, CRM, Email, File, ITSM, Public Cloud Storage, Repository]
