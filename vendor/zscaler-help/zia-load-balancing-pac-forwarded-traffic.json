@@ -5,20 +5,20 @@
   "source": {
     "url": "https://help.zscaler.com/zia/load-balancing-pac-forwarded-traffic",
     "node": "1401356",
-    "revision": "3243646",
-    "updated": "2026-09-02",
+    "revision": "3262218",
+    "updated": "2026-12-02",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-08",
   "blocks": [
     {
-      "text": "Zscaler supports up to 8 Virtual IP (VIP) addresses in a cluster and up to 64 clusters in a data center to ensure load balancing for the incoming traffic. Load balancing is typically based on the source IP address and the destination IP address. Many deployments have traffic forwarding either through Zscaler Client Connector or directly via a browser. If your organization uses NAT, the traffic originating from multiple users has the same public IP address."
+      "text": "Zscaler supports up to 8 Virtual IP (VIP) addresses in a cluster and up to 64 clusters in a service location to ensure load balancing for the incoming traffic. Load balancing is typically based on the source IP address and the destination IP address. Many deployments have traffic forwarding either through Zscaler Client Connector or directly via a browser. If your organization uses NAT, the traffic originating from multiple users has the same public IP address."
     },
     {
-      "text": "Many organizations use only Zscaler Client Connector as the traffic forwarding method. In such cases, a large volume of users from one physical location are behind an edge gateway with a single egress IP address. This means that all the users have the same source IP address. So, the typical load balancing calculation leads all the users from the organization to connect to the same Public Service Edge for Internet & SaaS (ZIA) in the data center. This results in the overloading of a single Public Service Edge instance in the data center, thereby causing performance issues."
+      "text": "Many organizations use only Zscaler Client Connector as the traffic forwarding method. In such cases, a large volume of users from one physical location are behind an edge gateway with a single egress IP address. This means that all the users have the same source IP address. So, the typical load balancing calculation leads all the users from the organization to connect to the same Public Service Edge for Internet & SaaS (ZIA) in the service location. This results in the overloading of a single Public Service Edge instance in the service location, thereby causing performance issues."
     },
     {
-      "text": "To evenly distribute PAC forwarded traffic over multiple Public Service Edge instances in a data center, the PAC server returns multiple VIP addresses within the same data center as the destination IP address. When the clients with the same source IP address are assigned with different VIP addresses as the destination IP addresses, they are load-balanced to different Public Service Edge instances. This ensures even distribution of traffic from the same source IP address over multiple Public Service Edge instances."
+      "text": "To evenly distribute PAC forwarded traffic over multiple Public Service Edge instances in a service location, the PAC server returns multiple VIP addresses within the same service location as the destination IP address. When the clients with the same source IP address are assigned with different VIP addresses as the destination IP addresses, they are load-balanced to different Public Service Edge instances. This ensures even distribution of traffic from the same source IP address over multiple Public Service Edge instances."
     },
     {
       "text": "The PAC server uses the ${GATEWAY_FX} and ${GATEWAY_Fn} variables (where n can take up to 8 values from 0 to 7) in the Zscaler-hosted PAC file to assign the VIP addresses for the incoming traffic:"
@@ -39,15 +39,15 @@
       "depth": 0
     },
     {
-      "item": "Each data center can have up to 8 unique VIP addresses assigned to it. For non-Zscaler Client Connector users, admins can leverage the ${GATEWAY_Fn} variable in the Zscaler-hosted PAC file to evenly distribute the clients across multiple VIP addresses.",
+      "item": "Each service location can have up to 8 unique VIP addresses assigned to it. For non-Zscaler Client Connector users, admins can leverage the ${GATEWAY_Fn} variable in the Zscaler-hosted PAC file to evenly distribute the clients across multiple VIP addresses.",
       "depth": 0
     },
     {
-      "item": "${GATEWAY_Fn} represents 8 different variables starting from ${GATEWAY_F0} to ${GATEWAY_F7} that are used to pick an available VIP address from the data center. The PAC server returns the VIP address value based on the variable used in the PAC file. If the number of VIP addresses assigned to a data center is fewer than 8, then the PAC server allocates the available VIP addresses to all 8 variables in a round-robin fashion.",
+      "item": "${GATEWAY_Fn} represents 8 different variables starting from ${GATEWAY_F0} to ${GATEWAY_F7} that are used to pick an available VIP address from the service location. The PAC server returns the VIP address value based on the variable used in the PAC file. If the number of VIP addresses assigned to a service location is fewer than 8, then the PAC server allocates the available VIP addresses to all 8 variables in a round-robin fashion.",
       "depth": 0
     },
     {
-      "item": "The following image illustrates how the VIP addresses are mapped to the variables based on the number of available VIP addresses in a data center:",
+      "item": "The following image illustrates how the VIP addresses are mapped to the variables based on the number of available VIP addresses in a service location:",
       "depth": 0
     },
     {

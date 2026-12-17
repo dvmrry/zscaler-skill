@@ -38,7 +38,7 @@ Not known (open gaps):
 Area: zdx.score, its subjects in references/_meta/spine/zdx/zdx.score.json
 
 Linked (open a file only if the answer needs it):
-- decided-by references/_meta/text/zdx/zdx.score.calculation.md (How the ZDX Score is calculated: 5-minute values, hourly lows and rollups per scope): An application's score takes, for every user who accessed it in the selected period, the lowest value that user experienced, and divides the sum of those lowest values by the number of users; three users with lowest values of 42, 76 and 62 give a score of 60. [zdx.score.calculation:application-score]
+- decided-by references/_meta/text/zdx/zdx.score.calculation.md (How the ZDX Score is calculated: 5-minute values, hourly lows and rollups per scope): An application's score takes the lowest value each user would have experienced for the application, after Client Connector probes the application during the selected time period, and divides the sum of those lowest values by the number of users; for probes from three users' devices over a 24-hour period with lowest values of 42, 76 and 62, the score is 60. [zdx.score.calculation:application-score]
 - links-to references/_meta/text/shared/shared.log-export.zdx.md (Getting ZDX data out: the ZDX API, its windows and delays)
 - links-to references/_meta/text/zdx/zdx.applications.md (ZDX applications: predefined, custom and network applications, and the application API)
 - links-to references/_meta/text/zdx/zdx.dashboards.md (ZDX console dashboards and overviews: time ranges, filters, VIP tagging, Private Service Edge Health and Self Service)

@@ -54,7 +54,7 @@
     },
     {
       "label": "Which platforms can cluster.",
-      "text": "{{cluster-mode-selectable-on-esxi}} {{public-cloud-no-native-cluster}} Hyper-V is where the documentation disagrees with itself ([[zia.virtual-service-edge.platforms:hyper-v-cluster-mode]]); treat ESXi as the only platform with an unambiguous native cluster. The cluster mechanics for that case are [[zia.virtual-service-edge.clusters]] and [[zia.virtual-service-edge.load-balancing]]."
+      "text": "{{cluster-mode-selectable-on-esxi}} {{public-cloud-no-native-cluster}} Hyper-V and KVM are where the documentation disagrees with itself ([[zia.virtual-service-edge.platforms:hyper-v-cluster-mode]]); treat ESXi as the only platform with an unambiguous native cluster. The cluster mechanics for that case are [[zia.virtual-service-edge.clusters]] and [[zia.virtual-service-edge.load-balancing]]."
     },
     {
       "label": "The comparison with the hardware form factor.",
@@ -224,20 +224,21 @@
       ]
     },
     "supported-platforms": {
-      "statement": "Virtual Service Edges are supported on VMware ESX/ESXi, Microsoft Azure, AWS EC2, Microsoft Hyper-V and Google Cloud Platform.",
+      "statement": "Virtual Service Edges are supported on VMware ESX/ESXi, Microsoft Azure, AWS EC2, Microsoft Hyper-V, Google Cloud Platform and KVM (Red Hat OpenShift and Proxmox VE).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "about-virtual-service-edges-internet-saas.json",
           "quotes": [
-            "Virtual Service Edges are supported on VMware ESX/ESXi, Microsoft Azure, Amazon Web Services (AWS) EC2, Microsoft Hyper-V, and Google Cloud Platform (GCP)."
+            "Virtual Service Edges are supported on VMware ESX/ESXi, Microsoft Azure, Amazon Web Services (AWS) EC2, Microsoft Hyper-V, Google Cloud Platform (GCP), and KVM (Red Hat OpenShift and Proxmox VE)."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"Virtual Service Edges are supported on VMware ESX/ESXi, Microsoft Azure, AWS EC2, Microsoft Hyper-V and Google Cloud Platform\""
     },
     "image-downloads": {
-      "statement": "The Virtual Service Edges page offers downloads of the Virtual Service Edge VM, the SNMP MIB files, the Hyper-V VM and the Nutanix VM.",
+      "statement": "The Virtual Service Edges page offers downloads of the Virtual Service Edge VM, the SNMP MIB files, the Hyper-V VM, the Nutanix VM and the KVM VM.",
       "tier": "A",
       "evidence": [
         {
@@ -247,7 +248,8 @@
             "Download a Virtual Service Edge VM.",
             "Download the SNMP MIB files.",
             "Download the Hyper-V VM.",
-            "Download the Nutanix VM."
+            "Download the Nutanix VM.",
+            "Download the KVM VM."
           ]
         }
       ]
@@ -266,15 +268,15 @@
       ]
     },
     "vmotion-esxi-7": {
-      "statement": "The specifications table gives vMotion support as VMware ESXi 7.0 or later, with none (-) for Microsoft Azure, AWS EC2, Microsoft Hyper-V and GCP.",
+      "statement": "The specifications table gives vMotion support as VMware ESXi 7.0 or later, with none (-) for Microsoft Azure, AWS EC2, Microsoft Hyper-V, GCP and KVM (Red Hat OpenShift and Proxmox VE).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "about-virtual-service-edges-internet-saas.json",
           "quotes": [
-            "| Hypervisor Support | VMware ESXi 6.0 and later | Microsoft Azure | AWS EC2 | Microsoft Hyper-V | GCP |",
-            "| vMotion Support | VMware ESXi 7.0 or later | - | - | - | - |"
+            "| Hypervisor Support | VMware ESXi 6.0 and later | Microsoft Azure | AWS EC2 | Microsoft Hyper-V | GCP | KVM (Red Hat OpenShift and Proxmox VE) |",
+            "| vMotion Support | VMware ESXi 7.0 or later | - | - | - | - | - |"
           ]
         }
       ]
@@ -359,7 +361,7 @@
       "impact": "A VM built by following the creation step has less memory than the listed minimum; the page does not say whether the memory is raised later."
     },
     "hyper-v-cluster-mode": {
-      "summary": "Whether Microsoft Hyper-V supports the native Virtual Service Edge cluster mode.",
+      "summary": "Whether Microsoft Hyper-V and KVM (Red Hat OpenShift and Proxmox VE) support the native Virtual Service Edge cluster mode.",
       "positions": [
         {
           "evidence": {
@@ -377,11 +379,12 @@
             "source": "zscaler-help",
             "path": "about-virtual-service-edges-internet-saas.json",
             "quotes": [
-              "| Maximum VMs per Cluster | 16 | - | - | 16 | - |",
-              "In the VMware ESXi and Microsoft Hyper-V environments, Zscaler recommends utilizing the in-built load balancer for Virtual Service Edges deployed in cluster mode."
+              "| Hypervisor Support | VMware ESXi 6.0 and later | Microsoft Azure | AWS EC2 | Microsoft Hyper-V | GCP | KVM (Red Hat OpenShift and Proxmox VE) |",
+              "| Maximum VMs per Cluster | 16 | - | - | 16 | - | 16 |",
+              "In the VMware ESXi, Microsoft Hyper-V, and KVM (Red Hat OpenShift and Proxmox VE) environments, Zscaler recommends utilizing the in-built load balancer for Virtual Service Edges deployed in cluster mode."
             ]
           },
-          "says": "Hyper-V has a maximum of 16 VMs per cluster and uses the in-built load balancer in cluster mode."
+          "says": "Hyper-V and KVM each have a maximum of 16 VMs per cluster and use the in-built load balancer in cluster mode."
         },
         {
           "evidence": {
@@ -391,7 +394,7 @@
               "In public cloud environments such as Microsoft Azure, AWS EC2, Microsoft Hyper-V, and GCP, the native cluster mode of deployment is not supported"
             ]
           },
-          "says": "Hyper-V is listed with Azure, AWS and GCP as an environment where native cluster mode is not supported."
+          "says": "Hyper-V is listed with Azure, AWS and GCP as an environment where native cluster mode is not supported; KVM is not in that list."
         },
         {
           "evidence": {
@@ -401,10 +404,10 @@
               "Deployment Mode: Select either Cluster or Standalone if you have the VMware ESXi platform. Otherwise, select only Standalone."
             ]
           },
-          "says": "Only VMware ESXi can select the Cluster deployment mode; every other platform, Hyper-V included, selects Standalone."
+          "says": "Only VMware ESXi can select the Cluster deployment mode; every other platform, Hyper-V and KVM included, selects Standalone."
         }
       ],
-      "impact": "A Hyper-V cluster design cannot be assumed to work from the documentation. Two statements and the SDK's field documentation point to ESXi as the only clustering platform; the sizing table and one recommendation say Hyper-V clusters. Confirm with Zscaler before planning one."
+      "impact": "A Hyper-V or KVM cluster design cannot be assumed to work from the documentation. Two statements and the SDK's field documentation point to ESXi as the only clustering platform; the sizing table and one recommendation say Hyper-V and KVM cluster. Confirm with Zscaler before planning one."
     },
     "esxi-minimum-version": {
       "summary": "The minimum VMware ESXi version.",

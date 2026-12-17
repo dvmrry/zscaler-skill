@@ -11,7 +11,7 @@ The tunnel Log Type is Sample (data activity through the tunnel, GRE and IPSec),
 
 **Keep-alive.** The Tunnel Insights Logs article describes Keep-Alive Packets as keeping the SSL VPN connection open while the device is inactive. [zia.logs.tunnel-records:keepalive-column] The NSS description of the matching field differs [divergence:zia.logs.tunnel-records:keepalive-meaning].
 
-**Filters.** The Tunnel Insights Logs Location Type filter lists Corporate User Traffic Group, Guest Wifi Group, IoT Traffic Group, Server Traffic Group and Unassigned Locations, and the Tunnel Destination IP filter follows on the page. [zia.logs.tunnel-records:tunnel-location-type-filter] That list omits one group that the other families list [gap:zia.logs.tunnel-records:tunnel-location-type]. Filters are in [Tunnel Insights charts are filtered by Location (default All), Location Group (default None), Tunnel Destination IP, Tunnel Source IP, Tunnel Type (All, GRE or IPSec) and VPN Credential (default All).](kb:zia.insights.data-types:tunnel-data-types); the configuration of the tunnels is in [IPSec tunnels to ZIA: limits, IKE and device settings](kb:zia.traffic-forwarding.ipsec) and [GRE tunnels to ZIA: requirements, bandwidth and deployment](kb:zia.traffic-forwarding.gre).
+**Filters.** The Tunnel Insights Logs Location Type filter lists Corporate User Traffic Group, Guest Wifi Group, IoT Traffic Group, Server Traffic Group, Unassigned Locations and Workload Traffic Group, and the Tunnel Destination IP filter follows on the page. [zia.logs.tunnel-records:tunnel-location-type-filter] Filters are in [Tunnel Insights charts are filtered by Location (default All), Location Group (default None), Tunnel Destination IP, Tunnel Source IP, Tunnel Type (All, GRE or IPSec) and VPN Credential (default All).](kb:zia.insights.data-types:tunnel-data-types); the configuration of the tunnels is in [IPSec tunnels to ZIA: limits, IKE and device settings](kb:zia.traffic-forwarding.ipsec) and [GRE tunnels to ZIA: requirements, bandwidth and deployment](kb:zia.traffic-forwarding.gre).
 
 What to check:
 1. Which Log Type a tunnel record is before reading its status, since IPSec Phase 1 and Phase 2 records apply to IPSec only.
@@ -26,7 +26,6 @@ Sources disagree (name both sides):
 
 Not known (open gaps):
 - What the tunnel Event Reason values mean and which Tunnel Status values a GRE tunnel can have [gap:zia.logs.tunnel-records:tunnel-event-meanings]: settled by lab-test or support-ticket
-- Whether workload locations' tunnels are filterable by Location Type [gap:zia.logs.tunnel-records:tunnel-location-type]: settled by lab-test or support-ticket
 
 Area: zia.logs, its subjects in references/_meta/spine/zia/zia.logs.json
 

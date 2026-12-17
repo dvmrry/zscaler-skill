@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/dlp-incidents-workflow-automation-api",
     "node": "1451946",
-    "revision": "3260716",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/DLP%20Incidents_37.json?VersionId=EUCDf0lwDVJXX5IAD8dQzPro1Gw3ZkRu",
-    "updated": "2026-11-26",
+    "revision": "3265007",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/DLP%20Incidents%20%2817%29.json?VersionId=rEwEKakKbNI7vfoqrVhSrsxhsL7XdhOK",
+    "updated": "2026-12-11",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-11-27",
+  "captured_at": "2026-12-15",
   "spec": {
     "openapi": "3.0.1",
     "info": {
@@ -853,9 +853,7 @@
             "resolvedAt": {
               "type": "string",
               "description": "The date and time the incident was resolved",
-              "format": "date-time",
-              "userInfo": null,
-              "$ref": "#/components/schemas/ZSDLPIncidentUserInfo"
+              "format": "date-time"
             },
             "applicationInfo": {
               "required": [
@@ -922,6 +920,9 @@
                 "source",
                 "destination"
               ]
+            },
+            "userInfo": {
+              "$ref": "#/components/schemas/ZSDLPIncidentUserInfo"
             },
             "metadataFileUrl": {
               "type": "string",
@@ -1000,6 +1001,9 @@
               "items": {
                 "$ref": "#/components/schemas/ZSDLPIncidentLabel"
               }
+            },
+            "aiAnalysis": {
+              "$ref": "#/components/schemas/ZSDLPIncidentAIAnalysis"
             }
           }
         },
@@ -1263,15 +1267,21 @@
               }
             },
             "enginesEmailAttachment": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesEngine"
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesEngine"
+                }
               }
             },
             "dictionariesEmailAttachment": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesDictionary"
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesDictionary"
+                }
               }
             },
             "enginesPropertiesLocation": {
@@ -1573,6 +1583,41 @@
           },
           "required": [
             "key"
+          ]
+        },
+        "ZSDLPIncidentAIAnalysis": {
+          "description": "The AI analysis summary for the DLP incident. This field is absent when no analysis exist.",
+          "type": "object",
+          "properties": {
+            "assessment": {
+              "$ref": "#/components/schemas/ZSDLPIncidentAIAssessment"
+            },
+            "confidence": {
+              "description": "The AI confidence score (0 to 100) for the DLP incident assessment.",
+              "type": "number",
+              "format": "double",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "reasoning": {
+              "description": "The AI reasoning for the DLP incident assessment.",
+              "type": "string"
+            },
+            "reasoningTags": {
+              "description": "The reasoning tags derived from the AI reasoning that are suitable for displaying and filtering DLP incidents.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ZSDLPIncidentAIAssessment": {
+          "description": "The AI assessment classification for the DLP incident. There are two types, Standard (confirmed or true-positive) DLP incident and False Positive DLP incident.",
+          "type": "string",
+          "enum": [
+            "STANDARD",
+            "FALSE_POSITIVE"
           ]
         },
         "ZSDLPIncidentChange": {

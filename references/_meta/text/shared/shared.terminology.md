@@ -1,7 +1,7 @@
 # Zscaler terminology: where each term is defined (shared.terminology)
 Also called: terminology; glossary; what does this term mean; legacy name; old name; renamed; zscaler acronyms; ZAC; Device Profile; Web Forwarding Profile; deeptrace; BC Cloud; BCP Cloud; CAC; SaaS Application Control; ECG; Edge Connector Group; ZTW; ZTC; Zscaler for Workloads; ZBI; ZCell; ZGuard; AL1; Customer-Managed Dedicated IP; Zscaler Experience Center; Zero Trust Cloud; Zero Trust Workload; what does zen mean
 
-Zscaler has renamed components without purging the old names from logs, APIs and operator vocabulary. This lookup sends each term to the subject or doc that defines it; renames a source shows are in [Product names and SDK or API names with a source: Internet & SaaS, Private Access, Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC](kb:shared.terminology.product-names) and [Service Edge names in logs, APIs and support: ZEN, broker, PSEN, VZEN](kb:shared.terminology.service-edge-names).
+Zscaler has renamed components without purging the old names from logs, APIs and operator vocabulary. This lookup sends each term to the subject or doc that defines it; renames a source shows are in [Product names and SDK or API names with a source: Internet & SaaS, Private Access, service location (data center), Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC](kb:shared.terminology.product-names) and [Service Edge names in logs, APIs and support: ZEN, broker, PSEN, VZEN](kb:shared.terminology.service-edge-names).
 
 Several older names and abbreviations in circulation have no captured source yet [gap:shared.terminology:unverified-aliases].
 
@@ -52,7 +52,7 @@ Several older names and abbreviations in circulation have no captured source yet
 
 | Term | Defined in |
 | --- | --- |
-| Internet & SaaS (ZIA), Private Access (ZPA) | [Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Public Service Edges for Internet Access (ZIA)" and "Private Access (ZPA)".](kb:shared.terminology.product-names:service-names) |
+| Internet & SaaS (ZIA), Private Access (ZPA) | [Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Public Service Edge for Internet Access (ZIA)" and "Private Access (ZPA)".](kb:shared.terminology.product-names:service-names) |
 | Zscaler Client Connector | [The NSS web log lists the Client Connector forwarding method value as "Zscaler Client Connector (Zscaler App)", with Zscaler App in parentheses.](kb:shared.terminology.product-names:zscaler-app) |
 | Zero Trust Browser | [Zero Trust Browser was formerly Zscaler Isolation; the NSS web log's field descriptions call it "Zero Trust Browser (formerly Isolation)".](kb:shared.terminology.product-names:zero-trust-browser); Turbo Mode and isolation profiles in [How Cloud Browser isolates a page: remote browser, traffic flow, containers and the idle timeout](kb:zbi.cloud-browser); Smart Browser Isolation in [What sends traffic to Cloud Browser: Internet & SaaS rules, Smart Isolation and the Private Access isolation policy](kb:zbi.policy) |
 | Cloud App Control | [ZIA Cloud App Control](kb:zia.cloud-app-control) |
@@ -82,7 +82,7 @@ Not known (open gaps):
 Area: shared.terminology, its subjects in references/_meta/spine/shared/shared.terminology.json
 
 Linked (open a file only if the answer needs it):
-- links-to references/_meta/text/shared/shared.terminology.product-names.md (Product names and SDK or API names with a source: Internet & SaaS, Private Access, Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC)
+- links-to references/_meta/text/shared/shared.terminology.product-names.md (Product names and SDK or API names with a source: Internet & SaaS, Private Access, service location (data center), Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC)
 - links-to references/_meta/text/shared/shared.cloud-architecture.central-authority.md (The Central Authority: what it holds, and how ZIA and ZPA cluster it differently)
 - links-to references/_meta/text/shared/shared.cloud-architecture.support-systems.md (Support systems of a Zscaler cloud, and Feed Central)
 - links-to references/_meta/text/shared/shared.cloud-architecture.tunnels.md (Z-Tunnel and Microtunnel: the two tunnel layers of Private Access)

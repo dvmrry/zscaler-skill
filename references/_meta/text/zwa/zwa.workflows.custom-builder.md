@@ -1,7 +1,7 @@
 # The Workflow Automation custom workflow builder (Beta): tiles, connection rules, time zones, justification conditions and publishing (zwa.workflows.custom-builder)
 Also called: custom workflow builder; add custom workflow; notify tile; policy exception tile; close incident tile; justification conditions
 
-The custom workflow feature is a preview version, shown by the Beta label on the Add Custom Workflow button. [zwa.workflows.custom-builder:beta] The workflow types and mapping are in [Workflow Automation workflows: the nine templates, custom workflows, mappings and what the API does not cover](kb:zwa.workflows) and [Workflow Automation workflow mappings: statement order, Source DLP types, properties, operations and predicates](kb:zwa.workflows.mappings).
+The custom workflow feature is a preview version, shown by the Beta label on the Add Custom Workflow button. [zwa.workflows.custom-builder:beta] The workflow types and mapping are in [Workflow Automation workflows: the nine standard templates, the customizable file-sharing templates, custom workflows, mappings and what the API does not cover](kb:zwa.workflows) and [Workflow Automation workflow mappings: statement order, Source DLP types, properties, operations and predicates](kb:zwa.workflows.mappings).
 
 **Tiles.** A custom workflow is built from the Notify, Close Incident and Policy Exception tiles starting from the Start tile, with as many tiles as required; any tile except the Start tile can be duplicated. [zwa.workflows.custom-builder:tiles] A Close Incident tile cannot be connected immediately to another Close Incident tile, two Close Incident tiles cannot be in the same branch, and an escalation-to-manager Notify tile cannot follow a Close Incident tile. [zwa.workflows.custom-builder:close-incident-limits] No maximum number of branches is stated [gap:zwa.workflows.custom-builder:builder-limits].
 
@@ -33,7 +33,7 @@ Area: zwa.workflows, its subjects in references/_meta/spine/zwa/zwa.workflows.js
 Linked (open a file only if the answer needs it):
 - logged-in references/_meta/text/zwa/zwa.audit-logs.md (Workflow Automation audit logs: the customer audit search, what it records, and how the SDKs read it), from zwa.workflows: The audit log search filters by time range and field values and returns audit information for every action admins take in the Workflow Automation Admin Portal and every action made through the APIs; the supported filter fields are Action, Resource, Admin and Module. [zwa.audit-logs:what-recorded]
 - scoped-by references/_meta/text/zwa/zwa.incidents.md (Workflow Automation incidents: where they come from, who gets them, statuses, search limits and closing or deleting), from zwa.workflows: After configuring a predefined or custom workflow, the admin must map it to one or more incident transaction attributes; the workflow then triggers automatically for incidents with those attributes. [zwa.workflows:mapping-required]
-- links-to references/_meta/text/zwa/zwa.workflows.md (Workflow Automation workflows: the nine templates, custom workflows, mappings and what the API does not cover)
+- links-to references/_meta/text/zwa/zwa.workflows.md (Workflow Automation workflows: the nine standard templates, the customizable file-sharing templates, custom workflows, mappings and what the API does not cover)
 - links-to references/_meta/text/zwa/zwa.workflows.mappings.md (Workflow Automation workflow mappings: statement order, Source DLP types, properties, operations and predicates)
 
 Configured via and see also (open one only if the answer needs it):

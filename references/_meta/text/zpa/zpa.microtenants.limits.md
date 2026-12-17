@@ -7,7 +7,7 @@ The feature has a count limit, a version floor and a list of features it does no
 
 **Prerequisite.** To configure a Microtenant, App Connectors and Private Service Edges for Private Access must be running version 24.63.1 or later. [zpa.microtenants.limits:connector-versions]
 
-**Not supported.** The Microtenants feature is not supported when disaster recovery is enabled. [zpa.microtenants.limits:dr-unsupported] These features are supported only for a Default Microtenant and not for a standard Microtenant: AI-Powered Recommendations for Application Segments, Application Segments Usage, AppProtection for Private Application Traffic, Authentication Service, Browser Access with CORS, Client Hostname Validation, Disaster Recovery, Extranet Application Support, Inspect Traffic with ZIA, Log Streaming Service, Source IP-Anchor enabled applications, VPN (for Legacy Apps), Zscaler Branch Connector and Zscaler Cloud Connector. [zpa.microtenants.limits:default-only-features]
+**Not supported.** The Microtenants feature is not supported when disaster recovery is enabled. [zpa.microtenants.limits:dr-unsupported] These features are supported only for a Default Microtenant and not for a standard Microtenant: AI-Powered Recommendations for Application Segments, Application Segments Usage, AppProtection for Private Application Traffic, Authentication Service, Browser Access with CORS, Client Hostname Validation, Disaster Recovery, Extranet Application Support, Inspect Traffic with ZIA, Log Streaming Service, Source IP-Anchor enabled applications, Zscaler Branch Connector and Zscaler Cloud Connector. [zpa.microtenants.limits:default-only-features]
 
 What to check:
 1. Whether the feature the answer relies on is one of those supported only in the Default Microtenant.

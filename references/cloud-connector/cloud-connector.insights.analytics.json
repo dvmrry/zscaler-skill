@@ -43,7 +43,7 @@
     },
     {
       "label": "Session Insights filters.",
-      "text": "{{session-data-types}} {{session-filters}} The Traffic Direction filter's definition is cut off in the capture {{gap:traffic-direction-definition}}. {{session-log-filters}}"
+      "text": "{{session-data-types}} {{session-filters}} {{session-log-filters}}"
     },
     {
       "label": "Tunnel Insights filters.",
@@ -181,13 +181,13 @@
           "quotes": [
             "The following Tunnel Insights instance is used to walk you through how to use the Insights pages. It shows a trend chart for the data type Overall Traffic.",
             "Other data type options include Location, Tunnel Destination IP, and Tunnel Source IP.",
-            "Under Select Filters, select Location to filter accordingly."
+            "Under Filters, select Location to filter accordingly."
           ]
         }
       ]
     },
     "session-data-types": {
-      "statement": "Session Insights can be viewed by the data types Overall Traffic, Traffic Direction, TS Direction (traffic stream direction), Traffic Type, Connector Instance, Connector Group, Azure Subscription ID, Platform, Forwarding Rule, Forwarding Type and Location.",
+      "statement": "Session Insights can be viewed by the data types Overall Traffic, TS Direction (traffic stream direction), Traffic Type, Connector Instance, Connector Group, Azure Subscription ID, AWS Account ID, GCP Project ID, Platform, Forwarding Rule, Forwarding Type and Location.",
       "tier": "A",
       "evidence": [
         {
@@ -198,7 +198,8 @@
             "- TS Direction (traffic stream direction)",
             "- Connector Instance",
             "- Connector Group"
-          ]
+          ],
+          "after": "# Data Types and Filters"
         },
         {
           "source": "zscaler-help",
@@ -206,19 +207,21 @@
           "after": "You can view the Session Insights based on the following data types:",
           "quotes": [
             "- Overall Traffic",
-            "- Traffic Direction",
             "- Traffic Type",
             "- Azure Subscription ID",
+            "- AWS Account ID",
+            "- GCP Project ID",
             "- Platform",
             "- Forwarding Rule",
             "- Forwarding Type",
             "- Location"
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"the data types Overall Traffic, Traffic Direction, TS Direction (traffic stream direction), Traffic Type, Connector Instance, Connector Group, Azure Subscription ID, Platform, Forwarding Rule, Forwarding Type and Location\""
     },
     "session-filters": {
-      "statement": "Session Insights filters include AWS Availability Zone (the zone where Cloud Connector for AWS is deployed), CC VM (traffic of one Cloud Connector VM), Cloud Connector Instance (the specific Zscaler software instance), Platform (the hypervisor or cloud platform), TS Direction (transmitted TX or received RX traffic) and Traffic Type (ZIA, ZPA or direct).",
+      "statement": "Session Insights filters include AWS Availability Zone (the zone where Cloud Connector for AWS is deployed), Connector VM (traffic of one Cloud Connector VM), Connector Instance (the specific Zscaler software instance), Platform (the hypervisor or cloud platform), TS Direction (transmitted TX or received RX traffic) and Traffic Type (ZIA, ZPA or direct).",
       "tier": "A",
       "evidence": [
         {
@@ -226,17 +229,18 @@
           "path": "zero-trust-cloud-session-data-types-filters.json",
           "quotes": [
             "AWS Availability Zone: Limits the data to traffic associated with the availability zone where Cloud Connector for AWS is deployed.",
-            "CC VM: Limits the data to traffic associated with the Cloud Connector virtual machine (VM) from which you want to view the session insights.",
-            "Cloud Connector Instance: Limits the data to traffic associated with the specific Zscaler software instance.",
+            "Connector VM: Limits the data to traffic associated with the Cloud Connector virtual machine (VM) from which you want to view the session insights.",
+            "Connector Instance: Limits the data to traffic associated with the specific Zscaler software instance.",
             "Platform: Limits the data to traffic associated with the hypervisor or the cloud platform from which you want to see the session insights.",
             "TS Direction: Limits the data to either transmitted (TX) or received (RX) traffic.",
             "Traffic Type: Limits the data to traffic associated with the type of traffic: ZIA, ZPA, or direct."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"CC VM (traffic of one Cloud Connector VM), Cloud Connector Instance (the specific Zscaler software instance)\""
     },
     "tunnel-chart-filters": {
-      "statement": "Tunnel Insights chart filters include Location (the default is All; the filter lists 200 results at a time with search fields), Tunnel Destination IP and Tunnel Source IP.",
+      "statement": "Tunnel Insights chart filters include Location (the default is All Zscaler Locations; the filter lists 200 results at a time with search fields), Tunnel Destination IP and Tunnel Source IP.",
       "tier": "A",
       "evidence": [
         {
@@ -244,23 +248,24 @@
           "path": "zero-trust-cloud-tunnel-data-types-filters.json",
           "quotes": [
             "You can use tunnel data types and filters to define the tunnel traffic information that you want to view when analyzing charts on an Insights page.",
-            "Location: Use this filter to view metrics associated with a specific location. The default option for this filter is All.",
+            "Location: Use this filter to view metrics associated with a specific location. The default option for this filter is All Zscaler Locations.",
             "The Location filter lists 200 results at a time. It provides search fields where you can enter characters and narrow the results to match your input.",
             "Tunnel Destination IP: Use this filter to view metrics associated with a destination IP address.",
             "Tunnel Source IP: Use this filter to view metrics associated with a source IP address."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"the default is All\""
     },
     "tunnel-log-filters": {
-      "statement": "The Tunnel Insights logs filters include a Data Center filter, and the Tunnel Destination IP and Tunnel Source IP filters can each take a range of IP addresses (for example 192.0.2.0-192.0.2.100) or a subnet mask (for example 192.0.2.0/24) when filtering by multiple IP addresses.",
+      "statement": "The Tunnel Insights logs filters include a Service Location filter, and the Tunnel Destination IP and Tunnel Source IP filters can each take a range of IP addresses (for example 192.0.2.0-192.0.2.100) or a subnet mask (for example 192.0.2.0/24) when filtering by multiple IP addresses.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zero-trust-cloud-tunnel-insights-logs-filters.json",
           "quotes": [
-            "Data Center: Use this filter to view metrics associated with a specific data center."
+            "Service Location: Use this filter to view metrics associated with a specific service location."
           ]
         },
         {
@@ -352,24 +357,6 @@
     }
   },
   "gaps": {
-    "traffic-direction-definition": {
-      "kind": "semantic",
-      "title": "What the Traffic Direction filter limits the data to",
-      "status": "open",
-      "detail": "The Session Insights filter list gives the Traffic Direction filter as limiting the data to traffic associated with, and the capture breaks off there. DNS Gateway Flag and the Endpoint and Interface values are also not defined.",
-      "resolves_with": [
-        "source-read"
-      ],
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zero-trust-cloud-session-data-types-filters.json",
-          "quotes": [
-            "Traffic Direction: Limits the data to traffic associated with"
-          ]
-        }
-      ]
-    },
     "byte-count-parity": {
       "kind": "semantic",
       "title": "Whether Tunnel Insights byte counts match session-record byte counts for the same traffic",
@@ -429,7 +416,7 @@
       "title": "Whether Tunnel Insights can be narrowed to one connector VM",
       "status": "partial",
       "blocks": "isolating one failing connector's tunnel statistics",
-      "detail": "The documented Tunnel Insights data types are Overall Traffic, Location, Tunnel Destination IP and Tunnel Source IP (claim tunnel-data-types), and the Tunnel logs have a Cloud Connector Instance column; whether the chart can be filtered to one VM or only to a location or tunnel IP is not stated. The Tunnel chart filters page lists Location, Tunnel Destination IP and Tunnel Source IP (claim tunnel-chart-filters) and no per-connector filter, an absence read from that page.",
+      "detail": "The documented Tunnel Insights data types are Overall Traffic, Location, Tunnel Destination IP and Tunnel Source IP (claim tunnel-data-types), and the Tunnel logs have a Cloud Connector Name column; whether the chart can be filtered to one VM or only to a location or tunnel IP is not stated. The Tunnel chart filters page lists Location, Tunnel Destination IP and Tunnel Source IP (claim tunnel-chart-filters) and no per-connector filter, an absence read from that page.",
       "resolves_with": [
         "lab-test"
       ],
@@ -438,7 +425,7 @@
           "source": "zscaler-help",
           "path": "cbc-tunnel-insights-logs-columns.json",
           "quotes": [
-            "Cloud Connector Instance: The specific Zscaler software instance"
+            "Cloud Connector Name: The Cloud Connector name."
           ]
         }
       ]
@@ -453,6 +440,16 @@
         "source-read",
         "lab-test"
       ]
+    },
+    "traffic-direction-definition": {
+      "kind": "semantic",
+      "title": "What the Traffic Direction filter limits the data to",
+      "status": "resolved",
+      "detail": "The Session Insights filter list gives the Traffic Direction filter as limiting the data to traffic associated with, and the capture breaks off there. DNS Gateway Flag and the Endpoint and Interface values are also not defined.",
+      "resolves_with": [
+        "source-read"
+      ],
+      "resolution": "Moot: by December 2026 the page no longer lists the Traffic Direction filter the question was about."
     }
   }
 }

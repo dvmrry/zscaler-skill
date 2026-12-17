@@ -1,9 +1,11 @@
-# Product names and SDK or API names with a source: Internet & SaaS, Private Access, Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC (shared.terminology.product-names)
-Also called: internet & saas; internet and saas; private access; zscaler app; z-app; zscaler isolation; cloud browser isolation; zero trust browser; product rename; zguard; client.zbi; ecgroup; deeptrace; deep trace; ztc; zero trust cloud
+# Product names and SDK or API names with a source: Internet & SaaS, Private Access, service location (data center), Zscaler App, Zero Trust Browser, ZBI, ZGuard, ecgroup, deep trace, ZTC (shared.terminology.product-names)
+Also called: internet & saas; internet and saas; private access; zscaler app; z-app; zscaler isolation; cloud browser isolation; zero trust browser; product rename; zguard; client.zbi; ecgroup; deeptrace; deep trace; ztc; zero trust cloud; service location; data center
 
 Names that a captured source shows directly. Others are listed in [Zscaler terminology: where each term is defined](kb:shared.terminology) with their status.
 
-**The two services.** Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Public Service Edges for Internet Access (ZIA)" and "Private Access (ZPA)". [shared.terminology.product-names:service-names]
+**The two services.** Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Public Service Edge for Internet Access (ZIA)" and "Private Access (ZPA)". [shared.terminology.product-names:service-names]
+
+**Data centers.** Help pages now call a data center a service location: a Zscaler data center ("Zscaler service location (DC)") and also a customer's own on-premises one. The pages keep the old name in their addresses, such as about-data-center-exclusion-based-traffic-forwarding-method and about-on-premises-data-centers. Claims here may use either name. [shared.terminology.product-names:service-location]
 
 **Client Connector.** The NSS web log lists the Client Connector forwarding method value as "Zscaler Client Connector (Zscaler App)", with Zscaler App in parentheses. [shared.terminology.product-names:zscaler-app] Zscaler App is therefore a name for Zscaler Client Connector in Zscaler's own log vocabulary. [shared.terminology.product-names:zscaler-app-alias]
 

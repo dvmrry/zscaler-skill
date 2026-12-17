@@ -5,7 +5,7 @@ Zscaler Client Connector for VDI is a lightweight Windows application that runs 
 
 ## What it needs
 
-Client Connector for VDI currently supports only modern Windows operating systems: Windows 10 or Windows Server 2016 or later. The guide says only Azure Virtual Desktop and Citrix, on-premises and cloud-hosted, have been tested; other vendors might work but have not been tested. [cloud-connector.vdi:os-requirements] Before configuring Client Connector for VDI, Cloud Connector must be deployed to a cloud provider or Branch Connector to a hypervisor host. [cloud-connector.vdi:connector-prerequisite] The overview says Cloud Connectors operate within cloud environments such as AWS, Microsoft Azure and GCP, and Branch Connectors within on-premises environments such as VMware ESXi or Linux KVM. [cloud-connector.vdi:connector-platforms] The step-by-step configuration guide says Amazon Web Services (AWS) and Google Cloud Platform (GCP) are not supported by Client Connector for VDI. [cloud-connector.vdi:aws-gcp-unsupported] The vendor's own articles disagree on AWS [divergence:cloud-connector.vdi:aws-support].
+Client Connector for VDI currently supports only modern Windows operating systems: Windows 10 or Windows Server 2016 or later. The guide says only Azure Virtual Desktop and Citrix, on-premises and cloud-hosted, have been tested; other vendors might work but have not been tested. [cloud-connector.vdi:os-requirements] Before configuring Client Connector for VDI, Cloud Connector must be deployed to a cloud provider or Branch Connector to a hypervisor host. [cloud-connector.vdi:connector-prerequisite] The overview says Cloud Connectors operate within cloud environments such as AWS, Microsoft Azure and GCP, and Branch Connectors within on-premises environments such as VMware ESXi or Linux KVM. [cloud-connector.vdi:connector-platforms] The MSI install-options article lists AWS as a deployment route for the Client Connector for VDI MSI, and says an AWS golden image can host pools in AWS VDI and AWS WorkSpaces. [cloud-connector.vdi:aws-route] Whether AWS and GCP are supported is open [gap:cloud-connector.vdi:aws-gcp-unsupported].
 
 ## Identity, inspection and Private Access
 
@@ -34,10 +34,6 @@ Among the best practices for Azure Virtual Desktop, the guide says that when con
 - **Where it sits.** The parent hub is [Cloud & Branch Connector: what Cloud Connector is and where each area is described](kb:cloud-connector.overview). What enables the feature, the ZPA client-type name and the sources searched for an API are open [gap:cloud-connector.vdi:feature-enablement] [gap:cloud-connector.vdi:client-type-wire-value] [gap:cloud-connector.vdi:api-source-classes].
 
 Sources disagree (name both sides):
-- The configuration guide says AWS is not supported by Client Connector for VDI; the MSI install-options article lists AWS as a deployment route and has an AWS golden-image section. [divergence:cloud-connector.vdi:aws-support]
-  - zscaler-help: AWS and GCP are not supported by Client Connector for VDI.
-  - zscaler-help: AWS is a deployment route for the MSI, and an AWS golden image can host pools in AWS VDI and AWS WorkSpaces.
-  Impact: Whether Client Connector for VDI is supported for desktops hosted in AWS is unresolved; the guide also says only Azure Virtual Desktop and Citrix have been tested.
 - The overview says the MTU is adjusted from within the VDI Template; the VDI group form carries the MTU field, and the guide says VDI groups apply MTU values. [divergence:cloud-connector.vdi:mtu-location]
   - zscaler-help: If any additional tunneling or encapsulation is present in the network, the MTU might need to be adjusted from within the VDI Template.
   - zscaler-help: The MTU is a field of the dynamic VDI group form, default 1,400 bytes.
@@ -51,6 +47,7 @@ Not known (open gaps):
 - What license or subscription enables Client Connector for VDI [gap:cloud-connector.vdi:feature-enablement]: settled by support-ticket or tenant-data
 - Whether zpn_client_type_vdi is the Client Connector for VDI client type [gap:cloud-connector.vdi:client-type-wire-value]: settled by source-read or tenant-data
 - Whether any API or SDK object models VDI templates, forwarding profiles or groups [gap:cloud-connector.vdi:api-source-classes]: settled by source-read
+- Whether Client Connector for VDI supports AWS and GCP [gap:cloud-connector.vdi:aws-gcp-unsupported]: settled by support-ticket
 
 Area: cloud-connector.vdi, its subjects in references/_meta/spine/cloud-connector/cloud-connector.vdi.json
 

@@ -998,7 +998,7 @@
       ]
     },
     "error-json-content-type": {
-      "statement": "`CheckErrorInResponse` extracts `code`, `message`, `id`, `reason` and `exception` from an error body only when the `Content-Type` header contains the literal `application/json` (a case-sensitive substring match); for any other content type the trimmed body text becomes the message, except that a non-JSON body containing \"only through zscaler oneapi\" (compared in lower case) returns a OneAPI fallback error instead.",
+      "statement": "`CheckErrorInResponse` extracts `code`, `message`, `id`, `reason` and `exception` from an error body only when the `Content-Type` header contains the literal `application/json` (a case-sensitive substring match); for any other content type the trimmed body text becomes the message, except that a non-JSON body containing \"only through zscaler oneapi\" (compared in lower case) returns a OneAPI fallback error instead. From v3.8.66, when a JSON error from a path under `/zcc/` has no `message`, its `detail`, or else its `title`, becomes the message; before, the caller saw an empty message.",
       "tier": "A",
       "evidence": [
         {
@@ -1015,6 +1015,28 @@
             "msg := strings.TrimSpace(string(bodyBytes))",
             "if !isJSON && strings.Contains(strings.ToLower(msg), \"only through zscaler oneapi\") {\n\t\treturn NewOneAPIFallbackError(bodyBytes, res.Request.Method, res.Request.URL.Path, getBaseURL(res.Request.URL))",
             "} else { parsed.Message = msg }"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/errorx/errors.go",
+          "at": [
+            "v3.8.66",
+            "HEAD"
+          ],
+          "quotes": [
+            "if parsed.Message == \"\" && isZccRequest(res) {",
+            "if detail, ok := jsonBody[\"detail\"].(string); ok && detail != \"\" {",
+            "} else if title, ok := jsonBody[\"title\"].(string); ok {",
+            "strings.HasPrefix(res.Request.URL.Path, \"/zcc/\")"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "# 3.8.66 (December 10, 2026)",
+            "callers saw a status 400 with an empty message and had to capture the wire traffic to learn why the call failed."
           ]
         }
       ]
