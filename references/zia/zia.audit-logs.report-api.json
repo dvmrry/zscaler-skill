@@ -193,7 +193,7 @@
       ]
     },
     "post-204": {
-      "statement": "The spec documents the POST as returning 200 with a body that carries `statusId`, while the Go SDK treats any status other than 204 No Content as an error.",
+      "statement": "The spec documents the POST as returning 200 with a body that carries `statusId`. Before v3.8.65 the Go SDK treated any status other than 204 No Content as an error, so it reported an export the API had started as failed; from v3.8.65 it accepts any 2xx.",
       "tier": "A",
       "evidence": [
         {
@@ -215,13 +215,36 @@
         {
           "source": "sdk-go",
           "path": "zscaler/zia/services/adminauditlogs/adminauditlogs.go",
+          "at": [
+            "v3.8.64"
+          ],
           "quotes": [
             "if httpResp.StatusCode != http.StatusNoContent {",
             "expected 204 No Content"
           ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/zia/services/adminauditlogs/adminauditlogs.go",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "if httpResp.StatusCode < http.StatusOK || httpResp.StatusCode >= http.StatusMultipleChoices {",
+            "expected a 2xx response"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "# 3.8.65 (December 8, 2026)",
+            "so the export was started on the tenant and then reported to the caller as an error, which left the report un-polled and un-downloaded. Any `2xx` is now accepted."
+          ]
         }
       ],
-      "conditions": "The spec lists a statusId as returned by the POST and documents its 200 response with that field, while the Go SDK expects 204 No Content; which status the service returns is not documented (see gap `status-id-source`)."
+      "conditions": "Changed upstream in Go SDK v3.8.65 (checked 2026-12-16): previously \"The spec documents the POST as returning 200 with a body that carries `statusId`, while the Go SDK treats any status other than 204 No Content as an error.\""
     },
     "request-filters": {
       "statement": "The create request filters by startTime, endTime, adminName, objectName, actionInterface, category, subcategories, actionResult, actionTypes, clientIP, traceId, targetOrgId, page and pageSize; actionTypes values are SIGN_IN, SIGN_OUT, CREATE, UPDATE, DELETE, PATCH, AUDIT_OPERATION, ACTIVATE, FORCED_ACTIVATE, IMPORT, REPORT and DOWNLOAD. actionResult is Failure or Success, and actionInterface is Admin UI or API.",
@@ -466,7 +489,7 @@
       "conditions": "Read from the Go Delete function and the Python cancel() body, which builds the request with empty parameters; whether the service accepts a cancel without statusId was not observed."
     },
     "download-csv": {
-      "statement": "The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns.",
+      "statement": "The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns. Before Go SDK v3.8.65 every Go download failed, because the SDK parsed the CSV body as JSON; v3.8.65 reads the body raw, through the OneAPI client's request call.",
       "tier": "A",
       "evidence": [
         {
@@ -490,8 +513,50 @@
           "quotes": [
             "tuple: A tuple containing (string representation of CSV file, Response, error)"
           ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/zia/services/adminauditlogs/adminauditlogs.go",
+          "at": [
+            "v3.8.64"
+          ],
+          "quotes": [
+            "err := service.Client.Read(ctx, auditLogEntryReportEndpoint+\"/download\", &csvData)"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/zia/services/adminauditlogs/adminauditlogs.go",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "csvData, err := service.Client.ReadRaw(ctx, auditLogEntryReportEndpoint+\"/download\", \"\")"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "# 3.8.65 (December 8, 2026)",
+            "so every download failed with `invalid character 'R' looking for beginning of value` on the first character of the CSV header."
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/ziarequests.go",
+          "after": "func (c *Client) ReadRaw(",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "resp, _, _, err := c.ExecuteRequest(ctx, \"GET\", endpoint, nil, nil, acceptContentType)"
+          ]
         }
-      ]
+      ],
+      "conditions": "Changed upstream in Go SDK v3.8.65 (checked 2026-12-16): previously \"The download is a CSV file; the Go SDK returns it as bytes and the Python SDK as a string, the first element of the (result, response, error) tuple it returns.\" Code reading, not run: unlike `Read`, `ReadRaw` has no branch for the legacy client, so the fix is shown for the OneAPI client only."
     },
     "status-shape": {
       "statement": "The status response carries status (INIT, EXECUTING, COMPLETE, CANCELLED, ERRORED, VALIDATING or STOP), progressItemsComplete, progressEndTime, errorMessage and errorCode.",
@@ -659,9 +724,9 @@
     },
     "status-id-source": {
       "kind": "semantic",
-      "title": "How a client obtains statusId",
-      "status": "open",
-      "detail": "The spec documents the POST as returning 200 with a body that carries statusId, while the Go SDK expects 204 No Content from it. Which status the service returns, and whether the status GET or download accepts a call without statusId (the spec marks it required), is not documented. The Python SDK's v1.11.6 changelog says the API returns a body with status and statusId for a started export, which sides with the spec on the body; the status code is still unstated.",
+      "title": "Whether the status GET and the download work without a statusId",
+      "status": "partial",
+      "detail": "The vendor's SDK changelogs now say where a client gets the statusId: the POST answers a started export with 200 OK and a body carrying status and statusId, as the spec documents. A comment in the Go SDK says the POST may also answer 204 No Content, which would carry no statusId. Still undocumented: whether the status GET or the download accepts a call without statusId, which the spec marks required and neither SDK sends.",
       "resolves_with": [
         "lab-test"
       ],
@@ -672,6 +737,25 @@
           "quotes": [
             "## 1.11.6 (December 3 2026)",
             "so the `statusId` the API returns for a started export (`{\"status\":\"EXECUTING\",\"statusId\":\"...\"}`) reaches the caller."
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "CHANGELOG.md",
+          "quotes": [
+            "# 3.8.65 (December 8, 2026)",
+            "`POST /auditlogEntryReport` answers a started export with `200 OK` carrying `{\"status\":\"EXECUTING\",\"statusId\":\"...\"}`"
+          ]
+        },
+        {
+          "source": "sdk-go",
+          "path": "zscaler/zia/services/adminauditlogs/adminauditlogs.go",
+          "at": [
+            "v3.8.65",
+            "HEAD"
+          ],
+          "quotes": [
+            "// A started export is answered either with 204 No Content or with 200 OK"
           ]
         }
       ]
