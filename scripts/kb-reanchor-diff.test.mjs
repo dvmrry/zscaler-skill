@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { editClass } from "./kb-reanchor-diff.mjs";
+import { editClass, RENAMES, renamedLabel } from "./kb-reanchor-diff.mjs";
 import { checkPrompt, checkStatement, diffable, entryItems, heldFor, holdDivergences, laterCommits, LEFT, lineSpans, plain, proposeAll, reportMarkdown, STAYS_BROKEN, summary } from "./kb-reanchor.mjs";
 
 /** A page capture's text and line spans, from its captureText. */
@@ -61,6 +61,43 @@ test("a change of articles only is a function repair; any other word, number or 
   const NEW = OLD.replace("Enter a unique name for the rule.", "Enter the unique name for the rule.");
   const d = one({ quotes: ["Rule Name: Enter a unique name for the rule."] }, OLD, NEW);
   assert.deepEqual([d.action, d.verdict, d.edit, d.new_quote], ["replace", "valid", "function", "Rule Name: Enter the unique name for the rule."]);
+});
+
+test("a term the vendor renamed is the same thing, and nothing else in the quote may differ", () => {
+  for (const [a, b] of [
+    ["Traffic goes to the nearest data center.", "Traffic goes to the nearest service location."],
+    ["Primary Data Centers are listed", "Primary Service Locations are listed"],
+    ["the data center (DC) you select", "the service location you select"],
+  ]) assert.equal(editClass(a, b).cls, "rename", `${a} -> ${b}`);
+  for (const [a, b] of [
+    ["up to 2 data centers", "up to 3 service locations"],
+    ["a primary data center", "a secondary service location"],
+    ["Each data center has one VIP", "Service locations have one VIP"],
+    // From the old name to the new one only, and never the abbreviation, which has other meanings.
+    ["the nearest service location", "the nearest data center"],
+    ["Select the DC", "Select the service location"],
+  ]) assert.equal(editClass(a, b).cls, "content", `${a} -> ${b}`);
+  assert.deepEqual(editClass("a primary data center", "a secondary service location").del, ["primary"]);
+  const change = { old: "a primary data center", new_quote: "a secondary service location" };
+  assert.match(checkPrompt("S.", [change], []), /now calls a "data center" a "service location"/);
+  assert.doesNotMatch(checkPrompt("S.", [{ old: "a rule", new_quote: "a policy" }], []), /now calls a/);
+  // A quote that had both names already is judged on what changed.
+  assert.equal(editClass("Connect your data center to the nearest service location", "Connect your data center to the nearest Service Location.").cls, "format");
+  assert.equal(editClass("a data center near a service location", "the data center near a service location").cls, "function");
+  // Global regexes keep no position between calls.
+  assert.ok(RENAMES.every((r) => r.old.lastIndex === 0));
+});
+
+test("a renamed label the statement names is for a person; the same words in running text are not", async () => {
+  const d = { verdict: "valid", edit: "rename", old: "Data Center: Filter by the Zscaler data center.", new_quote: "Service Location: Filter by the Zscaler service location." };
+  const label = "The logs have a Data Center filter.";
+  assert.deepEqual(renamedLabel(label, d.old, d.new_quote), { from: "Data Center", to: "service location" });
+  const never = () => assert.fail("no model is asked");
+  assert.equal((await checkStatement(label, [], [d], never)).holds, "no");
+  assert.equal(heldFor({ decisions: [d], check: await checkStatement(label, [], [d], never) }, false), "statement");
+  assert.equal(await checkStatement("Logs can be filtered by data center.", [], [d], never), undefined);
+  // A label the page kept is not renamed.
+  assert.equal(renamedLabel(label, "Data Center: the data center", "Data Center: the data center"), undefined);
 });
 
 test("a content change is written only when the model says the statement still holds as written", async () => {

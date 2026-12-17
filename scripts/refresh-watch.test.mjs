@@ -29,6 +29,9 @@ test("two failed refresh runs in a row, and a refresh pull request open over a w
   assert.deepEqual(failed.map((a) => a.kind), ["refresh"]);
   assert.match(failed[0].message, /latest: u3/);
   assert.deepEqual(alarms({ prs: [], runs: [{ conclusion: "failure", url: "u3" }, { conclusion: "success", url: "u2" }], now }), []);
+  const blind = alarms({ prs: [], runs: ok, discovery: [{ conclusion: "failure", url: "d2" }, { conclusion: "failure", url: "d1" }], now });
+  assert.deepEqual(blind.map((a) => a.kind), ["discovery"]);
+  assert.match(blind[0].message, /discovery runs failed \(latest: d2\)/);
   const old = alarms({ prs: [pr({ hygiene: "success" }, { opened: "2026-11-15T00:00:00Z" })], runs: ok, now });
   assert.deepEqual(old.map((a) => a.kind), ["age"]);
   // A Renovate pull request is not held to the refresh's age.

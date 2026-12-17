@@ -701,9 +701,10 @@ async function helpEntries({ previous, baselinePresent, fetcher, delay, since })
 export function extractAutomateAssetUrls(html, base = URLS.automateHome) {
   const host = new URL(base).host;
   const found = new Map();
-  for (const match of String(html).matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+  // The site's HTML is minified: since 2026-12-03 its attribute values come without quotes (src=/assets/js/main.1.js).
+  for (const match of String(html).matchAll(/<script\b[^>]*?\ssrc=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/gi)) {
     let url;
-    try { url = new URL(match[1], base); } catch { continue; }
+    try { url = new URL(match[1] ?? match[2] ?? match[3], base); } catch { continue; }
     if (url.protocol !== "https:" || url.host !== host || !url.pathname.startsWith("/assets/js/")) continue;
     const name = path.posix.basename(url.pathname);
     const role = /^main(?:[.~_-].*)?\.js$/i.test(name) ? "main" : /^runtime(?:~main|[.~_-].*)?\.js$/i.test(name) ? "runtime" : null;

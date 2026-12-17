@@ -56,7 +56,8 @@ RETRY_ERRNOS = {
     if (code := getattr(errno, name, None)) is not None
 }
 
-SCRIPT_RE = re.compile(r'<script[^>]+src="([^"]+\.js)"')
+# The site's HTML is minified: since 2026-12-03 its attribute values come without quotes (src=/assets/js/main.1.js).
+SCRIPT_RE = re.compile(r"""<script\b[^>]*?\ssrc=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))""", re.IGNORECASE)
 API_MDX_RE = re.compile(
     r'"@site/docs/api-reference-and-guides/api-reference/'
     r'(?P<product>[^/]+)/(?P<rest>[^"]+)\.api\.mdx",'
@@ -93,6 +94,16 @@ OPENAPI_METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "
 
 def webpack_int(raw: str) -> int:
     return int(float(raw))
+
+
+def number_forms(value: str) -> str:
+    """A regex for every way a minifier writes the whole number `value`: 489000 as 489e3, 14419999 as 0xdc081f."""
+    number = webpack_int(value)
+    digits = str(number)
+    zeros = len(digits) - len(digits.rstrip("0")) if number else 0
+    forms = [digits, hex(number)]
+    forms += [f"{digits[:-n]}e{n}" for n in range(1, zeros + 1)]
+    return "(?:" + "|".join(forms) + ")"
 
 
 def retryable_os_error(exc: OSError) -> bool:
@@ -177,10 +188,8 @@ def fetch_text(url: str) -> str:
 
 
 def site_scripts(index_html: str) -> list[str]:
-    return [
-        same_origin_https_url(m.group(1), context="script")
-        for m in SCRIPT_RE.finditer(index_html)
-    ]
+    srcs = [next(g for g in m.groups() if g) for m in SCRIPT_RE.finditer(index_html)]
+    return [same_origin_https_url(src, context="script") for src in srcs if src.endswith(".js")]
 
 
 def prepare_generated_output_dirs(out_dir: pathlib.Path) -> tuple[pathlib.Path, ...]:
@@ -206,9 +215,9 @@ def prepare_generated_output_dirs(out_dir: pathlib.Path) -> tuple[pathlib.Path, 
 
 def chunk_maps(runtime_js: str) -> tuple[dict[int, str], dict[int, str]]:
     m = re.search(
-        r'r\.u=(?P<parameter>[A-Za-z_$][A-Za-z0-9_$]*)=>"assets/js/"\+'
-        r'\((?P<prefix_map>\{.*?\})\[(?P=parameter)\]\|\|(?P=parameter)\)\+'
-        r'"\."\+(?P<hash_map>\{.*?\})\[(?P=parameter)\]\+".js"',
+        r'\b[A-Za-z_$][A-Za-z0-9_$]*\.u=(?P<parameter>[A-Za-z_$][A-Za-z0-9_$]*)=>"assets/js/"\+'
+        r'\(\(?(?P<prefix_map>\{.*?\})\)?\[(?P=parameter)\]\|\|(?P=parameter)\)\+'
+        r'"\."\+\(?(?P<hash_map>\{.*?\})\)?\[(?P=parameter)\]\+"\.js"',
         runtime_js,
         re.DOTALL,
     )
@@ -256,7 +265,7 @@ def api_routes(main_js: str) -> list[dict[str, object]]:
         chunks = [
             webpack_int(chunk.group("chunk"))
             for chunk in re.finditer(
-                rf"{re.escape(runtime)}\.e\((?P<chunk>\d+(?:e\d+)?)\)",
+                rf"{re.escape(runtime)}\.e\(\"?(?P<chunk>\d+(?:e\d+)?)\"?\)",
                 loader,
             )
         ]

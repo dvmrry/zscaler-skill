@@ -246,6 +246,11 @@ empties the record when the next run is recorded, so record any run in flight fi
       new text. Otherwise the statement is **held** with its repaired quotes
       and the model's reason. When one position of a divergence is left for a
       person, its other positions are held too;
+    - a repair that changed only by a term the vendor renamed everywhere (`RENAMES` in
+      `kb-reanchor-diff.mjs`, such as "data center" to "service location") is written too, and the
+      statement keeps its wording. It is held when the statement names a label the rename changed
+      (a "Data Center" filter), which must read as the console does. Add a rename there only when both names mean the same thing, with
+      a claim in `shared.terminology.product-names` that shows it;
     - a quote with nothing on the new page that its passage became (the
       section was restructured, or the passage removed) is left for a person,
       marked **no counterpart**, with the page's most similar sentences.
@@ -393,6 +398,10 @@ issue labelled `refresh-watch` open while anything below holds, and fails:
   App's Commit statuses permission).
 - **The last two refresh runs failed.** Read the latest run's log; a merge
   conflict outside the generated layers is the usual cause.
+- **The last two discovery runs failed.** The daily refresh runs only after a
+  successful discovery, so until it is fixed only the weekly one does. The run's
+  report names the source that could not be read; a change to that site's HTML
+  is the usual cause.
 - **The refresh pull request is over a week old.** Review and merge it, so
   the next refresh starts small. #360 ran 12 days and 1,281 files.
 

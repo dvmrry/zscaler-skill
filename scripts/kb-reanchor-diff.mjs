@@ -18,8 +18,8 @@
 //      page and is one of its headings, parent items or list lead-ins. A broken anchor is mapped like a quote; when its
 //      line is gone, the same kind of line above the entry's first quote stands in.
 //   4. Edit class. What differs between the old and the new quote is classed: spacing, case or punctuation only
-//      ("format"), articles only ("function"), or anything else, a number's sign or decimal point included
-//      ("content"). That is all this says about meaning: whether a content change leaves the statement true is
+//      ("format"), articles only ("function"), a term the vendor renamed everywhere ("rename", RENAMES), or anything
+//      else, a number's sign or decimal point included ("content"). That is all this says about meaning: whether a content change leaves the statement true is
 //      kb-reanchor's question for a model or a person.
 // What it declines: an old line with no new line like it (removed, rewritten past recognition, or the section was
 // restructured). On refresh #354, measured against the hand-reviewed merge, 89 of the 98 proposals that passed the
@@ -319,11 +319,48 @@ const SIGNS = /[<>≤≥=±]|(?<![\p{L}\p{N}])[-+]?\d+(?:[.,]\d+)*(?:%|\+)?/gu;
 const signsOf = (s) => s.match(SIGNS) ?? [];
 
 /**
+ * Terms the vendor renamed across its help site, meaning the same thing: one thing's new name, never a feature that
+ * replaced another. A quote that changed only by one of them says what it said, so it is repaired like a change of
+ * case, and the statement keeps its own words. Each is read from the old name to the new one only. `DC` alone is not
+ * listed: pages also use it for a domain controller and a data collector.
+ */
+export const RENAMES = [
+  // 184 pages in the refresh of 2026-12-08.
+  { from: "data center", to: "service location", old: /\bdata cent(?:er|re)(s?)\b(?: \(DCs?\))?/giu },
+];
+const renamed = (s) => RENAMES.reduce((t, r) => t.replace(r.old, (_, plural) => `${r.to}${plural.toLowerCase()}`), s);
+
+/**
+ * The label a statement names that a rename changed: the term as the old quote capitalizes it ("Data Center"), when
+ * the statement spells it so too and the new quote has the new one. In running text either name will do, but a
+ * statement about a field, filter or menu must name it as the console does.
+ */
+export function renamedLabel(statement, oldQ, newQ) {
+  for (const r of renamesIn(oldQ, newQ)) {
+    const label = [...oldQ.matchAll(r.old)].map((m) => m[0]).find((m) => /^\p{Lu}\S* \p{Lu}/u.test(m) && statement.includes(m.replace(/ \(DCs?\)$/i, "").replace(/s$/, "")));
+    if (label) return { from: label, to: r.to };
+  }
+  return undefined;
+}
+
+/** The renames `oldQ` has the old name of and `newQ` the new one. */
+export const renamesIn = (oldQ, newQ) => RENAMES.filter((r) => oldQ.search(r.old) !== -1 && newQ.toLowerCase().includes(r.to));
+
+/**
  * What changed between two quotes, word by word: { cls, del, ins }. `cls` is "format" when they have the same words
- * and the same numbers and signs (case, punctuation, hyphenation and spacing aside), "function" when only articles
- * differ besides, and "content" otherwise; `del` and `ins` are the other words, numbers and signs removed and added.
+ * and the same numbers and signs (case, punctuation, hyphenation and spacing aside), "rename" when only a vendor
+ * rename (RENAMES) differs besides, "function" when only articles do, and "content" otherwise; `del` and `ins` are
+ * the other words, numbers and signs removed and added.
  */
 export function editClass(oldQ, newQ) {
+  const plain = wordEdit(oldQ, newQ);
+  // Only a change the words themselves do not explain is read as a rename: a quote may have had both names already.
+  if (plain.cls !== "content" || !renamesIn(oldQ, newQ).length) return plain;
+  const e = wordEdit(renamed(oldQ), newQ);
+  return e.cls === "format" ? { ...e, cls: "rename" } : e;
+}
+
+function wordEdit(oldQ, newQ) {
   const so = signsOf(oldQ);
   const sn = signsOf(newQ);
   if (so.join(" ") !== sn.join(" ")) return { cls: "content", del: so.filter((x) => !sn.includes(x)), ins: sn.filter((x) => !so.includes(x)) };
