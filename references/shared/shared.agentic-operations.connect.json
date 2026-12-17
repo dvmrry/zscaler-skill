@@ -1,0 +1,629 @@
+{
+  "schema_version": 1,
+  "id": "shared.agentic-operations.connect",
+  "title": "Connecting an AI assistant to Agentic Operations: the two authorization models, tokens, per-client setup and errors",
+  "aliases": [
+    "agentic operations connect",
+    "agentic operations client credentials",
+    "agentic operations sso",
+    "agentic operations pkce",
+    "agentic operations cimd",
+    "Client ID Metadata Document",
+    "agentic-ops-headers",
+    "headersHelper agenticops",
+    "AGENTICOPS_ACCESS_TOKEN",
+    "AGENTICOPS_CLIENT_ID",
+    "AGENTIC_OPS_CLIENT_ID",
+    "zte-agentic-ops",
+    "agentic operations 401",
+    "agentic operations 403",
+    "agentic operations no tools"
+  ],
+  "related": [
+    {
+      "rel": "depends-on",
+      "to": "shared.agentic-operations",
+      "because": "shared.agentic-operations.connect:err-no-tools"
+    },
+    {
+      "rel": "depends-on",
+      "to": "zidentity.api-clients",
+      "because": "shared.agentic-operations.connect:pkce-registration"
+    },
+    {
+      "rel": "see-also",
+      "to": "shared.agentic-operations.tools"
+    }
+  ],
+  "prose": [
+    {
+      "text": "{{two-models}} {{one-flow}} Which model Claude Desktop and Claude Code belong to is stated differently {{divergence:claude-client-model}}. The endpoints and role tiers are in [[shared.agentic-operations]]."
+    },
+    {
+      "heading": "Client Credentials"
+    },
+    {
+      "text": "{{cc-registration}} {{token-request}} {{token-lifetime}}"
+    },
+    {
+      "items": [
+        {
+          "label": "Claude Desktop.",
+          "text": "{{claude-desktop-static}} {{claude-desktop-renewal}}"
+        },
+        {
+          "label": "Shared connectors.",
+          "text": "{{shared-connector}}"
+        },
+        {
+          "label": "Claude Code.",
+          "text": "{{claude-code-helper}} {{claude-code-config}} The guide's helper script and its environment variables use different names {{divergence:helper-variable-names}}."
+        },
+        {
+          "label": "Devin and Codex CLI.",
+          "text": "{{devin}} {{codex}} {{env-token-renewal}}"
+        },
+        {
+          "label": "Other clients.",
+          "text": "{{generic-client}}"
+        }
+      ]
+    },
+    {
+      "heading": "Single sign-on"
+    },
+    {
+      "text": "{{pkce-registration}} {{sso-connect}} {{pkce-renewal}} Role assignment for this flow is in [[shared.agentic-operations:sso-roles]]."
+    },
+    {
+      "heading": "Testing and errors"
+    },
+    {
+      "text": "{{test-connection}} {{client-confirmation}}"
+    },
+    {
+      "table": {
+        "columns": [
+          "Symptom",
+          "Cause and fix"
+        ],
+        "rows": [
+          [
+            "Worked before, now an authorization failure",
+            "{{err-expired}}"
+          ],
+          [
+            "HTTP 401",
+            "{{err-401}} Whether a missing tier gives 401 or 403 is stated differently {{divergence:missing-tier-status}}."
+          ],
+          [
+            "HTTP 403",
+            "{{err-403}}"
+          ],
+          [
+            "No tools, or only read tools",
+            "{{err-no-tools}}"
+          ],
+          [
+            "Token request fails",
+            "{{err-token}}"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "A ZIA permission error and the two kinds of 429 are in [[shared.agentic-operations]]."
+    }
+  ],
+  "checks": [
+    {
+      "do": "Which authorization model the client uses, since a client supports only one and it decides whose identity the audit trail shows.",
+      "uses": [
+        "two-models",
+        "one-flow",
+        "shared.agentic-operations:attribution"
+      ]
+    },
+    {
+      "do": "For an authorization failure after a day, whether the Client Credentials token has expired and how this client renews it.",
+      "uses": [
+        "token-lifetime",
+        "err-expired",
+        "claude-desktop-renewal",
+        "env-token-renewal"
+      ]
+    },
+    {
+      "do": "For a Claude Code headersHelper that fails, whether the exported variables have the names the script reads.",
+      "uses": [
+        "claude-code-helper",
+        "helper-variable-names"
+      ]
+    },
+    {
+      "do": "For no tools or HTTP 403, whether the API client has exactly one Agentic Operations role tier.",
+      "uses": [
+        "err-403",
+        "err-no-tools",
+        "missing-tier-status"
+      ]
+    },
+    {
+      "do": "Whether an organization-wide connector with a static header is in use, since everyone then acts as that API client.",
+      "uses": [
+        "shared-connector"
+      ]
+    },
+    {
+      "do": "For a failed token request, whether the secret was sent URL-encoded; the guide's Devin command sends it with `-d` rather than `--data-urlencode`.",
+      "uses": [
+        "err-token",
+        "devin"
+      ]
+    }
+  ],
+  "claims": {
+    "two-models": {
+      "statement": "There are two authorization models. Interactive commercial clients use the OAuth 2.1 Authorization Code flow with PKCE (S256) and the organization's single sign-on, with no client secret, and act for the authenticated admin. Developer tools, CI/CD scripts and autonomous runners use the OAuth 2.0 Client Credentials flow with a client ID and secret, as a workload-bound non-human identity.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Interactive Commercial AI Clients (OAuth 2.1 Authorization Code with PKCE):",
+            "Developer Tools and Programmatic Clients (OAuth 2.0 Client Credentials):",
+            "| Identity Context | User-bound; acts on behalf of an authenticated human admin. | Workload-bound; Operates as an autonomous Non-Human Identity (NHI) service account. |",
+            "| Authentication Credential | Proof Key for Code Exchange (PKCE) (S256) with human SSO; no client secret. | Client ID and generated client secret |"
+          ]
+        }
+      ]
+    },
+    "one-flow": {
+      "statement": "A single client supports either the Authorization Code flow or the Client Credentials flow, not both.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "A single client supports either Authorization Code or Client Credentials flow, not both."
+          ]
+        }
+      ]
+    },
+    "cc-registration": {
+      "statement": "A Client Credentials client is registered manually in Authentication Service with the Client Credentials grant type, and its credentials are checked by generating a bearer token from a script.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "| Client Registration | Added using predefined Client ID Metadata Documents (CIMD) or registered as a custom client in Authentication Service. | Manually registered in Authentication Service. |",
+            "| Token Verification | Verified at connection time via interactive browser SSO and consent screen. | Verified by generating a bearer access token using a CLI script. |",
+            "Register your API client by selecting the Client Credentials grant type in the Zscaler Admin Console."
+          ]
+        }
+      ]
+    },
+    "token-request": {
+      "statement": "The token is requested by POSTing `grant_type=client_credentials`, the client ID, the client secret and `audience=https://api.zscaler.com` to the tenant's token endpoint; the response carries `access_token`, `token_type` Bearer and `expires_in` 86399.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "curl -s -X POST \"$AGENTICOPS_TOKEN_URL\" \\ --data-urlencode \"grant_type=client_credentials\" \\ --data-urlencode \"client_id=$AGENTICOPS_CLIENT_ID\" \\ --data-urlencode \"client_secret=$AGENTICOPS_CLIENT_SECRET\" \\ --data-urlencode \"audience=https://api.zscaler.com\"",
+            "\"access_token\": \"eyJraWQiOi...\", \"token_type\": \"Bearer\", \"expires_in\": 86399"
+          ]
+        }
+      ]
+    },
+    "token-lifetime": {
+      "statement": "Client Credentials access tokens are valid for at most 24 hours; the guide advises automated scripts to refresh them in memory rather than save them to disk.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Access tokens generated via the Client Credentials flow expire after the specified validity period (maximum 24 hours)."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "Manage Token Lifetimes: Bearer access tokens generated via Client Credentials expire after 24 hours. Automated scripts should refresh tokens dynamically via memory rather than saving them to disk."
+          ]
+        }
+      ]
+    },
+    "claude-desktop-static": {
+      "statement": "In Claude Desktop a Client Credentials connection is a Custom Connector with the gateway URL, authentication set to No sign-in, and an Authorization request header holding the bare token without the word Bearer; the same connector works on claude.ai, and Refresh tools list shows the current tools.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Claude Desktop connects to the remote MCP gateway via its built-in Custom Connector interface. The same connector can be used on claude.ai.",
+            "Authentication: Select No sign-in.",
+            "Enter only the token string in the Value field. Do not prefix it with the word Bearer.",
+            "select the three-dots menu (...) and click Refresh tools list to confirm available tools at any given time."
+          ]
+        }
+      ]
+    },
+    "claude-desktop-renewal": {
+      "statement": "Claude Desktop cannot edit a custom connector's headers, so when the token expires the connector is removed and added again with a new token.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Claude Desktop: Claude Desktop does not support inline editing of custom connector headers. In Claude Desktop, go to the Connectors page, remove the Agentic Operations connector, and re-add it with a fresh access token."
+          ]
+        }
+      ]
+    },
+    "shared-connector": {
+      "statement": "An organization-level custom connector with a static Authorization header (Claude Team or Enterprise) is shared by every member and runs every action under the one API client's identity and permissions; per-person attribution needs individual API clients or interactive OAuth 2.1 SSO.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Organization-level custom connectors (e.g., Claude Team or Enterprise) are shared across all team members and execute using the connector's API client permissions for every user. For user-bound attribution, connect individual client accounts or use interactive OAuth 2.1 SSO."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "All actions taken through that shared connector execute under the identity and permissions of the underlying API client.",
+            "For per-person access, configure dedicated individual API clients or use interactive OAuth 2.1 single sign-on (SSO) with Proof Key for Code Exchange (PKCE)."
+          ]
+        }
+      ]
+    },
+    "claude-code-helper": {
+      "statement": "For Claude Code the guide gives a `headersHelper` script, `~/bin/agentic-ops-headers`, that requests a token and prints `{\"Authorization\": \"Bearer <token>\"}`; Claude Code runs it on each connection and again on an HTTP 401, so renewal needs no manual step, and Zscaler recommends it over a static token in the headers block.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "It can run a headers helper program each time it connects.",
+            "# Generates {\"Authorization\":\"Bearer <token>\"} for Claude Code headersHelper",
+            "touch ~/bin/agentic-ops-headers",
+            "Zscaler recommends using headersHelper rather than declaring static tokens in the headers block.",
+            "Claude Code: No manual action is required. Claude Code executes headersHelper automatically to acquire a new token when it receives an HTTP 401 response."
+          ]
+        }
+      ]
+    },
+    "claude-code-config": {
+      "statement": "The server is added to `~/.claude.json` (global) or a project's `.mcp.json` as `agenticops`, type `http`, with the gateway URL and `headersHelper`; `claude mcp get agenticops` should report Connected, and `/mcp` lists the tools in a session.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Add Agentic Operations to your Claude Code MCP configuration file (~/.claude.json for global access, or .mcp.json in your project root):",
+            "\"agenticops\": { \"type\": \"http\", \"url\": \"https://api.zsapi.net/agenticops/mcp\", \"headersHelper\": \"~/bin/agentic-ops-headers\" }",
+            "The terminal should report Connected. Within an active Claude Code session, you can enter /mcp to list available tools.",
+            "claude mcp get agenticops"
+          ]
+        }
+      ]
+    },
+    "devin": {
+      "statement": "Devin CLI takes the server in `~/.config/devin/mcp_config.json` with an `Authorization` header of `Bearer ${AGENTICOPS_ACCESS_TOKEN}`, the token exported in the shell before Devin starts.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Add the Agentic Operations server to ~/.config/devin/mcp_config.json:",
+            "\"Authorization\": \"Bearer ${AGENTICOPS_ACCESS_TOKEN}\"",
+            "Export the access token in your terminal before launching Devin:"
+          ]
+        }
+      ]
+    },
+    "codex": {
+      "statement": "Codex CLI takes the server as `[mcp_servers.agenticops]` in `~/.codex/config.toml`, reading the token from the environment variable named by `bearer_token_env_var`.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Add the following configuration to ~/.codex/config.toml:",
+            "[mcp_servers.agenticops]",
+            "bearer_token_env_var = \"AGENTICOPS_ACCESS_TOKEN\""
+          ]
+        }
+      ]
+    },
+    "env-token-renewal": {
+      "statement": "Devin and Codex CLI do not renew the token: when it expires, export a new one and restart the assistant.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Devin and Codex CLI: Rerun the export command in your terminal with a newly generated token, and restart the assistant.",
+            "When the token expires, re-export AGENTICOPS_ACCESS_TOKEN and restart your session."
+          ]
+        }
+      ]
+    },
+    "generic-client": {
+      "statement": "Any assistant or IDE extension that supports remote HTTP MCP servers with custom headers (the guide names Cursor and Gemini CLI) can connect by pointing at the gateway URL and sending `Authorization: Bearer <access_token>`.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Any AI assistant or IDE extension supporting remote HTTP MCP servers (such as Cursor, Gemini CLI, and custom IDEs) with custom headers can connect to Agentic Operations:",
+            "Authorization: Bearer <access_token>"
+          ]
+        }
+      ]
+    },
+    "pkce-registration": {
+      "statement": "For SSO the AI agent is registered in the Admin Console with the Authorization Code grant type, either configured by hand or picked from predefined AI clients such as ChatGPT or Claude, whose vendor-hosted Client ID Metadata Documents (CIMD) need no manual configuration; Authentication Service allowlists their redirect URIs.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Register your AI agent by selecting the Authorization Code grant type in the Zscaler Admin Console. You can manually configure an API client or select a predefined AI client, such as ChatGPT or Claude."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+          "quotes": [
+            "Commercial AI clients (such as Claude and ChatGPT) use predefined metadata and vendor-hosted CIMD configurations. You can add these AI clients in Authentication Service using the predefined metadata without manual configurations."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+          "quotes": [
+            "the Authentication Service validates Client ID and Metadata Documents (CIMD) profiles and strictly allowlists redirect URIs to prevent token interception and origin spoofing."
+          ]
+        }
+      ]
+    },
+    "sso-connect": {
+      "statement": "In Claude Desktop an SSO connection is a Custom Connector with authentication set to Sign-in; connecting it opens a browser for the OAuth 2.1 PKCE flow, where the admin signs in with Authentication Service credentials and approves the requested permissions on a consent screen.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Under Authentication, select Sign-in.",
+            "This launches the browser-based OAuth 2.1 authorization flow with PKCE.",
+            "Log in with your Authentication Service credentials.",
+            "Review the requested permissions on the consent screen, then select Allow Access."
+          ]
+        }
+      ]
+    },
+    "pkce-renewal": {
+      "statement": "Interactive OAuth 2.1 PKCE clients renew tokens in the background with refresh token rotation; the admin signs in again only when the configured grant lifetime (1 to 365 days) runs out or an admin revokes the grant.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Interactive Clients (OAuth 2.1 PKCE): Token refresh is handled automatically in the background using refresh token rotation. Re-authentication via SSO is only required when the configured grant lifetime (1 to 365 days) expires or an admin revokes the grant."
+          ]
+        }
+      ]
+    },
+    "test-connection": {
+      "statement": "To test, open a new chat with the connector enabled, check that the Agentic Operations tools are listed (if none are, check the API client's role tier), and run a read-only prompt such as listing the URL Filtering rules in evaluation order; the guide advises the most capable model available, since smaller models plan multi-step changes less reliably.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Verify that the assistant lists the Agentic Operations tools. If no tools appear or tool discovery fails, verify that your API client is assigned an Agentic Operations role tier.",
+            "For best results, use the most capable model available in your assistant. Smaller models plan multi-step changes less reliably. Run a read-only test prompt.",
+            "\"List the URL filtering rules in evaluation order.\""
+          ]
+        }
+      ]
+    },
+    "client-confirmation": {
+      "statement": "Depending on the assistant's settings, it may ask for confirmation before it calls an MCP tool, and the call goes ahead only when approved.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+          "quotes": [
+            "Depending on your assistant's settings, you might be prompted for confirmation before the assistant invokes the MCP tool. You need to approve the request to proceed."
+          ]
+        }
+      ]
+    },
+    "err-expired": {
+      "statement": "A connector that worked and then reports an authorization failure usually has an expired token, since Client Credentials tokens last 24 hours; renew it, or let a helper such as Claude Code's headersHelper renew it.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| Connector reports authorization failure after previously working | The access token expired. Bearer tokens issued via Client Credentials remain valid for 24 hours. | Renew the access token using your terminal or configure automated renewal using a script helper (e.g., Claude Code headersHelper). |"
+          ]
+        }
+      ]
+    },
+    "err-401": {
+      "statement": "HTTP 401 means the bearer token is invalid, expired or malformed, or the API client lacks the AgenticOps resource scope: generate a new token and check that the client is active and has that scope.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| HTTP 401 Unauthorized | The bearer token is invalid, expired, or malformed, or the API client lacks the AgenticOps resource scope. | Generate a new access token. Verify that the API client is active and has the AgenticOps resource scope assigned. |"
+          ]
+        }
+      ]
+    },
+    "err-no-tools": {
+      "statement": "No tools at all means the API client has no Agentic Operations role; only read-only tools means it has the Viewer tier, and change tools need a higher tier.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| Assistant shows no tools, or only read-only diagnostic tools. | The API client has no Agentic Operations role assigned, or is assigned the Viewer role. | If no tools appear, verify Agentic Operations role assignment for the client. If change tools are missing, upgrade the role tier as required. |"
+          ]
+        }
+      ]
+    },
+    "err-token": {
+      "statement": "A failed token request comes from a wrong or regenerated client secret, or one sent without URL encoding: copy the credentials from Authentication Service and send the secret with `--data-urlencode` in curl or as a secure string in PowerShell.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| Token generation request fails | The client secret is incorrect, was regenerated in Authentication Service, or was submitted without URL encoding. |",
+            "Copy credentials directly from Authentication Service. Verify that the client secret is passed using --data-urlencode in curl or stored as a secure string in PowerShell. |"
+          ]
+        }
+      ]
+    },
+    "err-403": {
+      "statement": "HTTP 403 means the API client authenticated but has no Agentic Operations role tier, or its tier lacks permission for the tool it called; the fix is to give it exactly one tier, high enough for the tool.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "zscaler-help",
+          "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+          "quotes": [
+            "| HTTP 403 Forbidden | The API client is authenticated but has no Agentic Operations role tier assigned, or lacks permissions for the invoked tool. | Edit the API client and assign exactly one Agentic Operations role tier. |"
+          ]
+        }
+      ]
+    }
+  },
+  "divergences": {
+    "claude-client-model": {
+      "summary": "Which authorization model Claude Desktop and Claude Code use.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-about-agentic-operations.json",
+            "quotes": [
+              "| Headless Agents & Developer Tools | Claude Desktop, Devin, Cursor, Codex CLI, custom scripts |"
+            ]
+          },
+          "says": "The About page lists Claude Desktop with the headless clients that use Client Credentials."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-administration-and-reference-security-and-change-controls.json",
+            "quotes": [
+              "Commercial assistants such as Claude Desktop and ChatGPT connect via OAuth 2.1 with Proof Key for Code Exchange (PKCE)."
+            ]
+          },
+          "says": "The security page puts Claude Desktop with the interactive clients that use OAuth 2.1 PKCE and user attribution."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+            "quotes": [
+              "Interactive Commercial AI Clients (OAuth 2.1 Authorization Code with PKCE): Clients, such as Claude Desktop and ChatGPT, connect using dynamic resolution of Client ID Metadata Document (CIMD) and single sign-on.",
+              "| Client Types | Interactive commercial AI agents (Claude, ChatGPT, Claude Code) and custom public clients | Developer agents, CI/CD scripts, autonomous runners (Devin, Claude Desktop, Codex CLI, custom scripts) |",
+              "Claude Code supports programmatic remote MCP connections."
+            ]
+          },
+          "says": "The connection guide's opening puts Claude Desktop with the PKCE clients, its table puts Claude Code there and Claude Desktop with Client Credentials, and its steps connect Claude Code with Client Credentials and Claude Desktop with either flow."
+        }
+      ],
+      "impact": "Claude Desktop is set up with either flow in the guide's own steps, and the choice decides whether actions are logged against the API client or the admin; pick the flow by the attribution wanted, not by the client's name."
+    },
+    "helper-variable-names": {
+      "summary": "The environment variable names the Claude Code helper script reads.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+            "quotes": [
+              "ZID_TOKEN_URL=\"${AGENTIC_OPS_TOKEN_URL:-https://<tenant>.zslogin.net/oauth2/v1/token}\"",
+              "--data-urlencode \"client_id=$AGENTIC_OPS_CLIENT_ID\" \\ --data-urlencode \"client_secret=$AGENTIC_OPS_CLIENT_SECRET\""
+            ]
+          },
+          "says": "The script, which runs under `set -euo pipefail`, reads `AGENTIC_OPS_TOKEN_URL`, `AGENTIC_OPS_CLIENT_ID` and `AGENTIC_OPS_CLIENT_SECRET`."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+            "quotes": [
+              "Set your environment variables in your active shell or profile (~/.bashrc, ~/.zshrc): export AGENTICOPS_TOKEN_URL=\"https://<tenant>.zslogin.net/oauth2/v1/token\" export AGENTICOPS_CLIENT_ID=\"<client_id>\" export AGENTICOPS_CLIENT_SECRET=\"<client_secret>\""
+            ]
+          },
+          "says": "The next step exports `AGENTICOPS_TOKEN_URL`, `AGENTICOPS_CLIENT_ID` and `AGENTICOPS_CLIENT_SECRET`, without the underscore."
+        }
+      ],
+      "impact": "Copied as written, the script stops on an unset variable (`set -u`) and Claude Code gets no token, and the URL it falls back to still has the `<tenant>` placeholder; export the `AGENTIC_OPS_` names, or change the script to the `AGENTICOPS_` ones."
+    },
+    "missing-tier-status": {
+      "summary": "Which status a client without an Agentic Operations tier gets.",
+      "positions": [
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-administration-and-reference-troubleshooting-and-faqs.json",
+            "quotes": [
+              "| HTTP 401 Unauthorized | The bearer token is invalid, expired, or malformed, or the API client lacks the AgenticOps resource scope. |"
+            ]
+          },
+          "says": "The troubleshooting table gives HTTP 401 for a client that lacks the AgenticOps resource scope, the scope in which the tier is assigned."
+        },
+        {
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "automate-zscaler/agentic-operations-about-agentic-operations-connect-your-ai-assistant.json",
+            "quotes": [
+              "This role must be used with caution. If a client has no Agentic Operations role assigned, the client cannot discover any tools although the connection might succeed. Any direct tool call returns an HTTP 403 Forbidden error. - ZIA:"
+            ]
+          },
+          "says": "The connection guide says a client with no Agentic Operations role can connect, sees no tools, and gets HTTP 403 on a direct tool call."
+        }
+      ],
+      "impact": "Both a 401 with a fresh token and a 403 can mean the client has no tier; check the AgenticOps scope and its tier before regenerating credentials again."
+    }
+  }
+}
