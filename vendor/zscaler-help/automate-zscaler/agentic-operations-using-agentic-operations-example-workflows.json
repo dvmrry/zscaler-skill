@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "kind": "automate-doc",
+  "title": "Example Workflows",
+  "source": {
+    "url": "https://automate.zscaler.com/docs/agentic-operations/using-agentic-operations/example-workflows",
+    "revision": "2eb4a2fe.7f7c447b.js",
+    "updated": "2026-12-17",
+    "updated_basis": "first-seen"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This guide provides example prompts and describes the typical sequence of actions an AI assistant takes to fulfill each administrative request. The exact Model Context Protocol (MCP) tools invoked and their execution order depend on your AI assistant, prompt specificity, and organizational tenant configuration."
+    },
+    {
+      "item": "Replace placeholder user names and entities in examples with actual values from your tenant.",
+      "depth": 0
+    },
+    {
+      "item": "Always query users by display name, not by email address.",
+      "depth": 0
+    },
+    {
+      "item": "Workflows that modify configurations require the Agentic Ops Editor role or higher.",
+      "depth": 0
+    },
+    {
+      "heading": "Find Out Why a User Is Blocked",
+      "level": 2
+    },
+    {
+      "text": "Required Role: Agentic Ops Viewer (or higher)",
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "text": "Example Prompt:",
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "text": "Why can't Alice Smith access salesforce.com? Which rule decides it?"
+    },
+    {
+      "text": "Execution Steps:",
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Queries the user account using zia_list_users (resolving the user's name to an internal user identity).",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Retrieves all effective policy rules that apply to the user using zia_get_user_access_snapshot.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Identifies and returns the specific rule that decides the outcome, including its evaluation order and configured action (such as Block or Caution).",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "heading": "Allow Access for a Limited Time",
+      "level": 2
+    },
+    {
+      "text": "Required Role: Agentic Ops Editor (or higher)",
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "text": "Example Prompt:",
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "text": "Create a URL filtering rule named Allow_Partners_1h that allows the Partners custom category for the next hour. Show me what you'll create before you create it."
+    },
+    {
+      "text": "Execution Steps:",
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Calculates the start time and expiration time based on your prompt.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Generates a dry-run preview of the rule using zia_create_temporary_url_filtering_rule.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Displays the proposed configuration parameters and requests explicit admin confirmation before creating the rule.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "heading": "Contain a Compromised User",
+      "level": 2
+    },
+    {
+      "text": "Required Role: Agentic Ops Editor (or higher)",
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "text": "Example Prompt:",
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "text": "Alice Smith's account might be compromised. Create a firewall rule at the top of the rule order that blocks all of her traffic. Show me the rule first."
+    },
+    {
+      "text": "Execution Steps:",
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Identifies the user identity using zia_list_users.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Generates a dry-run preview of the firewall policy at rule order 1 using zia_create_firewall_rule.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Requests explicit admin confirmation before applying and creating the firewall rule.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "heading": "Add a Domain to the ATP Denylist",
+      "level": 2
+    },
+    {
+      "text": "Required Role: Agentic Ops Super Admin",
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "text": "Example Prompt:",
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "text": "Show the ATP malicious URL denylist, then add badactor-phish.example. Keep all the existing entries."
+    },
+    {
+      "text": "Execution Steps:",
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Retrieves the current denylist using zia_get_atp_malicious_url_list.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Appends the new domain (badactor-phish.example) to the existing list of URLs.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Requests explicit admin confirmation and updates the full list using zia_replace_atp_malicious_url_list.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "text": "The underlying tool performs a full list replacement."
+    },
+    {
+      "heading": "Combine Two DLP Dictionaries",
+      "level": 2
+    },
+    {
+      "text": "Required Role: Agentic Ops Editor (or higher)",
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "text": "Example Prompt:",
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "text": "Create a DLP engine named PCI_and_SSN that matches only when both the PCI dictionary and our SSN dictionary match."
+    },
+    {
+      "text": "Execution Steps:",
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Retrieves dictionary identifiers using zia_get_dlp_policy_snapshot.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Creates the new DLP engine using zia_create_dlp_engine, applying a Boolean expression such as (D61 AND D2).",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Returns the newly created engine ID, which can then be referenced when defining Web DLP rules.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "heading": "Activate Your Changes",
+      "level": 2
+    },
+    {
+      "text": "Configuration changes initiated for ZIA are staged in a pending state and are not immediately applied to live traffic. You must explicitly activate your staged changes through the AI assistant."
+    },
+    {
+      "text": "Activation applies to the whole organization. The zia_activate_changes tool activates all staged changes, including pending changes that other admins saved in the Zscaler Admin Console. Always check zia_get_service_status first to see whether other changes are waiting."
+    },
+    {
+      "heading": "Next Steps",
+      "level": 1
+    },
+    {
+      "text": "Learn how Agentic Operations controls changes in Security and Change Controls."
+    }
+  ]
+}

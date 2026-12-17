@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "kind": "automate-doc",
+  "title": "Security and Change Controls",
+  "source": {
+    "url": "https://automate.zscaler.com/docs/agentic-operations/administration-and-reference/security-and-change-controls",
+    "revision": "000c6b79.5367a1e4.js",
+    "updated": "2026-12-17",
+    "updated_basis": "first-seen"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "Zero Trust Exchange Agentic Operations enforces multilayer security guardrails, admin approval checkpoints, and tamper-resistant audit logging to secure all AI assistant interactions with your Zscaler tenant."
+    },
+    {
+      "heading": "Access Control",
+      "level": 2
+    },
+    {
+      "text": "Every request sent to Agentic Operations is authenticated and authorized through Zscaler OneAPI and Authentication Service. Requests operate under a strict two-layer Role-Based Access Control (RBAC) model:"
+    },
+    {
+      "item": "Agentic Ops Role: Determines which MCP tools are exposed to the agent in the tool catalog. Each API client is assigned exactly one role tier – either Viewer, Editor, or Super Admin.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "ZIA Role: Determines the underlying administrative permissions enforced within ZIA. The agent strictly operates under this role’s authority and cannot bypass or elevate permissions beyond what the role permits.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "heading": "Client Identity and Attribution Models",
+      "level": 2
+    },
+    {
+      "text": "Agentic Operations distinguishes between two identity architectures based on how your AI assistant authenticates:"
+    },
+    {
+      "item": "Programmatic Developer Tools (Non-Human Identities): Assistants such as Devin and Codex authenticate via OAuth 2.0 Client Credentials. These interactions are treated as Non-Human Identities (NHI), and all logged audit actions are bound directly to the dedicated API Client ID.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          51
+        ]
+      ]
+    },
+    {
+      "item": "Interactive Commercial Agents (User-Attributed Grants): Commercial assistants such as Claude Desktop and ChatGPT connect via OAuth 2.1 with Proof Key for Code Exchange (PKCE). Tokens are issued through an interactive SSO login, and actions are explicitly attributed to the consenting administrator's user identity in the audit trail. For commercial interactive agents such as Claude and ChatGPT, the Authentication Service validates Client ID and Metadata Documents (CIMD) profiles and strictly allowlists redirect URIs to prevent token interception and origin spoofing.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          54
+        ]
+      ]
+    },
+    {
+      "heading": "Change Confirmation and Guardrails",
+      "level": 2
+    },
+    {
+      "text": "To prevent unintended modifications, Agentic Operations enforces Human-in-the-Loop (HITL) supervision before configuration changes are executed:"
+    },
+    {
+      "item": "Least Privilege Access: Read-only roles (Agentic Ops Viewer) cannot discover or invoke modification tools.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "Approval Checkpoints: All tools classified under the Change tier require explicit approval for execution. The AI assistant presents the proposed action and prompts the administrator for confirmation before calling the tool. The confirmation prompt is rendered by your AI assistant's interface, not by the Agentic Operations Gateway. If you configure a tool to always allow within your assistant settings, the client bypasses this approval prompt. Always keep change tools configured to Ask before executing.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "item": "Rate Limiting: Agentic Operations enforces a rate limit of 1,000 requests per minute per region. When a client exceeds this limit, the gateway sends an HTTP 429 Too Many Requests response and includes an x-ratelimit-reset header indicating when execution can resume.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "heading": "Two-Phase Change Staging",
+      "level": 2
+    },
+    {
+      "text": "To maintain policy integrity and prevent disruption to active network traffic, Agentic Operations adheres to the two-phase staging model used in ZIA."
+    },
+    {
+      "text": "When an AI assistant executes a change tool (e.g., creating a URL Filtering rule or a Firewall Filtering rule), the change is saved to a pending, staged state in ZIA. It is not immediately applied to live traffic enforcement layer. Staged changes must be reviewed and explicitly activated by an administrator through the AI assistant."
+    },
+    {
+      "heading": "Audit Logging and Secret Privacy",
+      "level": 2
+    },
+    {
+      "text": "All interactions are logged to an immutable, tamper-resistant audit store to ensure traceability and regulatory compliance:"
+    },
+    {
+      "item": "Zero Parameter Value Retention: Agentic Operations does not store tool argument values or credentials in any form (plaintext, hashed, or encrypted). Audit logs capture strictly structural metadata, recording only the declared parameter names and JSON data types submitted in the call. All argument values are discarded at the Agentic Operations Gateway boundary.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "item": "Immutable Audit Records: Every MCP tool invocation, status response, and associated API transaction is written to a write-once audit log.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Request Correlation IDs: Every MCP tool response includes a unique execution identifier formatted as (request id: <uuid>), accompanied by the x-oneapi-request-id HTTP response header. Administrators and support teams can use this ID to correlate an assistant's chat transcript directly with OneAPI and Authentication Service backend logs.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Retention Periods: Audit records are retained for 30 days in Beta tenants and 365 days in Production tenants.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    {
+      "item": "Central Visibility: Administrators can review grant lifecycles and authentication events in the Zscaler Admin Console.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "heading": "Data Handling and Privacy Boundaries",
+      "level": 2
+    },
+    {
+      "text": "When an AI assistant invokes an MCP tool, the retrieved data (such as rule names, department memberships, or URL lists) is returned directly to the client runtime that issued the request:"
+    },
+    {
+      "item": "AI Provider Processing: Tool responses are processed by your chosen AI assistant (e.g., Claude, ChatGPT) under your organization's commercial agreement and privacy terms with that provider.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "Data Isolation: Agentic Operations serves solely as a secure gateway between your assistant and OneAPI. It does not store tool responses, replicate tenant configuration data, or share payloads with third parties.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "heading": "Credential Protection Best Practices",
+      "level": 2
+    },
+    {
+      "text": "Protecting your API client credentials and tokens is critical to maintaining tenant security:"
+    },
+    {
+      "item": "Protect Secrets and Tokens: Treat your Client Secret and generated bearer tokens as high-privilege credentials. Do not expose credentials in code repositories, messaging tools, or shared storage.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "Enforce Least Privilege: Use dedicated API clients specifically created for Agentic Operations, and assign the lowest Agentic Operations role tier necessary for the intended tasks (start with Agentic Ops Viewer).",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Manage Token Lifetimes: Bearer access tokens generated via Client Credentials expire after 24 hours. Automated scripts should refresh tokens dynamically via memory rather than saving them to disk.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "Client Secret Rotation: API client secrets are configured with a validity lifespan between 30 and 365 days. Be sure to rotate secrets before expiration to prevent authentication failures in automated workflows.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "Instant Revocation: To immediately revoke an assistant's access, disable the API client and delete its client secret, or revoke active grants in Authentication Service.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "heading": "Next Steps",
+      "level": 1
+    },
+    {
+      "text": "Learn how to fix common problems in Troubleshooting."
+    }
+  ]
+}

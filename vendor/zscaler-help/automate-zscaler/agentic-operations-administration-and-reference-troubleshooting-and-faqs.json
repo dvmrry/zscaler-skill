@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "kind": "automate-doc",
+  "title": "Troubleshooting and FAQs",
+  "source": {
+    "url": "https://automate.zscaler.com/docs/agentic-operations/administration-and-reference/troubleshooting-and-faqs",
+    "revision": "24a4cbe5.9606c656.js",
+    "updated": "2026-12-17",
+    "updated_basis": "first-seen"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "The following table lists common errors that might occur when using Agentic Operations and recommended troubleshooting steps."
+    },
+    {
+      "table": [
+        [
+          "Issue or Status Code",
+          "Probable Cause",
+          "Recommended Resolution"
+        ],
+        [
+          "Connector reports authorization failure after previously working",
+          "The access token expired. Bearer tokens issued via Client Credentials remain valid for 24 hours.",
+          "Renew the access token using your terminal or configure automated renewal using a script helper (e.g., Claude Code headersHelper)."
+        ],
+        [
+          "HTTP 401 Unauthorized",
+          "The bearer token is invalid, expired, or malformed, or the API client lacks the AgenticOps resource scope.",
+          "Generate a new access token. Verify that the API client is active and has the AgenticOps resource scope assigned."
+        ],
+        [
+          "HTTP 403 Forbidden",
+          "The API client is authenticated but has no Agentic Operations role tier assigned, or lacks permissions for the invoked tool.",
+          "Edit the API client and assign exactly one Agentic Operations role tier."
+        ],
+        [
+          "Assistant shows no tools, or only read-only diagnostic tools.",
+          "The API client has no Agentic Operations role assigned, or is assigned the Viewer role.",
+          "If no tools appear, verify Agentic Operations role assignment for the client. If change tools are missing, upgrade the role tier as required."
+        ],
+        [
+          "Tool call fails with a ZIA permission error",
+          "The API client's underlying ZIA role lacks administrative privileges for the target feature.",
+          "Agentic Operations enforces least privilege and never widens permissions beyond the assigned ZIA role. Verify that the ZIA role mapped to your API client permits configuration access for that feature."
+        ],
+        [
+          "HTTP 429 Too Many Requests (Agentic Operations Gateway)",
+          "The API client exceeded the rate limit threshold of 1,000 requests per minute per tenant, per region.",
+          "Inspect the x-ratelimit-reset response header to identify the backoff duration in Unix epoch seconds. Implement exponential backoff in automated runners."
+        ],
+        [
+          "HTTP 429 Too Many Requests (ZIA API)",
+          "The underlying ZIA service API rate limit was exceeded. Certain ZIA endpoints enforce specific per-second call thresholds.",
+          "Rate limits for downstream ZIA services operate independently of the gateway. Pause execution for several seconds before retrying the tool call."
+        ],
+        [
+          "Token generation request fails",
+          "The client secret is incorrect, was regenerated in Authentication Service, or was submitted without URL encoding.",
+          "Copy credentials directly from Authentication Service. Verify that the client secret is passed using --data-urlencode in curl or stored as a secure string in PowerShell."
+        ]
+      ]
+    },
+    {
+      "heading": "Contacting Support",
+      "level": 2
+    },
+    {
+      "text": "If you encounter an issue that is not resolved using these troubleshooting steps, contact Zscaler Support and provide the following details:"
+    },
+    {
+      "item": "Your organization tenant name, deployment cloud (e.g., zscaler.net, zscalerbeta.net), and the request timestamp (including timezone).",
+      "depth": 0
+    },
+    {
+      "item": "The exact natural language prompt submitted to the assistant and the complete error message returned in the client interface.",
+      "depth": 0
+    },
+    {
+      "item": "The ID associated with the failed call. You can extract this from the x-oneapi-request-id response header or the (request id: <uuid>) trailer returned in tool error messages.",
+      "depth": 0
+    },
+    {
+      "text": "Do not include client secrets, private keys, or access tokens in support tickets, email communications, or chat."
+    },
+    {
+      "heading": "Frequently Asked Questions (FAQs)",
+      "level": 1
+    },
+    {
+      "item": "Can the AI assistant inspect live network traffic or rule hit counts?",
+      "depth": 0
+    },
+    {
+      "item": "No. Agentic Operations reviews and changes configuration. Agentic Operations does not include web transaction logs, rule hit counts, or DLP incidents.",
+      "depth": 0
+    },
+    {
+      "item": "Can the assistant make changes without asking me?",
+      "depth": 0
+    },
+    {
+      "item": "An assistant connected under the Agentic Ops Viewer role cannot discover or invoke modification tools. For write-enabled roles (Agentic Ops Editor and Agentic Ops Super Admin), all modification tools are marked so that they require explicit admin approval. If you set a tool to Always allow in your assistant, the assistant no longer requires explicit approval.",
+      "depth": 0,
+      "strong": [
+        [
+          278,
+          290
+        ]
+      ]
+    },
+    {
+      "item": "To learn more, see Change Confirmation and Guardrails.",
+      "depth": 0
+    },
+    {
+      "item": "Do policy changes take effect on live traffic immediately upon tool execution?",
+      "depth": 0
+    },
+    {
+      "item": "No. Changes in ZIA are saved, not activated. Changes must be explicitly activated by an admin to take effect on live traffic.",
+      "depth": 0
+    },
+    {
+      "item": "Which AI assistants and developer tools are supported?",
+      "depth": 0
+    },
+    {
+      "item": "Agentic Operations is compatible with any client that supports remote Model Context Protocol (MCP) servers over streamable HTTP. The Connect Your AI Assistant guide covers the setup process for Claude, Claude Code, Devin, and Codex.",
+      "depth": 0
+    },
+    {
+      "item": "Can multiple team members share the same Agentic Operations connection?",
+      "depth": 0
+    },
+    {
+      "item": "In team-wide deployments (such as Claude Team or Enterprise plans), a custom connector configured with a static Authorization header is shared across all organization workspace members. All actions taken through that shared connector execute under the identity and permissions of the underlying API client. For per-person access, configure dedicated individual API clients or use interactive OAuth 2.1 single sign-on (SSO) with Proof Key for Code Exchange (PKCE).",
+      "depth": 0
+    },
+    {
+      "item": "Where does my data go?",
+      "depth": 0
+    },
+    {
+      "item": "Tool results are sent to the AI assistant you chose, under your agreement with that provider. Agentic Operations doesn't store tool results. To learn more, see Data Handling and Privacy Boundaries.",
+      "depth": 0
+    }
+  ]
+}
