@@ -13,7 +13,7 @@ Neither SDK covers every published federation route, and where they overlap they
 
 The Python policy group controllers, including a docstring example that cannot run as written, are in [Python SDK policy group, rule and set controllers](kb:zpa.sdk-python.policy-groups).
 
-The Go SDK release metadata was out of step with itself: From v3.8.48 through v3.8.52 the Go SDK's `VERSION` constant in oneapiclient.go stayed at 3.8.48 while the changelog moved on (its newest entry at v3.8.52 is 3.8.52), so the user agent the client sends named an older version; from v3.8.53 through v3.8.55 the constant matches the release (3.8.55 at v3.8.55); from v3.8.56 through v3.8.58 it stays at 3.8.55 while the changelog's newest entry moves on (3.8.56, 3.8.57, 3.8.58). [zpa.b2b-federation.sdk-contract:go-version-constant-behind-changelog]
+The Go SDK release metadata was out of step with itself: From v3.8.48 through v3.8.52 the Go SDK's `VERSION` constant in oneapiclient.go stayed at 3.8.48 while the changelog moved on (its newest entry at v3.8.52 is 3.8.52), so the user agent the client sends named an older version; from v3.8.53 through v3.8.55 the constant matches the release (3.8.55 at v3.8.55); from v3.8.56 through v3.8.64 it stays at 3.8.55 while the changelog's newest entry moves on (3.8.64 at v3.8.64); at v3.8.65 and v3.8.66 it matches the release again. [zpa.b2b-federation.sdk-contract:go-version-constant-behind-changelog]
 
 What to check:
 1. Which SDK implements the operation, since neither covers all published federation routes.
