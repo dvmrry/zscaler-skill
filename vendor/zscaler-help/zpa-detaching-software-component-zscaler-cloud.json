@@ -1,0 +1,1707 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Detaching a Software Component from the Zscaler Cloud",
+  "source": {
+    "url": "https://help.zscaler.com/zpa/detaching-software-component-zscaler-cloud",
+    "node": "1547932",
+    "revision": "3266469",
+    "updated": "2026-12-17",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-18",
+  "blocks": [
+    {
+      "text": "Cloud detach mode allows administrators to detach all but one Private Cloud Controller from the Zscaler cloud, and from one to all Private Service Edges and App Connectors from the Zscaler cloud. When the configuration changes in the Zscaler cloud (e.g., an application is added or deleted, a policy changes, there's a software update or rollback, etc.), the connected Private Cloud Controller continues to receive configuration information, and relays those configurations to any detached App Connectors, Private Service Edges, and Private Cloud Controllers."
+    },
+    {
+      "text": "This feature is beneficial to customers who need a component to be silent in the Zscaler cloud (e.g., during an audit, a network change, or a controlled test) without losing configuration updates and without switching to a frozen offline copy of the configuration. Review the following guidelines about cloud detach mode:"
+    },
+    {
+      "item": "It is local and per software component: The administrator runs a command on the software component itself. Nothing is sent to the Zscaler cloud and no other software component is changed by the command.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          38
+        ]
+      ]
+    },
+    {
+      "item": "It is explicit and symmetric: A software component stays detached until the administrator runs the matching attach command on that same software component. A restart, crash, software upgrade, or disabling the feature flag does not reattach the software component to the Zscaler cloud.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "It has no timer: A detached software component never expires. It remains detached until it is manually attached.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "It is disabled by default: A feature flag must be enabled on each software component for this feature to work.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          25
+        ]
+      ]
+    },
+    {
+      "item": "It does not change user traffic paths: Cloud detach mode only affects the configuration, status, logs, enrollment, and updates.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          37
+        ]
+      ]
+    },
+    {
+      "heading": "Prerequisites",
+      "level": 1
+    },
+    {
+      "text": "Before you begin any procedures in this article, make sure that you have all of the following prerequisites:"
+    },
+    {
+      "item": "The Private Cloud has an offline domain configured. Without one, the detach command is refused.",
+      "depth": 0
+    },
+    {
+      "item": "At least one other Private Cloud Controller at the site remains attached and connected to the Zscaler cloud, and the detached software component has access to the attached Private Cloud Controller.",
+      "depth": 0
+    },
+    {
+      "item": "The feature flag for the component type is enabled.",
+      "depth": 0
+    },
+    {
+      "item": "The Private Cloud Controller, Private Service Edge, and App Connector must be on version 26.59.1 or later.",
+      "depth": 0
+    },
+    {
+      "item": "Commands must be run locally on the software component by an administrator with access to the local debug interface for the software component.",
+      "depth": 0
+    },
+    {
+      "heading": "Terminology",
+      "level": 1
+    },
+    {
+      "text": "Review the following table for terms used in this article:"
+    },
+    {
+      "table": [
+        [
+          "Term",
+          "Description"
+        ],
+        [
+          "Leaf",
+          "An App Connector or Private Service Edge. They sit below a Private Cloud Controller and receive their configuration from it when they are detached from the Zscaler cloud. Some commands and logs refer to them as leaves."
+        ],
+        [
+          "Connected Private Cloud Controller",
+          "A Private Cloud Controller that is not detached and is connected to the Zscaler cloud. Detached software components use it as their source of configuration. There is no special setting that makes a Private Cloud Controller the connected Private Cloud Controller; it is a Private Cloud Controller that is attached. If a Private Cloud Controller is detached, it cannot be used as a connected Private Cloud Controller and does not serve other Private Cloud Controllers. It refuses their configuration connections."
+        ],
+        [
+          "Detached software component",
+          "A Private Cloud Controller, App Connector, or Private Service Edge that is detached from the Zscaler cloud."
+        ],
+        [
+          "Master",
+          "The Private Cloud Controller that remains connected to the Zscaler cloud that a detached software component receives its configuration from. It is named by the Private Cloud Controller ID (e.g., 217329048513151627). This is not the same as the master or designated master used for offline config."
+        ],
+        [
+          "Offline domain",
+          "The domain configured for your site for Business Continuity. If a master is specified with a domain, it must use the offline domain."
+        ],
+        [
+          "Business Continuity domain",
+          "The same domain used to automatically find a Private Cloud Controller (see Discover)."
+        ],
+        [
+          "Pinned",
+          "An App Connector or Private Service Edge that was detached with an explicit master. Not pinned means it discovers a Private Cloud Controller by itself."
+        ],
+        [
+          "Discover",
+          "An App Connector or Private Service Edge detached without a master finds a Private Cloud Controller through the Business Continuity domain."
+        ]
+      ]
+    },
+    {
+      "heading": "Enabling the Feature Flag",
+      "level": 1
+    },
+    {
+      "text": "Before you can detach a software component or perform any of the commands in this article, you must enable the feature flag to support the set of commands. Feature flags can be set individually for an instance, for a group of instances, for a customer, or globally. The most specific setting wins: instance, then group, then customer, and then global. An App Connector that belongs to several groups is enabled if the value that applies to any of its groups is on; an explicit instance-level 0 overrides a group-level 1."
+    },
+    {
+      "text": "If the feature flag is enabled with a value of 1, the feature flag supports a detachment from the Zscaler cloud and setting the master Private Cloud Controller."
+    },
+    {
+      "text": "The feature flag does not affect any of the following commands or the behavior after a restart:"
+    },
+    {
+      "item": "attach",
+      "depth": 0
+    },
+    {
+      "item": "status",
+      "depth": 0
+    },
+    {
+      "item": "config",
+      "depth": 0
+    },
+    {
+      "item": "stats",
+      "depth": 0
+    },
+    {
+      "item": "conns",
+      "depth": 0
+    },
+    {
+      "item": "history",
+      "depth": 0
+    },
+    {
+      "item": "suppressed",
+      "depth": 0
+    },
+    {
+      "text": "If the feature flag is disabled while software components are detached, the software components stay detached until you run the attach command."
+    },
+    {
+      "text": "The following table describes the commands used for the feature flag:"
+    },
+    {
+      "table": [
+        [
+          "Component",
+          "Command",
+          "Value"
+        ],
+        [
+          "Private Cloud Controller",
+          "config.feature.sitec.bcp.cloud_detach.enable",
+          "0: (default) Disables the feature flag and all commands are refused. If the feature flag is disabled with a value of 0, a detach command is refused with the ID cloud_detach.refused.feature_disabled. If a software component is detached, setting the feature flag value to 0 does not reattach any software components that are already detached. You must enter an attach command on each detached software component to reconnect it to the Zscaler cloud. 1: Enables the feature flag and supports all commands, including detaching the software component from the Zscaler cloud and setting the master Private Cloud Controller that already detached software components receive configurations from. Enabling the feature flag alone does not detach the software component from the cloud. You must enter a detach command after enabling the feature flag."
+        ],
+        [
+          "Private Service Edge",
+          "config.feature.pbroker.bcp.cloud_detach.enable",
+          ""
+        ],
+        [
+          "App Connector",
+          "config.feature.assistant.bcp.cloud_detach.enable",
+          ""
+        ]
+      ]
+    },
+    {
+      "heading": "Commands",
+      "level": 1
+    },
+    {
+      "text": "All commands run on the software component itself. They are local debug commands that should be entered in the local debug interface. These commands are not available in the Zscaler Admin Console or the REST API."
+    },
+    {
+      "text": "The following commands are available:"
+    },
+    {
+      "item": "Detach",
+      "depth": 0
+    },
+    {
+      "item": "Detaches the software component from the Zscaler cloud. The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/detach master=<Private Cloud Controller ID>",
+      "depth": 1
+    },
+    {
+      "item": "You must specify the master Private Cloud Controller ID that the detached Private Cloud Controller receives configurations from. For example:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/detach master=217329048513151627",
+      "depth": 1
+    },
+    {
+      "item": "You can also use bcpsp-<Private Cloud Controller ID> and bcpsp-<Private Cloud Controller ID>.<offline domain>'. The offline domain must be the domain for this Private Cloud Controller.",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/detach You can optionally enter a master Private Cloud Controller to pin a Private Service Edge to a specific Private Cloud Controller: /pbroker/site/cloud/detach master=<Private Cloud Controller ID> For example: /pbroker/site/cloud/detach master=217329048513151627",
+      "depth": 1
+    },
+    {
+      "item": "If a master is provided, any relevant control, configuration, statistics, and log connections from the Private Cloud Controller are sent to the Private Service Edge, and a request from a Private Cloud Controller to move to another Private Cloud Controller is ignored. If omitted, the software component discovers a connected Private Cloud Controller through the Business Continuity domain.",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/detach You can optionally enter a master Private Cloud Controller to pin an App Connector to a specific Private Cloud Controller. /pbroker/site/cloud/detach master=<Private Cloud Controller ID> For example: /assistant/site/cloud/detach master=217329048513151627",
+      "depth": 1
+    },
+    {
+      "item": "If a master is provided, any relevant control, configuration, statistics, and log connections from the Private Cloud Controller are sent to the App Connector, and a request from a Private Cloud Controller to move to another Private Cloud Controller is ignored. If omitted, the software component discovers a connected Private Cloud Controller through the Business Continuity domain.",
+      "depth": 1
+    },
+    {
+      "item": "If the detach command is accepted:",
+      "depth": 0
+    },
+    {
+      "item": "The software component (and the master, if set) are indicated as detached in a small local record, so that the mode survives a restart.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Connections to the Zscaler cloud are cut (the control connection, statistics, logs, and the other cloud-only connections).",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "The configuration connections are pointed at the connected Private Cloud Controller or the chosen master and keep running.",
+      "depth": 1,
+      "number": 3
+    },
+    {
+      "item": "The following table describes the possible results and their descriptions:",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "Returned Result",
+          "Refusal ID",
+          "Description"
+        ],
+        [
+          "Cloud detach OK",
+          "N/A",
+          "Accepted. The software component is detached (or moved to a new master)."
+        ],
+        [
+          "Cloud detach: nothing to do. This ... is already detached (master: <master>). Result: ALREADY_IN_STATE",
+          "N/A",
+          "The software component is already detached with this master (or no master was given for an already detached software component). Nothing was written."
+        ],
+        [
+          "Cloud detach REFUSED. Nothing was changed.",
+          "cloud_detach.refused.feature_disabled",
+          "The feature flag is off for this component. Enable the feature flag. For the refusal ID, the command prints the ID without the cloud_detach.refused prefix, (e.g., REFUSED (feature_disabled)). The logs, history, and stats use the full ID."
+        ],
+        [
+          "Cloud detach REFUSED. Nothing was changed.",
+          "cloud_detach.refused.no_offline_domain",
+          "The site has no offline domain. Configure the offline domain for the site."
+        ],
+        [
+          "Cloud detach REFUSED. Nothing was changed.",
+          "cloud_detach.refused.firedrill_active",
+          "Force Business Continuity is enabled on the software component. Wait until Force Business Continuity ends before attempting to detach the software component."
+        ],
+        [
+          "Cloud detach REFUSED. Nothing was changed.",
+          "cloud_detach.refused.offline_config_active",
+          "Offline config is active on the software component. Disable offline config before attempting to detach the software component."
+        ],
+        [
+          "Cloud detach REFUSED. Nothing was changed.",
+          "cloud_detach.refused.master_invalid",
+          "The master is incorrect for one of the following reasons: The Private Cloud Controller ID (or bcpsp-<ID>) is not correct. The domain used is not listed as this software component's offline domain. For Private Cloud Controller only: The master is for the same Private Cloud Controller you are trying to detach. The master is not associated with a Private Cloud Controller. The master names a Private Cloud Controller that is not in this Private Cloud Controller's local copy of your Private Cloud Controller list, or it is deleted or disabled. A Private Cloud Controller that is not in the local list yet is refused, and a message prompts you to try again in a few seconds. If prompted to try again, update the master or repeat the command. When the refusal returns master_invalid, the command also prints the help of the master parameter after the reason, as shown in the following example: ''' Cloud detach REFUSED (master_invalid): missing parameter master=<Private Cloud Controllerid> Accepted queries: master - mandatory: the PCC connected to the cloud, its gid (bcpsp-<gid> and bcpsp-<gid>.<offline domain> also work) Nothing was changed. ''' If you provide a different master, and then enter detach again on an already detached software component, the configuration connections move to the new master, but the software component remains detached from the Zscaler cloud. If you enter detach again with the same master (or, on a Private Service Edge or App Connector with no master), a message of Result: ALREADY_IN_STATE is returned and nothing is changed. A Private Service Edge or App Connector that was pinned cannot go back to discovery by entering detach with no master. To update it, attach the software component and then detach it again."
+        ],
+        [
+          "Cloud detach FAILED: the detach record could not be saved. Nothing was changed.",
+          "N/A",
+          "The local record could not be written (e.g., the disk is full) and the software component is not detached."
+        ],
+        [
+          "Cloud detach FAILED to retarget",
+          "N/A",
+          "Private Cloud Controller only: The software component is detached from the Zscaler cloud, but none of its configuration connections could be pointed at the master. Run detach again with a reachable master. The software component is not reattached to the cloud automatically."
+        ]
+      ]
+    },
+    {
+      "item": "Attach",
+      "depth": 0
+    },
+    {
+      "item": "Reattaches the software component to the Zscaler cloud. It works even when the Zscaler cloud cannot be reached, because it does not contact the cloud first.",
+      "depth": 0
+    },
+    {
+      "item": "This is the only way to return a detached software component to the Zscaler cloud.",
+      "depth": 0
+    },
+    {
+      "item": "The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/attach",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/attach",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/attach",
+      "depth": 1
+    },
+    {
+      "item": "The following table describes the possible results and their descriptions:",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "Returned Result",
+          "Description"
+        ],
+        [
+          "Cloud attach OK: cloud connections restored.",
+          "The software component is attached and reconnects to the cloud."
+        ],
+        [
+          "Cloud attach OK: detach cleared, but this ... is still isolated from the cloud by: <reason>.",
+          "The detachment has been removed, but Force Business Continuity or an offline config is still active, so the software component remains off of the Zscaler cloud until that ends."
+        ],
+        [
+          "Cloud attach: nothing to do. This <software component> is not in Cloud Detach mode.",
+          "The software component is not detached from the Zscaler cloud, so there is nothing to attach."
+        ],
+        [
+          "Result: ALREADY_IN_STATE",
+          "The software component is not detached from the Zscaler cloud, so there is nothing to attach."
+        ],
+        [
+          "Cloud attach FAILED: the detach record could not be cleared. Nothing was changed.",
+          "The local record could not be written (e.g., the disk is full). The software component stays detached. Fix the cause and try to attach the software component again."
+        ]
+      ]
+    },
+    {
+      "item": "If Force Business Continuity ended while the software component was detached, the Force Business Continuity's exit resumes automatically after running the attach command.",
+      "depth": 0
+    },
+    {
+      "item": "Status",
+      "depth": 0
+    },
+    {
+      "item": "Displays the current state of the software component with one name: value per line. The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/status",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/status",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/status",
+      "depth": 1
+    },
+    {
+      "item": "The status command works when the feature flag is enabled or disabled.",
+      "depth": 0
+    },
+    {
+      "item": "The following table describes the possible results and their descriptions:",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "Result Returned",
+          "Description"
+        ],
+        [
+          "cloud_detach_active",
+          "This displays as 1 if the software component is detached."
+        ],
+        [
+          "active_since",
+          "The date and time when the software component entered cloud detach mode (the detach command was run, or the startup after a restart while detached). If the software component isn't detached, this row shows as -."
+        ],
+        [
+          "master",
+          "The master Private Cloud Controller. On a Private Service Edge or App Connector with no master defined, it indicates that the software component discovered a Private Cloud Controller."
+        ],
+        [
+          "pinned",
+          "For Private Service Edge or App Connector, this displays as 1 if the software component was detached with a master."
+        ],
+        [
+          "master_conn_state",
+          "This shows as connected or down. On a Private Service Edge or App Connector, it is the state of the software component's control connection to its Private Cloud Controller (the master, if the software component is pinned). On a Private Cloud Controller, this shows as connected, partial (some of the connections pointed at the master are up), down, or none (no connection was pointed at the master). Only a connection that is up and pointing at the Private Cloud Controller counts. If the software component is attached, this entry shows as n/a."
+        ],
+        [
+          "cloud_conns_enabled",
+          "Private Cloud Controller only: The cloud connections that are enabled while the software component is detached (e.g., ovd, stats, or none). When detached, this value should be none. If cloud connections are enabled, the detach command does not close. If the software component is attached, this entry shows as n/a."
+        ],
+        [
+          "offline_domain",
+          "The site's offline domain."
+        ],
+        [
+          "isolation_reasons",
+          "The reasons the software component is off the cloud, including during Force Business Continuity, offline_config, cloud_detach, or none. This message also shows a Force Business Continuity that is recorded while the software component is detached."
+        ],
+        [
+          "isolation_records_inconsistent",
+          "This displays as 1 if more than one reason was recorded at startup. This value should be 0. To learn more, see Troubleshooting."
+        ],
+        [
+          "feature_enabled",
+          "This displays as 1 if the feature flag is enabled for this software component."
+        ],
+        [
+          "reenroll_deferred",
+          "This displays as 1 if a certificate reenrollment was deferred since the current detach began."
+        ],
+        [
+          "retargeted",
+          "Private Cloud Controller only: The number of connections that were pointed at the master. A normal detach on a Private Cloud Controller shows a value of 4: configuration, static configuration, configuration override, and user database. A site with additional configuration shards (for example for Internet & SaaS (ZIA) tenants) shows one more for each extra shard."
+        ]
+      ]
+    },
+    {
+      "item": "Config",
+      "depth": 0
+    },
+    {
+      "item": "The settings behind the feature, including:",
+      "depth": 0
+    },
+    {
+      "item": "The flag name and its current and default value",
+      "depth": 1
+    },
+    {
+      "item": "The offline domain",
+      "depth": 1
+    },
+    {
+      "item": "The stored detach record (active, master) and where it is kept",
+      "depth": 1
+    },
+    {
+      "item": "The prefix the software component currently uses to find a Private Cloud Controller (for Private Service Edge and App Connector)",
+      "depth": 1
+    },
+    {
+      "item": "The interval between repeated reenrollment deferred log messages (10 minutes)",
+      "depth": 1
+    },
+    {
+      "item": "The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/config",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/config",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/config",
+      "depth": 1
+    },
+    {
+      "item": "Stats",
+      "depth": 0
+    },
+    {
+      "item": "The number of counters since the process started. Counters reset when the software component restarts. The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/stats",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/stats",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/stats",
+      "depth": 1
+    },
+    {
+      "item": "The following table describes the counters and their descriptions:",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "Counter",
+          "Description"
+        ],
+        [
+          "detach, retarget, attach",
+          "How many of each were done."
+        ],
+        [
+          "persist_failed",
+          "How many detach or attach attempts failed because the record could not be saved."
+        ],
+        [
+          "refused.<id>",
+          "The number of refusals and their cause, such as: feature_disabled no_offline_domain firedrill_active offline_config_active master_invalid"
+        ],
+        [
+          "last_detach, last_attach",
+          "The UTC time of the last detachment or attachment. If neither command has been run, this entry displays as never."
+        ],
+        [
+          "reenroll_deferred",
+          "The reenrollments that were skipped while the software component was detached."
+        ],
+        [
+          "firedrill_exit_suppressed",
+          "Any Force Business Continuity exits that weren't able to exit because the software component was detached."
+        ],
+        [
+          "offline_enable_declined",
+          "Any offline config enablements that this software component declined because it (or a leaf it serves) was detached."
+        ],
+        [
+          "stack_upload_deferred",
+          "Any crash report uploads at startup that were skipped because the software component was detached."
+        ],
+        [
+          "peer_config_refused",
+          "Private Cloud Controller only: Configuration connections from other Private Cloud Controllers that were refused because this Private Cloud Controller was detached."
+        ]
+      ]
+    },
+    {
+      "item": "Conns",
+      "depth": 0
+    },
+    {
+      "item": "Shows one line per cloud-related connection with fields in fixed columns, including:",
+      "depth": 0
+    },
+    {
+      "item": "state (without the fohh_connection_ prefix: connected, disconnected, backoff, ...)",
+      "depth": 1
+    },
+    {
+      "item": "disabled (0 or 1)",
+      "depth": 1
+    },
+    {
+      "item": "endpoint (cloud, pcc, or - for a connection that never switches)",
+      "depth": 1
+    },
+    {
+      "item": "sport (the local port, - if it never connected)",
+      "depth": 1
+    },
+    {
+      "item": "sni (the name the connection presents; its suffix is the cloud's domain or the site's offline domain)",
+      "depth": 1
+    },
+    {
+      "item": "The endpoint determines whether a connection goes to the Zscaler cloud. A host name that ends in the cloud's domain can still be a Private Cloud Controller. The fastest way to check isolation while detached is to use the Zscaler Admin Console and verify that a detached software component doesn't appear on the Private Cloud Controller, Private Service Edge, or App Connector page and isn't enabled.",
+      "depth": 0
+    },
+    {
+      "item": "For full details of a connection (the remote host and address), find it by sport in fohh/clients?small.",
+      "depth": 0
+    },
+    {
+      "item": "The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "The command shows every configuration connection of every shard (the key shard is marked), plus static configuration, override, user database, control, statistics, and log connections. The log connections use the following convention: log:<name> (e.g., log:auth or log:ast_waf).",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/conns",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "The command shows every connection the Private Service Edge keeps toward the cloud or a Private Cloud Controller, plus the broker control connection. The configuration connection of the primary shard is pbcfg, and that of each other shard is pbcfg.sd<shard>, the same as in the SNI.",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/conns",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "The command shows the control connections and the configuration, override, statistics, and log connections. For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/conns",
+      "depth": 1
+    },
+    {
+      "item": "History",
+      "depth": 0
+    },
+    {
+      "item": "The last 32 events in memory, newest first, with UTC time: detach, retarget, attach, refusals (with id), failed saves, startup while detached, and declined offline-config enables. It resets when the process restarts. The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/history",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/history",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/history",
+      "depth": 1
+    },
+    {
+      "item": "Suppressed",
+      "depth": 0
+    },
+    {
+      "item": "Shows each way a software component can contact the Zscaler cloud that cloud detach mode suppresses, whether it is suppressed now, and where it is counted, how many times, and when it was last suppressed. The following commands are available:",
+      "depth": 0
+    },
+    {
+      "item": "Private Cloud Controller",
+      "depth": 1
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/sitec/cloud/suppressed",
+      "depth": 1
+    },
+    {
+      "item": "Private Service Edge",
+      "depth": 1
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/pbroker/site/cloud/suppressed",
+      "depth": 1
+    },
+    {
+      "item": "App Connector",
+      "depth": 1
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 1
+    },
+    {
+      "item": "/assistant/site/cloud/suppressed",
+      "depth": 1
+    },
+    {
+      "item": "The following table describes the possible results and their descriptions:",
+      "depth": 0
+    },
+    {
+      "table": [
+        [
+          "Line",
+          "Description"
+        ],
+        [
+          "reenroll",
+          "Certificate reenrollment (with count and last time)."
+        ],
+        [
+          "upgrade",
+          "Software upgrade handling."
+        ],
+        [
+          "geoip_isp",
+          "Download of the GeoIP and ISP databases for Private Cloud Controller and Private Service Edge. App Connector does not have these downloads."
+        ],
+        [
+          "firedrill_exit",
+          "The connection Force Business Continuity uses to end (with count and last time)."
+        ],
+        [
+          "offline_enable",
+          "Offline config enable that was declined (with count and last time)."
+        ],
+        [
+          "stack_upload",
+          "Upload of a crash report at startup (with count and last time)."
+        ],
+        [
+          "peer_config",
+          "Private Cloud Controller only: Configuration connections from other Private Cloud Controllers (with count and last time)."
+        ]
+      ]
+    },
+    {
+      "item": "Leaves (Private Cloud Controller only)",
+      "depth": 0
+    },
+    {
+      "item": "The Private Service Edges and App Connectors that are connected to a Private Cloud Controller are referred to as leaves. This is the Private Cloud Controller that last heard from the leaves. A leaf reports its cloud detach mode state to its Private Cloud Controller whenever it connects and whenever it detaches, retargets, or attaches. A leaf that is not connected is not listed by this command.",
+      "depth": 0
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 0
+    },
+    {
+      "item": "/sitec/cloud/leaves",
+      "depth": 0
+    },
+    {
+      "item": "This command must be run on each Private Cloud Controller.",
+      "depth": 0
+    },
+    {
+      "item": "A list of summary lines are returned with the following information:",
+      "depth": 0
+    },
+    {
+      "item": "leaves_served: The number of leaves that are connected to this Private Cloud Controller.",
+      "depth": 1
+    },
+    {
+      "item": "leaves_detached: The number of leaves that are detached.",
+      "depth": 1
+    },
+    {
+      "item": "leaves_pinned: The number of detached leaves where a master was set.",
+      "depth": 1
+    },
+    {
+      "item": "leaves_declined_offline_enable: The number of leaves that declined an offline config switch because they are detached.",
+      "depth": 1
+    },
+    {
+      "item": "A line for each individual leaf appears with the following information:",
+      "depth": 1
+    },
+    {
+      "item": "leaf-<id>: The ID associated with the Private Service Edge or App Connector.",
+      "depth": 2
+    },
+    {
+      "item": "kind: Indicates if this is a Private Service Edge (pbctl) or App Connector (actl).",
+      "depth": 2
+    },
+    {
+      "item": "detached: Indicates if this leaf is currently detached.",
+      "depth": 2
+    },
+    {
+      "item": "pinned: Indicates if this leaf has a master set.",
+      "depth": 2
+    },
+    {
+      "item": "declined_offline_enable: Indicates if this leaf declined an offline config switch because it was detached.",
+      "depth": 2
+    },
+    {
+      "item": "last_report: The UTC time of the last report.",
+      "depth": 2
+    },
+    {
+      "item": "Peers (Private Cloud Controller only)",
+      "depth": 0
+    },
+    {
+      "item": "The Private Cloud Controllers that receive configuration information from this Private Cloud Controller. A Private Cloud Controller is a peer when it is detached and uses this Private Cloud Controller as its master, and also when the site runs offline config. The peers command cannot tell the difference between a detached Private Cloud Controller or one running in offline config. To determine which one it is, you can use the status command on the other Private Cloud Controller.",
+      "depth": 0
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 0
+    },
+    {
+      "item": "/sitec/cloud/peers",
+      "depth": 0
+    },
+    {
+      "item": "A list of summary lines are returned with the following information:",
+      "depth": 0
+    },
+    {
+      "item": "peer_config_connections: The number of Private Cloud Controllers that are receiving configurations from this Private Cloud Controller.",
+      "depth": 1
+    },
+    {
+      "item": "A line for each connected Private Cloud Controller appears with the following information: pcc-<id>/<type> where type can have a value of config, static_config, override, or userdb, with the time it was established and the remote it came from. A Private Cloud Controller that uses another Private Cloud Controller as its master normally appears 4 times, once per type (more if the site has additional configuration shards).",
+      "depth": 1
+    },
+    {
+      "item": "Existing commands that now show the mode",
+      "depth": 0
+    },
+    {
+      "item": "Three existing \"show configuration\" commands print three extra lines, so an administrator can see the following information without knowing the new commands: cloud_detach_feature, cloud_detach_active, and cloud_detach_master.",
+      "depth": 0
+    },
+    {
+      "item": "For Private Cloud Controller, enter the following command:",
+      "depth": 0
+    },
+    {
+      "item": "/sitec/config",
+      "depth": 0
+    },
+    {
+      "item": "For Private Service Edge, enter the following command:",
+      "depth": 0
+    },
+    {
+      "item": "/pbroker/site/config",
+      "depth": 0
+    },
+    {
+      "item": "For App Connector, enter the following command:",
+      "depth": 0
+    },
+    {
+      "item": "/assistant/cfg/site/info",
+      "depth": 0
+    },
+    {
+      "heading": "Understanding Changes to Detached Software Components",
+      "level": 1
+    },
+    {
+      "text": "The following table describes the changes that occur on detached software components:"
+    },
+    {
+      "table": [
+        [
+          "What",
+          "Private Cloud Controller",
+          "Private Service Edge",
+          "App Connector"
+        ],
+        [
+          "Connection to the Zscaler cloud for control",
+          "Cut off from the Zscaler cloud and doesn't attempt to make a connection to the Zscaler cloud.",
+          "Cut off from the Zscaler cloud and doesn't attempt to make a connection to the Zscaler cloud. The control connection to the Private Cloud Controller remains or moves to the master if the Private Service Edge is pinned.",
+          "Cut off from the Zscaler cloud and doesn't attempt to make a connection to the Zscaler cloud. The control connection to the Private Cloud Controller remains or moves to the master if the App Connector is pinned."
+        ],
+        [
+          "Configuration, static configuration, configuration override, user database",
+          "Points to the master Private Cloud Controller and keeps running (4 connections, plus one configuration connection per extra shard)",
+          "Pointed at a Private Cloud Controller (either the pinned master, or discovered).",
+          "Pointed at a Private Cloud Controller (configuration and override only)."
+        ],
+        [
+          "Statistics and logs",
+          "This information is not sent anywhere.",
+          "This information is sent to a Private Cloud Controller.",
+          "This information is sent to a Private Cloud Controller."
+        ],
+        [
+          "Other cloud-only connections",
+          "Cut off from other cloud-only connnections.",
+          "Cut off from other cloud-only connnections.",
+          "Cut off from other cloud-only connnections."
+        ],
+        [
+          "Load reporting to Private Cloud Controllers",
+          "Unaffected",
+          "Unaffected",
+          "N/A"
+        ],
+        [
+          "Status reporting between Private Cloud Controllers",
+          "Unaffected",
+          "Sends the control connection to the Private Cloud Controller.",
+          "Sends the control connection to the Private Cloud Controller."
+        ],
+        [
+          "Certificate re-enrollment",
+          "Reenrollment is deferred. The Private Cloud Controller logs a critical message at most every 10 minutes. The certificate is not rotated until an attach command reattaches the Private Cloud Controller to the Zscaler cloud.",
+          "Reenrollment is deferred. The Private Service Edge logs a critical message at most every 10 minutes. The certificate is not rotated until an attach command reattaches the Private Service Edge to the Zscaler cloud.",
+          "Reenrollment is deferred. The App Connector logs a critical message at most every 10 minutes. The certificate is not rotated until an attach command reattaches the App Connector to the Zscaler cloud."
+        ],
+        [
+          "Software updates",
+          "Software update requests from the Private Cloud Controller itself are not started, and a pending update that the Private Cloud Controller would start does not run. The Manager software is not aware of cloud detach mode and can still fetch a new software version, roll back to the previous version after repeated crashes, and update its own and the operating system packages, and all of these contact the cloud. To learn more, see Limitations.",
+          "Software update requests from the Private Service Edge itself are not started, and a pending update that the Private Service Edge would start does not run. The Manager software is not aware of cloud detach mode and can still fetch a new software version, roll back to the previous version after repeated crashes, and update its own and the operating system packages, and all of these contact the cloud. To learn more, see Limitations.",
+          "Software update requests from the App Connector itself are not started, and a pending update that the App Connector would start does not run. The Manager software is not aware of cloud detach mode and can still fetch a new software version, roll back to the previous version after repeated crashes, and update its own and the operating system packages, and all of these contact the cloud. To learn more, see Limitations."
+        ],
+        [
+          "DNS lookups of the Zscaler cloud",
+          "The Private Cloud Controller does not look up the names of the cloud brokers, neither in the default cloud nor in the alternate cloud. Lookups of other names (the offline domain, a log receiver, the disaster recovery domain) are not changed. Lookups of the cloud names resume within seconds after an attach command runs.",
+          "The Private Service Edge does not look up the names of the cloud brokers, neither in the default cloud nor in the alternate cloud. Lookups of other names (the offline domain, a log receiver, the disaster recovery domain) are not changed. Lookups of the cloud names resume within seconds after an attach command runs.",
+          "The App Connector does not look up the names of the cloud brokers, neither in the default cloud nor in the alternate cloud. Lookups of other names (the offline domain, a log receiver, the disaster recovery domain) are not changed. Lookups of the cloud names resume within seconds after an attach command runs."
+        ],
+        [
+          "GeoIP and ISP database downloads",
+          "GeoIP and ISP database downloads are not started. They resume automatically after an attach command runs.",
+          "GeoIP and ISP database downloads are not started. They resume automatically after an attach command runs.",
+          "GeoIP and ISP database downloads are not started. They resume automatically after an attach command runs."
+        ],
+        [
+          "Crash reports",
+          "If the process crashes and restarts while the Private Cloud Controller is detached, the report of the crash (the stack file) is not uploaded to the Zscaler cloud. The file is kept and is uploaded at the first start after an attach command runs. This applies to the Private Cloud Controller's own report and to the Manager software report.",
+          "If the process crashes and restarts while the Private Service Edge is detached, the report of the crash (the stack file) is not uploaded to the Zscaler cloud. The file is kept and is uploaded at the first start after an attach command runs. This applies to the Private Service Edge's own report and to the Manager software report.",
+          "If the process crashes and restarts while the App Connector is detached, the report of the crash (the stack file) is not uploaded to the Zscaler cloud. The file is kept and is uploaded at the first start after an attach command runs. This applies to the App Connector's own report and to the Manager software report."
+        ],
+        [
+          "Firedrill exit",
+          "If Force Business Continuity was running when the Private Cloud Controller detached, or starts while it is detached, the connection that would end it is not made. After reattaching the Private Cloud Controller, the exit resumes.",
+          "If Force Business Continuity was running when the Private Service Edge detached, or starts while it is detached, the connection that would end it is not made. After reattaching the Private Service Edge, the exit resumes.",
+          "If Force Business Continuity was running when the App Connector detached, or starts while it is detached, the connection that would end it is not made. After reattaching the App Connector, the exit resumes."
+        ]
+      ]
+    },
+    {
+      "text": "For Private Service Edge, it also stops forwarding connections from client types that rely on the Zscaler cloud, the same way it does during Force Business Continuity."
+    },
+    {
+      "text": "While detached, the following features continue to work:"
+    },
+    {
+      "item": "Configuration updates: Changes made in the Zscaler cloud (add, change, and delete) reach every detached software component through the connected Private Cloud Controller. A leaf served by a detached Private Cloud Controller receives them in two hops (Zscaler cloud, connected Private Cloud Controller, detached Private Cloud Controller, and then leaf).",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "User traffic that is handled locally: Cloud detach mode changes the control plane only.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          37
+        ]
+      ]
+    },
+    {
+      "item": "Leaf behavior: A Private Service Edge or App Connector works the same whether its Private Cloud Controller is the connected Private Cloud Controller or a detached one.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "item": "Connected Private Cloud Controller: The connected Private Cloud Controller is unaffected when other software components detach; they become ordinary subscribers to it.",
+      "depth": 0,
+      "strong": [
+        [
+          0,
+          34
+        ]
+      ]
+    },
+    {
+      "text": "Configuration authoring is not possible on a detached software component."
+    },
+    {
+      "heading": "Example Procedures",
+      "level": 2
+    },
+    {
+      "text": "The following procedures show examples of using the commands to detach and attach software components:"
+    },
+    {
+      "item": "Detach a Single Private Service Edge or App Connector",
+      "depth": 0
+    },
+    {
+      "item": "Enable the feature flag for the software component you want to detach.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "(Optional) Select the Private Cloud Controller you want to use as the master and note its Private Cloud Controller ID.",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "On the Private Service Edge or App Connector, enter the detach command (with master=<Private Cloud Controller ID> to pin it, or without a master to let it discover a Private Cloud Controller).",
+      "depth": 1,
+      "number": 3
+    },
+    {
+      "item": "Enter the status command to verify the detachment. You should see the following message: cloud_detach_active: 1.",
+      "depth": 1,
+      "number": 4
+    },
+    {
+      "item": "Enter the conns command and verify that there aren't any enabled connections on the Zscaler cloud.",
+      "depth": 1,
+      "number": 5
+    },
+    {
+      "item": "Detach a Private Cloud Controller",
+      "depth": 0
+    },
+    {
+      "item": "Make sure at least one other Private Cloud Controller stays attached and connected to the Zscaler cloud, and that it is reachable from this Private Cloud Controller.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Enable the feature flag for the Private Cloud Controller you want to detach.",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "On the Private Cloud Controller, enter the detach command and set the master=<ID of the connected Private Cloud Controller>.",
+      "depth": 1,
+      "number": 3
+    },
+    {
+      "item": "Enter the status command to verify the detachment. You should see a message similar to: cloud_detach_active: 1, retargeted: 4 or more, and master_conn_state: connected.",
+      "depth": 1,
+      "number": 4
+    },
+    {
+      "item": "You can run the detach command on every Private Cloud except the connected Private Cloud Controller. At least one Private Cloud Controller must remain attached.",
+      "depth": 1
+    },
+    {
+      "item": "Detach a Site",
+      "depth": 0
+    },
+    {
+      "item": "Make sure at least one other Private Cloud Controller stays attached and connected to the Zscaler cloud, and that it is reachable.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "For each remaining Private Cloud Controller, Private Service Edge, and App Connector:",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "Enable the feature flag for the software component you want to detach.",
+      "depth": 2,
+      "number": 1
+    },
+    {
+      "item": "On each Private Cloud Controller, enter the detach command and set the master=<ID of the connected Private Cloud Controller>.",
+      "depth": 2,
+      "number": 2
+    },
+    {
+      "item": "Enter the detach command for the Private Service Edges and App Connectors in any order.",
+      "depth": 2,
+      "number": 3
+    },
+    {
+      "item": "A leaf that discovers a Private Cloud Controller might land on a Private Cloud Controller that is itself detached; this works (two hops).",
+      "depth": 2
+    },
+    {
+      "item": "Move to Another Master",
+      "depth": 0
+    },
+    {
+      "item": "On a detached software component, enter the detach command again and set a new master (master=<ID of the connected Private Cloud Controller>). The Private Cloud Controller must be reachable and a Private Cloud Controller at this site.",
+      "depth": 0
+    },
+    {
+      "item": "Attach a Software Component",
+      "depth": 0
+    },
+    {
+      "item": "Enter the attach command on each detached software component. The order does not matter.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Enter the status command to verify the attachment. You should see a message similar to: cloud_detach_active: 0.",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "Enter the conns command and verify that the Zscaler cloud connections are coming back up.",
+      "depth": 1,
+      "number": 3
+    },
+    {
+      "heading": "Managing a Lost or Stopped Connection to the Connected Private Cloud Controller",
+      "level": 1
+    },
+    {
+      "text": "If the connected Private Cloud Controller loses its Zscaler cloud link or stops, detached software components keep running and keep their last configuration, but they receive no updates. Nothing switches over by itself. To recover, either restore the connected Private Cloud Controller, or point the detached software components at another Private Cloud Controller that is attached and connected. Then, run detach again on each and specify the new master. The Zscaler cloud is not aware of which software components are detached; it sees them as offline."
+    },
+    {
+      "text": "While the connected Private Cloud Controller itself is in Force Business Continuity, it has no cloud link, so detached software components receive no configuration updates until Force Business Continuity ends. Plan any Force Business Continuity drills on the connected Private Cloud Controller with this in mind."
+    },
+    {
+      "heading": "Setting a New Connected Private Cloud Controller",
+      "level": 1
+    },
+    {
+      "text": "A detached Private Cloud Controller that should connect to the Zscaler cloud again must have the attach command run again. It then acts as a connected Private Cloud Controller and other software components can use it as their master. Running detach with its own ID does not do this; it only reports that the Private Cloud Controller is already the master (if not detached) or is refused (if detached)."
+    },
+    {
+      "heading": "Interaction with Other Features",
+      "level": 1
+    },
+    {
+      "text": "The following table shows how cloud detach mode interacts with other features."
+    },
+    {
+      "table": [
+        [
+          "Situation",
+          "What Occurs"
+        ],
+        [
+          "Run detach while Force Business Continuity is active on the software component.",
+          "The detachment is refused with cloud_detach.refused.firedrill_active."
+        ],
+        [
+          "A firedrill starts on a detached software component",
+          "The software component stays detached, and the Force Business Continuity exit does not contact the cloud. After attach is run on the software component, the Force Business Continuity exit resumes. You can use the status command to show both the firedrill and cloud_detach in isolation_reasons."
+        ],
+        [
+          "Run detach while offline config is active on the software component",
+          "The detachment is refused with cloud_detach.refused.offline_config_active."
+        ],
+        [
+          "Enable offline config while a Private Cloud Controller at the site is detached, or a Private Service Edge or App Connector served by one of the Private Cloud Controllers is detached",
+          "The detachment is refused. The Private Cloud Controller responds with an error that names the cause, or, if another Private Cloud Controller refused, the last_enable_failure entry on /configmgr/v1/offline_config/health lists the Private Cloud Controllers that did not agree. Attach the detached software components, then try again."
+        ],
+        [
+          "The leaf is told to enter offline config after it detached (rare timing)",
+          "The leaf refuses and stays detached. The Private Cloud Controller lists it as a partial_transition on the health response. Attach that leaf to resolve it: the Private Cloud Controller then drops the entry, and enables offline config on the leaf if the site is in offline config mode. Offline config is not rolled back, and the leaf is not restarted."
+        ],
+        [
+          "The software component is detached, and the feature flag is then turned off",
+          "The software component stays detached."
+        ],
+        [
+          "Restart, crash, or upgrade restart of a detached software component",
+          "The software component comes back detached and does not contact the Zscaler cloud while starting. The Manager software can still contact the Zscaler cloud when it starts."
+        ]
+      ]
+    },
+    {
+      "heading": "Offline Config REST Responses",
+      "level": 1
+    },
+    {
+      "text": "The following responses are returned from the existing offline config REST interface (not new endpoints):"
+    },
+    {
+      "table": [
+        [
+          "Response",
+          "When"
+        ],
+        [
+          "HTTP 409, id 'offline_mode.enable.cloud_detached_self', reason \"this Private Cloud Controller is in Cloud Detach mode; run the cloud attach command on it, then retry offline-config enable\"",
+          "Offline config enable was sent to a detached Private Cloud Controller."
+        ],
+        [
+          "HTTP 409, id 'offline_mode.enable.cloud_detached_leaf', parameter the leaf id, reason \"leaf gid=<id> served by this Private Cloud Controller is in Cloud Detach mode; run the cloud attach command on that leaf, then retry\"",
+          "A leaf served by the Private Cloud Controller is detached."
+        ],
+        [
+          "'last_enable_failure' object on 'GET /configmgr/v1/offline_config/health', id 'offline_mode.enable.prepare_quorum_failed', parameters the Private Cloud Controllers that did not agree",
+          "Another Private Cloud Controller did not agree to the enable request within 60 seconds. The message can apply to a detached Private Cloud Controller, a Private Cloud Controller serving a detached leaf, or a Private Cloud Controller that cannot be reached."
+        ],
+        [
+          "'partial_transition' array on the same health response, id 'offline_mode.enable.leaf_cloud_detached'",
+          "A leaf declined the switch because it was detached."
+        ]
+      ]
+    },
+    {
+      "heading": "Logging",
+      "level": 1
+    },
+    {
+      "text": "All messages for this feature contain a cloud_detach prefix."
+    },
+    {
+      "text": "The log messages described in this section are examples that explain what happened. Their wording, their severity, how often they are written, and whether they exist at all are subject to change without notification. Do not quote them as a fixed interface, and do not build alerts, parsers, or other automation on their exact text."
+    },
+    {
+      "table": [
+        [
+          "Message (shortened)",
+          "Severity",
+          "Description"
+        ],
+        [
+          "'detached from the cloud, master ...' / 'retargeted, master B, was A' / 'attached ...'",
+          "Notice",
+          "A change of state. A retarget names the old and the new master."
+        ],
+        [
+          "'detach refused (<id>): ...'",
+          "Notice",
+          "The detach command was refused."
+        ],
+        [
+          "'certificate re-enrollment deferred while in Cloud Detach mode; run the attach command ...'",
+          "Critical, at most every 10 minutes",
+          "The software component is overdue for a certificate renewal and cannot do it while detached."
+        ],
+        [
+          "'firedrill exit connection to the cloud suppressed ...'",
+          "Critical",
+          "Force Business Continuity was unable to exit due to the detached software component."
+        ],
+        [
+          "'crash stack upload deferred while in Cloud Detach mode ...'",
+          "Notice",
+          "A crash report was not uploaded at startup because the software component is detached; it is uploaded at the first start after attach."
+        ],
+        [
+          "'firedrill activated ... (recorded only: Cloud Detach is active)' / 'firedrill activation successful ... (recorded only: ...)' / 'firedrill recorded only, no connection is touched'",
+          "Info / Notice",
+          "Force Business Continuity started on a detached software component. It is recorded and nothing has changed. Force Business Continuity starts after the software component is attached."
+        ],
+        [
+          "'resolver lets name=<name> through, it is neither an offline domain name nor a cloud name'",
+          "Notice, at most every 10 minutes per name",
+          "A host name that the software component still looks up while detached and that is not blocked. It is for finding lookups that should be blocked."
+        ],
+        [
+          "'redirect from the Private Cloud Controller ignored, this software component is pinned to its master'",
+          "Notice",
+          "A Private Cloud Controller asked a pinned Private Service Edge or App Connector to move to another Private Cloud Controller, and the software component stayed on its master."
+        ],
+        [
+          "'refusing the configuration connection of Private Cloud Controller<id> ...'",
+          "Notice, at most every 10 minutes",
+          "A detached Private Cloud Controller refused another Private Cloud Controller that wanted to use it as its source."
+        ],
+        [
+          "'offline-config prepare from Private Cloud Controller<id> declined ...' / 'offline-config enable ... declined ...'",
+          "Critical",
+          "A detached software component, or a Private Cloud Controller serving a detached software component, refused to join an offline config enable."
+        ],
+        [
+          "'this software component has been in Cloud Detach mode for N hours M minutes; run the attach command ...'",
+          "Critical, every 15 minutes while detached",
+          "A reminder that the software component is still detached, so that a forgotten detach shows up. The first reminder appears 15 minutes after detaching a software component."
+        ],
+        [
+          "'several isolation records are set at boot (...)'",
+          "Critical",
+          "The software component found more than one isolation record at startup. To learn more, see Troubleshooting."
+        ],
+        [
+          "'detached at boot but no master is recorded ...' / '... no connection could be retargeted ...' / 'master <name> is not usable ...'",
+          "Critical",
+          "A Private Cloud Controller restarted while detached but cannot reach its master."
+        ],
+        [
+          "'leaf <...> declined enable_and_restart ...'",
+          "Critical",
+          "A leaf declined an offline config switch because it is detached."
+        ]
+      ]
+    },
+    {
+      "heading": "Restarts and Updates",
+      "level": 1
+    },
+    {
+      "text": "Review the following details regarding restarts and updates:"
+    },
+    {
+      "item": "The detach record is stored locally and survives restarts, crashes, and software updates. A software component that restarts while detached remains detached.",
+      "depth": 0
+    },
+    {
+      "item": "During startup, the software component creates its cloud connections as disabled, so it does not connect to the Zscaler cloud.",
+      "depth": 0
+    },
+    {
+      "item": "A Private Cloud Controller that restarts while detached repoints its configuration connections at the recorded master. If the master cannot be used, the Private Cloud Controller stays detached without a configuration source and logs a critical message. If this occurs, use the detach command again and set a master that can be reached.",
+      "depth": 0
+    },
+    {
+      "item": "Software updates that the component starts are held while detached. After attaching, the normal update logic runs. The Manager software process is not held. To learn more, see Limitations.",
+      "depth": 0
+    },
+    {
+      "item": "If you downgrade or roll back to an earlier version, the earlier version does not know the record and silently rejoins the Zscaler cloud. In this case, use the attach command on every detached software component before installing an earlier version.",
+      "depth": 0
+    },
+    {
+      "heading": "Limitations",
+      "level": 1
+    },
+    {
+      "text": "Review the following limitations for this release:"
+    },
+    {
+      "item": "If the connected Private Cloud Controller fails, there isn't an automatic failover. To learn more, see Managing a Lost Connection to a Connected Private Cloud Controller.",
+      "depth": 0
+    },
+    {
+      "item": "Detached software components communicate with the Zscaler cloud, and the Zscaler cloud does not know they are detached.",
+      "depth": 0
+    },
+    {
+      "item": "Certificate rotation is deferred while detached; there is only a warning. A detach that lasts longer than the certificate's remaining life fails when the certificate expires.",
+      "depth": 0
+    },
+    {
+      "item": "Cloud detach mode has no time limit and the software component can remain detached indefinitely. The only reminder is a log message every 15 minutes.",
+      "depth": 0
+    },
+    {
+      "item": "The Manager software is not aware of cloud detach mode. While a software component is detached, Manager software can still contact the Zscaler cloud to perform the following actions:",
+      "depth": 0
+    },
+    {
+      "item": "Fetch a new software version.",
+      "depth": 1
+    },
+    {
+      "item": "Fetch the previous version if a rollback is needed.",
+      "depth": 1
+    },
+    {
+      "item": "Update its own and the operating system packages.",
+      "depth": 1
+    },
+    {
+      "item": "Download the Manager software's cloud configuration and optionally the GeoIP data. A detached software component is not guaranteed to make a connection to the Zscaler cloud. The guarantee covers the component itself (Private Cloud Controller, Private Service Edge, or App Connector). For a strict audit, restrict these connections at the network level or keep automatic software updates off for the software component.",
+      "depth": 1
+    },
+    {
+      "item": "The commands are not subject to role-based access control. Anyone who can use the local debug interface of the software component can run detach or attach commands.",
+      "depth": 0
+    },
+    {
+      "item": "Configuration cannot be authored on a detached software component, and no data-plane retargeting happens.",
+      "depth": 0
+    },
+    {
+      "item": "Offline config enable is refused while any Private Cloud Controller or any served leaf is detached.",
+      "depth": 0
+    },
+    {
+      "item": "Counters and history are kept in memory only and reset on restart.",
+      "depth": 0
+    },
+    {
+      "item": "Detaching all Private Cloud Controllers at a site leaves no connected Private Cloud Controller; detached software components do not receive configuration updates. Always keep one Private Cloud Controller attached.",
+      "depth": 0
+    },
+    {
+      "item": "A detached Private Cloud Controller does not serve other Private Cloud Controllers. Naming a detached Private Cloud Controller as the master leaves the software component without a source: master_conn_state stays down and the master's log shows the refusals. Because of this, a chain or a ring of detached Private Cloud Controllers cannot form, but detaching the Private Cloud Controller that other Private Cloud Controllers use also cuts them off. Use the peers command on a Private Cloud Controller before you detach it.",
+      "depth": 0
+    },
+    {
+      "heading": "Troubleshooting",
+      "level": 1
+    },
+    {
+      "text": "The following table provides common solutions to help troubleshoot this feature:"
+    },
+    {
+      "table": [
+        [
+          "Symptom",
+          "Likely Cause",
+          "Steps to Resolve"
+        ],
+        [
+          "detach command returns feature_disabled",
+          "Feature flag is disabled.",
+          "Enable the feature flag for that component and scope."
+        ],
+        [
+          "detach command returns master_invalid",
+          "There is a typo, wrong domain specified, wrong ID, Private Cloud Controller detaching to itself, master missing on a Private Cloud Controller, a Private Cloud Controller ID that is not in the local Private Cloud Controller list (\"try again in a few seconds\", then \"no Private Cloud Controller with id ... exists\"), or the master is deleted or is disabled.",
+          "Review the reason text. The master is the Private Cloud Controller ID (a number). You can also use the bcpsp-<number> and bcpsp-<number>.<offline domain>."
+        ],
+        [
+          "status command returns master_conn_state: down",
+          "The software component cannot reach its Private Cloud Controller or master, or the master is itself detached (a detached Private Cloud Controller refuses other Private Cloud Controllers).",
+          "Check that the Private Cloud Controller is up, and that the name is right; run detach again with another master if needed."
+        ],
+        [
+          "Private Cloud Controller status command returns retargeted: 0",
+          "None of the configuration connections could be pointed at the master.",
+          "Run detach again with a reachable master. Do not run attach to fix this since it would reconnect to the Zscaler cloud."
+        ],
+        [
+          "Configuration changes do not reach a detached software component",
+          "The connected Private Cloud Controller is down, in Force Business Continuity, or is not connected to the Zscaler cloud.",
+          "Fix the connected Private Cloud Controller, or move the software component to another attached Private Cloud Controller."
+        ],
+        [
+          "isolation_records_inconsistent: 1",
+          "The software component started with more than one isolation record (e.g., Force Business Continuity and detach).",
+          "The software component stays isolated. Nothing is cleared automatically. Decide which mode is wanted, and run attach if the software component should exit detach mode. Then, resolve the other record separately."
+        ],
+        [
+          "Offline config enable fails and 'last_enable_failure' lists Private Cloud Controllers",
+          "The Private Cloud Controllers did not agree.",
+          "Run status on each. If a Private Cloud Controller is detached, or serves a detached leaf, run attach, then retry."
+        ],
+        [
+          "Certificate warning every 10 minutes",
+          "Certificate reenrollment is overdue and deferred.",
+          "Run attach on the software component."
+        ],
+        [
+          "After a restart the software component shows detached",
+          "This is intended; the mode survives restarts.",
+          "Run attach to leave it."
+        ]
+      ]
+    },
+    {
+      "heading": "FAQs",
+      "level": 1
+    },
+    {
+      "text": "Review the following FAQs for more information:"
+    },
+    {
+      "item": "Does the software component need the cloud to attach?",
+      "depth": 0
+    },
+    {
+      "item": "No.",
+      "depth": 0
+    },
+    {
+      "item": "Does detach change anything on other software components?",
+      "depth": 0
+    },
+    {
+      "item": "No. A software component's detach or attach affects only that software component. The connected Private Cloud Controller just gets extra subscribers.",
+      "depth": 0
+    },
+    {
+      "item": "Can a leaf be detached while its Private Cloud Controller is attached?",
+      "depth": 0
+    },
+    {
+      "item": "Yes. A leaf can point at any Private Cloud Controller that is attached.",
+      "depth": 0
+    },
+    {
+      "item": "Is cloud detach mode visible in the Zscaler Admin Console?",
+      "depth": 0
+    },
+    {
+      "item": "No. The Zscaler cloud is not aware that a software component is detached. To determine if a software component is detached, run the status command on the software component.",
+      "depth": 0
+    },
+    {
+      "item": "Where is the state stored?",
+      "depth": 0
+    },
+    {
+      "item": "In a small local record on the software component. It is not stored in the Zscaler cloud.",
+      "depth": 0
+    }
+  ]
+}
