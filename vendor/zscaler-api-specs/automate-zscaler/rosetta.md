@@ -19,6 +19,22 @@ generator: "scripts/automate-capture/rosetta.py"
 - `ro!` — readonly/computed treatment disagrees
 - `type` — contract-vs-Go primitive type drift
 
+## Contract change radar
+
+This section carries true operation additions/removals, route corrections, and field-level body drift from the latest Automate snapshot comparison into the cross-surface view. Schema annotations and product titles are public-documentation metadata; their drift does not by itself establish a feature launch, endpoint availability, or tenant entitlement.
+
+| product | publication | current/previous ops | added | removed | route Δ | route-key Δ | schema Δ | schema annotation Δ | product metadata Δ | request +/−/Δ | response +/−/Δ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `zia` | `current-public-route-table` | 638/638 | 0 | 0 | 0 | 0 | 4 | 0 | 1 | 0/0/0 | 6/0/0 |
+
+### `zia` changes
+
+- Product metadata `title` values: removed `Internet Access API`; retained `ZIA API`; current operation distribution `ZIA API`=638.
+- Schema: `GET /nssFeeds/{feedId}` — `query_params` +1 −0 Δ0.
+- Schema: `GET /locations/{locationId}` — `response_schema` +4 −0 Δ0.
+- Schema: `GET /users/{userId}` — `response_schema` +1 −0 Δ0.
+- Schema: `GET /users/auditors` — `response_schema` +1 −0 Δ0.
+
 ## Boundaries
 
 - Postman: reference-only; not a constraint-bearing reconciliation leg.

@@ -1,8 +1,8 @@
 # Automate Docusaurus Snapshot
 
-Captured at: `2026-12-17T13:09:54.866864+00:00`
-Main JS: `https://automate.zscaler.com/assets/js/main.c936c079.js`
-Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.32c38eaa.js`
+Captured at: `2026-12-19T12:13:49.825347+00:00`
+Main JS: `https://automate.zscaler.com/assets/js/main.d266de2f.js`
+Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.7363cbd4.js`
 
 ## Summary
 
@@ -35,7 +35,7 @@ Runtime JS: `https://automate.zscaler.com/assets/js/runtime~main.32c38eaa.js`
 | `zcell` | 36 | 36 | 36 | 36 | 0 | 0 | 15 | 205 |
 | `zcloudconnector` | 190 | 190 | 190 | 190 | 0 | 0 | 2406 | 6045 |
 | `zdx` | 148 | 148 | 148 | 129 | 0 | 0 | 562 | 5947 |
-| `zia` | 638 | 638 | 638 | 638 | 0 | 0 | 5369 | 14714 |
+| `zia` | 638 | 638 | 638 | 638 | 0 | 0 | 5369 | 14716 |
 | `zid` | 31 | 31 | 31 | 29 | 0 | 0 | 24 | 265 |
 | `zpa` | 448 | 448 | 448 | 448 | 0 | 0 | 20131 | 40713 |
 
@@ -56,13 +56,13 @@ Route-key renames are paired by method/path before additions and removals are co
 | `zcell` | 36 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zcloudconnector` | 190 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zdx` | 148 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `zia` | 638 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
+| `zia` | 638 | 0 | 0 | 0 | 0 | 4 | 0 | 1 | 0/0/0 | 6/0/0 |
 | `zid` | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 | `zpa` | 448 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
 
 ### Product metadata changes
 
-- None.
+- `zia` `title` values: removed `Internet Access API`; retained `ZIA API`; current operation distribution `ZIA API`=638.
 
 ### Added operations
 
@@ -78,7 +78,14 @@ Route-key renames are paired by method/path before additions and removals are co
 
 ### Schema changes
 
-- None.
+- `zia` / `zia/cloud-nanolog-streaming-service-nss/nss-feeds-resource-get-nss-feed-details` — `query_params` +1 −0 Δ0
+  - `query_params` added: `onPremNss`
+- `zia` / `zia/location-management/get-location` — `response_schema` +4 −0 Δ0
+  - `response_schema` added: `subLocAccIds`, `subLocScope`, `subLocScopeEnabled`, `subLocScopeValues`
+- `zia` / `zia/user-management/get-user` — `response_schema` +1 −0 Δ0
+  - `response_schema` added: `groups[].adminScopeSupport`
+- `zia` / `zia/user-management/user-resource-get-auditors` — `response_schema` +1 −0 Δ0
+  - `response_schema` added: `[].groups[].adminScopeSupport`
 
 ## Field Totals
 
@@ -94,10 +101,10 @@ Route-key renames are paired by method/path before additions and removals are co
 ### `query_params`
 
 - Existing top-level fields across common ops: 2129
-- Blob top-level fields across common ops: 2129
-- Blob flattened fields across common ops: 2129
+- Blob top-level fields across common ops: 2130
+- Blob flattened fields across common ops: 2130
 - Blob nested fields across common ops: 0
-- Blob top-level fields new vs committed contract: 0
+- Blob top-level fields new vs committed contract: 1
 - Committed contract top-level fields missing from blob: 0
 
 ### `request_body`
@@ -112,10 +119,10 @@ Route-key renames are paired by method/path before additions and removals are co
 ### `response_schema`
 
 - Existing top-level fields across common ops: 16427
-- Blob top-level fields across common ops: 16427
-- Blob flattened fields across common ops: 82682
-- Blob nested fields across common ops: 70258
-- Blob top-level fields new vs committed contract: 0
+- Blob top-level fields across common ops: 16431
+- Blob flattened fields across common ops: 82688
+- Blob nested fields across common ops: 70260
+- Blob top-level fields new vs committed contract: 4
 - Committed contract top-level fields missing from blob: 0
 
 ## Live-Only Samples
