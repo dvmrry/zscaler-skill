@@ -1,0 +1,1220 @@
+{
+  "schema_version": 1,
+  "kind": "help-api-spec",
+  "title": "VPN Service Edge Management",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/vpn-service-edge-management",
+    "node": "1547407",
+    "revision": "3263015",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/VPN%20Service%20Edge%20Management_0.json?VersionId=7w1QFU_IXger1pr6T98ah_PVwQ1xYcX1",
+    "updated": "2026-12-01",
+    "updated_basis": "file-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "spec": {
+    "openapi": "3.0.0",
+    "info": {
+      "title": "Zscaler Private Access API Portal",
+      "description": "To access detailed ZPA API documentation, including references and use cases, refer to the [Zscaler Help Portal](/zpa/about-zpa-api).",
+      "version": "1.0"
+    },
+    "extensions": {
+      "x-original-swagger-version": "2.0"
+    },
+    "tags": [
+      {
+        "name": "VPN Service Edge Management"
+      }
+    ],
+    "paths": {
+      "/mgmtconfig/v1/admin/customers/{customerId}/npRegions/summary": {
+        "get": {
+          "tags": [
+            "VPN Service Edge Management"
+          ],
+          "description": "Gets all region names and IDs for the specified customer.",
+          "operationId": "getCustomersNpRegionsNameIds",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/NameIdDto"
+                    }
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/mgmtconfig/v1/admin/customers/{customerId}/nptenantgateway/{npTenantGatewayId}": {
+        "put": {
+          "tags": [
+            "VPN Service Edge Management"
+          ],
+          "description": "Updates the VPN Service Edge for the specified ID.",
+          "operationId": "updateNPTenantGateway",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "npTenantGatewayId",
+              "in": "path",
+              "description": "The unique identifier of the VPN Service Edge.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "checkOverlap",
+              "in": "query",
+              "description": "When set to true, the non-exact overlap between an existing client and LAN subnets is rejected using HTTP 409. The UI will show the prompt \"continue anyway?\", and then resubmits with <code>checkOverlap=false</code>. When set to false, the non-exact overlap of the gateway's client subnets with the existing LAN or client subnets in the Microtenant is allowed (i.e., legacy behavior preserved for callers that don't send this param). The default value is set to false.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NPTenantGatewayDTO"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "204": {
+              "description": "NP Gateway updated successfully."
+            },
+            "400": {
+              "description": "Invalid request body provided.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to update this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "NP Gateway not found for the given ID.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict - The updated name conflicts with an existing NP Gateway.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "delete": {
+          "tags": [
+            "VPN Service Edge Management"
+          ],
+          "description": "Deletes the VPN Service Edge for the specified ID.",
+          "operationId": "deleteNPTenantGateway",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "npTenantGatewayId",
+              "in": "path",
+              "description": "The unique identifier of the VPN Service Edge.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "VPN Service Edge deleted successfully."
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to delete this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "NP Gateway not found for the given ID.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/mgmtconfig/v1/admin/customers/{customerId}/nptenantgateway": {
+        "get": {
+          "tags": [
+            "VPN Service Edge Management"
+          ],
+          "description": "Gets a paginated list of VPN Service Edges for the specified customer with optional search and sorting.",
+          "operationId": "getNPTenantGateways",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "description": "The search string used to support search by features and fields for the API.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "page",
+              "in": "query",
+              "description": "Specifies the page number.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "example": "1"
+            },
+            {
+              "name": "pagesize",
+              "in": "query",
+              "description": "Specifies the page size. If not provided, the default page size is 20. The max page size is 500.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "example": "20"
+            },
+            {
+              "name": "sortBy",
+              "in": "query",
+              "description": "Indicates the parameter to sort by.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortDir",
+              "in": "query",
+              "description": "Specifies the sort direction (i.e., ascending or descending order).",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successfully retrieved the list of VPN Service Edges.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/PageListNPTenantGatewayView"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to access this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": [
+            "VPN Service Edge Management"
+          ],
+          "description": "Adds a new VPN Service Edge for the specified customer.",
+          "operationId": "addNPTenantGateway",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "checkOverlap",
+              "in": "query",
+              "description": "When set to true, the non-exact overlap between an existing client and LAN subnets is rejected using HTTP 409. The UI will show the prompt \"continue anyway?\", and then resubmits with <code>checkOverlap=false</code>. When set to false, the non-exact overlap of the gateway's client subnets with the existing LAN or client subnets in the Microtenant is allowed (i.e., legacy behavior preserved for callers that don't send this param). The default value is set to false.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NPTenantGatewayDTO"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "201": {
+              "description": "VPN Service Edge created successfully."
+            },
+            "400": {
+              "description": "Invalid request body provided.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to create this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict - A VPN Service Edge with the same name already exists.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "NameIdDto": {
+          "properties": {
+            "id": {
+              "type": "integer",
+              "description": "The list of unique identifiers for the entity type.",
+              "format": "int64"
+            },
+            "name": {
+              "type": "string",
+              "description": "The list of names for the entity type."
+            }
+          }
+        },
+        "ZPathAPIError": {
+          "properties": {
+            "reason": {
+              "type": "string",
+              "description": "The reason for the cause of the error status code. To learn more, see <a href=\"/zpa/api-response-codes-and-error-messages\" target= _blank>API Response Codes and Error Messages</a>."
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier of the error status code."
+            },
+            "params": {
+              "type": "array",
+              "description": "The parameters that were sent in the request body.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "hostname": {
+              "type": "string",
+              "description": "The client server address or domain name."
+            }
+          }
+        },
+        "NPTenantGatewayDTO": {
+          "required": [
+            "customerId",
+            "listenerPort",
+            "name",
+            "regionId"
+          ],
+          "properties": {
+            "amiId": {
+              "type": "string",
+              "description": "The Amazon Machine Image (AMI) ID used for deploying the VPN Service Edge instances.",
+              "example": "ami-0123456789abcdef0"
+            },
+            "asgName": {
+              "type": "string",
+              "description": "The name of the Auto Scaling Group (ASG) for the VPN Service Edge.",
+              "example": "zscaler-np-gateway-asg"
+            },
+            "clientSubnets": {
+              "type": "array",
+              "description": "The list of subnets used by clients to connect to the VPN Service Edge.",
+              "example": [
+                "192.168.10.0/24",
+                "192.168.11.0/24"
+              ],
+              "items": {
+                "type": "string",
+                "description": "The list of subnets used by clients to connect to the VPN Service Edge.",
+                "example": "[\"192.168.10.0/24\",\"192.168.11.0/24\"]"
+              }
+            },
+            "configOverride": {
+              "type": "string",
+              "description": "The custom BGP configuration text. This field is used when <code>overrideMode</code> is set to <code>true</code>."
+            },
+            "creationTime": {
+              "type": "integer",
+              "description": "The time the VPN Service Edge is created.",
+              "format": "int32"
+            },
+            "customerId": {
+              "type": "integer",
+              "description": "The ZPA tenant ID of the customer.",
+              "format": "int64"
+            },
+            "description": {
+              "type": "string",
+              "description": "The description of the VPN Service Edge.",
+              "example": "Primary gateway for the US East region"
+            },
+            "forceReloadConfig": {
+              "type": "boolean",
+              "description": "Force the VPN Service Edge to reload its configuration on the next check-in."
+            },
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the VPN Service Edge.",
+              "format": "int64"
+            },
+            "isDeleted": {
+              "type": "integer",
+              "description": "A read-only metadata attribute that indicates the soft-deletion status of a configuration resource.",
+              "format": "int32"
+            },
+            "listenerPort": {
+              "minimum": "1",
+              "type": "integer",
+              "description": "The port where the VPN Service Edge listens for connections.",
+              "format": "int32",
+              "example": "443"
+            },
+            "localRouterId": {
+              "type": "string",
+              "description": "The router ID for the VPN Service Edge's BGP configuration.",
+              "format": "ipv4",
+              "example": "100.64.0.1"
+            },
+            "modifiedBy": {
+              "type": "integer",
+              "description": "The tenant who modified the VPN Service Edge.",
+              "format": "int64"
+            },
+            "modifiedTime": {
+              "type": "integer",
+              "description": "The time the VPN Service Edge is modified.",
+              "format": "int32"
+            },
+            "mtu": {
+              "type": "integer",
+              "description": "The Maximum Transmission Unit (MTU) for the VPN Service Edge's network interface.",
+              "format": "int32",
+              "example": "1400"
+            },
+            "name": {
+              "type": "string",
+              "description": "The name of the VPN Service Edge.",
+              "example": "us-east-1-gateway"
+            },
+            "overrideMode": {
+              "type": "boolean",
+              "description": "Enable to provide a custom BGP configuration instead of the generated one."
+            },
+            "redundantModeEnabled": {
+              "type": "boolean",
+              "description": "Indicates if the VPN Service Edge is deployed in a redundant configuration."
+            },
+            "regionId": {
+              "type": "integer",
+              "description": "The ID of the cloud region where the VPN Service Edge is deployed.",
+              "format": "int64",
+              "example": "-1073741824"
+            },
+            "microtenantId": {
+              "type": "integer",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "format": "int64",
+              "example": "-1073741824"
+            },
+            "upgradeDay": {
+              "type": "integer",
+              "description": "The day of the week that the VPN Service Edge is scheduled for upgrades (e.g., 1 for Sunday, 7 for Saturday).",
+              "format": "int32",
+              "example": "3"
+            },
+            "upgradeTime": {
+              "type": "integer",
+              "description": "The scheduled time for the next VPN Service Edge upgrade, as a Unix timestamp.",
+              "format": "int64",
+              "example": "1678886400"
+            }
+          }
+        },
+        "PageListNPTenantGatewayView": {
+          "properties": {
+            "currentCount": {
+              "type": "integer",
+              "description": "The current count of VPN Service Edges.",
+              "format": "int64"
+            },
+            "list": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NPTenantGatewayView"
+              }
+            },
+            "message": {
+              "type": "string",
+              "description": "The message of the VPN Service Edge."
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "The total count of VPN Service edges.",
+              "format": "int64"
+            },
+            "totalPages": {
+              "type": "integer",
+              "description": "The total pages of VPN Service Edges.",
+              "format": "int32"
+            }
+          }
+        },
+        "NPTenantGatewayView": {
+          "required": [
+            "customerId",
+            "listenerPort",
+            "name",
+            "regionId"
+          ],
+          "properties": {
+            "amiId": {
+              "type": "string",
+              "description": "The Amazon Machine Image (AMI) ID used for deploying the VPN Service Edge instances.",
+              "example": "ami-0123456789abcdef0"
+            },
+            "asgName": {
+              "type": "string",
+              "description": "The name of the Auto Scaling Group (ASG) for the VPN Service Edge.",
+              "example": "zscaler-np-gateway-asg"
+            },
+            "clientSubnets": {
+              "type": "array",
+              "description": "The list of subnets used by clients to connect to the VPN Service Edge.",
+              "example": [
+                "192.168.10.0/24",
+                "192.168.11.0/24"
+              ],
+              "items": {
+                "type": "string",
+                "description": "The list of subnets used by clients to connect to the VPN Service Edge.",
+                "example": "[\"192.168.10.0/24\",\"192.168.11.0/24\"]"
+              }
+            },
+            "configOverride": {
+              "type": "string",
+              "description": "The custom BGP configuration text, used when overrideMode is true."
+            },
+            "creationTime": {
+              "type": "integer",
+              "description": "The time the VPN Service Edge is created.",
+              "format": "int32"
+            },
+            "customerId": {
+              "type": "integer",
+              "description": "The ZPA tenant ID of the customer.",
+              "format": "int64"
+            },
+            "customerName": {
+              "type": "string",
+              "description": "The name of the customer."
+            },
+            "description": {
+              "type": "string",
+              "description": "The description of the VPN Service Edge.",
+              "example": "Primary gateway for the US East region"
+            },
+            "forceReloadConfig": {
+              "type": "boolean",
+              "description": "Force the VPN Service Edge to reload its configuration on the next check-in."
+            },
+            "gatewayState": {
+              "type": "string",
+              "enum": [
+                "DISABLED",
+                "ENROLLED",
+                "ONLINE",
+                "UNHEALTHY",
+                "ENROLLING",
+                "UNENROLLING",
+                "UPGRADING"
+              ]
+            },
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the VPN Service Edge.",
+              "format": "int64"
+            },
+            "isDeleted": {
+              "type": "integer",
+              "description": "A read-only metadata attribute that indicates the soft-deletion status of a configuration resource.",
+              "format": "int32"
+            },
+            "listenerIPAddress": {
+              "description": "The IP address on which the VPN Service Edge listens on.",
+              "type": "string"
+            },
+            "listenerPort": {
+              "minimum": "1",
+              "type": "integer",
+              "description": "The port on which the VPN Service Edge listens for connections.",
+              "format": "int32",
+              "example": "443"
+            },
+            "localRouterId": {
+              "type": "string",
+              "description": "The router ID for the VPN Service Edge's BGP configuration.",
+              "format": "ipv4",
+              "example": "100.64.0.1"
+            },
+            "modifiedBy": {
+              "type": "integer",
+              "description": "The tenant who modified the VPN Service Edge.",
+              "format": "int64"
+            },
+            "modifiedTime": {
+              "type": "integer",
+              "description": "The time the VPN Service Edge is modified.",
+              "format": "int32"
+            },
+            "mtu": {
+              "type": "integer",
+              "description": "The Maximum Transmission Unit (MTU) for the VPN Service Edge's network interface.",
+              "format": "int32",
+              "example": "1400"
+            },
+            "name": {
+              "type": "string",
+              "description": "The name of the VPN Service Edge.",
+              "example": "us-east-1-gateway"
+            },
+            "npClientSubnets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NpClientSubnet"
+              }
+            },
+            "overrideMode": {
+              "type": "boolean",
+              "description": "Enable to provide a custom BGP configuration instead of the generated one."
+            },
+            "redundantModeEnabled": {
+              "type": "boolean",
+              "description": "Indicates if the VPN Service Edge is deployed in a redundant configuration."
+            },
+            "regionId": {
+              "type": "integer",
+              "description": "The numeric ID of the cloud region where the VPN Service Edge is deployed.",
+              "format": "int64",
+              "example": "-1073741824"
+            },
+            "regionName": {
+              "type": "string",
+              "description": "The name of the region."
+            },
+            "microtenantId": {
+              "type": "integer",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "format": "int64",
+              "example": "-1073741824"
+            },
+            "upgradeDay": {
+              "type": "integer",
+              "description": "The day of the week that the VPN Service Edge is scheduled for upgrades (e.g., 1 for Sunday, 7 for Saturday).",
+              "format": "int32",
+              "example": "3"
+            },
+            "upgradeTime": {
+              "type": "integer",
+              "description": "The scheduled time for the next VPN Service Edge upgrade, as a Unix timestamp.",
+              "format": "int64",
+              "example": "1678886400"
+            }
+          }
+        },
+        "NpClientSubnet": {
+          "required": [
+            "subnet"
+          ],
+          "properties": {
+            "creationTime": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "id": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "modifiedBy": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "modifiedTime": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "microtenantId": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "subnet": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

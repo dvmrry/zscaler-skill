@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/endpoint-data-loss-prevention-dlp-policy",
     "node": "1541608",
-    "revision": "3217839",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Endpoint%20Data%20Loss%20Prevention_0.json?VersionId=TWBYQ3T_dJ3DxwD7Y8AqjjtNPtrweMM2",
-    "updated": "2026-07-09",
+    "revision": "3266371",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Endpoint%20Data%20Loss%20Prevention_1.json?VersionId=_Mme_eKSzJ0j_lIjpw1dKw1Qu5nPIjv7",
+    "updated": "2026-12-17",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-11-03",
+  "captured_at": "2026-12-18",
   "spec": {
     "swagger": "2.0",
     "info": {
@@ -1966,6 +1966,40 @@
         }
       },
       "/endPointApplicationGroups/{id}": {
+        "get": {
+          "tags": [
+            "Endpoint Data Loss Prevention"
+          ],
+          "description": "<p>Retrieves information about the endpoint application tag with the specified ID.</p><p><b>Note</b>: The <code>/endPointApplicationGroups</code> endpoints are exclusive to API operations related to Application File Access and Clipboard channels. For operations related to other channels, use the <code>/endPointDlpResourceGroups</code> endpoints with appropriate resources.</p>",
+          "operationId": "EndPointApplicationGroupResource_getEndpointApplicationGroupByID",
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "description": "System-generated ID for the endpoint application tag",
+              "required": true,
+              "type": "integer",
+              "format": "int32"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Operation",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/EndPointApplicationGroup"
+                }
+              }
+            }
+          }
+        },
         "delete": {
           "tags": [
             "Endpoint Data Loss Prevention"
@@ -2127,7 +2161,7 @@
           },
           "fileTypes": {
             "type": "string",
-            "description": "The file type categories to which the rule applies. The list of available file types changes based on whether you're using DLP engines for content inspection. If no specific value is set, the rule applies to all file types. The list of available file types changes based on whether you're using DLP engines for content inspection.",
+            "description": "This field is replaced with <b>fileTypeCategories</b>. Zscaler recommends updating your API configurations to use the <b>fileTypeCategories</b> attribute in place of fileTypes.",
             "enum": [
               "ANY",
               "NONE",
@@ -2330,6 +2364,13 @@
               "FTCATEGORY_TS"
             ]
           },
+          "fileTypeCategories": {
+            "type": "array",
+            "description": "<p>The list of file types to which the rule applies.</p><p><b>Note</b>: The list of available file types changes based on whether you're using DLP engines for content inspection. If no specific value is set, the rule applies to all file types. The list of available file types changes based on whether you're using DLP engines for content inspection.</p>",
+            "items": {
+              "$ref": "#/definitions/FileTypeCategoryDTO"
+            }
+          },
           "dataTransferMethod": {
             "type": "string",
             "description": "The data transfer method or channel targeted by this rule",
@@ -2456,14 +2497,14 @@
           },
           "endPointApplications": {
             "type": "array",
-            "description": "The list of endpoint applications to which the rule applies. This field is configurable only for the Application File Access channel.",
+            "description": "The list of endpoint applications to which the rule applies. This field is configurable only for Application File Access and Clipboard channels.",
             "items": {
               "$ref": "#/definitions/EndPointApplication"
             }
           },
           "endPointApplicationGroups": {
             "type": "array",
-            "description": "The list of endpoint application tags to which the rule applies. This field is configurable only for the Application File Access channel.",
+            "description": "The list of endpoint application tags to which the rule applies. This field is configurable only for Application File Access and Clipboard channels.",
             "items": {
               "$ref": "#/definitions/EndPointApplicationGroup"
             }
@@ -2644,7 +2685,7 @@
           },
           "fileTypes": {
             "type": "string",
-            "description": "The file type categories to which the rule applies. The list of available file types changes based on whether you're using DLP engines for content inspection. If no specific value is set, the rule applies to all file types. The list of available file types changes based on whether you're using DLP engines for content inspection.",
+            "description": "This field is replaced with <b>fileTypeCategories</b>. Zscaler recommends updating your API configurations to use the <b>fileTypeCategories</b> attribute in place of fileTypes.",
             "enum": [
               "ANY",
               "NONE",
@@ -2847,6 +2888,13 @@
               "FTCATEGORY_TS"
             ]
           },
+          "fileTypeCategories": {
+            "type": "array",
+            "description": "<p>The list of file types to which the rule applies.</p><p><b>Note</b>: The list of available file types changes based on whether you're using DLP engines for content inspection. If no specific value is set, the rule applies to all file types. The list of available file types changes based on whether you're using DLP engines for content inspection.</p>",
+            "items": {
+              "$ref": "#/definitions/FileTypeCategoryDTO"
+            }
+          },
           "dataTransferMethod": {
             "type": "string",
             "description": "This field is inherited from the parent rule and cannot be changed",
@@ -2973,14 +3021,14 @@
           },
           "endPointApplications": {
             "type": "array",
-            "description": "The list of endpoint applications to which the exception rule applies. This field is configurable only for the Application File Access channel.",
+            "description": "The list of endpoint applications to which the exception rule applies. This field is configurable only for Application File Access and Clipboard channels.",
             "items": {
               "$ref": "#/definitions/EndPointApplication"
             }
           },
           "endPointApplicationGroups": {
             "type": "array",
-            "description": "The list of endpoint application tags to which the exception rule applies. This field is configurable only for the Application File Access channel.",
+            "description": "The list of endpoint application tags to which the exception rule applies. This field is configurable only for Application File Access and Clipboard channels.",
             "items": {
               "$ref": "#/definitions/EndPointApplicationGroup"
             }
@@ -3166,7 +3214,7 @@
             }
           }
         },
-        "description": "This is an immutable reference to an entity that mainly consists of id and name"
+        "description": "This is an immutable reference to an entity that mainly consists of an ID and name"
       },
       "EndpointDlpResourceGroup": {
         "type": "object",
@@ -3325,24 +3373,7 @@
           }
         }
       },
-      "AssociatedRulesDetails": {
-        "type": "object",
-        "description": "Information about policy rules associated with DLP resources",
-        "properties": {
-          "ruleName": {
-            "type": "string",
-            "description": "Associated policy rule name"
-          },
-          "ruleType": {
-            "type": "string",
-            "description": "Associated policy rule type"
-          },
-          "id": {
-            "type": "string",
-            "description": "<p>An associated identifier.</p><b>Note</b>: This identifier is applicable only for specific features. In other API requests (e.g., policy rule association for endpoint applications), this field is not populated and is shown as <code>null</code>.</p>"
-          }
-        }
-      },
+      "AssociatedRulesDetails": null,
       "EndPointApplicationLite": {
         "type": "object",
         "properties": {
@@ -3521,88 +3552,10 @@
           }
         }
       },
-      "DlpPrinter": {
-        "type": "object",
-        "properties": {
-          "unc": {
-            "type": "string",
-            "description": "The Universal Naming Convention (UNC) path to the network printer"
-          },
-          "ipAddress": {
-            "type": "string",
-            "description": "The IP address of the network printer"
-          },
-          "domain": {
-            "type": "string",
-            "description": "The domain associated with the printer. This field is optional."
-          }
-        },
-        "description": "Represents a printer resource used in Endpoint DLP policy rules"
-      },
-      "DlpNetworkDrive": {
-        "type": "object",
-        "required": [
-          "networkPath"
-        ],
-        "properties": {
-          "networkPath": {
-            "type": "string",
-            "description": "The full path of the network drive"
-          }
-        },
-        "description": "Represents a network drive resource used in Endpoint DLP policy rules"
-      },
-      "DlpRemovableStorage": {
-        "type": "object",
-        "properties": {
-          "vendorId": {
-            "type": "string",
-            "description": "The vendor ID that identifies the manufacturer of the removable storage device"
-          },
-          "productId": {
-            "type": "string",
-            "description": "The product ID of the removable storage device"
-          },
-          "serialNumber": {
-            "type": "string",
-            "description": "The serial number of the removable storage device"
-          }
-        },
-        "description": "Represents a removable storage resource used in Endpoint DLP policy rules"
-      },
-      "DlpApplication": {
-        "type": "object",
-        "required": [
-          "osType"
-        ],
-        "properties": {
-          "osType": {
-            "type": "string",
-            "description": "The operating system for which the application is configured",
-            "enum": [
-              "EPTDLP_RESOURCE_APP_OS_WINDOWS_OS",
-              "EPTDLP_RESOURCE_APP_OS_MAC_OS"
-            ]
-          },
-          "fileName": {
-            "type": "string",
-            "description": "The name of the executable that runs the application"
-          },
-          "originalFileName": {
-            "type": "string",
-            "description": "The original file name of the executable, applicable for Windows. This name can be located on the Details tab in the Properties for the executable file in Windows."
-          },
-          "bundleID": {
-            "type": "string",
-            "description": "The bundle ID for the macOS application. Limited to maximum length of 256 characters."
-          },
-          "digitallySigned": {
-            "type": "boolean",
-            "description": "A Boolean value that indicates whether the application file must be digitally signed by a trusted provider"
-          }
-        },
-        "description": "Represents an application configured as an Endpoint DLP resource"
-      }
+      "DlpPrinter": null,
+      "DlpNetworkDrive": null,
+      "DlpRemovableStorage": null,
+      "DlpApplication": null
     }
   }
 }

@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/data-loss-prevention",
     "node": "1402466",
-    "revision": "3225029",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Data%20Loss%20Prevention_48.json?VersionId=V0Bi.eaTRyyxOji_mwBJkayCQlpxcJOr",
-    "updated": "2026-08-14",
+    "revision": "3266393",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Data%20Loss%20Prevention_53.json?VersionId=w0eyEsIwMxutlW27M9hmradYLO3abemm",
+    "updated": "2026-12-17",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-11-03",
+  "captured_at": "2026-12-18",
   "spec": {
     "swagger": "2.0",
     "info": {
@@ -1714,7 +1714,7 @@
           "modifiedTime": {
             "type": "integer",
             "format": "int32",
-            "description": "Timestamp when the tenant was last modified"
+            "description": "Timestamp of when the tenant was last modified"
           },
           "lastModifiedBy": {
             "description": "Login ID of the user who last modified the tenant",
@@ -1723,7 +1723,7 @@
           "lastTenantValidationTime": {
             "type": "integer",
             "format": "int32",
-            "description": "Timestamp when the tenant was last validated"
+            "description": "Timestamp of when the tenant was last validated"
           },
           "lastValidationMsg": {
             "description": "Validation message indicating whether the tenant's last validation was successful or failed. This is a read-only field.",
@@ -2855,7 +2855,7 @@
           },
           "fileTypes": {
             "type": "array",
-            "description": "<p>The list of file types for which the DLP policy rule must be applied.</p><p><b>Note</b>: <ul><li>BITMAP, JPEG, PNG, and TIFF file types are exclusively supported when optical character recognition (OCR) is enabled for DLP rules with content inspection.</li><li>FTCATEGORY_ALL_OUTBOUND is applicable only when an external DLP engine is used for DLP rules without content inspection.</li></ul></p>\n",
+            "description": "This field is replaced with <b>fileTypeCategories</b>. Zscaler recommends updating your API configurations to use the <b>fileTypeCategories</b> attribute in place of fileTypes.",
             "items": {
               "type": "string",
               "enum": [
@@ -3064,6 +3064,13 @@
                 "FTCATEGORY_EXP",
                 "FTCATEGORY_WINDOWS_MEDIA_MOVIE"
               ]
+            }
+          },
+          "fileTypeCategories": {
+            "type": "array",
+            "description": "<p>The list of file types to which the rule applies</p><p><b>Note</b>: <ul><li>BITMAP, JPEG, PNG, and TIFF file types are exclusively supported when optical character recognition (OCR) is enabled for DLP rules with content inspection.</li><li>FTCATEGORY_ALL_OUTBOUND is applicable only when an external DLP engine is used for DLP rules without content inspection.</li></ul></p>",
+            "items": {
+              "$ref": "#/definitions/FileTypeCategoryDTO"
             }
           },
           "cloudApplications": {
@@ -10635,6 +10642,10 @@
             "type": "boolean",
             "description": "If this field is set to true, DLP scan is enabled for file downloads from cloud applications configured in the rule. If this field is set to false, DLP scan is disabled for downloads from the cloud applications. "
           },
+          "passwordProtected": {
+            "type": "boolean",
+            "description": "<p>A Boolean value indicating whether the rule applies to password-protected files. When <b>true</b>, the rule targets password-protected or encrypted files.</p><p><b>Note</b>: This field can be set to <b>true</b> only when content inspection is disabled.</p>"
+          },
           "zscalerIncidentReceiver": {
             "type": "boolean",
             "description": "Indicates whether a Zscaler Incident Receiver is associated to the DLP policy rule."
@@ -11578,7 +11589,7 @@
           },
           "fileTypes": {
             "type": "array",
-            "description": "<p>The list of file types for which the DLP policy rule must be applied.</p><p><b>Note</b>: <ul><li>BITMAP, JPEG, PNG, and TIFF file types are exclusively supported when optical character recognition (OCR) is enabled for DLP rules with content inspection.</li><li>FTCATEGORY_ALL_OUTBOUND is applicable only when an external DLP engine is used for DLP rules without content inspection.</li></ul></p>",
+            "description": "This field is replaced with <b>fileTypeCategories</b>. Zscaler recommends updating your API configurations to use the <b>fileTypeCategories</b> attribute in place of fileTypes.",
             "items": {
               "type": "string",
               "enum": [
@@ -11732,6 +11743,13 @@
               ]
             }
           },
+          "fileTypeCategories": {
+            "type": "array",
+            "description": "<p>The list of file types to which the rule applies</p><p><b>Note</b>: <ul><li>BITMAP, JPEG, PNG, and TIFF file types are exclusively supported when optical character recognition (OCR) is enabled for DLP rules with content inspection.</li><li>FTCATEGORY_ALL_OUTBOUND is applicable only when an external DLP engine is used for DLP rules without content inspection.</li></ul></p>",
+            "items": {
+              "$ref": "#/definitions/FileTypeCategoryDTO"
+            }
+          },
           "cloudApplications": {
             "type": "array",
             "description": "The list of cloud applications to which the DLP policy rule must be applied",
@@ -11855,6 +11873,10 @@
             "type": "boolean",
             "description": "If this field is set to true, DLP scan is enabled for file downloads from cloud applications configured in the rule. If this field is set to false, DLP scan is disabled for downloads from the cloud applications."
           },
+          "passwordProtected": {
+            "type": "boolean",
+            "description": "<p>A Boolean value indicating whether the rule applies to password-protected files. When <b>true</b>, the rule targets password-protected or encrypted files.</p><p><b>Note</b>: This field can be set to <b>true</b> only when content inspection is disabled.</p>"
+          },
           "cloudAppInstances": {
             "type": "array",
             "description": "List of cloud application instances to which the rule applies",
@@ -11922,6 +11944,46 @@
           }
         }
       },
+      "FileTypeCategoryDTO": {
+        "type": "object",
+        "description": "File type information",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "File type ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "File type name"
+          },
+          "parent": {
+            "type": "string",
+            "enum": [
+              "ANY",
+              "NONE",
+              "EXECUTABLES",
+              "OFFICE_DOCUMENTS",
+              "OTHER_DOCUMENTS",
+              "ACTIVE_WEB_CONTENTS",
+              "ARCHIVES",
+              "AUDIO",
+              "VIDEO",
+              "IMAGES",
+              "MOBILE",
+              "OTHER",
+              "GAMING",
+              "SOURCE_CODE",
+              "DATABASE",
+              "MICROSOFT",
+              "MEDIA",
+              "OPEN_OFFICE_FILES",
+              "USER_DEFINED"
+            ],
+            "description": "Parent category of the file type"
+          }
+        }
+      },
       "CloudApplicationInstanceLite": {
         "type": "object",
         "properties": {
@@ -11936,7 +11998,7 @@
           },
           "type": {
             "type": "string",
-            "description": "<p>The instance of the cloud application selected from the available options.</p>",
+            "description": "<p>The instance of the cloud application selected from the available options</p>",
             "enum": [
               "SHAREPOINTONLINE",
               "ONEDRIVE",
@@ -11955,7 +12017,10 @@
               "GDRIVE",
               "GOOGLE_WEBMAIL",
               "WINDOWS_LIVE_HOTMAIL",
-              "MSTEAM"
+              "MSTEAM",
+              "MICROSOFT_COPILOT",
+              "GOOGLE_GEMINI",
+              "SHAREFILE"
             ]
           }
         }
