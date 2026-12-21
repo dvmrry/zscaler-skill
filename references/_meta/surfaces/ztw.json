@@ -7,7 +7,7 @@
   "zscaler-api-specs/automate-zscaler/openapi/zcloudconnector.openapi.json": "sha256:5b718c16889a749093f432915d5fdb03e5f5abf8ffed7cf9d0edd1135e441773",
   "zscaler-sdk-go": "72975e60db575fe96bdcf4d12407ddf5690f600a",
   "zscaler-sdk-python": "3243e1f433cb42d41f8a801196be746d6de8202c",
-  "terraform-provider-ztc": "4a87237c75eeac01256ea2f6ee8cfe15c3613d3a",
+  "terraform-provider-ztc": "6385777f907c535535711d363c968d0eb831f359",
   "zscaler-help/legacy-apis": "sha256:c2759a32b4e0aeca8559be36ec902272870055e4055c4a13e4e15947258e44d8"
  },
  "api": {
@@ -4879,13 +4879,164 @@
        "computed": true,
        "description": "The location template applied to the location created for the Zero Trust Gateway",
        "block": {
+        "desc": {
+         "type": "string",
+         "computed": true,
+         "description": "Description of the location template"
+        },
+        "editable": {
+         "type": "bool",
+         "computed": true,
+         "description": "Whether the location template can be edited"
+        },
         "id": {
          "type": "int",
-         "computed": true
+         "computed": true,
+         "description": "Identifier of the location template"
+        },
+        "last_mod_time": {
+         "type": "int",
+         "computed": true,
+         "description": "Time when the location template was last modified"
+        },
+        "last_mod_uid": {
+         "type": "set",
+         "computed": true,
+         "block": {
+          "association_time": {
+           "type": "int",
+           "computed": true,
+           "description": "General purpose"
+          },
+          "deleted": {
+           "type": "bool",
+           "computed": true,
+           "description": "General purpose"
+          },
+          "extensions": {
+           "type": "map",
+           "computed": true,
+           "description": "General purpose",
+           "elem_type": "string"
+          },
+          "external_id": {
+           "type": "string",
+           "computed": true,
+           "description": "General purpose"
+          },
+          "id": {
+           "type": "int",
+           "computed": true,
+           "description": "Identifier that uniquely identifies an entity"
+          },
+          "is_name_l10n_tag": {
+           "type": "bool",
+           "computed": true,
+           "description": "Indicates the external ID. Applicable only when this reference is of an external entity."
+          },
+          "name": {
+           "type": "string",
+           "computed": true,
+           "description": "The configured name of the entity"
+          }
+         }
         },
         "name": {
          "type": "string",
-         "computed": true
+         "computed": true,
+         "description": "Name of the location template"
+        },
+        "template": {
+         "type": "list",
+         "computed": true,
+         "description": "The location settings the template applies",
+         "block": {
+          "aup_enabled": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether the Acceptable Use Policy (AUP) is enabled"
+          },
+          "aup_timeout_in_days": {
+           "type": "int",
+           "computed": true,
+           "description": "How often, in days, the AUP is shown"
+          },
+          "auth_required": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether authentication is enforced"
+          },
+          "caution_enabled": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether Caution is enabled"
+          },
+          "display_time_unit": {
+           "type": "string",
+           "computed": true,
+           "description": "Time unit used to display the idle time: MINUTE, HOUR or DAY"
+          },
+          "dn_bandwidth": {
+           "type": "int",
+           "computed": true,
+           "description": "Download bandwidth limit. 0 means no limit"
+          },
+          "enforce_bandwidth_control": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether bandwidth limits are enforced"
+          },
+          "idle_time_in_minutes": {
+           "type": "int",
+           "computed": true,
+           "description": "Idle time, in minutes, after which a user is logged out"
+          },
+          "ips_control": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether IPS is enabled"
+          },
+          "ofw_enabled": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether the firewall is enabled"
+          },
+          "surrogate_ip": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether IP Surrogate is enabled"
+          },
+          "surrogate_ip_enforced_for_known_browsers": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether IP Surrogate is enforced for known browsers"
+          },
+          "surrogate_refresh_time_in_minutes": {
+           "type": "int",
+           "computed": true,
+           "description": "IP Surrogate refresh time, in minutes"
+          },
+          "surrogate_refresh_time_unit": {
+           "type": "string",
+           "computed": true,
+           "description": "Time unit of the IP Surrogate refresh time: MINUTE, HOUR or DAY"
+          },
+          "template_prefix": {
+           "type": "string",
+           "computed": true,
+           "description": "Prefix of the names of locations created from the template"
+          },
+          "up_bandwidth": {
+           "type": "int",
+           "computed": true,
+           "description": "Upload bandwidth limit. 0 means no limit"
+          },
+          "xff_forward_enabled": {
+           "type": "bool",
+           "computed": true,
+           "description": "Whether traffic is passed to the Zscaler cloud in the X-Forwarded-For header"
+          }
+         }
         }
        }
       }
@@ -6932,7 +7083,7 @@
       "account_groups": {
        "type": "set",
        "optional": true,
-       "description": "IDs of the account groups that are allowed to use the Zero Trust Gateway",
+       "description": "IDs of the AWS account groups that are allowed to use the Zero Trust Gateway (AWS only)",
        "max_items": "1",
        "block": {
         "id": {
@@ -6951,7 +7102,7 @@
       "allowed_accounts": {
        "type": "set",
        "optional": true,
-       "description": "IDs of the public cloud accounts that are allowed to use the Zero Trust Gateway",
+       "description": "IDs of the AWS accounts that are allowed to connect to the Zero Trust Gateway (AWS only)",
        "max_items": "1",
        "block": {
         "id": {
@@ -6960,6 +7111,49 @@
          "elem_type": "int"
         }
        }
+      },
+      "dr_testing_mode": {
+       "type": "bool",
+       "optional": true,
+       "computed": true,
+       "description": "Whether disaster recovery testing mode is enabled for the Zero Trust Gateway"
+      },
+      "global_profile": {
+       "type": "list",
+       "optional": true,
+       "computed": true,
+       "description": "The global profile associated with the Zero Trust Gateway",
+       "max_items": "1",
+       "block": {
+        "id": {
+         "type": "int",
+         "required": true,
+         "description": "The ID of the global profile"
+        }
+       }
+      },
+      "iam_principals": {
+       "type": "set",
+       "optional": true,
+       "description": "The IAM principals (users, groups or service accounts) that are allowed to connect to the Zero Trust Gateway (GCP only)",
+       "block": {
+        "type": {
+         "type": "string",
+         "optional": true,
+         "description": "The type of the IAM principal: USER, GROUP or SERVICE_ACCOUNT"
+        },
+        "value": {
+         "type": "string",
+         "optional": true,
+         "description": "The email address of the user, group or service account"
+        }
+       }
+      },
+      "location_name": {
+       "type": "string",
+       "optional": true,
+       "computed": true,
+       "description": "The name of the location associated with the Zero Trust Gateway"
       },
       "location_template": {
        "type": "list",
