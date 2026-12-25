@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/outbound-email-dlp-policy",
     "node": "1541555",
-    "revision": "3263708",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Outbound%20Email%20DLP%20Policy_0.json?VersionId=gXFCn1xeXjKVi5Kt4A5z8IxPcePuGHin",
-    "updated": "2026-12-07",
+    "revision": "3266382",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Outbound%20Email%20DLP%20Policy_2.json?VersionId=hIA7r0QBco0ZJ01eC5FLsfBM260s42WL",
+    "updated": "2026-12-17",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-12-08",
+  "captured_at": "2026-12-18",
   "spec": {
     "swagger": "2.0",
     "info": {
@@ -353,9 +353,16 @@
           },
           "fileTypes": {
             "type": "array",
-            "description": "File type categories to which the rule applies. If no value is set, this criterion is not considered for rule match.",
+            "description": "This field is replaced with <b>fileTypeCategories</b>. Zscaler recommends updating your API configurations to use the <b>fileTypeCategories</b> attribute in place of fileTypes.",
             "items": {
               "type": "string"
+            }
+          },
+          "fileTypeCategories": {
+            "type": "array",
+            "description": "The list of file types to which the rule applies",
+            "items": {
+              "$ref": "#/definitions/FileTypeCategoryDTO"
             }
           },
           "outlookAddInMode": {
@@ -495,6 +502,10 @@
             "items": {
               "$ref": "#/definitions/EntityReference"
             }
+          },
+          "passwordProtected": {
+            "type": "boolean",
+            "description": "<p>A Boolean value indicating whether the rule applies to password-protected files. When <b>true</b>, the rule targets password-protected or encrypted files.</p><p><b>Note</b>: This field can be set to <b>true</b> only when content inspection is disabled.</p>"
           }
         }
       },
@@ -524,6 +535,46 @@
           }
         },
         "description": "This is an immutable reference to an entity that mainly consists of an ID and name"
+      },
+      "FileTypeCategoryDTO": {
+        "type": "object",
+        "description": "File type information",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "File type ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "File type name"
+          },
+          "parent": {
+            "type": "string",
+            "enum": [
+              "ANY",
+              "NONE",
+              "EXECUTABLES",
+              "OFFICE_DOCUMENTS",
+              "OTHER_DOCUMENTS",
+              "ACTIVE_WEB_CONTENTS",
+              "ARCHIVES",
+              "AUDIO",
+              "VIDEO",
+              "IMAGES",
+              "MOBILE",
+              "OTHER",
+              "GAMING",
+              "SOURCE_CODE",
+              "DATABASE",
+              "MICROSOFT",
+              "MEDIA",
+              "OPEN_OFFICE_FILES",
+              "USER_DEFINED"
+            ],
+            "description": "Parent category of the file type"
+          }
+        }
       },
       "IncidentReceiverReference": {
         "type": "object",

@@ -5,17 +5,17 @@
   "source": {
     "url": "https://help.zscaler.com/microsegmentation/understanding-implicit-policies",
     "node": "1547278",
-    "revision": "3261946",
-    "updated": "2026-11-18",
+    "revision": "3266721",
+    "updated": "2026-12-18",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-19",
+  "captured_at": "2026-12-19",
   "blocks": [
     {
       "text": "Microsegmentation agents enforce your configured policies with the host's native firewall: Windows Filtering Platform on Windows and nftables on Linux. A restrictive policy, such as a perimeter policy or the default resource policy rule set to Block, can cut off the host from the basic services that it requires. As a result, the host can lose its DHCP lease, fail to resolve DNS names, drift out of time sync, or lose access to its cloud platform's services."
     },
     {
-      "text": "To prevent these issues, every agent applies a set of implicit policies that always allow essential infrastructure traffic. These policies are built into the agent—you don’t configure them, and they don’t appear on the Resource Policies or Perimeter Policies pages in the Zscaler Admin Console. Each implicit policy is limited to specific protocols, ports, and destinations."
+      "text": "To prevent these issues, every agent applies a set of implicit policies that always allow essential infrastructure, link-local, and service discovery multicast traffic. These policies are built into the agent—you don’t configure them, and they don’t appear on the Resource Policies or Perimeter Policies pages in the Zscaler Admin Console. Each implicit policy is limited to specific protocols, ports, and destinations."
     },
     {
       "heading": "Evaluation Order",
@@ -116,6 +116,42 @@
           "TCP",
           "Any",
           "80, 32526"
+        ],
+        [
+          "Allow Link-Local",
+          "Outbound",
+          "Any (local host)",
+          "URG-LINK-LOCAL (fe80::/10 + 169.254.0.0/16 + ff02::1:2/128 (DHCPv6))",
+          "TCP, UDP",
+          "Any",
+          "1–65535"
+        ],
+        [
+          "Allow Link-Local",
+          "Inbound",
+          "URG-LINK-LOCAL (fe80::/10 + 169.254.0.0/16 + ff02::1:2/128 (DHCPv6))",
+          "Any (local host)",
+          "TCP, UDP",
+          "1–65535",
+          "Any"
+        ],
+        [
+          "Allow Service Discovery Multicast",
+          "Outbound",
+          "Any (local host)",
+          "URG-SERVICE-DISCOVERY-MULTICAST (ff02::fb/128 (mDNS) + ff02::1:3/128 (LLMNR) + 224.0.0.251-252)",
+          "UDP",
+          "Any",
+          "5353,5355"
+        ],
+        [
+          "Allow Service Discovery Multicast",
+          "Inbound",
+          "Any (local host)",
+          "Any IPv4, Any IPv6",
+          "UDP",
+          "Any",
+          "5353, 5355"
         ]
       ]
     },
@@ -165,7 +201,10 @@
       "level": 1
     },
     {
-      "text": "Traffic flows allowed by an implicit policy appear on the Flow Logs page in the Zscaler Admin Console. You can identify them by the Action (Allow) and Rule Name (Infrastructure Traffic) columns."
+      "text": "Traffic flows allowed by an implicit policy appear on the Flow Logs page in the Zscaler Admin Console. You can identify them by the Action (Allow) and Rule Name (Infrastructure Traffic, Link-Local Traffic, or Service Discovery Multicast Traffic) columns."
+    },
+    {
+      "text": "See image."
     },
     {
       "text": "Infrastructure traffic flows are expected on every enforced host and do not mean a policy is misconfigured."
@@ -223,19 +262,60 @@
       "depth": 0
     },
     {
-      "item": "Narrow the results with available filters, such as the Destination IP or Destination Port.",
+      "item": "Click the Rule Name filter to open the drop-down menu.",
       "depth": 0,
       "number": 4,
       "strong": [
         [
-          55,
-          69
-        ],
-        [
-          73,
-          89
+          10,
+          19
         ]
       ]
+    },
+    {
+      "item": "Select the following options, then click Apply 1 filter:",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          41,
+          55
+        ]
+      ]
+    },
+    {
+      "item": "Infrastructure Traffic",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "Link-Local Traffic",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Service Discovery Multicast Traffic",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          35
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
     },
     {
       "text": "To learn more, see About Flow Logs."

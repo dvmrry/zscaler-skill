@@ -5,31 +5,59 @@
   "source": {
     "url": "https://help.zscaler.com/microsegmentation/about-ml-tag-recommendations",
     "node": "1533997",
-    "revision": "3259776",
-    "updated": "2026-10-02",
+    "revision": "3266711",
+    "updated": "2026-12-18",
     "updated_basis": "pdf-last-modified",
     "aliases": [
       "https://help.zscaler.com/zpa/about-ml-tag-recommendations-page"
     ]
   },
-  "captured_at": "2026-10-18",
+  "captured_at": "2026-12-19",
   "blocks": [
     {
-      "text": "The machine learning (ML) Tag Recommendations page shows which applications from the Applications Catalog have been detected running on managed resources in the environment. It allows you to review tag recommendations in depth, and accept or ignore them depending on if you want to keep the application tag information accessible for later configuration."
+      "text": "Microsegmentation uses machine learning (ML) to analyze your network traffic and recommend application tags that you can apply to resources in your environment. You can review these recommendations on the ML Tag Recommendations page in the Zscaler Admin Console."
+    },
+    {
+      "text": "ML tag recommendations are generated for both servers and clients. Servers are resources that host an application (e.g., a domain controller that hosts Active Directory), and clients are the resources that connect to and use that application. Client tag recommendations are derived from server tag recommendations, meaning only applications that first have server recommendations can then have client recommendations."
+    },
+    {
+      "text": "Microsegmentation’s ML tag recommendations engine creates a client tag recommendation through the following process:"
+    },
+    {
+      "item": "Identifies the resources whose observed traffic (i.e., ports, protocols, and processes) matches an application in the Application Catalog. These are the servers.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Identifies the resources connected to those servers on the ports that match the application.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Recommends each of those resources as a client of that application.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "If a resource connects to several servers of the same application, it gets one client tag recommendation for that application, not one per server.",
+      "depth": 0
+    },
+    {
+      "text": "A resource can have both server and client roles for the same application and therefore, have both server and client tag recommendations. However, the recommendations are independent of each other. For example, you can ignore a server recommendation for a resource but accept its client tag recommendation for the same application. When you accept a client tag recommendation, you can then group resources based on the role (e.g., all DNS clients) and create Microsegmentation policies between servers and clients."
     },
     {
       "text": "The ML Tag Recommendations page provides the following benefits and enables you to:"
     },
     {
-      "item": "View machine learning recommendations for matching application tags.",
+      "item": "Review updated ML tag recommendations for server and clients every 7 days.",
       "depth": 0
     },
     {
-      "item": "Compare similar application information.",
+      "item": "Accept and ignore pending recommendations for servers and clients in an organized queue.",
       "depth": 0
     },
     {
-      "item": "Discover insights about collective application data.",
+      "item": "Provide feedback for ignored or unassigned recommendations to improve future recommendations.",
       "depth": 0
     },
     {
@@ -40,42 +68,69 @@
       "text": "On the ML Tag Recommendations page (Zero Trust Cloud > Microsegmentation > Tag Recommendations), you can do the following:"
     },
     {
-      "item": "If applicable, view a message regarding the availability of flow data for tag recommendations.",
+      "item": "Search for recommendations by application (e.g., HTTPS) or application category (e.g., Web Services) based on the Application Catalog.",
       "depth": 0,
       "number": 1
     },
     {
-      "item": "Show or hide the ignored list of ML tag recommendations.",
+      "item": "View the tags that are recommended for the application.",
       "depth": 0,
       "number": 2
     },
     {
-      "item": "Refresh the ML Tag Recommendations page to reflect the most current information.",
+      "item": "View the total Pending, Accepted, and Ignored recommendations for the application.",
       "depth": 0,
       "number": 3
     },
     {
-      "item": "Show or hide available columns.",
+      "item": "View the total Pending, Accepted, and Ignored recommendations for applications in the last 7 days of observed traffic.",
       "depth": 0,
       "number": 4
     },
     {
-      "item": "Show or hide the available filters.",
+      "item": "Select an application to view its recommended tags and list of resources.",
       "depth": 0,
       "number": 5
     },
     {
-      "item": "Filter the information by Application Name and Application Category. After configuring your preferred filters, click the button to apply the filters (e.g., Apply 1 filter, Apply 2 filters) and view the results.",
+      "item": "Refresh the table. To learn more, see Using Tables.",
       "depth": 0,
-      "number": 6,
+      "number": 6
+    },
+    {
+      "item": "Show or hide available columns. To learn more, see Using Tables.",
+      "depth": 0,
+      "number": 7
+    },
+    {
+      "item": "Show or hide available filters. To learn more, see Using Tables.",
+      "depth": 0,
+      "number": 8
+    },
+    {
+      "item": "Filter the information by Resource Name, App Zone, and App Match Score. After configuring your preferred filters, click the button to apply the filters (e.g., Apply 1 filter, Apply 2 filters) and view the results.",
+      "depth": 0,
+      "number": 9,
       "strong": [
         [
           26,
-          42
+          39
         ],
         [
-          47,
-          67
+          41,
+          49
+        ],
+        [
+          55,
+          70
+        ],
+        [
+          159,
+          173
+        ],
+        [
+          175,
+          190
         ]
       ]
     },
@@ -84,12 +139,54 @@
       "depth": 0
     },
     {
-      "item": "View a list of all ML tag recommendations for your organization. For each recommendation, you can see:",
+      "item": "View a list of resources to which the recommendations apply. For each resource, you can see:",
       "depth": 0,
-      "number": 7
+      "number": 10
     },
     {
-      "item": "Application Name: The name of the application.",
+      "item": "Resource Name: The name of the resource.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "item": "Clients: The number of clients connected to the resource. On the Client tab, the equivalent column is Servers, showing the number of servers to which the client is connected.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          7
+        ],
+        [
+          65,
+          71
+        ],
+        [
+          102,
+          109
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "App Match Score: A number from 0 to 100 that shows how much evidence supports a recommendation. The more evidence that matches, the higher the score. Only recommendations with a score of 50 or higher are shown.",
+      "depth": 1,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "App Match Reason: The evidence that supports the App Match Score. The following evidence is considered:",
       "depth": 1,
       "strong": [
         [
@@ -99,53 +196,99 @@
       ]
     },
     {
-      "item": "Application Category: The category type of the application.",
+      "item": "Matched Ports: The application ports that are observed.",
+      "depth": 2
+    },
+    {
+      "item": "Matched Protocols: The protocols (TCP or UDP) observed on those ports.",
+      "depth": 2
+    },
+    {
+      "item": "Matched Processes: The application processes that are observed, if any.",
+      "depth": 2
+    },
+    {
+      "item": "For a client, the ports, protocols, and processes are the ones matched on its servers. If a client connects to more than one server, they are combined.",
+      "depth": 1
+    },
+    {
+      "item": "App Zone: The AppZone to which the resource belongs, if available.",
       "depth": 1,
       "strong": [
         [
           0,
-          20
+          8
         ]
       ]
     },
     {
-      "item": "Member Count: How many resources are in the recommendation.",
-      "depth": 1,
-      "strong": [
-        [
-          0,
-          12
-        ]
-      ]
-    },
-    {
-      "item": "Review a recommendation to view its complete information and accept, edit, or ignore it. Any resources that are not selected while accepting the recommendation are considered ignored. If the user wants to review the previously ignored recommendations, they must check that list.",
+      "item": "Select all resources. You can either accept the recommendation, applying the tags to all resources, or ignore the recommendation. To learn more, see Reviewing ML Tag Recommendations.",
       "depth": 0,
-      "number": 8
+      "number": 11
+    },
+    {
+      "item": "Select an individual resource. To learn more, see Reviewing ML Tag Recommendations.",
+      "depth": 0,
+      "number": 12
+    },
+    {
+      "item": "Click to view and search the list of clients connected to the resource.",
+      "depth": 0,
+      "number": 13
     },
     {
       "item": "See image.",
       "depth": 0
     },
     {
-      "item": "Delete a recommendation.",
+      "item": "On the Client tab, you can click the Servers column to view and search the servers to which the client is connected.",
       "depth": 0,
-      "number": 9
+      "strong": [
+        [
+          7,
+          13
+        ],
+        [
+          37,
+          44
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
     },
     {
       "item": "Display more rows or a different page of the table.",
       "depth": 0,
-      "number": 10
+      "number": 14
     },
     {
-      "item": "View the last time a recommendations check was run, and when the next check is scheduled.",
+      "item": "View ML tag recommendations for client applications.",
       "depth": 0,
-      "number": 11
+      "number": 15
     },
     {
-      "item": "View instructions to have Zscaler Support enable or disable ML tag recommendations for your organization.",
+      "item": "The Client tab has feature parity with the Server tab. The key difference: The table in the Client tab includes the Servers column showing the number of servers connected to the resource. You can click the number to open a drawer with the list of connected servers. Just as with servers, you can accept and ignore ML tag recommendations for clients as described in Reviewing ML Tag Recommendations.",
       "depth": 0,
-      "number": 12
+      "strong": [
+        [
+          4,
+          10
+        ],
+        [
+          43,
+          49
+        ],
+        [
+          92,
+          98
+        ],
+        [
+          116,
+          123
+        ]
+      ]
     }
   ]
 }

@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Configuring Border Gateway Protocol Configurations Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/configuring-border-gateway-protocol-configurations-using-api",
+    "node": "1546852",
+    "revision": "3263004",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) Border Gateway Protocol (BGP) configuration use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting, Configuring Border Gateway Protocols for VPN Service Edges, and Configuring Border Gateway Protocols for Network Connectors."
+    },
+    {
+      "heading": "Getting the Default BGP Configuration",
+      "level": 1
+    },
+    {
+      "text": "To get the defualt BGP configuration for a VPN Service Edge or Network Connector:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/bgpConfig/{instanceType}/default?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "instanceType: The entity type for the BGP configuration. This field is required, and the value is a string. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "GATEWAY: VPN Service Edge",
+      "depth": 2
+    },
+    {
+      "item": "NP_CONNECTOR: Network Connector",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/bgpConfig/GATEWAY/default?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": 65000, \"bfdDetectMultiplier\": 3, \"bfdRxInterval\": 300, \"bfdTxInterval\": 300, \"bgpHoldTimeInterval\": 15, \"bgpKeepAliveInterval\": 5, \"creationTime\": 1792627200, \"id\": 145260601092866514, \"instanceType\": \"GATEWAY\", \"modifiedBy\": 145260601092866482, \"modifiedTime\": 1792627200, \"microtenantId\": 0, \"useBfdTimers\": false }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting External BGP Router Details",
+      "level": 1
+    },
+    {
+      "text": "To get a paginated list of external BGP routers for a customer, with optional search and sorting:"
+    },
+    {
+      "item": "Sent a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/bgp/externalRouters?search={search}&page={page}&pagesize={pagesize}&sortBy={sortBy}&sortDir={sortDir}µtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "search: The search string used to support search by features and fields for the API. This field is a string. The search string values are in the format fieldName operator fieldValue. Only search string values that correspond to the values for valid fields and filters are supported. For example, the string name EQ Test BGP Router is supported for the Name filter, using the Equals (EQ) operator, for the filter value set to Test BGP Router.",
+      "depth": 1,
+      "strong": [
+        [
+          307,
+          330
+        ],
+        [
+          352,
+          356
+        ],
+        [
+          375,
+          386
+        ],
+        [
+          425,
+          440
+        ]
+      ]
+    },
+    {
+      "item": "page: Indicates the page. If not provided, the default value is 1. This field is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "pagesize: Indicates the page size. If not provided, the default page size is 20. The max page size is 500. This field is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "sortBy: Indicates the sortBy field name that is used to sort the results. If not provided, the results are sorted by modifiedTime. This field is a string, and the supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "id",
+      "depth": 2
+    },
+    {
+      "item": "name",
+      "depth": 2
+    },
+    {
+      "item": "creationTime",
+      "depth": 2
+    },
+    {
+      "item": "modifiedTime",
+      "depth": 2
+    },
+    {
+      "item": "sortDir: Specifies the sort direction (i.e., ascending or descending order). This value is an enum, and the supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "ASC: Ascending",
+      "depth": 2
+    },
+    {
+      "item": "DSC: Descending",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/bgp/externalRouters?page=1&pagesize=20&sortBy=name&sortDir=ASCµtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"currentCount\": 1, \"list\": [ { \"asn\": 65001, \"bgpHoldTimeInterval\": 15, \"bgpKeepAliveInterval\": 5, \"bgpMultiHopEnabled\": false, \"creationTime\": 1792627200, \"customerId\": 72059816683503616, \"id\": 145260601092866514, \"isDeleted\": 0, \"md5Hash\": \"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6\", \"modifiedBy\": 145260601092866482, \"modifiedTime\": 1792627200, \"name\": \"ExternalRouter-1\", \"routerIpAddress\": \"192.168.1.1\", \"microtenantId\": 0 } ], \"message\": null, \"totalCount\": 1, \"totalPages\": 1 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating the Default BGP Configuration",
+      "level": 1
+    },
+    {
+      "text": "To update the default BGP configuration for a VPN Service Edge or Network Connector:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/bgpConfig/{instanceType}/default?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "instanceType: The entity type for the BGP configuration. This field is required, and the value is a string. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "GATEWAY: VPN Service Edge",
+      "depth": 2
+    },
+    {
+      "item": "NP_CONNECTOR: Network Connector",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/bgpConfig/NP_CONNECTOR/default?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "asn: The Autonomous System Number (ASN) of the external router. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "bfdDetectMultiplier: The Bidirectional Forwarding Detection (BFD) multiplier. This field is required only when useBfdTimers is set to true. The default value is 3, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "bfdRxInterval: The BFD receive interval in milliseconds. This field is required only when useBfdTimers is set to true. The default value is 300, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "BfdTxInterval: The BFD transmit interval in milliseconds. This field is required only when useBfdTimers is set to true. The default value is 300, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "bgpHoldTimeInterval: The BGP hold-time interval in seconds. This field is required only when useBfdTimers is set to false. The value must be at least three times the keep-alive interval. The default value is 15, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "bfgKeepAliveInterval: The BGP keep-alive interval in seconds. This field is required only when useBfdTimers is set to false. The value must be less than the hold-time interval. The default value is 5, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "useBfdTimers: Enables or disables the BFD timers. This field is required, and the supported value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "View the minimum criteria JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": <ASN number>, \"useBfdTimers\": <true or false> }",
+      "depth": 0
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": <ASN number>, \"bfdDetectMultiplier\": <integer>, \"bfdRxInterval\": <integer>, \"bfdTxInterval\": <integer>, \"bgpHoldTimeInterval\": <integer>, \"bgpKeepAliveInterval\": <integer>, \"microtenantId\": <integer>, \"useBfdTimers\": <Boolean> }",
+      "depth": 0
+    },
+    {
+      "item": "View an example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": 65000, \"bfdDetectMultiplier\": 3, \"bfdRxInterval\": 300, \"bfdTxInterval\": 300, \"bgpHoldTimeInterval\": 15, \"bgpKeepAliveInterval\": 5, \"microtenantId\": 0, \"useBfdTimers\": false }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Creating an External BGP Router",
+      "level": 1
+    },
+    {
+      "text": "To create an external BGP router for a customer:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/bgp/externalRouters?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/bgp/externalRouters?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "asn: The ASN of the external router. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "md5Hash: The MD5 value used for BGP session authentication, where applicable. This field is not required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "name: The name of the external router.",
+      "depth": 1
+    },
+    {
+      "item": "routerIpAddress: The IPv4 address of the external router. The address must be unique for the customer. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "View the minimum criteria JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": <ASN number>, \"customerId\": <customer ID>, \"name\": \"<external router name>\", \"routerIpAddress\": \"<IPv4 address of the router>\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": <ASN number>, \"customerId\": <customer ID>, \"md5Hash\": \"<MD5 value>\", \"name\": \"<external router name>\", \"routerIpAddress\": \"<IPv4 address of the router>\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": 65001, \"customerId\": 72059816683503616, \"md5Hash\": \"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6\", \"name\": \"ExternalRouter-1\", \"routerIpAddress\": \"192.168.1.1\" }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating an External BGP Router",
+      "level": 1
+    },
+    {
+      "text": "To update the name, ASN number, IPV4 address, or BGP authentication value of an external router:"
+    },
+    {
+      "item": "Sent a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/bgp/externalRouter/{routerId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "routerId: The unique identifier of the external BGP router.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/bgp/externalRouter/145260601092866514?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "asn: The ASN of the external router. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "md5Hash: The MD5 value used for BGP session authentication, where applicable. This field is not required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "name: The name of the external router.",
+      "depth": 1
+    },
+    {
+      "item": "routerIpAddress: The IPv4 address of the external router. The address must be unique for the customer. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "View the minimum criteria JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": <ASN number>, \"customerId\": <customer ID>, \"name\": \"<external router name>\", \"routerIpAddress\": \"<router IP address>\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": <ASN number>, \"customerId\": <customer ID>, \"md5Hash\": \"<MD5 value>\", \"name\": \"<external router name>\", \"routerIpAddress\": \"<router IP address>\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"asn\": 65002, \"customerId\": 72059816683503616, \"md5Hash\": \"b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6\", \"name\": \"ExternalRouter-Updated\", \"routerIpAddress\": \"192.168.1.2\" }",
+      "depth": 0
+    },
+    {
+      "text": "Existing connector sessions are updated with the router changes."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Deleting an External BGP Router",
+      "level": 1
+    },
+    {
+      "text": "A router that is associated with a Network Connector group cannot be deleted."
+    },
+    {
+      "text": "To delete an external BGP router:"
+    },
+    {
+      "item": "Send a DELETE request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/bgp/externalRouter/{routerId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "routerId: The unique identifier of the external BGP router.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/bgp/externalRouter/145260601092866514?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

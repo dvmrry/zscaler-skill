@@ -25,18 +25,15 @@ This section carries true operation additions/removals, route corrections, and f
 
 | product | publication | current/previous ops | added | removed | route Δ | route-key Δ | schema Δ | schema annotation Δ | product metadata Δ | request +/−/Δ | response +/−/Δ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ai-security` | `current-public-route-table` | 133/131 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0/0/0 | 0/0/0 |
-| `zia` | `current-public-route-table` | 638/637 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0/0/0 | 0/0/0 |
-
-### `ai-security` changes
-
-- Added: `GET /v1/assets/artifacts/{id}` (`ai-security/aisecurity/v1-assets-artifacts/artifacts-get-artifact`).
-- Added: `GET /v1/assets/artifacts` (`ai-security/aisecurity/v1-assets-artifacts/artifacts-list-artifacts`).
+| `zia` | `current-public-route-table` | 638/638 | 0 | 0 | 0 | 0 | 4 | 0 | 1 | 0/0/0 | 6/0/0 |
 
 ### `zia` changes
 
-- Product metadata `title` values: added `ZIA API`; retained `Internet Access API`; current operation distribution `Internet Access API`=637, `ZIA API`=1.
-- Added: `PATCH /locations/bulkUpdate` (`zia/location-management/bulk-update-locations`).
+- Product metadata `title` values: removed `Internet Access API`; retained `ZIA API`; current operation distribution `ZIA API`=638.
+- Schema: `GET /nssFeeds/{feedId}` — `query_params` +1 −0 Δ0.
+- Schema: `GET /locations/{locationId}` — `response_schema` +4 −0 Δ0.
+- Schema: `GET /users/{userId}` — `response_schema` +1 −0 Δ0.
+- Schema: `GET /users/auditors` — `response_schema` +1 −0 Δ0.
 
 ## Boundaries
 

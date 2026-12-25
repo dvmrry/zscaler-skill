@@ -5,11 +5,11 @@
   "source": {
     "url": "https://help.zscaler.com/zscaler-deployments-operations/zia-disaster-recovery-deployment-and-operations-guide",
     "node": "1451331",
-    "revision": "3265134",
-    "updated": "2026-12-11",
+    "revision": "3267461",
+    "updated": "2026-12-23",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-12-15",
+  "captured_at": "2026-12-24",
   "blocks": [
     {
       "text": "This deployment and operations guide describes the benefits of using disaster recovery and the steps necessary for adding disaster recovery to your Internet & SaaS (ZIA) security posture."
@@ -25,7 +25,7 @@
       "level": 1
     },
     {
-      "text": "Internet & SaaS disaster recovery provides the following benefits:"
+      "text": "Internet & SaaS DR provides the following benefits:"
     },
     {
       "item": "Business continuity with uninterrupted security in case of:",
@@ -52,17 +52,17 @@
       "level": 1
     },
     {
-      "text": "The deployment phase includes initially setting up and integrating Zscaler solutions into an existing network infrastructure. During the deployment phase, you configure disaster recovery to meet the needs of your infrastructure. The following sections discuss necessary steps to deploying disaster recovery in Internet & SaaS."
+      "text": "The deployment phase includes initially setting up and integrating Zscaler solutions into an existing network infrastructure. During the deployment phase, you configure DR to meet the needs of your infrastructure. The following sections discuss necessary steps to deploying DR in Internet & SaaS."
     },
     {
       "heading": "Prerequisites",
       "level": 2
     },
     {
-      "text": "Internet & SaaS disaster recovery might require an additional license for your organization. Check with your Zscaler Account team to verify the necessary licensing requirements if uncertain."
+      "text": "Internet & SaaS DR might require an additional license for your organization. Check with your Zscaler Account team to verify the necessary licensing requirements if uncertain."
     },
     {
-      "text": "The following prerequisites are required for Internet & SaaS disaster recovery on the applicable devices:"
+      "text": "The following prerequisites are required for Internet & SaaS DR on the applicable devices:"
     },
     {
       "item": "Internet & SaaS disaster recovery is available for certain Zscaler Client Connector versions:",
@@ -103,7 +103,7 @@
     },
     {
       "item": "Tag references:",
-      "depth": 2
+      "depth": 1
     },
     {
       "item": "v=1 (record version)",
@@ -142,7 +142,13 @@
     {
       "item": "Select Enable Internet & SaaS DR.",
       "depth": 1,
-      "number": 1
+      "number": 1,
+      "strong": [
+        [
+          7,
+          32
+        ]
+      ]
     },
     {
       "item": "Specify a traffic forwarding action in case of disaster recovery:",
@@ -207,7 +213,7 @@
       "depth": 4
     },
     {
-      "item": "Custom DR PAC refresh and hosting: DR PAC is refreshed approximately every 24 hours by Zscaler Client Connector during normal operations; once DR is active, Zscaler Client Connector uses the last cached copy. Host DR PAC in a highly available external location and validate reachability periodically.",
+      "item": "Custom DR PAC refresh and hosting: DR PAC is refreshed approximately every 24 hours by Zscaler Client Connector during normal operations; after DR is active, Zscaler Client Connector uses the last cached copy. Host DR PAC in a highly available external location and validate reachability periodically.",
       "depth": 4
     },
     {
@@ -238,7 +244,7 @@
       ]
     },
     {
-      "item": "Configure App Failover Settings on App Profile: Autonomously switch a device into Internet & SaaS Disaster Recovery if it cannot reach any service edge via Tunnel 2.0, Tunnel 1.0, and gateway.zscaler.net resolution/connectivity checks, without waiting for a DNS TXT “On” trigger. Auto DR accelerates DR entry because it doesn’t depend on DNS TXT activation timing; it complements, and does not replace, the standard DNS TXT activation method and DR Test Mode drills.",
+      "item": "Configure App Failover Settings on App Profile: Autonomously switch a device into Internet & SaaS Disaster Recovery if it cannot reach any service edge via Zscaler Tunnel (Z-Tunnel), Z-Tunnel 1.0, and gateway.zscaler.net resolution/connectivity checks, without waiting for a DNS TXT On trigger. Auto DR accelerates DR entry because it doesn’t depend on DNS TXT activation timing; it complements, and does not replace, the standard DNS TXT activation method and DR Test Mode drills.",
       "depth": 0,
       "number": 3
     },
@@ -249,21 +255,43 @@
     },
     {
       "item": "Follow Global Config: (Default) Performs whichever action is set globally within Zscaler Client Connector Support settings.",
-      "depth": 2
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          20
+        ]
+      ]
     },
     {
-      "item": "Direct Internet Access & Disable Internet Access are options to bypass or block everything, respectively.",
-      "depth": 2
+      "item": "Direct Internet Access and Disable Internet Access are options to bypass or block everything, respectively.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          22
+        ],
+        [
+          27,
+          50
+        ]
+      ]
     },
     {
-      "item": "Fallback to Internet & SaaS DR: (Recommended) This allows the client to automatically enter the Disaster Recovery state following the Disaster Recovery settings configured above.",
-      "depth": 2
+      "item": "Fallback to Internet & SaaS DR: (Recommended) This allows the client to automatically enter the Disaster Recovery state following the Disaster Recovery settings configured earlier.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          30
+        ]
+      ]
     },
     {
-      "text": "Proxying to customer Internet & SaaS Private/Virtual Service Edge. The custom DR PAC can return PROXY host:port to steer web (80/443) traffic to a customer proxy such as ZIA VSE/PSE, including scenarios where PSE is reached via Private Access. Non-web traffic remains governed by your Z-Tunnel 2.0 failover settings."
+      "text": "Proxying to customer Internet & SaaS Private/Virtual Service Edge. The custom DR PAC can return PROXY host:port to steer web (80/443) traffic to a customer proxy such as a Virtual Service Edge or Public Service Edge for Internet & SaaS, including scenarios such as Public Service Edge for Private Access. Non-web traffic remains governed by your Z-Tunnel 2.0 failover settings."
     },
     {
-      "text": "Use of VSE is typically not recommended, as they are not designed to scale to cover an entire organization’s traffic; will likely not have the required policy configuration loaded to cover this traffic; and, may be service impacted as part of the greater outage."
+      "text": "Use of Virtual Service Edge is typically not recommended, as they are not designed to scale to cover an entire organization’s traffic; will likely not have the required policy configuration loaded to cover this traffic; and, might be service impacted as part of the greater outage."
     },
     {
       "text": "Example:"
@@ -293,7 +321,7 @@
       "text": "```"
     },
     {
-      "text": "Private Access interop/prevention of breakage. When using a custom DR PAC alongside Private Access, ensure the PAC does not block Private Access underlay routes and domains (permit 100.64.0.0/16, zpath.net, zpatwo.net)."
+      "text": "When employing a Virtual Service Edge for Internet & SaaS or Private Service Edge for Internet & SaaS, if you employ a custom DR PAC alongside Private Access, ensure the PAC does not block Private Access underlay routes and domains (permit 100.64.0.0/16, zpath.net, zpatwo.net)."
     },
     {
       "heading": "Considerations",
@@ -303,15 +331,15 @@
       "text": "Review the following considerations:"
     },
     {
-      "item": "You can find Zscaler pre-selected destinations here.",
+      "item": "You can find Zscaler preselected destinations here.",
       "depth": 0
     },
     {
-      "item": "You can define a combination of Zscaler pre-selected destinations and custom destinations for access in a PAC file. This is not a mutually exclusive choice.",
+      "item": "You can define a combination of Zscaler preselected destinations and custom destinations for access in a PAC file. This is not a mutually exclusive choice.",
       "depth": 0
     },
     {
-      "item": "Custom destination URLs take precedence over Zscaler pre-selected destinations. You can block certain Zscaler pre-selected destinations by placing them in the custom destinations PAC file and forwarding the traffic to destination Block.",
+      "item": "Custom destination URLs take precedence over Zscaler preselected destinations. You can block certain Zscaler preselected destinations by placing them in the custom destinations PAC file and forwarding the traffic to destination Block.",
       "depth": 0
     },
     {
@@ -319,7 +347,7 @@
       "depth": 0
     },
     {
-      "item": "When both Zscaler Preselected Destinations and a custom DR PAC are enabled, remove any “return drop;” conflicts that could inadvertently block globally allowed destinations.",
+      "item": "When both Zscaler Preselected Destinations and a custom DR PAC are enabled, remove any return drop; conflicts that could inadvertently block globally allowed destinations.",
       "depth": 0
     },
     {
@@ -327,7 +355,7 @@
       "depth": 0
     },
     {
-      "item": "You can use Internet & SaaS Virtual Service Edges or Private Service Edges in conjunction with disaster recovery, though use of VSE is not commonly recommended as they may also be impacted as part of the greater outage.",
+      "item": "You can use Virtual Service Edges for Internet & SaaS or Private Service Edges for Internet & SaaS in conjunction with disaster recovery, though use of Virtual Service Edges are not commonly recommended as they might also be impacted as part of the greater outage.",
       "depth": 0
     },
     {
@@ -347,7 +375,7 @@
       "depth": 0
     },
     {
-      "item": "DR applies only to already-enrolled users; no new enrollments during DR. Portal configuration changes are not available during a catastrophic event; For DNS TXT-initiated DR, clients remain in DR mode until b=off is published. Source IP dependent workflows may break; blocked pages return HTTP 403.",
+      "item": "DR applies only to already-enrolled users; no new enrollments during DR. Zscaler Admin Console configuration changes are not available during a catastrophic event; For DNS TXT-initiated DR, clients remain in DR mode until b=off is published. Source IP dependent workflows might break; blocked pages return HTTP 403.",
       "depth": 0
     },
     {
@@ -359,7 +387,7 @@
       "level": 1
     },
     {
-      "text": "This section describes common practices used to operate Zscaler solutions when integrated with your environment. You can enable, monitor, and tune Internet & SaaS disaster recovery to meet your infrastructure needs."
+      "text": "This section describes common practices used to operate Zscaler solutions when integrated with your environment. You can enable, monitor, and tune Internet & SaaS DR to meet your infrastructure needs."
     },
     {
       "text": "To enable disaster recovery, customers must adjust the DNS TXT record. At minimum:"
@@ -417,15 +445,15 @@
       "depth": 0
     },
     {
-      "item": "“Invalid activation” errors",
+      "item": "Invalid activation errors",
       "depth": 0
     },
     {
-      "item": "If Zscaler Client Connector shows “Safe Mode verified an invalid activation record,” ensure the DNS record(s) were generated as signed multi-part TXT with consistent tags and were not edited manually, and that both p=1 and p=2 parts exist for n=2.",
+      "item": "If Zscaler Client Connector shows Safe Mode verified an invalid activation record, ensure the DNS record(s) were generated as signed multi-part TXT with consistent tags and were not edited manually, and that both p=1 and p=2 parts exist for n=2.",
       "depth": 0
     },
     {
-      "item": "“PAC behavior”",
+      "item": "PAC behavior",
       "depth": 0
     },
     {
@@ -447,7 +475,7 @@
       "text": "For more SaaS Security information and troubleshooting instructions, see the Zscaler Support Portal and the Zscaler Zenith Community."
     },
     {
-      "text": "For regulated use cases where you need automated failover with policy continuity (no manual DNS trigger), see Zscaler‑Managed Business Continuity Cloud. Contact your Account team for prerequisites and availability."
+      "text": "For regulated use cases where you need automated failover with policy continuity (no manual DNS trigger), see Zscaler‑Managed Business Continuity Cloud. Contact your Zscaler Account team for prerequisites and availability."
     }
   ]
 }

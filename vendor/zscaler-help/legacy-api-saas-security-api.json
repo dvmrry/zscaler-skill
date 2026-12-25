@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/saas-security-api",
     "node": "1529817",
-    "revision": "3225031",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/SaaS%20Security%20API_9.json?VersionId=apIS7711TW_E5hoda4hvWsq7Go0MSCK8",
-    "updated": "2026-08-14",
+    "revision": "3266378",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/SaaS%20Security%20API_11.json?VersionId=YxP7BXCUNjGJakkbgCLKRt.Iyo4kp8yK",
+    "updated": "2026-12-17",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-11-03",
+  "captured_at": "2026-12-18",
   "spec": {
     "swagger": "2.0",
     "info": {
@@ -1050,7 +1050,7 @@
           },
           "fileTypes": {
             "type": "array",
-            "description": "File types for which the rule is applied. If not set, the rule is applied across all file types.",
+            "description": "This field is replaced with <b>fileTypeCategories</b>. Zscaler recommends updating your API configurations to use the <b>fileTypeCategories</b> attribute in place of fileTypes.",
             "items": {
               "type": "string",
               "enum": [
@@ -1168,6 +1168,13 @@
                 "FTCATEGORY_AU3",
                 "FTCATEGORY_MANIFEST"
               ]
+            }
+          },
+          "fileTypeCategories": {
+            "type": "array",
+            "description": "The list of file types to which the rule applies",
+            "items": {
+              "$ref": "#/definitions/FileTypeCategoryDTO"
             }
           },
           "collaborationScope": {
@@ -1430,6 +1437,10 @@
           "withoutContentInspection": {
             "type": "boolean",
             "description": "If true, Content Matching is set to None"
+          },
+          "passwordProtected": {
+            "type": "boolean",
+            "description": "<p>A Boolean value indicating whether the rule applies to password-protected files. When <b>true</b>, the rule targets password-protected or encrypted files.</p><p><b>Note</b>: This field can be set to <b>true</b> only when content inspection is disabled.</p>"
           },
           "entityGroups": {
             "type": "array",
@@ -1864,6 +1875,46 @@
           }
         },
         "description": "This is an immutable reference to an entity that mainly consists of an ID and name"
+      },
+      "FileTypeCategoryDTO": {
+        "type": "object",
+        "description": "File type information",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "File type ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "File type name"
+          },
+          "parent": {
+            "type": "string",
+            "enum": [
+              "ANY",
+              "NONE",
+              "EXECUTABLES",
+              "OFFICE_DOCUMENTS",
+              "OTHER_DOCUMENTS",
+              "ACTIVE_WEB_CONTENTS",
+              "ARCHIVES",
+              "AUDIO",
+              "VIDEO",
+              "IMAGES",
+              "MOBILE",
+              "OTHER",
+              "GAMING",
+              "SOURCE_CODE",
+              "DATABASE",
+              "MICROSOFT",
+              "MEDIA",
+              "OPEN_OFFICE_FILES",
+              "USER_DEFINED"
+            ],
+            "description": "Parent category of the file type"
+          }
+        }
       },
       "CasbDlpObjectType": {
         "type": "object",

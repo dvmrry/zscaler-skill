@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Managing Remote Assistance Configurations Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/managing-remote-assistance-configurations-using-api",
+    "node": "1546824",
+    "revision": "3263020",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) Business-to-Business (B2B) Partner Federation use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting."
+    },
+    {
+      "heading": "Getting a Remote Assistance Configuration",
+      "level": 1
+    },
+    {
+      "text": "To get an existing remote assistance configuration for a customer:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/remote-assistance-config.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/remote-assistance-config.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"partnerSupport\": { \"accessType\": \"ALL\" }, \"zscalerSupport\": { \"dataAccessExpiry\": 1792627200, \"dataAccessLevel\": \"READ\", \"obfuscationEnabled\": false } }",
+      "depth": 0
+    },
+    {
+      "text": "If a remote assistance configuration does not exist, the endpoint returns the applicable default behavior."
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating or Creating a Remote Assistance Configuration",
+      "level": 1
+    },
+    {
+      "text": "To update an existing remote assistance configuration for a customer, or create a configuration if one does not exist:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/remote-assistance-config.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/remote-assistance-config.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Provide the following JSON payload and include the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "partnerSupport: The remote assistance configuration for partner support. This field is required. The supported value is an object.",
+      "depth": 1
+    },
+    {
+      "item": "partnerSupport.accessType: The level of access granted to a partner or ancestor tenant. This field is required. The supported values are ALL, NONE, or RESTRICTED. The value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "zscalerSupport: The remote assistance configuration for Zscaler Support. This field is required. The value is an object.",
+      "depth": 1
+    },
+    {
+      "item": "zscalerSupport.dataAccessExpiry: The access expiration time in Unix epoch seconds. This field is required with a nonzero value when dataAccessLevel is set to READ or FULL. The value cannot be greater than 90 days from the current time. The default value is 0. This field is conditional, and the value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "zscalerSupport.dataAccessLevel: The level of data access granted to Zscaler Support. The supported values are NONE, READ, or FULL. This field is required. The value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "zscalerSupport.obfuscationEnabled: Indicates whether the user-related information is obfuscated in responses to Zscaler or internal users. This field is required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "View the minimum criteria JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"partnerSupport\": { \"accessType\": \"NONE\" }, \"zscalerSupport\": { \"dataAccessLevel\": \"NONE\", \"dataAccessExpiry\": 0, \"obfuscationEnabled\": true } }",
+      "depth": 0
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"partnerSupport\": { \"accessType\": \"ALL\" }, \"zscalerSupport\": { \"dataAccessLevel\": \"READ\", \"dataAccessExpiry\": 1792627200, \"obfuscationEnabled\": false } }",
+      "depth": 0
+    },
+    {
+      "text": "The minimum criteria JSON payload disables the partner and Zscaler Support access."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

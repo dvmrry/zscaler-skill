@@ -49,6 +49,7 @@ Also called: nss email dlp log; zia email dlp logs
 - other_rcpt_doms string: The domain of the recipients of an email that did not trigger a DLP rule (i.e., no action was taken)
 - justification string: The reason for sending the email
 - scanned_by_plugin integer: Indicates whether the email was scanned by the Outlook Add-in. To learn more, see Configuring the Zscaler Data Security Add-in for Outlook.
+- ac_unscannable_types string: The unscannable file type: Encrypted or password-protected (e.g., GZIP, PDF) Unscannable (e.g., corrupt archive) Undetectable (unable to determine the file type, based on multiple methods) The maximum array length is 8.
 - scan_time string: The DLP engine scan time, i.e., the duration of time from when Zscaler receives an email until policy evaluation is complete in milliseconds
 - dlpidentifier string: The unique DLP identifier
 - dlpdictnames string: The name of the DLP dictionary
