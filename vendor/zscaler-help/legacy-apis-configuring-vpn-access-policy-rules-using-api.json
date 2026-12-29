@@ -1,0 +1,864 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Configuring VPN Access Policy Rules Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/configuring-vpn-access-policy-rules-using-api",
+    "node": "1547026",
+    "revision": "3263010",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) VPN access policy rule use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and About VPN Access Policy."
+    },
+    {
+      "heading": "Getting Details of a VPN Access Policy Rule",
+      "level": 1
+    },
+    {
+      "text": "To get the details of a VPN access policy rule:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/firewall/policy/rules/{ruleId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "ruleId: The unique identifier of the VPN access policy rule.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/firewall/policy/rules/144115189149597700?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"id\": 144115189149597700, \"customerId\": 72059816683503616, \"name\": \"Allow-Internal-DNS\", \"action\": \"ALLOW\", \"enabled\": true, \"ruleOrder\": 3, \"sourceCidrs\": [\"192.168.1.0/24\"], \"sourceNetworkGroups\": [], \"destinationCidrs\": [\"8.8.8.8\"], \"destinationNetworkGroups\": [], \"protocols\": [6, 17], \"destinationTcpPorts\": [53, 53], \"destinationUdpPorts\": [53, 53], \"sourceClientStateRules\": [], \"destinationClientStateRules\": [], \"microtenantId\": 0 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Creating a VPN Access Policy Rule",
+      "level": 1
+    },
+    {
+      "text": "To create a VPN access policy rule at the lowest position of precedence:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/firewall/policy/rules?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/firewall/policy/rules?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "name: The name of the rule. A maximum of 128 characters is supported. Letters, digits, spaces, hyphens, underscores, and periods are supported. The rule name must be unique when created within a Microtenant. This field is required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "action: The matching-traffic action. This field is required, and the value is a string. The supported values are ALLOW (i.e., allowing access to the network) and BLOCK (i.e., blocking access to the network).",
+      "depth": 1
+    },
+    {
+      "item": "conditions[].negated: Indicates whether the condition set is negated (i.e., true) or not (i.e., false). This field is required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "conditions[].operands[].objectType: The criteria of the condition set. This field is required, and the value is a string. To learn more, see Configuring Access Policies Using API.",
+      "depth": 1
+    },
+    {
+      "item": "View the supported object type values.",
+      "depth": 2
+    },
+    {
+      "item": "AAE_PROFILE",
+      "depth": 3
+    },
+    {
+      "item": "APP",
+      "depth": 3
+    },
+    {
+      "item": "APP_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "BRANCH_CONNECTOR_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "B2B_APP",
+      "depth": 3
+    },
+    {
+      "item": "B2B_PARTNER_APP",
+      "depth": 3
+    },
+    {
+      "item": "CLIENT_TYPE",
+      "depth": 3
+    },
+    {
+      "item": "CHROME_ENTERPRISE",
+      "depth": 3
+    },
+    {
+      "item": "CONSOLE",
+      "depth": 3
+    },
+    {
+      "item": "COUNTRY_CODE",
+      "depth": 3
+    },
+    {
+      "item": "EDGE_CONNECTOR_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "ENTITY_TAG_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "ENTITY_TAG_VAL",
+      "depth": 3
+    },
+    {
+      "item": "EXTRANET_LOCATION",
+      "depth": 3
+    },
+    {
+      "item": "EXTRANET_LOCATION_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "IAM_IDP_ID",
+      "depth": 3
+    },
+    {
+      "item": "IDP",
+      "depth": 3
+    },
+    {
+      "item": "LOCATION",
+      "depth": 3
+    },
+    {
+      "item": "MACHINE_GRP",
+      "depth": 3
+    },
+    {
+      "item": "PLATFORM",
+      "depth": 3
+    },
+    {
+      "item": "POSTURE",
+      "depth": 3
+    },
+    {
+      "item": "PRIVILEGED_PORTAL",
+      "depth": 3
+    },
+    {
+      "item": "RISK_FACTOR_TYPE",
+      "depth": 3
+    },
+    {
+      "item": "SAML",
+      "depth": 3
+    },
+    {
+      "item": "SCIM",
+      "depth": 3
+    },
+    {
+      "item": "SCIM_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "TRUSTED_NETWORK_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "USER",
+      "depth": 3
+    },
+    {
+      "item": "USER_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "USER_PORTAL",
+      "depth": 3
+    },
+    {
+      "item": "WORKLOAD_TAG_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "ZSDK_DEVICE_PROFILE",
+      "depth": 3
+    },
+    {
+      "item": "View the minimum criteria JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"<rule name>\", \"action\": \"<ALLOW or BLOCK>\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the minimum criteria example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"Allow-Internal-DNS\", \"action\": \"ALLOW\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"<rule name>\", \"action\": \"<ALLOW or BLOCK>\", \"enabled\": <true or false>, \"sourceCidrs\": [\"<source IP address in CIDR notation>\", \"<source IP address in CIDR notation>\"], \"sourceNetworkGroupIds\": [<source IP address object>], \"destinationCidrs\": [\"<destination IP address in CIDR notation>\"], \"protocols\": [<protocol>, <protocol>], \"destinationTcpPorts\": [<starting destination TCP port range>, <ending destination TCP port range>], \"destinationUdpPorts\": [<starting destination UDP port range>, <ending destination UDP port range>] }",
+      "depth": 0
+    },
+    {
+      "item": "View an example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"Allow-Internal-DNS\", \"action\": \"ALLOW\", \"enabled\": true, \"sourceCidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"sourceNetworkGroupIds\": [144115189149597697], \"destinationCidrs\": [\"8.8.8.8/32\"], \"protocols\": [6, 17], \"destinationTcpPorts\": [53, 53], \"destinationUdpPorts\": [53, 53] }",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"id\": 144115189149597700, \"customerId\": 72059816683503616, \"name\": \"Allow-Internal-DNS\", \"action\": \"ALLOW\", \"enabled\": true, \"ruleOrder\": 3, \"sourceCidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"sourceNetworkGroups\": [{\"id\": 144115189149597697, \"name\": \"Internal-Servers\", \"cidrs\": [\"10.1.0.0/16\"], \"ipRanges\": []}], \"destinationCidrs\": [\"8.8.8.8\"], \"destinationNetworkGroups\": [], \"protocols\": [6, 17], \"destinationTcpPorts\": [53, 53], \"destinationUdpPorts\": [53, 53], \"sourceClientStateRules\": [], \"destinationClientStateRules\": [], \"microtenantId\": 0 }",
+      "depth": 0
+    },
+    {
+      "text": "To learn about additional optional fields you can pass in the payload, see Field Descriptions."
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating a VPN Access Policy Rule",
+      "level": 1
+    },
+    {
+      "text": "To update the configurable fields of a VPN access policy rule:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/firewall/policy/rules/{ruleId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "ruleId: The unique identifier of the VPN access policy rule.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/firewall/policy/rules/144115189149597700?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "name: The name of the rule. A maximum of 128 characters is supported. Letters, digits, spaces, hyphens, underscores, and periods are supported. The rule name must be unique when created within a Microtenant. This field is required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "action: The matching-traffic action. This field is required, and the value is a string. The supported values are ALLOW (i.e., allowing access to the network) and BLOCK (i.e., blocking access to the network).",
+      "depth": 1
+    },
+    {
+      "item": "conditions[].negated: Indicates whether the condition set is negated (i.e., true) or not (i.e., false). This field is required, and the value is a Boolean.",
+      "depth": 1
+    },
+    {
+      "item": "conditions[].operands[].objectType: The criteria of the condition set. This field is required, and the value is a string. To learn more, see Configuring Access Policies Using API.",
+      "depth": 1
+    },
+    {
+      "item": "View the supported object type values.",
+      "depth": 2
+    },
+    {
+      "item": "AAE_PROFILE",
+      "depth": 3
+    },
+    {
+      "item": "APP",
+      "depth": 3
+    },
+    {
+      "item": "APP_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "BRANCH_CONNECTOR_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "B2B_APP",
+      "depth": 3
+    },
+    {
+      "item": "B2B_PARTNER_APP",
+      "depth": 3
+    },
+    {
+      "item": "CLIENT_TYPE",
+      "depth": 3
+    },
+    {
+      "item": "CHROME_ENTERPRISE",
+      "depth": 3
+    },
+    {
+      "item": "CONSOLE",
+      "depth": 3
+    },
+    {
+      "item": "COUNTRY_CODE",
+      "depth": 3
+    },
+    {
+      "item": "EDGE_CONNECTOR_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "ENTITY_TAG_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "ENTITY_TAG_VAL",
+      "depth": 3
+    },
+    {
+      "item": "EXTRANET_LOCATION",
+      "depth": 3
+    },
+    {
+      "item": "EXTRANET_LOCATION_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "IAM_IDP_ID",
+      "depth": 3
+    },
+    {
+      "item": "IDP",
+      "depth": 3
+    },
+    {
+      "item": "LOCATION",
+      "depth": 3
+    },
+    {
+      "item": "MACHINE_GRP",
+      "depth": 3
+    },
+    {
+      "item": "PLATFORM",
+      "depth": 3
+    },
+    {
+      "item": "POSTURE",
+      "depth": 3
+    },
+    {
+      "item": "PRIVILEGED_PORTAL",
+      "depth": 3
+    },
+    {
+      "item": "RISK_FACTOR_TYPE",
+      "depth": 3
+    },
+    {
+      "item": "SAML",
+      "depth": 3
+    },
+    {
+      "item": "SCIM",
+      "depth": 3
+    },
+    {
+      "item": "SCIM_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "TRUSTED_NETWORK_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "USER",
+      "depth": 3
+    },
+    {
+      "item": "USER_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "USER_PORTAL",
+      "depth": 3
+    },
+    {
+      "item": "WORKLOAD_TAG_GROUP",
+      "depth": 3
+    },
+    {
+      "item": "ZSDK_DEVICE_PROFILE",
+      "depth": 3
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"<rule name>\", \"action\": \"<rule action>\", \"enabled\": true, \"sourceCidrs\": [\"<source CIDR>\"], \"destinationCidrs\": [\"<destination CIDR>\"], \"protocols\": [<IANA protocol number>, <IANA protocol number>], \"destinationTcpPorts\": [<starting destination TCP port range>, <ending destination TCP port range>], \"destinationUdpPorts\": [<starting destination UDP port range>, <ending destination UDP port range>] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"Allow-Internal-DNS-Updated\", \"action\": \"ALLOW\", \"enabled\": true, \"sourceCidrs\": [\"192.168.1.0/24\"], \"destinationCidrs\": [\"8.8.8.8/32\"], \"protocols\": [6, 17], \"destinationTcpPorts\": [53, 53], \"destinationUdpPorts\": [53, 53] }",
+      "depth": 0
+    },
+    {
+      "text": "Each direction supports at most 64 combined network addresses, calculated from IP addresses using CIDR notation, IP address ranges, and IP address objects. IP address ranges support IPv4 only, require ordered start-end pairs, and cannot overlap. To learn about additional optional fields you can pass in the payload, see Field Descriptions."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Deleting a VPN Access Policy Rule",
+      "level": 1
+    },
+    {
+      "text": "To delete a VPN policy rule and repack the priorities of the remaining rule:"
+    },
+    {
+      "item": "Send a DELETE request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/firewall/policy/rules/{ruleId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "ruleId: The unique identifier of the VPN access policy rule.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/firewall/policy/rules/144115189149597700?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating the VPN Access Policy Rule Order",
+      "level": 1
+    },
+    {
+      "text": "To update the rule order:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/firewall/policy/rules/{ruleId}/reorder/{newOrder}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "ruleId: The unique identifier of the VPN access policy rule.",
+      "depth": 1
+    },
+    {
+      "item": "newOrder: The policy evaluation order number for the rule. The minimum supported value is 1, and the maximum supported value is the number of rules within the Microtenant. This field is required, and the value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/firewall/policy/rules/144115189149597700/reorder/1?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Applying the VPN Access Policy Rule and IP Address Object",
+      "level": 1
+    },
+    {
+      "text": "To apply the VPN access policy rule and IP address object:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/firewallSettings/apply?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/firewallSettings/apply?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "text": "At least one VPN access policy rule is required in the specified Microtenant. If pending VPN access policy rule or IP address object changes exist, then the endpoint updates the VPN access policy rule version to the current Unix epoch time in seconds. If there are no pending changes, then the existing rule version is retained."
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Field Descriptions",
+      "level": 1
+    },
+    {
+      "text": "The following table includes descriptions of available fields you can use for the VPN access policy use cases:"
+    },
+    {
+      "table": [
+        [
+          "Field",
+          "Description",
+          "Required",
+          "Value"
+        ],
+        [
+          "enabled",
+          "Enables (i.e., true) or disables (i.e., false) the rule",
+          "No",
+          "Boolean The default value is set to true."
+        ],
+        [
+          "sourceCidrs",
+          "The canonical destination IPv4 IP addresses in Classless Inter-Domain Routing (CIDR) notation, or the individual IP addresses. The maximum number of IP addresses is 64.",
+          "No",
+          "Array of strings"
+        ],
+        [
+          "sourceNetworkGroupIds",
+          "The unique identifiers of the source IP address objects. The maximum number of entries is 64. To learn more, see Configuring IP Address Objects Using API.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "destinationCidrs",
+          "The canonical destination IPv4 IP addresses in CIDR notation, or the individual IP addresses. The maximum number of IP addresses is 64.",
+          "No",
+          "Array of strings"
+        ],
+        [
+          "destinationIpRanges",
+          "The destination IPv4 IP address range start-end pairs. The maximum number of entries is 128.",
+          "No",
+          "Array of strings"
+        ],
+        [
+          "destinationNetworkGroupIds",
+          "The unique identifiers of the destination IP address objects. The maximum number of entries is 64. To learn more, see Configuring IP Address Objects Using API.",
+          "No",
+          "Array of strings"
+        ],
+        [
+          "protocols",
+          "The Internet Assigned Numbers Authority (IANA) protocol numbers. The maximum number of entries is 50. An empty value denotes any protocol. Port-aware values include TCP 6, UDP 16, DCCP 33, SCTP 132, and UDP-Lite 136.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "sourceTcpPorts",
+          "The source TCP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "sourceUdpPorts",
+          "The source UDP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "sourceUdplitePorts",
+          "The source UDP-Lite port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "sourceSctpPorts",
+          "The source SCTP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "sourceDccpPorts",
+          "The source DCCP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "destinationTcpPorts",
+          "The destination TCP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "destinationUdpPorts",
+          "The destination UDP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "destinationUdpLitePorts",
+          "The destination UDP-Lite port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "destinationSctpPorts",
+          "The destination SCTP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "destinationDccpPorts",
+          "The destination DCCP port ranges as a start-end pair. The supported values are 0 through 66,535. IP address ranges cannot overlap. The maximum number of entries is 64.",
+          "No",
+          "Array of integers"
+        ],
+        [
+          "sourceClientStateRules",
+          "The source client state rule references. This field is mutually exclusive with the source IP address-based fields.",
+          "No",
+          "Array"
+        ],
+        [
+          "destinationClientStateRules",
+          "The destination client state rule references. This field is mutually exclusive with the destination IP address-based fields.",
+          "No",
+          "Array"
+        ],
+        [
+          "sourceClientStateRules[].id",
+          "The unique identifier of the existing source client state rule. Omit this field to create an inline rule.",
+          "No",
+          "Integer"
+        ],
+        [
+          "destinationClientStateRules[].id",
+          "The unique identifier of the existing destination client state rule. Omit this field to create an inline rule.",
+          "No",
+          "Integer"
+        ],
+        [
+          "sourceClientStateRules[].action",
+          "The action of the source client state rule. This field is read only.",
+          "No",
+          "String Supported value: ALLOW"
+        ],
+        [
+          "destinationClientStateRules[].action",
+          "The action of the destination client state rule. This field is read only.",
+          "No",
+          "String Supported value: ALLOW"
+        ],
+        [
+          "sourceClientStateRules[].enabled",
+          "Enables (i.e., true) or disables (i.e., false) the source client state rule",
+          "No",
+          "Boolean Supported values: true false The default value is true."
+        ],
+        [
+          "destinationClientStateRules[].enabled",
+          "Enables (i.e., true) or disables (i.e., false) the destination client state rule",
+          "No",
+          "Boolean Supported values: true false The default value is true."
+        ],
+        [
+          "sourceClientStateRules[].description",
+          "The description of the source client state rule",
+          "No",
+          "String"
+        ],
+        [
+          "destinationClientStateRules[].description",
+          "The description of the destination client state rule",
+          "No",
+          "String"
+        ],
+        [
+          "sourceClientStateRules[].conditions",
+          "The conditions required for the source client state inline rule",
+          "Conditional",
+          "Array"
+        ],
+        [
+          "destinationClientStateRules[].conditions",
+          "The conditions required for the destination client state inline rule",
+          "Conditional",
+          "Array"
+        ],
+        [
+          "conditions[].operator",
+          "The operator of the condition set",
+          "No",
+          "String Supported values: AND OR"
+        ],
+        [
+          "conditions[].operands[].values",
+          "The operand values of the condition set",
+          "No",
+          "Array of strings"
+        ]
+      ]
+    }
+  ]
+}

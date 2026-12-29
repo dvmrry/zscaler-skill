@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "kind": "help-api-spec",
+  "title": "Remote Assistance Configurations",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/remote-assistance-configurations",
+    "node": "1547404",
+    "revision": "3263021",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Remote%20Assistance%20Management_0.json?VersionId=Vc7eFhS5kv8OaLvtl6ncwztsKmWDnE8N",
+    "updated": "2026-12-01",
+    "updated_basis": "file-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "spec": {
+    "openapi": "3.0.0",
+    "info": {
+      "title": "Zscaler Private Access API Portal",
+      "description": "To access detailed ZPA API documentation, including references and use cases, refer to the [Zscaler Help Portal](/zpa/about-zpa-api).",
+      "version": "1.0"
+    },
+    "extensions": {
+      "x-original-swagger-version": "2.0"
+    },
+    "tags": [
+      {
+        "name": "Remote Assistance Management"
+      }
+    ],
+    "paths": {
+      "/mgmtconfig/v1/admin/customers/{customerId}/remote-assistance-config": {
+        "get": {
+          "tags": [
+            "Remote Assistance Management"
+          ],
+          "description": "Gets the existing remote assistance configuration for the specified customer. If no configuration exists, or a configuration is expired, then this request returns the default behaviour mandated for each of the configurations.",
+          "operationId": "getRemoteAssistanceConfig",
+          "parameters": [
+            {
+              "name": "customerId",
+              "description": "The ZPA tenant ID of the customer.",
+              "in": "path",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/RemoteAssistanceConfig"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "put": {
+          "tags": [
+            "Remote Assistance Management"
+          ],
+          "description": "Updates the existing remote assistance configuration for the specified customer. If no configuration exists, then this request creates one.",
+          "operationId": "upsertRemoteAssistanceConfig",
+          "parameters": [
+            {
+              "name": "customerId",
+              "description": "The ZPA tenant ID of the customer.",
+              "in": "path",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoteAssistanceConfig"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "OK"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "RemoteAssistanceConfig": {
+          "required": [
+            "partnerSupport",
+            "zscalerSupport"
+          ],
+          "properties": {
+            "partnerSupport": {
+              "$ref": "#/components/schemas/PartnerSupportConfig"
+            },
+            "zscalerSupport": {
+              "$ref": "#/components/schemas/ZscalerSupportConfig"
+            }
+          }
+        },
+        "ZPathAPIError": {
+          "properties": {
+            "reason": {
+              "type": "string",
+              "description": "The reason for the cause of the error status code. To learn more, see <a href=\"/zpa/api-response-codes-and-error-messages\" target= _blank>API Response Codes and Error Messages</a>."
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier of the error status code."
+            },
+            "params": {
+              "type": "array",
+              "description": "The parameters that were sent in the request body.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "hostname": {
+              "type": "string",
+              "description": "The client server address or domain name."
+            }
+          }
+        },
+        "PartnerSupportConfig": {
+          "required": [
+            "accessType"
+          ],
+          "properties": {
+            "accessType": {
+              "type": "string",
+              "description": "The access type of the partner support configuration (i.e., <code>NONE</code>, <code>ALL</code>, or <code>RESTRICTED</code>).",
+              "enum": [
+                "ALL",
+                "NONE",
+                "RESTRICTED"
+              ]
+            }
+          }
+        },
+        "ZscalerSupportConfig": {
+          "required": [
+            "dataAccessLevel",
+            "obfuscationEnabled"
+          ],
+          "properties": {
+            "dataAccessExpiry": {
+              "type": "integer",
+              "description": "The expiration date in Epoch seconds for the access level provided. The access level is <code>NONE</code>.",
+              "format": "int64"
+            },
+            "dataAccessLevel": {
+              "type": "string",
+              "description": "The access type of the Zscaler support configuration (i.e., <code>NONE</code>, <code>READ</code>, or <code>FULL</code>).",
+              "enum": [
+                "NONE",
+                "READ",
+                "FULL"
+              ]
+            },
+            "obfuscationEnabled": {
+              "type": "boolean",
+              "description": "Whether or not the user related information is obfuscated while responding to a Zscaler or internal (i.e., root) user request."
+            }
+          }
+        }
+      }
+    }
+  }
+}

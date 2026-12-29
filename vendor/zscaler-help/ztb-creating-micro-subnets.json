@@ -5,17 +5,17 @@
   "source": {
     "url": "https://help.zscaler.com/zero-trust-branch/creating-micro-subnets",
     "node": "1538693",
-    "revision": "3246940",
-    "updated": "2026-09-29",
+    "revision": "3267243",
+    "updated": "2026-12-22",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-04",
+  "captured_at": "2026-12-23",
   "blocks": [
     {
       "text": "Zero trust microsegmentation offers flexibility for per-device segmentation while continuing to reduce attack surfaces."
     },
     {
-      "text": "Zero Trust Branch appliances are used to create highly granular subnetworks called micro-subnets with small IP address ranges (e.g., /27 to /30) within existing virtual local area networks (VLANs) and add endpoints that require direct L2 connectivity to these micro-subnets. Devices within a micro-subnet communicate directly, while traffic between different micro-subnets or external destinations is routed through the Zero Trust Branch gateway for inspection and controlled by enforcing policies."
+      "text": "Zero Trust Branch appliances are used to create highly granular subnetworks called micro-subnets with small IP address ranges (e.g., /27 to /30) within existing virtual local area networks (VLANs) and add endpoints that require direct L2 connectivity to these micro-subnets. Appliances within a micro-subnet communicate directly, while traffic between different micro-subnets or external destinations is routed through the Zero Trust Branch gateway for inspection and controlled by enforcing policies."
     },
     {
       "text": "To configure micro-subnets, complete the following steps in the Zscaler Admin Console:"
@@ -63,7 +63,7 @@
       "depth": 1
     },
     {
-      "item": "Click the Settings tab and in the left-side panel, select DHCP Service.",
+      "item": "Click the Settings tab and select DHCP Profile (Default).",
       "depth": 1,
       "number": 3,
       "strong": [
@@ -72,8 +72,8 @@
           18
         ],
         [
-          58,
-          70
+          34,
+          56
         ]
       ]
     },
@@ -82,17 +82,17 @@
       "depth": 1
     },
     {
-      "item": "For DHCP Service, select DHCP Server from the drop-down menu.",
+      "item": "For DHCP Mode, select Internal DHCP Server from the drop-down menu.",
       "depth": 1,
       "number": 4,
       "strong": [
         [
           4,
-          16
+          13
         ],
         [
-          25,
-          36
+          22,
+          42
         ]
       ]
     },
@@ -108,11 +108,11 @@
       ]
     },
     {
-      "item": "2. Add VLAN and enable Airgap+.",
+      "item": "2. Edit the VLAN and enable micro-subnets.",
       "depth": 0
     },
     {
-      "item": "Go to Zero Trust Branch > Deployments > Sites",
+      "item": "Go to Zero Trust Branch > Deployments > Sites.",
       "depth": 1,
       "number": 1,
       "strong": [
@@ -157,17 +157,17 @@
       ]
     },
     {
-      "item": "For the required Airgap VLAN, click the Gear icon and select Edit.",
+      "item": "For the required VLAN, click the Gear icon and select Edit.",
       "depth": 1,
       "number": 4,
       "strong": [
         [
-          40,
-          44
+          33,
+          37
         ],
         [
-          61,
-          65
+          54,
+          58
         ]
       ]
     },
@@ -176,38 +176,28 @@
       "depth": 1
     },
     {
-      "item": "In the Edit Airgap VLAN window:",
+      "item": "In the Edit VLAN drawer:",
       "depth": 1,
       "number": 5,
       "strong": [
         [
           7,
-          23
+          16
         ]
       ]
     },
     {
-      "item": "Enable Airgap+: Enable and enter the following details in the fields that appear:",
+      "item": "Use Micro-subnets: Enable and enter the following details in the fields that appear:",
       "depth": 2,
       "strong": [
         [
           0,
-          14
+          17
         ]
       ]
     },
     {
-      "item": "Netmask: Select the subnet mask that must be used to determine the network scope for the asset in Airgap+ mode.",
-      "depth": 3,
-      "strong": [
-        [
-          0,
-          7
-        ]
-      ]
-    },
-    {
-      "item": "Airgap+ Range Start: Enter the network address of the first micro-subnet.",
+      "item": "Micro-subnet Prefix: Select the prefix used by the micro-subnet.",
       "depth": 3,
       "strong": [
         [
@@ -217,18 +207,36 @@
       ]
     },
     {
-      "item": "Airgap+ Range End: Enter the broadcast address of the last micro-subnet.",
+      "item": "Micro-subnets Range: Enter the starting and ending IP addresses for the micro-subnet. The first IP address is the micro-subnet's network address, and the last IP address is the micro-subnet's broadcast address.",
       "depth": 3,
       "strong": [
         [
           0,
-          17
+          19
         ]
       ]
     },
     {
-      "item": "While adding the VLAN to create a micro-subnet, the Airgap range cannot overlap with Airgap+. For example, 10.90.10.8 to 10.90.10.23 defines the range for /29 micro-subnets. 10.90.10.x/24 endpoints outside Airgap+ range are assigned with /32 IP addresses.",
-      "depth": 2
+      "item": "While adding the VLAN to create a micro-subnet, the DHCP Range cannot overlap with the Micro-subnets Range. For example, 10.90.10.8 to 10.90.10.23 defines the range for /29 micro-subnets. 10.90.10.x/24 endpoints outside the Micro-subnets Range are assigned with /32 IP addresses.",
+      "depth": 2,
+      "strong": [
+        [
+          52,
+          56
+        ],
+        [
+          57,
+          62
+        ],
+        [
+          87,
+          106
+        ],
+        [
+          224,
+          243
+        ]
+      ]
     },
     {
       "item": "See image.",
@@ -275,7 +283,7 @@
       ]
     },
     {
-      "item": "Airgap+ is suited for deployments where:",
+      "item": "The Micro-subnet solution is suited for deployments where:",
       "depth": 0
     },
     {
@@ -283,33 +291,33 @@
       "depth": 1
     },
     {
-      "item": "The device IP address is flexible, because it must fit into the microsegments available for endpoints defined by the Airgap+ configuration.",
+      "item": "Device IP addresses used in micro-subnets must be statically configured to match the micro-subnets' address space and thus must fit into the microsegments available for endpoints defined by the Micro-subnet solution configuration.",
       "depth": 1
     },
     {
-      "item": "If the device IP address is not flexible, use Airgap-Lite by changing the security protection at the asset level.",
+      "item": "If the device IP address is not flexible, use the Network solution by changing the security protection at the asset level.",
       "depth": 0
     },
     {
-      "item": "To change the security protection:",
+      "item": "To change the security protection to the Network solution:",
       "depth": 0
     },
     {
-      "item": "From the navigation menu, go to Zero Trust Branch > Dashboard > Asset Intelligence.",
+      "item": "Go to Zero Trust Branch > Dashboard > Asset Intelligence.",
       "depth": 1,
       "number": 1,
       "strong": [
         [
-          32,
-          49
+          6,
+          23
         ],
         [
-          52,
-          61
+          26,
+          35
         ],
         [
-          64,
-          82
+          38,
+          56
         ]
       ]
     },
@@ -333,28 +341,32 @@
       ]
     },
     {
-      "item": "Select Network from the Segmentation Granularity drop-down menu.",
+      "item": "From the Segmentation Granularity drop-down menu, select Network.",
       "depth": 1,
       "number": 3,
       "strong": [
         [
-          7,
-          14
+          9,
+          21
         ],
         [
-          24,
-          48
+          22,
+          33
+        ],
+        [
+          57,
+          64
         ]
       ]
     },
     {
-      "item": "Click Save.",
+      "item": "Click Apply.",
       "depth": 1,
       "number": 4,
       "strong": [
         [
           6,
-          10
+          11
         ]
       ]
     },
@@ -363,25 +375,21 @@
       "depth": 0
     },
     {
-      "item": "Go to Infrastructure > Connectors > Edge > Sites.",
+      "item": "Go to Zero Trust Branch > Deployments > Sites.",
       "depth": 1,
       "number": 1,
       "strong": [
         [
           6,
-          20
+          23
         ],
         [
-          23,
-          33
+          26,
+          37
         ],
         [
-          36,
-          40
-        ],
-        [
-          43,
-          48
+          40,
+          45
         ]
       ]
     },
@@ -412,17 +420,17 @@
       ]
     },
     {
-      "item": "For the required Airgap VLAN, click the Gear icon and select Import Endpoints CSV.",
+      "item": "For the required VLAN, click the Gear icon and select Import Endpoints CSV.",
       "depth": 1,
       "number": 4,
       "strong": [
         [
-          40,
-          44
+          33,
+          37
         ],
         [
-          61,
-          81
+          54,
+          74
         ]
       ]
     },
@@ -431,7 +439,7 @@
       "depth": 1
     },
     {
-      "item": "In the Import Endpoints CSV window, upload a CSV file. You can also download the template and use it to add the endpoints and then upload the CSV file.",
+      "item": "In the Import Endpoints CSV drawer, upload a CSV file. You can also download the template and use it to add the endpoints and then upload the CSV file.",
       "depth": 1,
       "number": 5,
       "strong": [
@@ -446,13 +454,17 @@
       "depth": 1
     },
     {
-      "item": "Click Validate to verify the imported data and view the details. Note that the IP addresses for the Airgap+ endpoints (vlan10-dev3 and vlan10-dev4) are used from the CSV file. For the endpoints that are not part of the micro-subnet (vlan10-dev1 and vlan10-dev2), the IP address field is empty and the /32 IP address is assigned by the DHCP server.",
+      "item": "Click Validate to verify the imported data and view the details. Note that the IP addresses for the micro-subnet endpoints (vlan10-dev3 and vlan10-dev4) are used from the CSV file. For the endpoints that are not part of the micro-subnet (vlan10-dev1 and vlan10-dev2), the Micro-subnets Range field is empty and the /32 IP address is assigned by the DHCP server.",
       "depth": 1,
       "number": 6,
       "strong": [
         [
           6,
           14
+        ],
+        [
+          272,
+          291
         ]
       ]
     },
@@ -468,13 +480,13 @@
       ]
     },
     {
-      "item": "In the confirmation window that appears, read the message and click Confirm.",
+      "item": "When asked to confirm, read the message and click Confirm.",
       "depth": 1,
       "number": 8,
       "strong": [
         [
-          68,
-          75
+          50,
+          57
         ]
       ]
     },
@@ -487,25 +499,21 @@
       "depth": 0
     },
     {
-      "item": "Go to Infrastructure > Connectors > Edge > Assets.",
+      "item": "Go to Zero Trust Branch > Dashboard > Asset Intelligence.",
       "depth": 1,
       "number": 1,
       "strong": [
         [
           6,
-          20
+          23
         ],
         [
-          23,
-          33
+          26,
+          35
         ],
         [
-          36,
-          40
-        ],
-        [
-          43,
-          49
+          38,
+          56
         ]
       ]
     },
@@ -548,7 +556,7 @@
       ]
     },
     {
-      "item": "On the Objects page, click Add, then select Network from the list.",
+      "item": "On the Objects page, click Add, then select Networks from the list.",
       "depth": 1,
       "number": 2,
       "strong": [
@@ -562,7 +570,7 @@
         ],
         [
           44,
-          51
+          52
         ]
       ]
     },
@@ -571,13 +579,13 @@
       "depth": 1
     },
     {
-      "item": "In the Add Network window:",
+      "item": "In the Add Networks drawer:",
       "depth": 1,
       "number": 3,
       "strong": [
         [
           7,
-          18
+          19
         ]
       ]
     },
@@ -631,7 +639,7 @@
       "depth": 0
     },
     {
-      "item": "Create a firewall policy to restrict the Airgap+ endpoints' communication within the micro-subnets. To learn more, see Understanding Firewall Policies.",
+      "item": "Create a firewall policy to restrict the micro-subnet endpoints' communication within the micro-subnets. To learn more, see Understanding Security Policies.",
       "depth": 0
     }
   ]

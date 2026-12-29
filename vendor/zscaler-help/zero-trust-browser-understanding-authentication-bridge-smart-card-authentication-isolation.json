@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Understanding Authentication Bridge for Smart Card Authentication in Isolation",
+  "source": {
+    "url": "https://help.zscaler.com/zero-trust-browser/understanding-authentication-bridge-smart-card-authentication-isolation",
+    "node": "1546626",
+    "revision": "3266377",
+    "updated": "2026-12-17",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-18",
+  "blocks": [
+    {
+      "text": "Zero Trust Browser provides the Authentication Bridge capability so that users can authenticate via smart card (YubiKey) to securely access web applications from managed or unmanaged devices during an isolation session."
+    },
+    {
+      "text": "When a user logs in to an application via an allowed identity provider (IdP) during an isolation session, Authentication Bridge proxies the authentication directly between the local browser and the IdP."
+    },
+    {
+      "heading": "Enabling Authentication Bridge for Smart Card Authentication",
+      "level": 1
+    },
+    {
+      "text": "Enabling the Authentication Bridge capability for smart card authentication in isolation requires deploying the Zero Trust Browser Extension and specifying allowed IdP hostnames in the Zscaler Admin Console. To deploy the browser extension, see Zero Trust Browser Documentation. Additionally, refer to the following configuration requirements needed to prevent conflicts with the extension so it functions properly."
+    },
+    {
+      "heading": "IdP Configuration",
+      "level": 2
+    },
+    {
+      "text": "Admins must enable the Smart Card MFA (multi-factor authentication) setting for users in their individual isolation profiles in Zscaler Admin Console. When you enable this setting for the isolation profile, you are prompted to provide the hostnames of the allowed IdPs (e.g., zscaler.okta.com). To learn more, see Creating Isolation Profiles for Private Access."
+    },
+    {
+      "text": "Specifying an allowed list of IdP hostnames might require iterative testing because IdPs often use multiple hostnames throughout authentication flows."
+    },
+    {
+      "text": "IdPs compatible with SAML 2.0 (Okta, Microsoft Entra, Ping Identity, etc.) are supported by Authentication Bridge for smart card authentication. The IdPs must be publicly accessible, so they are reachable directly from the browser extension."
+    },
+    {
+      "heading": "Network and Firewall Configuration",
+      "level": 2
+    },
+    {
+      "text": "To ensure proper tunneling and connectivity, you must implement specific network exceptions."
+    },
+    {
+      "text": "Your organization's firewalls must permit HTTPS CONNECT requests to isolation endpoints. Layer 7 firewall rules must not block the CONNECT method or restrict tunneling to these destinations, even if standard TCP 443 egress is allowed."
+    },
+    {
+      "text": "Inline transparent proxies must be configured to pass through CONNECT traffic to isolation endpoints without interception. Performing SSL inspection or terminating CONNECT requests at the proxy level breaks the tunnel."
+    },
+    {
+      "heading": "Proxy and Browser Configuration",
+      "level": 2
+    },
+    {
+      "text": "The browser extension relies on modifying proxy behaviors during the authentication flow and therefore must be able to securely control the browser's proxy configuration."
+    },
+    {
+      "text": "For this reason, you must ensure that your organization's MDM policies do not continuously enforce a fixed proxy configuration (e.g., via Group Policy Objects or Chrome cloud policy). Concurrent enterprise policy pushes can revert the extension's modifications in the middle of a request, breaking the authentication flow."
+    },
+    {
+      "text": "Furthermore, do not allow other extensions to block or compete for these proxy settings. If any other extension or the user device blocks the extension from changing the proxy configuration, users see an error."
+    },
+    {
+      "heading": "Error Handling",
+      "level": 1
+    },
+    {
+      "text": "In case of authentication issues, the extension supports the following error messages with recommended actions for your organization's end users:"
+    },
+    {
+      "table": [
+        [
+          "Error Code",
+          "Error",
+          "Error Message",
+          "End User Action"
+        ],
+        [
+          "ZTB-SC-001",
+          "Extension not installed",
+          "\"Authentication Bridge requires the Zscaler browser extension. Please contact your IT administrator and reference error code ZTB-SC-001.\"",
+          "Contact your IT administrator and provide error code ZTB-SC-001."
+        ],
+        [
+          "ZTB-SC-002",
+          "Extension communication failure",
+          "\"Unable to communicate with the Zscaler browser extension. Please close and reopen your browser. If the problem persists, contact your IT administrator and reference error code ZTB-SC-002.\"",
+          "Close and reopen the browser. If the issue persists after restart, contact your IT administrator with error code ZTB-SC-002."
+        ],
+        [
+          "ZTB-SC-003",
+          "IdP URL configuration missing or invalid",
+          "\"Authentication Bridge is not configured for this application. Please contact your IT administrator and reference error code ZTB-SC-003.\"",
+          "Contact your IT administrator and provide error code ZTB-SC-003 and the name and URL of the application being accessed."
+        ],
+        [
+          "ZTB-SC-004",
+          "Proxy auto-configuration (PAC) configuration conflict (The extension cannot set the proxy because it's blocked by policy or another extension, and the routing probe fails.)",
+          "\"Authentication Bridge could not be started because browser network settings could not be updated. Please contact your IT administrator and reference error code ZTB-SC-004.\"",
+          "Contact your IT administrator and provide error code ZTB-SC-004."
+        ],
+        [
+          "ZTB-SC-005",
+          "SAML assertion interception failure (e.g., timeout)",
+          "\"The sign-in process timed out. Please try again. If the problem persists, contact your IT administrator and reference error code ZTB-SC-005.\"",
+          "Click Retry if offered by the client. If the issue persists across multiple attempts, contact your IT administrator with error code ZTB-SC-005 and the application name."
+        ],
+        [
+          "ZTB-SC-009",
+          "Proxy controlled by another extension",
+          "\"A browser extension conflict is preventing Authentication Bridge. Please contact your IT administrator and reference error code ZTB-SC-009.\"",
+          "Contact your IT administrator and provide error code ZTB-SC-009."
+        ],
+        [
+          "ZTB-SC-010",
+          "PAC merge failure",
+          "\"Authentication Bridge could not be started because your existing browser network configuration could not be applied. Please try again. If the problem persists, contact your IT administrator and reference error code ZTB-SC-010.\"",
+          "Try signing in again. If the problem persists, contact your IT administrator with error code ZTB-SC-010."
+        ],
+        [
+          "ZTB-SC-011",
+          "Restoration failure after flow completion",
+          "\"Browser network settings may not have been fully restored after the Authentication Bridge flow. If you experience connectivity issues, please restart your browser. If the problem persists, contact your IT administrator and reference error code ZTB-SC-011.\"",
+          "Restart the browser. If connectivity issues persist after restart, contact your IT administrator with error code ZTB-SC-011."
+        ],
+        [
+          "ZTB-SC-012",
+          "Dirty state detected on startup (i.e., crash recovery)",
+          "No error displayed—the extension silently restores the proxy configuration. A brief informational notification might be shown.",
+          "No action required. If connectivity issues are observed, restart the browser."
+        ],
+        [
+          "ZTB-SC-013",
+          "Concurrent authentication flow already active",
+          "\"Another sign-in attempt is already in progress. Please finish or cancel it before starting a new one. (Error code: ZTB-SC-013)\"",
+          "Finish or cancel the active sign-in attempt, then start the new one again."
+        ],
+        [
+          "ZTB-SC-014",
+          "Authentication tab closed",
+          "\"Your sign-in attempt was cancelled because the authentication tab was closed. Please start the sign-in process again and keep the authentication tab open until it completes. (Error code: ZTB-SC-014)\"",
+          "Start the sign-in process again and keep the authentication tab open until it completes."
+        ],
+        [
+          "ZTB-SC-015",
+          "IdP proxy session token expired",
+          "\"Your sign-in attempt has expired. Please start the sign-in process again. (Error code: ZTB-SC-015)\"",
+          "Start the sign-in process again to obtain a new IdP proxy session token."
+        ],
+        [
+          "ZTB-SC-016",
+          "Invalid or unstartable IdP redirect",
+          "\"We couldn't start your sign-in process. Please try signing in again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-016)\"",
+          "Try signing in again. If the problem persists, contact your IT administrator with error code ZTB-SC-016."
+        ],
+        [
+          "ZTB-SC-017",
+          "Authentication tab creation failure",
+          "\"We couldn't open the authentication tab. Please try signing in again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-017)\"",
+          "Try signing in again. If the problem persists, contact your IT administrator with error code ZTB-SC-017."
+        ],
+        [
+          "ZTB-SC-018",
+          "Authentication page navigation failure",
+          "\"We couldn't load the sign-in page in the authentication tab. Please try signing in again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-018)\"",
+          "Try signing in again. If the problem persists, contact your IT administrator with error code ZTB-SC-018."
+        ],
+        [
+          "ZTB-SC-019",
+          "SAML containment rule installation failure",
+          "\"We couldn't start your sign-in process safely. Please contact your IT administrator. (Error code: ZTB-SC-019)\"",
+          "Contact your IT administrator and provide error code ZTB-SC-019."
+        ],
+        [
+          "ZTB-SC-020",
+          "IdP navigation or connectivity failure",
+          "\"We couldn't connect to the sign-in page. Please try signing in again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-020)\"",
+          "Try signing in again. If the problem persists, contact your IT administrator with error code ZTB-SC-020."
+        ],
+        [
+          "ZTB-SC-021",
+          "SAML assertion delivery failure",
+          "\"We couldn't complete your sign-in process. Please start the sign-in process again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-021)\"",
+          "Start the sign-in process again. If the problem persists, contact your IT administrator with error code ZTB-SC-021."
+        ],
+        [
+          "ZTB-SC-022",
+          "Authentication flow state persistence failure",
+          "\"We couldn't continue your sign-in process. Please start the sign-in process again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-022)\"",
+          "Start the sign-in process again. If the problem persists, contact your IT administrator with error code ZTB-SC-022."
+        ],
+        [
+          "ZTB-SC-023",
+          "Authentication flow cleanup failure",
+          "\"A problem occurred after your sign-in attempt. Please contact your IT administrator. (Error code: ZTB-SC-023)\"",
+          "Contact your IT administrator and provide error code ZTB-SC-023."
+        ],
+        [
+          "ZTB-SC-024",
+          "Browser proxy control unavailable",
+          "\"The required browser extension cannot prepare your browser for sign-in. Please contact your IT administrator. (Error code: ZTB-SC-024)\"",
+          "Contact your IT administrator and provide error code ZTB-SC-024."
+        ],
+        [
+          "ZTB-SC-025",
+          "IdP proxy token acquisition failure",
+          "\"We couldn't start your sign-in process. Please try signing in again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-025)\"",
+          "Try signing in again. If the problem persists, contact your IT administrator with error code ZTB-SC-025."
+        ],
+        [
+          "ZTB-SC-026",
+          "SAML assertion replay failure",
+          "\"We couldn't complete your sign-in process. Please start the sign-in process again. If the problem persists, contact your IT administrator. (Error code: ZTB-SC-026)\"",
+          "Start the sign-in process again. If the problem persists, contact your IT administrator with error code ZTB-SC-026."
+        ]
+      ],
+      "strong": [
+        [
+          5,
+          3,
+          6,
+          11
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Managing Network Connectors Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/managing-network-connectors-using-api",
+    "node": "1546844",
+    "revision": "3263006",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) Network Connector use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and About Network Connectors."
+    },
+    {
+      "heading": "Updating the State of a Network Connector",
+      "level": 1
+    },
+    {
+      "text": "To update the state of a specified Network Connector:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npassistant/{npAssistantId}?state={state}µtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "npAssistantId: The unique identifier of the Network Connector.",
+      "depth": 1
+    },
+    {
+      "item": "state: The desired state. The request endpoint accepts integers and does not enforce an enum or allowlist. The supported value is 1, which indicates that the Network Connector is active. Any other value besides 1 indicates that the Network Connector is disconnected.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant associated with the Network Connector. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npassistant/145260601092866514?state=1µtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Downloading the Network Connector BGP Override Configuration",
+      "level": 1
+    },
+    {
+      "text": "To download the BGP override configuration associated with a specified Network Connector:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npassistant/{npAssistantId}/bgp/overrideConfig/download?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "npAssistantId: The unique identifier of the Network Connector.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant associated with the Network Connector. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npassistant/145260601092866514/bgp/overrideConfig/download?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{}",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200, and downloads the configuration as override-config.json with the application/json content type. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

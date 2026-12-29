@@ -20,9 +20,9 @@ Sources disagree (name both sides):
   - zscaler-help: Risk Score by default reflects the highest severity score among the findings detected on the asset.
   - zscaler-help: The verdict is used to calculate the alert risk score, and the Score Calculation is a sum of severity scores and the verdict, rounded.
   Impact: An answer giving an alert's Risk Score as a maximum, a sum or a verdict-adjusted value depends on which description applies; the page does not say how the Risk Score and Score Calculation relate, and the 'highest severity' wording also appears for assets in [[aem.assets]] and [[soc-workbench.assets]].
-- The alert drawer's Related Incidents tab lists four incident statuses including Remediated, while the Taking Action on Incidents page lists Discovered, Opened, Acknowledged, Not Remediated, Confirmed and Closed, with no Remediated. [divergence:identity-protection.alerts:incident-statuses-differ]
+- The alert drawer's Related Incidents tab lists four incident statuses, Discovered and Confirmed among them, while the Taking Action on Incidents page lists statuses from Ready to Investigate to Closed, Remediated and Not Remediated, with no Discovered or Confirmed. [divergence:identity-protection.alerts:incident-statuses-differ]
   - zscaler-help: An incident's Status is Discovered, Acknowledged, Confirmed or Remediated.
-  - zscaler-help: Analysts and AI agents set incident statuses Discovered, Opened, Acknowledged, Not Remediated, Confirmed and Closed, and Confirmed means the incident is closed.
+  - zscaler-help: Analysts and AI agents set incident statuses Ready to Investigate, Investigating, Needs Follow-up (Inconclusive or Suspicious), Ready to Remediate, Acknowledged, Closed, Remediated and Not Remediated (Risk Accepted, Testing, Sanctioned or False Positive).
   Impact: An answer listing the statuses an incident can have depends on which page is followed; neither page says whether the Related Incidents tab and the Incidents page show the same incident object.
 
 Not known (open gaps):

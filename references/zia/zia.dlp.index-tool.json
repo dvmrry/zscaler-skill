@@ -52,7 +52,7 @@
     },
     {
       "label": "VMware.",
-      "text": "{{vmware-deployment}} How the image is obtained for templates over 300 million records is open {{gap:large-template-image}}, and whether the image is the one named in [[zia.dlp.incident-receiver:onprem-vm-spec]] is open {{gap:shared-image}}."
+      "text": "{{vmware-deployment}} How the image is obtained for templates over 300 million records is open {{gap:large-template-image}}."
     },
     {
       "label": "AWS.",
@@ -227,7 +227,7 @@
       ]
     },
     "vmware-deployment": {
-      "statement": "On VMware, a new or clean deployment needs a VM image on Zscaler OS version 24, on ESX/ESXi 6.0 or later with one virtual NIC and a 600 GB disk (under 300 million records) or 1 TB (over). For templates under 300 million records the image can be downloaded from the Admin Console, and the page gives the official MD5 for /sc/adp/vm/adp_client.ova as f6793ec81fa7bcb3cd128ce37ced6fa9. The VM starts on DHCP by default, and the zsroot user's initial password is randomly generated.",
+      "statement": "On VMware, a new or clean deployment needs a VM image on Zscaler OS version 24. Zscaler recommends ESX/ESXi 6.0 or later, one virtual NIC and a 600 GB disk for index templates with less than 300 million records, or a 1 TB disk for more. For templates under 300 million records the image can be downloaded from the Admin Console, and the page gives the official MD5 for adp_client.ova as eef80bab9beccaf3575ca8e124a9e4a8. The VM starts on DHCP by default, and the zsroot user's initial password is randomly generated.",
       "tier": "A",
       "evidence": [
         {
@@ -235,8 +235,10 @@
           "path": "zia-configuring-index-tool-vmware.json",
           "quotes": [
             "New or clean deployment of Index Tool requires VM image running on Zscaler OS version 24.",
+            "If your index templates include less than 300 million records, Zscaler recommends the following configuration:",
+            "If your index templates include more than 300 million records, Zscaler recommends the following configuration:",
             "If your index templates include less than 300 million records, you can download the Index Tool VM image from the Zscaler Admin Console.",
-            "Official MD5 for /sc/adp/vm/adp_client.ova: f6793ec81fa7bcb3cd128ce37ced6fa9",
+            "Official MD5 for adp_client.ova: eef80bab9beccaf3575ca8e124a9e4a8",
             "By default, the VM starts using DHCP to obtain the IP address and default router information.",
             "Log in to the VM as user zsroot. The initial root password for this user is randomly generated."
           ]
@@ -256,14 +258,16 @@
           "path": "zia-configuring-index-tool-vmware.json",
           "after": "If your index templates include more than 300 million records, Zscaler recommends",
           "quotes": [
-            "Disk: 1 TB"
+            "Hypervisor: VMware ESX/ESXi version 6.0 or later.",
+            "Disk: 1 TB",
+            "VM Network: 1 Virtual NIC"
           ]
         }
       ],
       "gaps": [
-        "large-template-image",
-        "shared-image"
-      ]
+        "large-template-image"
+      ],
+      "conditions": "Changed on the help page by 2026-12-29 (checked 2026-12-29): previously the MD5 was f6793ec81fa7bcb3cd128ce37ced6fa9, for /sc/adp/vm/adp_client.ova."
     },
     "aws-deployment": {
       "statement": "On AWS the Index Tool VM is requested from Zscaler Support for the customer's shared AWS account and region, and Support provides the shared AMI ID and description. The security group's outbound rules take the IPs listed on the Zscaler Index Tool Requirements page at config.zscaler.com, inbound rules carry only necessary traffic, and the VM needs no open port for internet traffic. The page's sizing example ties instance type to the planned number of cells (t2.large or t3.large below 500 million cells, t2.xlarge or t3.xlarge above), and a public IP changes when the instance is shut down and restarted.",
@@ -596,13 +600,14 @@
     "shared-image": {
       "kind": "semantic",
       "title": "Whether the Index Tool and Incident Receiver VMware images are the same image",
-      "status": "open",
+      "status": "resolved",
       "resolves_with": [
         "source-read",
         "support-ticket"
       ],
       "blocks": "saying the two VMs share an OVA",
-      "detail": "The VMware Index Tool page and the Incident Receiver on-premises page give the same OVA path and MD5 (/sc/adp/vm/adp_client.ova, f6793ec81fa7bcb3cd128ce37ced6fa9). Whether that is one shared image or a copied value is not stated."
+      "detail": "Until December 2026 the VMware Index Tool page and the Incident Receiver on-premises page gave the same OVA path and MD5 (/sc/adp/vm/adp_client.ova, f6793ec81fa7bcb3cd128ce37ced6fa9), without saying whether that was one shared image or a copied value.",
+      "resolution": "The pages now name different images with different MD5s: adp_client.ova for the Index Tool (claim vmware-deployment) and zirsvr_client.ova for the Incident Receiver (claim zia.dlp.incident-receiver:onprem-vm-spec), checked 2026-12-29."
     },
     "family-absences": {
       "kind": "semantic",

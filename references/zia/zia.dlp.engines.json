@@ -56,7 +56,7 @@
     },
     {
       "label": "Builder.",
-      "text": "{{builder-limits}} {{parent-sub-in-engines}} {{api-expression-unparseable}}"
+      "text": "{{builder-limits}} {{parent-sub-in-engines}} What the builder does with an expression sent through the API that it cannot parse is open {{gap:api-expression-unparseable}}."
     },
     {
       "text": "{{engine-channels}} {{channels-required}}"
@@ -97,7 +97,7 @@
       ]
     },
     {
-      "do": "Whether an engine whose expression came through the API opens in the Engine Builder or only in a Reference Expression field, since the API reference's own SUM example has the same shape as one the help lists as unparseable.",
+      "do": "Whether an engine whose expression came through the API opens in the Engine Builder, since the API reference's own SUM example has the same shape as one the help listed as unparseable until December 2026.",
       "uses": [
         "api-expression-unparseable",
         "boolean-composition"
@@ -532,8 +532,8 @@
           "source": "zscaler-help",
           "path": "zia-adding-custom-dlp-engine.json",
           "quotes": [
-            "The Sum operator is available for count-based DLP dictionaries (e.g., Credit Cards, Social Security Numbers.)",
-            "For the root expression, only the All (AND), Any (OR), and Sum operators are allowed."
+            "The Sum operator is available for count-based DLP dictionaries (e.g., Credit Cards, Social Security Numbers) and allows you to specify the sum total of matches that trigger a group of dictionaries specified in the DLP engine.",
+            "For the root expression, only All (AND), Any (OR), and Sum operators are allowed."
           ]
         }
       ],
@@ -584,7 +584,7 @@
           "path": "zia-adding-custom-dlp-engine.json",
           "quotes": [
             "If you use the Sum operator, select two or more predefined or custom DLP dictionaries. You must set a value for the match count. You can enter any value less than 1,000.",
-            "If you use the All, Any, or Exclude operators, you must select a predefined or custom DLP dictionary. Certain dictionaries require you to set a value for the match count. You can enter any value less than 1,000.",
+            "If you use All, Any, or Exclude operators, you must select a predefined or custom DLP dictionary. Certain dictionaries require you to set a value for the match count. You can enter any value less than 1,000.",
             "At each level, you can create up to 4 subexpressions, use up to 4 operators, and add up to 16 dictionaries per operator.",
             "The description cannot exceed 255 characters."
           ]
@@ -615,7 +615,7 @@
           "path": "zia-adding-custom-dlp-engine.json",
           "quotes": [
             "Excluding a channel can reduce the extra noise that comes from engines being used unnecessarily.",
-            "When creating a DLP engine, you must select a channel."
+            "For creating a DLP engine, channel selection is mandatory."
           ]
         },
         {
@@ -630,27 +630,6 @@
       ],
       "gaps": [
         "channel-scoping-semantics"
-      ]
-    },
-    "api-expression-unparseable": {
-      "statement": "If an expression sent through the API is broken or not recognized, even though it is correct in form (the page says \"synthetically correct\"), the console's engine builder cannot parse it: the Edit DLP Engine window shows it in a Reference Expression field and displays a blank Engine Builder section, and the expression must be recreated by hand. The page's examples of unparseable expressions are (D63.S > 0 AND NOT D39.S > 0), (D63.S > 0 OR NOT D39.S > 0 AND NOT D125.S > 0) and (SUM(D63.S, D246.S) > 2).",
-      "tier": "A",
-      "binds": [
-        "zia/dlp-engines#engineExpression"
-      ],
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "zia-adding-custom-dlp-engine.json",
-          "quotes": [
-            "If the expression sent for the DLP engine through the API is broken or not recognized, even though it is synthetically correct, the engine builder cannot parse the dictionary.",
-            "In this case, you need to manually recreate the expression in the Edit DLP Engine window in the Zscaler Admin Console.",
-            "In the Edit DLP Engine window, the expression that could not be parsed is displayed in the Reference Expression field and a blank Engine Builder section is displayed.",
-            "(D63.S > 0 AND NOT D39.S > 0)",
-            "(D63.S > 0 OR NOT D39.S > 0 AND NOT D125.S > 0)",
-            "(SUM(D63.S, D246.S) > 2)"
-          ]
-        }
       ]
     },
     "clone-engine": {
@@ -764,6 +743,16 @@
     }
   },
   "gaps": {
+    "api-expression-unparseable": {
+      "kind": "semantic",
+      "title": "What the engine builder does with an expression sent through the API that it cannot parse",
+      "status": "open",
+      "detail": "Until December 2026 the zia-adding-custom-dlp-engine page said: \"If the expression sent for the DLP engine through the API is broken or not recognized, even though it is synthetically correct, the engine builder cannot parse the dictionary.\" It said the Edit DLP Engine window then shows the expression in a Reference Expression field with a blank Engine Builder section, that the expression must be recreated by hand, and it gave (D63.S > 0 AND NOT D39.S > 0), (D63.S > 0 OR NOT D39.S > 0 AND NOT D125.S > 0) and (SUM(D63.S, D246.S) > 2) as examples. The page no longer says it (checked 2026-12-29), and no other captured page does. The page still says an engine can be added through the cloud service API.",
+      "resolves_with": [
+        "lab-test",
+        "support-ticket"
+      ]
+    },
     "expression-threshold-meaning": {
       "kind": "semantic",
       "title": "What the number in a dictionary term such as D63.S > 1 compares against",

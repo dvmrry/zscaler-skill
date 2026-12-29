@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "kind": "help-api-spec",
+  "title": "Privileged Session Recordings",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/privileged-session-recordings",
+    "node": "1547405",
+    "revision": "3263019",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Session%20Recordings.json?VersionId=5xZdKRGXsFYr.jbSwZPw0GxAyZg1iQqi",
+    "updated": "2026-11-17",
+    "updated_basis": "file-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "spec": {
+    "openapi": "3.0.0",
+    "info": {
+      "title": "Zscaler Private Access API Portal",
+      "description": "To access detailed ZPA API documentation, including references and use cases, refer to the [Zscaler Help Portal](/zpa/about-zpa-api).",
+      "version": "1.0"
+    },
+    "extensions": {
+      "x-original-swagger-version": "2.0"
+    },
+    "tags": [
+      {
+        "name": "Session Recordings"
+      }
+    ],
+    "paths": {
+      "/mgmtconfig/v1/admin/customers/{customerId}/privilegedSessions/{sessionId}": {
+        "get": {
+          "tags": [
+            "Session Recordings"
+          ],
+          "description": "Gets the session recording details for the specified ID.",
+          "operationId": "getPrivilegedSession_1",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "sessionId",
+              "in": "path",
+              "description": "The unique identifier of the privileged session.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/PrivilegedSessionDto"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/mgmtconfig/v1/admin/customers/{customerId}/privilegedSessions/{sessionId}/download-url": {
+        "get": {
+          "tags": [
+            "Session Recordings"
+          ],
+          "description": "Generates a privileged session recording download URL for the specified ID.",
+          "operationId": "getRecordingDownloadUrl_1",
+          "parameters": [
+            {
+              "name": "customerId",
+              "description": "The ZPA tenant ID of the customer.",
+              "in": "path",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "sessionId",
+              "in": "path",
+              "description": "The unique identifier of the privileged session.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "PrivilegedSessionDto": {
+          "properties": {
+            "consoleName": {
+              "type": "string",
+              "description": "The name of the privileged session."
+            },
+            "duration": {
+              "type": "integer",
+              "description": "The duration of the privileged session in seconds.",
+              "format": "int32"
+            },
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the privileged session.",
+              "format": "int64"
+            },
+            "participants": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PrivilegedSessionParticipantDto"
+              }
+            },
+            "policyName": {
+              "type": "string",
+              "description": "The policy name of the privileged session."
+            },
+            "protocolType": {
+              "type": "string",
+              "description": "The protocol type of the privileged session.",
+              "enum": [
+                "HTTP",
+                "HTTPS",
+                "FTP",
+                "RDP",
+                "SSH",
+                "WEBSOCKET",
+                "VNC",
+                "REALVNC",
+                "NONE",
+                "AUTO",
+                "DYNAMIC",
+                "KRB",
+                "LDAP",
+                "SMB"
+              ]
+            },
+            "recordingEndTime": {
+              "type": "integer",
+              "description": "The recording end time of the privileged session in Unix epoch seconds.",
+              "format": "int32"
+            },
+            "recordingStartTime": {
+              "type": "integer",
+              "description": "The recording start time of the privileged session in Unix epoch seconds.",
+              "format": "int32"
+            },
+            "recordingStatus": {
+              "type": "string",
+              "description": "The recording status of the privileged session.",
+              "enum": [
+                "STARTED",
+                "COMPLETED",
+                "FAILED",
+                "AVAILABLE",
+                "TRANSCODE_NOW",
+                "ENQUEUED",
+                "ENQUEUED_ON_PRIORITY",
+                "TRANSCODING",
+                "RESOURCE_UNAVAILABLE",
+                "INVALID_CREDENTIALS",
+                "TRANSCODING_FAILED",
+                "READY_FOR_STREAMING"
+              ]
+            },
+            "microtenantId": {
+              "type": "integer",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "format": "int64"
+            },
+            "sessionId": {
+              "type": "string",
+              "description": "The unique identifier of the session."
+            }
+          }
+        },
+        "ZPathAPIError": {
+          "properties": {
+            "reason": {
+              "type": "string",
+              "description": "The reason for the cause of the error status code. To learn more, see <a href=\"/zpa/api-response-codes-and-error-messages\" target= _blank>API Response Codes and Error Messages</a>."
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier of the error status code."
+            },
+            "params": {
+              "type": "array",
+              "description": "The parameters that were sent in the request body.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "hostname": {
+              "type": "string",
+              "description": "The client server address or domain name."
+            }
+          }
+        },
+        "PrivilegedSessionParticipantDto": {
+          "properties": {
+            "loginUsername": {
+              "type": "string",
+              "description": "The login username of the participant. The value can be obfuscated based on data-access settings."
+            },
+            "participationEndTime": {
+              "type": "integer",
+              "description": "The participant's session end time in Unix epoch seconds.",
+              "format": "int32"
+            },
+            "participationStartTime": {
+              "type": "integer",
+              "description": "The participant's session start time in Unix epoch seconds.",
+              "format": "int32"
+            },
+            "privilegedSessionId": {
+              "type": "integer",
+              "description": "The unique identifier of the privileged session.",
+              "format": "int64"
+            },
+            "sharingMode": {
+              "type": "string",
+              "description": "The participant's sharing mode.",
+              "enum": [
+                "CONTROL",
+                "MONITOR"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

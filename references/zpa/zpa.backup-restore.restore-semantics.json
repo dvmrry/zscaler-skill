@@ -43,7 +43,7 @@
     },
     {
       "label": "Backups and limits.",
-      "text": "{{legacy-backups}} The number of restores allowed per day is not stated {{gap:restore-limit-per-day}}. The backups themselves are in [[zpa.backup-restore]]."
+      "text": "{{legacy-backups}} How the daily restore limit is counted is open {{gap:restore-limit-per-day}}. The backups themselves are in [[zpa.backup-restore]]."
     },
     {
       "label": "Before and after.",
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "do": "Whether the inconsistency report was downloaded and read before the restore, and whether the pre-restore backup was created.",
+      "do": "Whether the Inconsistency Report was read before the restore, and whether the pre-restore backup was created.",
       "uses": [
         "pre-restore-reports",
         "pre-restore-backup"
@@ -128,16 +128,17 @@
       ]
     },
     "pre-restore-reports": {
-      "statement": "Before a restore, an Inconsistency Report shows inconsistencies in application management and policy management if the backup is applied, and can be downloaded as a CSV file; a Full Report shows inconsistencies and modifications from the current backup in application management and policy management if the backup is applied.",
+      "statement": "Before a restore, the Restore Report drawer has an Inconsistency Report, which shows inconsistencies in application management and policy management if the backup is applied, and a Full Report, which shows inconsistencies and modifications from the current backup in application management and policy management if the backup is applied; the full report can be downloaded as a CSV file.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-restoring-policies-and-configurations-backup.json",
           "quotes": [
-            "Inconsistency Report: Shows inconsistencies in application management and policy management if the backup is applied.",
-            "Click the Download icon () to download the inconsistency report as a CSV file.",
-            "Full Report: Shows inconsistencies and modifications from the current backup in application management and policy management if the backup is applied."
+            "Inconsistency Report: View inconsistencies in application management and policy management if the backup is applied.",
+            "In the Restore Report drawer, you can view the following:",
+            "Download: Download the full report as a CSV file.",
+            "Full Report: View inconsistencies and modifications from the current backup in application management and policy management if the backup is applied."
           ]
         }
       ]
@@ -151,7 +152,7 @@
           "path": "zpa-restoring-policies-and-configurations-backup.json",
           "quotes": [
             "This action verifies certain conditions (e.g., ensuring that all provisioned static IP addresses in the backup are still associated with the current tenant, ensuring that the expiration timestamp for all certificates persisted in the backup, etc.) before applying the backup.",
-            "a banner appears at the top of the Backup and Restore page to indicate that the page is read-only for the duration of the backup creation, or for the duration that the restore is being applied."
+            "a banner appears at the top of the Backup and Restore page to indicate that the page is read only for the duration of the backup creation, or for the duration that the restore is being applied."
           ]
         }
       ]
@@ -181,24 +182,26 @@
           "path": "zpa-viewing-restore-activities-and-restore-reports.json",
           "quotes": [
             "Admin ID: The admin ID of the admin who restored the backup.",
-            "Initiated At: The time when the backup is restored.",
+            "Initiated At: The time when the backup was restored.",
             "Status: The status of the restore (Completed, Failure, In Progress).",
             "Configuration: The list of configurations for the backup. Any unchanged configurations are not listed in the table.",
             "Status: The status of the configurations after the backup is restored.",
-            "click the Download icon to download the full report as a CSV file."
+            "Download: Download the full report as a CSV file."
           ]
         }
       ]
     },
     "restore-failures": {
-      "statement": "A restore is reported as failed when the pre-restore backup failed or because of an unexpected exception.",
+      "statement": "The documented reasons a restore can fail are that Adaptive Traffic Steering is disabled, that the pre-restore backup failed, that policy groups are disabled, or are now enabled but were disabled when the backup was created, and an unexpected exception.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-restoring-policies-and-configurations-backup.json",
           "quotes": [
+            "The restore failed because Adaptive Traffic Steering is disabled.",
             "The restore failed due to the failed pre-restore backup.",
+            "The restore failed because policy groups are disabled, or policy groups are now enabled, but were disabled at the time the backup was created.",
             "The restore failed due to an unexpected exception."
           ]
         }
@@ -292,21 +295,21 @@
       ]
     },
     "inconsistency-policies": {
-      "statement": "The restoring article lists inconsistencies for an access policy when a backup is applied if the application or segment group, IdP, trusted network, posture, location, Branch Connector group, Cloud Connector group, SAML attribute name, SCIM attribute name, SCIM attribute value (removed in the latest SCIM sync), risk score, machine group, or App Connector group or server group is no longer present; traffic fails if an App Connector group or server group is used in the policy and there are no App Connectors. Client forwarding and timeout policies have their own lists, and a policy using an application segment no longer shared to it, or an application moved to another Microtenant, is also inconsistent (the resolution for the move is to move the application back to the current Microtenant).",
+      "statement": "The restoring article lists inconsistencies for an access policy when the restore is applied if the application or segment group, IdP, trusted network, posture, location, Branch Connector group, Cloud Connector group, SAML attribute name, SCIM attribute name, SCIM attribute value (removed in the latest SCIM sync), risk score, machine group, or App Connector group or server group is no longer present; traffic fails if an App Connector group or server group is used in the policy and there are no App Connectors. Client forwarding and timeout policies have their own lists, and a policy using an application segment no longer shared to it, or an application moved to another Microtenant, is also inconsistent (the resolution for the move is to move the application back to the current Microtenant).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-restoring-policies-and-configurations-backup.json",
           "quotes": [
-            "An inconsistency occurs for an access policy in the following scenarios when a backup is applied: The application or segment group are no longer present.",
+            "An inconsistency occurs for an access policy in the following scenarios when the restore is applied: The application or segment group are no longer present.",
             "The IdP is no longer present.",
             "The risk score is no longer present. The Machine group is no longer present.",
             "The App Connector group or server group is deleted and no longer exists.",
             "Traffic fails if an App Connector group or server group is used in the policy and there are no App Connectors.",
-            "An inconsistency occurs for a client forwarding policy in the following scenarios when a backup is applied:",
-            "An inconsistency occurs for a timeout policy in the following scenarios when a backup is applied:",
-            "An inconsistency occurs for a policy when a backup is applied and the policy is using an application segment that is no longer shared to the policy.",
+            "An inconsistency occurs for a client forwarding policy in the following scenarios when the restore is applied:",
+            "An inconsistency occurs for a timeout policy in the following scenarios when the restore is applied:",
+            "An inconsistency occurs for a policy when the restore is applied and the policy is using an application segment that is no longer shared to the policy.",
             "An inconsistency occurs for an access policy, client forwarding policy, or timeout policy when the application is moved to another Microtenant.",
             "Move the application back to the current Microtenant."
           ]
@@ -324,7 +327,7 @@
             "The SCIM attribute name is no longer present.",
             "The SCIM attribute value is no longer present due to the value being removed in the latest SCIM sync."
           ],
-          "after": "An inconsistency occurs for an access policy in the following scenarios when a backup is applied:"
+          "after": "An inconsistency occurs for an access policy in the following scenarios when the restore is applied:"
         }
       ]
     },
@@ -354,7 +357,7 @@
             "path": "zpa-restoring-policies-and-configurations-backup.json",
             "quotes": [
               "When two or more application segments contain the same domain, they must use the same Bypass settings.",
-              "Ensure the Bypass settings are set to either Use Client Forwarding Policy or On Corporate Network for two or more application segments with the same domain.",
+              "Ensure that the Bypass settings are set to either Use Client Forwarding Policy or On Corporate Network for two or more application segments with the same domain.",
               "conflicting Bypass settings (i.e., Use Client Forwarding Policy, Always, or On Corporate Network)"
             ]
           },
@@ -413,9 +416,9 @@
     },
     "restore-limit-per-day": {
       "kind": "semantic",
-      "title": "Whether there is a daily limit on restores from a backup",
+      "title": "How the daily limit on restores from a backup is counted",
       "status": "open",
-      "detail": "The About Backup and Restore page used to say you can restore policies and configurations from a backup a maximum of 10 times per day. The recapture of 2026-12-02 dropped that sentence, and no captured page states a daily restore limit now. Whether the limit still applies, whether it is counted per backup or per tenant, and in which time zone the day is measured is not stated.",
+      "detail": "The About Backup and Restore page says you can restore policies and configurations from a backup a maximum of 10 times per day. The recapture of 2026-12-02 lacked that sentence; the page has it again (checked 2026-12-29). Whether the limit is counted per backup or per tenant, and in which time zone the day is measured, is not stated.",
       "resolves_with": [
         "source-read",
         "lab-test"

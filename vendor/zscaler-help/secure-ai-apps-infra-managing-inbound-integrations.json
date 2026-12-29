@@ -5,44 +5,169 @@
   "source": {
     "url": "https://help.zscaler.com/secure-ai-apps-infra/managing-inbound-integrations",
     "node": "1547229",
-    "revision": "3260481",
-    "updated": "2026-11-06",
+    "revision": "3266778",
+    "updated": "2026-12-18",
     "updated_basis": "pdf-last-modified"
   },
-  "captured_at": "2026-11-07",
+  "captured_at": "2026-12-19",
   "blocks": [
     {
       "text": "With inbound integration functionality, AI Guard lets a tenant connect to third-party AI platforms that call AI Guard for a policy decision on every prompt and response. The two integrations currently available are:"
     },
     {
-      "item": "Anthropic: Claude sends each prompt and response to AI Guard through inference hooks.",
-      "depth": 0,
-      "strong": [
-        [
-          0,
-          9
-        ]
-      ]
-    },
-    {
-      "item": "Anthropic integration was available previously through the Tenant Settings page. Previous setups made there will keep working and will show up on the Inbound Integrations page. See the Existing Anthropic Integrations section for more information.",
-      "depth": 0
-    },
-    {
-      "item": "Databricks: The Databricks Unity AI Gateway checks every governed model against AI Guard as an external guardrail policy.",
-      "depth": 0,
-      "strong": [
-        [
-          0,
-          10
-        ]
-      ]
-    },
-    {
       "text": "To add or manage inbound integrations, refer to the following instructions:"
     },
     {
-      "item": "Anthropic",
+      "item": "AWS AgentCore",
+      "depth": 0
+    },
+    {
+      "item": "AWS Bedrock AgentCore sends content to AI Guard with the detectors to run on it, AI Guard returns a result for each detector, and AgentCore decides what to do with the results. A request that names no detectors runs the tenant's AI Guard policy instead.",
+      "depth": 0
+    },
+    {
+      "item": "Go to AI Guard > Inbound Integrations.",
+      "depth": 1,
+      "number": 1,
+      "strong": [
+        [
+          6,
+          14
+        ],
+        [
+          17,
+          37
+        ]
+      ]
+    },
+    {
+      "item": "Click Add Integration, then click AWS AgentCore.",
+      "depth": 1,
+      "number": 2,
+      "strong": [
+        [
+          6,
+          21
+        ],
+        [
+          34,
+          47
+        ]
+      ]
+    },
+    {
+      "item": "On the AWS AgentCore Integration page, enter an Integration Name and click Add integration.",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          7,
+          32
+        ],
+        [
+          48,
+          64
+        ],
+        [
+          75,
+          90
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "The integration starts with no credentials. Create one of the following:",
+      "depth": 1,
+      "number": 4
+    },
+    {
+      "item": "OAuth Client Credentials",
+      "depth": 2,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "Under Client Credentials, click Create Credentials. AgentCore posts the client ID and secret to the token endpoint with grant_type=client_credentials, then sends Authorization: Bearer <token>.",
+      "depth": 3,
+      "number": 1,
+      "strong": [
+        [
+          6,
+          24
+        ],
+        [
+          32,
+          50
+        ]
+      ]
+    },
+    {
+      "item": "API Key",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          7
+        ]
+      ]
+    },
+    {
+      "item": "Under API Keys, click Create API Key. AgentCore sends Authorization: Bearer <key> or X-API-Key: <key>.",
+      "depth": 3,
+      "number": 1,
+      "strong": [
+        [
+          6,
+          14
+        ],
+        [
+          22,
+          36
+        ]
+      ]
+    },
+    {
+      "item": "Copy the Client ID and Secret. It will only be shown once.",
+      "depth": 1,
+      "number": 5,
+      "strong": [
+        [
+          9,
+          18
+        ],
+        [
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "item": "Go to AWS AgentCore.",
+      "depth": 1,
+      "number": 6,
+      "strong": [
+        [
+          6,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Configure the AI Guard guardrail with the provided endpoint (https://api.prod.zsaiguard.net/v1/detection/agentcore) and the credentials you copied earlier. Disabling or deleting the integration makes AgentCore fail every guardrail check the integration serves, which can block those calls.",
+      "depth": 1,
+      "number": 7
+    },
+    {
+      "item": "Anthropic Inference Hook",
       "depth": 0
     },
     {
@@ -205,31 +330,9 @@
       ]
     },
     {
-      "item": "Enforce verdicts: Enable.",
+      "item": "Allow for your organization: Enable.",
       "depth": 2,
       "number": 1,
-      "strong": [
-        [
-          0,
-          16
-        ]
-      ]
-    },
-    {
-      "item": "Inference hooks endpoint: Set to https://api.zseclipse.net/v1/detection/anthropic",
-      "depth": 2,
-      "number": 2,
-      "strong": [
-        [
-          0,
-          24
-        ]
-      ]
-    },
-    {
-      "item": "Prompt verdict timeout (ms): 1000ms",
-      "depth": 2,
-      "number": 3,
       "strong": [
         [
           0,
@@ -238,9 +341,97 @@
       ]
     },
     {
-      "item": "Signing secret: Copy this secret for use in AI Guard later. A signing secret is generated automatically on the first save and can be rotated at any time.",
+      "item": "Enforce verdicts: Enable.",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "Inference hooks endpoint: Set to https://api.zsaiguard.net/v1/detection/anthropic",
+      "depth": 2,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "Check prompts and tool calls: Enable.",
       "depth": 2,
       "number": 4,
+      "strong": [
+        [
+          0,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Validate tool calls: Enable.",
+      "depth": 3,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Prompt verdict timeout (ms): 1000ms",
+      "depth": 3,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          27
+        ]
+      ]
+    },
+    {
+      "item": "Check files: Leave off.",
+      "depth": 2,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Failure handling: Allow the request.",
+      "depth": 2,
+      "number": 6,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "Rollout request inspected: 100%.",
+      "depth": 2,
+      "number": 7,
+      "strong": [
+        [
+          0,
+          25
+        ]
+      ]
+    },
+    {
+      "item": "Signing secret: Copy this secret for use in AI Guard later. A signing secret is generated automatically on the first save and can be rotated at any time.",
+      "depth": 2,
+      "number": 8,
       "strong": [
         [
           0,
@@ -251,7 +442,7 @@
     {
       "item": "(Optional) Custom blocked prompt message: Enter a custom block message to show users when a prompt is blocked.",
       "depth": 2,
-      "number": 5,
+      "number": 9,
       "strong": [
         [
           0,
@@ -279,7 +470,7 @@
       ]
     },
     {
-      "item": "Click Add Integration, then select Anthropic.",
+      "item": "Click Add Integration, then click Anthropic Inference Hook.",
       "depth": 1,
       "number": 5,
       "strong": [
@@ -288,18 +479,24 @@
           21
         ],
         [
-          35,
-          44
+          34,
+          58
         ]
       ]
     },
     {
-      "item": "Enter the following:",
+      "item": "On the Anthropic Inference Hook page, do the following:",
       "depth": 1,
-      "number": 6
+      "number": 6,
+      "strong": [
+        [
+          7,
+          31
+        ]
+      ]
     },
     {
-      "item": "Integration Name: Enter a name for the integration.",
+      "item": "Integration Name: Enter a name for your integration.",
       "depth": 2,
       "number": 1,
       "strong": [
@@ -321,7 +518,7 @@
       ]
     },
     {
-      "item": "Signing Secret (starts with whsec_) you saved earlier.",
+      "item": "Signing Secret: Enter your Anthropic Claude signing secret you copied earlier (whsec_...).",
       "depth": 2,
       "number": 3,
       "strong": [
@@ -332,20 +529,57 @@
       ]
     },
     {
-      "item": "(Optional) Leave Run detections on the whole conversation history (Beta) off to check only the latest turn, or turn it on to check the whole conversation on every call.",
-      "depth": 1,
-      "number": 7,
+      "item": "Run detections on the whole conversation history (Beta): Off checks only the latest turn of each conversation. On checks every turn each request.",
+      "depth": 2,
+      "number": 4,
       "strong": [
         [
-          17,
-          72
+          0,
+          55
         ]
       ]
     },
     {
+      "item": "Validate tool calls (Beta): On by default. Check the tool calls the model makes before they run. When off, tool calls are allowed without a policy or an event.",
+      "depth": 2,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "Run detection on tool calls: When checked, your policy's detectors run on tool calls and can block them. When unchecked, tool calls are matched to a policy and recorded as events, but never blocked. Start unchecked to see your tool call traffic first.",
+      "depth": 2,
+      "number": 6,
+      "strong": [
+        [
+          0,
+          27
+        ]
+      ]
+    },
+    {
+      "item": "When AI Guard can't reach a verdict: This applies when, for example, every detector fails, or AI Guard times out or is unavailable. A request that no policy applies to is always allowed. If Anthropic can't reach AI Guard at all, Anthropic's own failure setting applies.",
+      "depth": 2,
+      "number": 7,
+      "strong": [
+        [
+          0,
+          35
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
       "item": "Click Save Integration.",
       "depth": 1,
-      "number": 8,
+      "number": 7,
       "strong": [
         [
           6,
@@ -358,7 +592,7 @@
       "depth": 0
     },
     {
-      "item": "Databricks",
+      "item": "Databricks Unity AI Gateway",
       "depth": 0
     },
     {
@@ -385,7 +619,7 @@
       "depth": 1
     },
     {
-      "item": "Click Add Integration, then click Databricks. The Databricks Integration page appears.",
+      "item": "Click Add Integration, then click Databricks Unity AI Gateway. The Databricks Unity AI Gateway page appears.",
       "depth": 1,
       "number": 2,
       "strong": [
@@ -395,34 +629,34 @@
         ],
         [
           34,
-          44
+          61
         ],
         [
-          50,
-          72
+          67,
+          94
         ]
       ]
     },
     {
-      "item": "On the Databricks Integration page, copy down the Host, API Path, and Token Endpoint to use in configuring Databricks.",
+      "item": "On the Databricks Unity AI Gateway page, copy down the Host, API Path, and Token Endpoint to use in configuring Databricks.",
       "depth": 1,
       "number": 3,
       "strong": [
         [
           7,
-          29
+          34
         ],
         [
-          50,
-          54
+          55,
+          59
         ],
         [
-          56,
-          64
+          61,
+          69
         ],
         [
-          70,
-          84
+          75,
+          89
         ]
       ]
     },
@@ -431,7 +665,7 @@
       "depth": 1
     },
     {
-      "item": "Leave Run detections on the whole conversation history (beta) off while initially setting up the integration.",
+      "item": "Leave Run detections on the whole conversation history (beta) off to check only the latest turn of each conversation. Turn it on to check every turn on every call, which is slower for long conversations.",
       "depth": 1,
       "number": 4,
       "strong": [
@@ -453,9 +687,42 @@
       ]
     },
     {
-      "item": "Click Add Integration.",
+      "item": "Under When AI Guard can't reach a verdict, choose what Databricks is told when AI Guard can't decide. For example, when every detector fails or AI Guard times out:",
       "depth": 1,
       "number": 6,
+      "strong": [
+        [
+          6,
+          41
+        ]
+      ]
+    },
+    {
+      "item": "Allow (fail open): the default: the call goes ahead without inspection.",
+      "depth": 2,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    {
+      "item": "Block (fail closed): AI Guard returns an error, and Databricks blocks the call.",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Click Add Integration.",
+      "depth": 1,
+      "number": 7,
       "strong": [
         [
           6,
@@ -464,9 +731,9 @@
       ]
     },
     {
-      "item": "A window will appear with your Client ID and Client Secret. Copy these to use in configuring Databricks and click Done.",
+      "item": "A window will appear with your Client ID and Client Secret. Copy these to use in configuring Databricks and click Done. They are only shown once.",
       "depth": 1,
-      "number": 7,
+      "number": 8,
       "strong": [
         [
           31,
@@ -487,94 +754,498 @@
       "depth": 1
     },
     {
-      "item": "Go to your Databricks admin account and create a Unity Catalog HTTP connection using the information you copied earlier: Host, API Path, Token Endpoint, Client ID, and Client Secret. Leave the OAuth scope empty.",
+      "item": "Go to your Databricks admin account.",
       "depth": 1,
-      "number": 8,
-      "strong": [
-        [
-          11,
-          35
-        ],
-        [
-          49,
-          78
-        ],
-        [
-          121,
-          125
-        ],
-        [
-          127,
-          135
-        ],
-        [
-          137,
-          151
-        ],
-        [
-          153,
-          162
-        ],
-        [
-          168,
-          181
-        ],
-        [
-          193,
-          204
-        ]
-      ]
+      "number": 9
     },
     {
-      "item": "Attach a policy with guardrail type External to the Model and Model Provider.",
-      "depth": 1,
-      "number": 9,
-      "strong": [
-        [
-          36,
-          44
-        ],
-        [
-          52,
-          57
-        ],
-        [
-          62,
-          76
-        ]
-      ]
-    },
-    {
-      "item": "Pick the connection and the phase (input, output, or both), and leave Policy configuration empty.",
+      "item": "Go to Catalog > External Data > Connections. Click Create connection.",
       "depth": 1,
       "number": 10,
       "strong": [
         [
-          35,
-          40
+          6,
+          13
         ],
         [
-          42,
-          48
+          16,
+          29
         ],
         [
-          53,
-          57
+          32,
+          43
         ],
         [
-          70,
-          90
+          51,
+          68
         ]
       ]
     },
     {
-      "item": "Start in Log mode and wait 60 to 90 seconds before testing. Databricks takes that long to apply a new policy.",
+      "item": "In the Connection basics window, do the following:",
       "depth": 1,
       "number": 11,
       "strong": [
         [
-          9,
+          7,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "Connection name: Enter a name for the connection, such as zscaler_aiguard.",
+      "depth": 2,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Connection type: HTTP.",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Create under a schema: Enable and choose Catalog and Schema.",
+      "depth": 2,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          21
+        ],
+        [
+          41,
+          48
+        ],
+        [
+          53,
+          59
+        ]
+      ]
+    },
+    {
+      "item": "Auth type: OAuth Machine to Machine.",
+      "depth": 2,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "Comment: Optional.",
+      "depth": 2,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          7
+        ]
+      ]
+    },
+    {
+      "item": "Click Next.",
+      "depth": 1,
+      "number": 12,
+      "strong": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "item": "In the Authentication window, do the following:",
+      "depth": 1,
+      "number": 13,
+      "strong": [
+        [
+          7,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "Host: https://api.prod.zsaiguard.net",
+      "depth": 2,
+      "number": 1
+    },
+    {
+      "item": "Port: 443.",
+      "depth": 2,
+      "number": 2
+    },
+    {
+      "item": "Client ID and Client secret: From step 8, enter the secret directly, or choose Use secret to read it from a Databrick's secret.",
+      "depth": 2,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          27
+        ],
+        [
+          79,
+          89
+        ]
+      ]
+    },
+    {
+      "item": "OAuth scope: Leave empty.",
+      "depth": 2,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Advanced options › Auth header: Keep Authorization header (default).",
+      "depth": 2,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          30
+        ],
+        [
+          37,
+          57
+        ]
+      ]
+    },
+    {
+      "item": "Click Next.",
+      "depth": 1,
+      "number": 14,
+      "strong": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "item": "In the Connection details window, do the following:",
+      "depth": 1,
+      "number": 15,
+      "strong": [
+        [
+          7,
+          25
+        ]
+      ]
+    },
+    {
+      "item": "Token endpoint: https://app.prod.zsaiguard.net/api/authorization/v1/oauth/token",
+      "depth": 2,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "item": "Oauth credential exchange method: Keep the default, Header and body.",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          32
+        ],
+        [
+          52,
+          67
+        ]
+      ]
+    },
+    {
+      "item": "Base path: /v1/detection/databricks",
+      "depth": 2,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "Default query parameters: Leave empty.",
+      "depth": 2,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "Click Create connection.",
+      "depth": 1,
+      "number": 16,
+      "strong": [
+        [
+          6,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "Open the connection to check it. Databricks gets a token from AI Guardd straight away, so an Access token expiration time means the credentials work.",
+      "depth": 1,
+      "number": 17,
+      "strong": [
+        [
+          93,
+          116
+        ]
+      ]
+    },
+    {
+      "item": "Open Unity Gateway.",
+      "depth": 1,
+      "number": 18,
+      "strong": [
+        [
+          5,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Open the model, model provider, or MCP service you want governed and go to its Policies (Beta) tab. Click New Policy.",
+      "depth": 1,
+      "number": 19,
+      "strong": [
+        [
+          79,
+          94
+        ],
+        [
+          106,
+          116
+        ]
+      ]
+    },
+    {
+      "item": "Enter a Name and Description (optional).",
+      "depth": 1,
+      "number": 20,
+      "strong": [
+        [
+          8,
           12
+        ],
+        [
+          17,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Under Policy type, choose Guardrail.",
+      "depth": 1,
+      "number": 21,
+      "strong": [
+        [
+          6,
+          17
+        ],
+        [
+          26,
+          35
+        ]
+      ]
+    },
+    {
+      "item": "Under Applied to, choose the principals to govern. For example, All account users. At least one is required. The Scope is already set to the service you opened.",
+      "depth": 1,
+      "number": 22,
+      "strong": [
+        [
+          6,
+          16
+        ],
+        [
+          64,
+          81
+        ],
+        [
+          113,
+          118
+        ]
+      ]
+    },
+    {
+      "item": "Under Guardrail type, choose External.",
+      "depth": 1,
+      "number": 23,
+      "strong": [
+        [
+          6,
+          20
+        ],
+        [
+          29,
+          37
+        ]
+      ]
+    },
+    {
+      "item": "Click Connection. In the Select a connection window, expand the catalog and schema and choose the connection from step 20, and click Confirm.",
+      "depth": 1,
+      "number": 24,
+      "strong": [
+        [
+          6,
+          16
+        ],
+        [
+          25,
+          44
+        ],
+        [
+          133,
+          140
+        ]
+      ]
+    },
+    {
+      "item": "Enter the following:",
+      "depth": 1,
+      "number": 25
+    },
+    {
+      "item": "Path: Leave empty. The connection's base path already points at AI Guard.",
+      "depth": 2,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "item": "Provider configuration: Leave empty. AI Guard doesn't read it.",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "Timeout in seconds: Optional.",
+      "depth": 2,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          18
+        ]
+      ]
+    },
+    {
+      "item": "Phase: Keep both Input guardrails (before the model) and Output guardrails (after the model), or choose one.",
+      "depth": 2,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          5
+        ],
+        [
+          17,
+          33
+        ],
+        [
+          57,
+          74
+        ]
+      ]
+    },
+    {
+      "item": "Conversation window: Databricks' own setting. 10 turns by default. It controls how many recent turns Databricks sends. AI Guard then checks only the latest turn, unless the integration's conversation history switch is on.",
+      "depth": 2,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Select Advanced options and set Mode to Log for your first test. Log runs the guardrail without enforcing it. Response evaluation defaults to Full response evaluation; choose Streaming evaluation if you'd rather check streamed responses in parts.",
+      "depth": 1,
+      "number": 26,
+      "strong": [
+        [
+          7,
+          23
+        ],
+        [
+          32,
+          36
+        ],
+        [
+          40,
+          43
+        ],
+        [
+          142,
+          166
+        ],
+        [
+          175,
+          195
+        ]
+      ]
+    },
+    {
+      "item": "Click Create policy. Databricks takes 60 to 90 seconds to apply a new or changed policy.",
+      "depth": 1,
+      "number": 27,
+      "strong": [
+        [
+          6,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Policies created with the earlier Databricks policy form now show a Legacy tag. Databricks still enforces them, but they can't be edited. To change one, create a new guardrail as above, then open the legacy policy and click Delete policy. Keep only one AI Guard policy per service: a legacy policy whose connection has stale credentials blocks every call, even when the new policy allows it.",
+      "depth": 0,
+      "strong": [
+        [
+          68,
+          74
+        ],
+        [
+          224,
+          237
         ]
       ]
     },
@@ -589,8 +1260,465 @@
       ]
     },
     {
-      "item": "With the integration completed, create a policy to the traffic and create a policy control to set the match criteria so the policy applies to the traffic you intend. To learn more, see Adding and Managing AI Guard Policy Configurations and Managing AI Guard Policy Control.",
+      "item": "With the integration completed, create a policy for the traffic and create a policy control to set the match criteria so the policy applies to the traffic you intend. To learn more, see Adding and Managing AI Guard Policy Configurations and Managing AI Guard Policy Control.",
       "depth": 0
+    },
+    {
+      "item": "OpenAI Inference Hooks",
+      "depth": 0
+    },
+    {
+      "item": "OpenAI Inference Hooks send ChatGPT and Codex prompts, and supported tool calls to AI Guard before they run. AI Guard answers allow or deny, and OpenAI enforces it.",
+      "depth": 0
+    },
+    {
+      "item": "To set up an integration between AI Guard and OpenAI, do the following:",
+      "depth": 0
+    },
+    {
+      "item": "Go to the AI Guard > Inbound Integrations.",
+      "depth": 1,
+      "number": 1,
+      "strong": [
+        [
+          10,
+          18
+        ],
+        [
+          21,
+          41
+        ]
+      ]
+    },
+    {
+      "item": "Click Add Integration, then click OpenAI Inference Hooks. The OpenAI Inference Hooks page appears.",
+      "depth": 1,
+      "number": 2,
+      "strong": [
+        [
+          6,
+          21
+        ],
+        [
+          34,
+          56
+        ],
+        [
+          62,
+          84
+        ]
+      ]
+    },
+    {
+      "item": "On the OpenAI Inference Hooks page, do the following:",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          7,
+          29
+        ]
+      ]
+    },
+    {
+      "item": "Integration Name: Enter a name for your integration.",
+      "depth": 2,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "OpenAI Tenant ID: Enter your OpenAI Tenant ID. The tenant ID OpenAI sends as tenant_id. It can’t be changed later.",
+      "depth": 2,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "OpenAI Workspace ID: Enter your OpenAI Workspace ID. The workspace ID OpenAI sends as workspace_id. One integration per workspace; it can’t be changed later.",
+      "depth": 2,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "How OpenAI Authenticates",
+      "depth": 2,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "Signing secret: OpenAI signs every request with a secret it generates, which you paste into AI Guard.",
+      "depth": 3,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "item": "Signing secret and API key: OpenAI also sends an AI Guard API key you create on the integration, as Authorization: Bearer <key>. Both are required.",
+      "depth": 3,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "Run detections on the whole conversation history (Beta): Off: only the latest turn of each OpenAI conversation is checked. On: every turn is checked again on each call, which is slower for long conversations.",
+      "depth": 2,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          55
+        ]
+      ]
+    },
+    {
+      "item": "Validate tool calls (Beta): On by default. Check the tool calls the model makes before they run. When off, tool calls are allowed without a policy or an event.",
+      "depth": 2,
+      "number": 6,
+      "strong": [
+        [
+          0,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "When AI Guard can't reach a verdict: This applies when, for example, every detector fails, or AI Guard times out or is unavailable. A request that no policy applies to is always allowed. If Anthropic can't reach AI Guard at all, Anthropic's own failure setting applies.",
+      "depth": 2,
+      "number": 7,
+      "strong": [
+        [
+          0,
+          35
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "Click Add integration.",
+      "depth": 1,
+      "number": 4,
+      "strong": [
+        [
+          6,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "Under Add Secret, enter the OpenAI Signing Secret.",
+      "depth": 1,
+      "number": 5,
+      "strong": [
+        [
+          6,
+          16
+        ],
+        [
+          35,
+          49
+        ]
+      ]
+    },
+    {
+      "item": "Go to your OpenAI admin console in a separate tab.",
+      "depth": 1,
+      "number": 6,
+      "strong": [
+        [
+          11,
+          17
+        ]
+      ]
+    },
+    {
+      "item": "Select your workspace, then go to Policy & security > Agent security > Inference hooks. Select Set up connection.",
+      "depth": 1,
+      "number": 7,
+      "strong": [
+        [
+          34,
+          51
+        ],
+        [
+          54,
+          68
+        ],
+        [
+          71,
+          86
+        ],
+        [
+          95,
+          112
+        ]
+      ]
+    },
+    {
+      "item": "Enter the Endpoint URL (https://api.prod.zsaiguard.net/v1/detection/openai) and choose Generate with OpenAI for the signing secret, plus the API key and header if you chose that profile.",
+      "depth": 1,
+      "number": 8,
+      "strong": [
+        [
+          10,
+          22
+        ],
+        [
+          87,
+          107
+        ]
+      ]
+    },
+    {
+      "item": "Choose the prompt-content mode (Current input only or Full transcript), the Provider timeout (1 to 15 seconds, default 5), and Denial and failure handling.",
+      "depth": 1,
+      "number": 9,
+      "strong": [
+        [
+          32,
+          50
+        ],
+        [
+          54,
+          69
+        ],
+        [
+          76,
+          92
+        ],
+        [
+          127,
+          154
+        ]
+      ]
+    },
+    {
+      "item": "Copy the Signing secret and back on the OpenAI Inference Hooks page, enter it under Signing secrets.",
+      "depth": 1,
+      "number": 10,
+      "strong": [
+        [
+          40,
+          62
+        ],
+        [
+          84,
+          99
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "Back in OpenAI, run Test connection. AI Guard answers Allow once the credentials are confirmed.",
+      "depth": 1,
+      "number": 11,
+      "strong": [
+        [
+          20,
+          36
+        ],
+        [
+          54,
+          59
+        ]
+      ]
+    },
+    {
+      "item": "In Inspection settings, click Enable connection, then turn on Inspect prompts and save.",
+      "depth": 1,
+      "number": 12,
+      "strong": [
+        [
+          3,
+          22
+        ],
+        [
+          30,
+          47
+        ],
+        [
+          62,
+          77
+        ]
+      ]
+    },
+    {
+      "item": "TrueFoundry",
+      "depth": 0
+    },
+    {
+      "item": "TrueFoundry's AI Gateway calls AI Guard as its input and output guardrail, on every prompt and response.",
+      "depth": 0
+    },
+    {
+      "item": "To set up an integration between AI Guard and TrueFoundry, do the following:",
+      "depth": 0
+    },
+    {
+      "item": "Go to the AI Guard > Inbound Integrations.",
+      "depth": 1,
+      "number": 1,
+      "strong": [
+        [
+          10,
+          18
+        ],
+        [
+          21,
+          41
+        ]
+      ]
+    },
+    {
+      "item": "Click Add Integration, then click TrueFoundry. The TrueFoundry page appears.",
+      "depth": 1,
+      "number": 2,
+      "strong": [
+        [
+          6,
+          21
+        ],
+        [
+          34,
+          45
+        ],
+        [
+          51,
+          62
+        ]
+      ]
+    },
+    {
+      "item": "On the TrueFoundry page, enter an Integration Name.",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          7,
+          18
+        ],
+        [
+          34,
+          50
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "Click Add Integration.",
+      "depth": 1,
+      "number": 4,
+      "strong": [
+        [
+          6,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "Under API Keys, click Create API Key.",
+      "depth": 1,
+      "number": 5,
+      "strong": [
+        [
+          6,
+          14
+        ],
+        [
+          22,
+          36
+        ]
+      ]
+    },
+    {
+      "item": "In the Create API Key window, enter a label to describe what the key is for (example: TrueFoundry key).",
+      "depth": 1,
+      "number": 6,
+      "strong": [
+        [
+          7,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "Click Create API Key. Copy the key, it is shown only once.",
+      "depth": 1,
+      "number": 7,
+      "strong": [
+        [
+          6,
+          20
+        ]
+      ]
+    },
+    {
+      "item": "Go to your TrueFoundry admin console.",
+      "depth": 1,
+      "number": 8
+    },
+    {
+      "item": "Add a guardrail in the AI Gateway that calls the Endpoint (https://api.prod.zsaiguard.net/v1/detection/truefoundry) with the previously saved API key in the Authorization: Bearer header, for input, output or both.",
+      "depth": 1,
+      "number": 9
+    },
+    {
+      "item": "Choose the guardrail's enforcement strategy (for example: Enforce, Enforce But Ignore On Error, or Audit).",
+      "depth": 1,
+      "number": 10,
+      "strong": [
+        [
+          58,
+          65
+        ],
+        [
+          67,
+          94
+        ],
+        [
+          99,
+          104
+        ]
+      ]
     }
   ]
 }

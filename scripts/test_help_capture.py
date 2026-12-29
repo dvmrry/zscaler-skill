@@ -101,6 +101,34 @@ def test_a_toggled_block_moves_under_its_link_and_a_commented_out_one_is_dropped
     assert blocks == [{"text": "Steps"}, {"text": "Step one."}, {"text": "After."}]
 
 
+def test_a_toggle_link_opens_its_block_wherever_its_href_stands():
+    # The access policy page's link, 2026-12-16: an id before the href lost every criteria section.
+    _, blocks = render(
+        '<h3>T</h3><p><a id="#criteria" href="#criteria">View the criteria.</a></p><p>After.</p>'
+        '<div class="subc"><a class="ck-anchor" id="criteria"></a><p>Who: <a href="#saml">SAML</a></p></div>'
+        '<div class="subc"><a class="ck-anchor" id="saml"></a><p>Choose an attribute.</p></div>'
+    )
+    assert [b["text"] for b in blocks] == ["View the criteria.", "Who: SAML", "Choose an attribute.", "After."]
+
+
+def test_a_toggled_block_that_stands_before_the_block_with_its_link_is_kept():
+    _, blocks = render(
+        '<h3>T</h3><p><a href="#outer">Open</a></p>'
+        '<div class="subc"><a class="ck-anchor" id="inner"></a><p>Inner.</p></div>'
+        '<div class="subc"><a class="ck-anchor" id="outer"></a><p>Outer: <a href="#inner">more</a></p></div>'
+    )
+    assert [b["text"] for b in blocks] == ["Open", "Outer: more", "Inner."]
+
+
+def test_toggled_blocks_that_only_open_each_other_are_kept_at_the_end():
+    _, blocks = render(
+        '<h3>T</h3><p>Main.</p>'
+        '<div class="subc"><a class="ck-anchor" id="a"></a><p>A <a href="#b">b</a></p></div>'
+        '<div class="subc"><a class="ck-anchor" id="b"></a><p>B <a href="#a">a</a></p></div>'
+    )
+    assert [b["text"] for b in blocks] == ["Main.", "A b", "B a"]
+
+
 def test_a_toggled_block_that_never_closes_runs_to_the_end():
     _, blocks = render('<h3>T</h3><p><a href="#x">Steps</a></p><p>After.</p>'
                        '<div class="subc"><a class="ck-anchor" id="x"></a><p>Step one.')

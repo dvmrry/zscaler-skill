@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Obtaining Privileged Session Recording Details Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/obtaining-privileged-session-recording-details-using-api",
+    "node": "1546825",
+    "revision": "3263018",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) session recording use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and Accessing Privileged Sessions."
+    },
+    {
+      "heading": "Getting a Privileged Session Recording",
+      "level": 1
+    },
+    {
+      "text": "To get the recording details and particpants for a privileged session:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/privilegedSessions/{sessionId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionId: The unique identifier of the privileged session.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant associated with the privileged session. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/privilegedSessions/pra-session-001?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"consoleName\": \"Production SSH Console\", \"duration\": 900, \"id\": 145260601092866514, \"participants\": [ { \"loginUsername\": \"admin@example.com\", \"participationEndTime\": 1792628100, \"participationStartTime\": 1792627200, \"privilegedSessionId\": 145260601092866514, \"sharingMode\": \"CONTROL\" } ], \"policyName\": \"Privileged SSH Access\", \"protocolType\": \"SSH\", \"recordingEndTime\": 1792628100, \"recordingStartTime\": 1792627200, \"recordingStatus\": \"AVAILABLE\", \"microtenantId\": 0, \"sessionId\": \"pra-session-001\" }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Generating a Privileged Session Recording Download URL",
+      "level": 1
+    },
+    {
+      "text": "To generate a temporary, pre-signed download URL for an available privileged session recording:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/privilegedSessions/{sessionId}/download-url?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionId: The unique identifier of the privileged session.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant associated with the privileged session. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA cloud service API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/privilegedSessions/pra-session-001/download-url?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "\"<pre-signed_download_url>\"",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}
