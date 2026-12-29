@@ -3,7 +3,7 @@ Also called: zms agent manager; microsegmentation agent install; eyez agent; mic
 
 Agents are installed on server workloads (virtual machines, bare metal servers or Kubernetes clusters) and can be installed with configuration management tools that handle Windows .msi files or Linux .deb and .rpm files. [zms.agents:install-tooling]
 
-**Agent list.** The Agents page lists each agent's Name, Type, Current Software Version, Connection Status and Admin Status. [zms.agents:agents-columns]
+**Agent list.** The Agents page lists each agent's Name, Type, Current Software Version, Connection Status, Health Status and Admin Status. [zms.agents:agents-columns]
 
 **Agent manager.** Before installing the agent manager a signing certificate for Microsegmentation agents must exist; a common practice is a new intermediate certificate named Microsegmentation with the root as parent and Client Certificate Type set to None. [zms.agents:manager-prereq-cert] After the agent manager is installed it automatically downloads and installs the agent version in the agent group's version profile, and the agent then connects to the Zscaler Zero Trust Exchange. [zms.agents:manager-installs-agent] If the agent service fails to start or the agent fails to register with the ZTE, the documented likely cause is a firewall or security appliance interfering with its outbound mTLS connection; the fix is to permit outbound port 443 without DPI or similar measures. [zms.agents:install-failure-mtls] The agent and agent manager are removed on Debian with `apt remove -y eyez-agentmanager eyez-agent`, on RPM systems with `yum remove -y eyez-agentmanager eyez-agent`, and on Windows by uninstalling EyezAgent and EyezAgentManager. [zms.agents:uninstall-commands]
 

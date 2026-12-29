@@ -26,7 +26,7 @@
     },
     {
       "label": "Verdicts and statuses.",
-      "text": "{{verdicts}} {{statuses}} {{status-customization}} The statuses the Ready to Remediate and Remediated names refer to are not defined {{gap:status-definitions}}."
+      "text": "{{verdicts}} {{statuses}} {{status-customization}} {{ready-to-remediate-scope}} Which status buckets exist by default is open {{gap:status-definitions}}."
     },
     {
       "label": "Playbooks.",
@@ -34,12 +34,12 @@
     },
     {
       "label": "Custom incidents.",
-      "text": "{{custom-incident}} {{custom-incident-examples}} {{ready-to-remediate-scope}} How the drawer's examples relate to the lists is open {{gap:drawer-example-values}}."
+      "text": "{{custom-incident}} {{custom-incident-examples}} How the drawer's examples relate to the lists is open {{gap:drawer-example-values}}."
     }
   ],
   "checks": [
     {
-      "do": "Which verdict and status values an analyst can set: the Taking Action on Incidents page lists them; the Create Incident from Alerts drawer gives different examples.",
+      "do": "Which statuses an analyst or agent can set and which verdict goes with each: the Taking Action on Incidents page lists them; the Create Incident from Alerts drawer gives different examples.",
       "uses": [
         "verdicts",
         "statuses",
@@ -111,27 +111,29 @@
       "conditions": "Changed on the help page by 2026-12-15 (checked 2026-12-16): previously \"tabs Details, Affected Entities, Timeline, Attack Path (events overlaid on the MITRE ATT&CK matrix), Analysis (leads explored by the Investigation Agent), Alerts (the alerts and sources the Enrichment and Correlation Agents used to create the incident), Activity (an audit log) and Comments\""
     },
     "verdicts": {
-      "statement": "The Taking Action on Incidents page lists six verdicts that analysts and agents can set: Benign, False Positive, Inconclusive, Malicious, Suspicious and True Positive. The verdict is in the top-left region of the Incident Detail page.",
+      "statement": "The Taking Action on Incidents page lists five verdicts that are updated based on the status an analyst or agent selects: Pending (status Ready to Investigate or Investigating), Inconclusive (Needs Follow-up (Inconclusive)), Suspicious (Needs Follow-up (Suspicious)), Malicious (Ready to Remediate, Acknowledged, Remediated, or Not Remediated (Risk Accepted)) and Benign (Closed, Not Remediated (Testing), Not Remediated (Sanctioned), or Not Remediated (False Positive)). The verdict is in the top-left region of the Incident Detail page.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "agentic-soc-taking-action-incidents.json",
           "quotes": [
-            "Analysts and agents can set the following verdicts:",
+            "The following verdicts are updated based on the status selected by an analyst or agent:",
             "The Incident Detail page appears. The verdict is located in the top-left region of the page.",
-            "Benign: The incident is confirmed to pose no security risk or was successfully blocked inline by existing controls (e.g., ZIA inline policy block).",
-            "False Positive: The incident is determined to be a benign event or authorized activity incorrectly flagged as a security threat.",
+            "Pending: The incident's investigation has not started. Incidents with the status Ready to Investigate or Investigating set the verdict to Pending.",
             "Inconclusive: The incident is unable to be assigned a definitive conclusion automatically due to insufficient telemetry or data access constraints",
-            "Malicious: The incident is a confirmed security threat requiring active remediation or containment workflows.",
+            "Incidents with the status Needs Follow-up (Inconclusive) set the verdict to Inconclusive.",
             "Suspicious: The incident is flagged with potential threat indicators requiring specialized human expertise",
-            "True Positive: The incident is a verified security event"
+            "Incidents with the status Needs Follow-up (Suspicious) set the verdict to Suspicious.",
+            "Malicious: The incident is a confirmed security threat requiring active remediation or containment workflows. Incidents with the status Ready to Remediate, Acknowledged, Remediated, or Not Remediated (Risk Accepted) set the verdict to Malicious.",
+            "Benign: The incident is confirmed to pose no security risk or was successfully blocked inline by existing controls",
+            "Incidents with the status Closed, Not Remediated (Testing), Not Remediated (Sanctioned), or Not Remediated (False Positive) set the verdict to Benign."
           ]
         }
       ]
     },
     "statuses": {
-      "statement": "The Taking Action on Incidents page lists these statuses that analysts and AI agents can set: Discovered, Opened, Acknowledged, Not Remediated (with the reasons Testing, False Positive and Authorized Activity), Confirmed and Closed. Confirmed means the incident is closed and the assigned verdict is confirmed correct; Closed means it is closed without passing judgment on the verdict. The status is in the top-right region of the Incident Detail page.",
+      "statement": "The Taking Action on Incidents page lists these statuses that analysts and AI agents can set, by group: New (Ready to Investigate), In Progress (Investigating), Needs Follow-up (Needs Follow-up (Inconclusive) and Needs Follow-up (Suspicious)), Needs Remediation (Ready to Remediate), Remediating (Acknowledged) and Closed (Closed, Remediated, and Not Remediated with the reasons Risk Accepted, Testing, Sanctioned and False Positive). The status is in the top-right region of the Incident Detail page.",
       "tier": "A",
       "evidence": [
         {
@@ -140,15 +142,18 @@
           "quotes": [
             "Analysts and AI agents can set the following statuses:",
             "The Incident Detail page appears. The status is located in the top-right region of the page.",
-            "Discovered: The incident was first identified via a series of alerts before any investigation has begun.",
-            "Opened: An analyst has begun actively investigating the incident.",
-            "Acknowledged: The incident has been reviewed and confirmed to be a legitimate issue requiring further action.",
-            "Not Remediated:",
-            "Testing: The activity was performed as part of explicit security testing, such as penetration testing.",
-            "False Positive: The incident was investigated and determined not to be a security threat.",
-            "Authorized Activity: The activity under investigation was necessary for a valid job function.",
-            "Confirmed: The incident is closed and the assigned verdict is confirmed to be correct.",
-            "Closed: The incident is closed without passing judgment on the assigned verdict."
+            "- New:\n  - Ready to Investigate: The incident has been created and is awaiting initial review, triage, or assignment.",
+            "- In Progress:\n  - Investigating: An analyst is actively examining available evidence",
+            "- Needs Follow-up:\n  - Needs Follow-up (Inconclusive): Available evidence is insufficient to confirm whether the activity is benign or malicious.",
+            "Needs Follow-up (Suspicious): The activity shows indicators of potentially malicious or unauthorized behavior",
+            "- Needs Remediation:\n  - Ready to Remediate: The required remediation actions have been identified, approved, or assigned",
+            "- Remediating:\n  - Acknowledged: The incident has been reviewed and accepted by the responsible owner or responder.",
+            "- Closed:\n  - Closed: The incident investigation and any required follow-up have been completed, and the incident has reached a final disposition.",
+            "Remediated: Corrective actions have been completed and verified, and the identified threat, exposure, or policy violation has been resolved.",
+            "Not Remediated (Risk Accepted): The identified risk has not been remediated because an authorized business or risk owner has formally accepted the residual risk.",
+            "Not Remediated (Testing): The activity was determined to be related to authorized testing, validation, simulation, or assessment activity",
+            "Not Remediated (Sanctioned): The activity or condition was determined to be authorized, approved, or sanctioned by the organization",
+            "Not Remediated (False Positive): The incident was determined not to represent actual suspicious, malicious, unauthorized, or policy-violating activity."
           ]
         }
       ]
@@ -188,7 +193,7 @@
       ]
     },
     "custom-incident-examples": {
-      "statement": "The Creating a Custom Incident page gives the example statuses Discovered, Remediated and Confirmed and the example verdicts Accepted, Executed and Partial for the drawer's drop-downs, while the Taking Action on Incidents page has its own lists of verdicts and statuses that analysts and agents can set.",
+      "statement": "The Creating a Custom Incident page gives the example statuses Discovered, Remediated and Confirmed and the example verdicts Accepted, Executed and Partial for the drawer's drop-downs, while the Taking Action on Incidents page has its own lists: the statuses that analysts and AI agents can set, and the verdicts updated based on the selected status.",
       "tier": "A",
       "evidence": [
         {
@@ -203,27 +208,26 @@
           "source": "zscaler-help",
           "path": "agentic-soc-taking-action-incidents.json",
           "quotes": [
-            "Analysts and agents can set the following verdicts:",
+            "The following verdicts are updated based on the status selected by an analyst or agent:",
             "Analysts and AI agents can set the following statuses:"
           ]
         }
       ],
-      "conditions": "Rests on an absence in the captured Taking Action page: reading its two lists in full, the verdicts are Benign, False Positive, Inconclusive, Malicious, Suspicious and True Positive (none of Accepted, Executed, Partial) and the statuses are Discovered, Opened, Acknowledged, Not Remediated, Confirmed and Closed (no status named Remediated). The page's own wording is \"e.g.\", so the examples do not say the drop-downs offer only those values; the comparison is of the examples against the other page's lists."
+      "conditions": "Rests on an absence in the captured Taking Action page: reading its two lists in full, the verdicts are Pending, Inconclusive, Suspicious, Malicious and Benign (none of Accepted, Executed, Partial) and the statuses include Remediated but none named Discovered or Confirmed. The drawer page's own wording is \"e.g.\", so the examples do not say the drop-downs offer only those values; the comparison is of the examples against the other page's lists."
     },
     "ready-to-remediate-scope": {
-      "statement": "The Taking Action on Incidents page names the status Ready to Remediate in its playbook paragraph, while its own list of statuses that analysts and AI agents can set does not include it.",
+      "statement": "On the Taking Action on Incidents page, the status Ready to Remediate, listed under Needs Remediation, means the required remediation actions have been identified, approved, or assigned and the incident is ready for remediation work to begin. The page's playbook paragraph gives an update to that status as an example of when playbooks are typically executed.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "agentic-soc-taking-action-incidents.json",
           "quotes": [
-            "Analysts and AI agents can set the following statuses:",
-            "the status is updated to Ready to Remediate."
+            "- Needs Remediation:\n  - Ready to Remediate: The required remediation actions have been identified, approved, or assigned, and the incident is ready for remediation work to begin.",
+            "Playbooks are typically executed when an incident requires remediation, such as when the verdict is set to Malicious or the status is updated to Ready to Remediate."
           ]
         }
-      ],
-      "conditions": "Rests on an absence in the captured page: its status list (Discovered, Opened, Acknowledged, Not Remediated, Confirmed, Closed) has no Ready to Remediate entry."
+      ]
     },
     "status-customization": {
       "statement": "Incident and alert statuses have a default set, and you can configure existing statuses (for example reorder and rename) and create new ones on the Statuses page, choosing Alert or Incident from the Entity Type drop-down menu. A new status is added within one of the existing buckets with Add Status, and when you add a bucket with Add Bucket, its Closed and Remediated options select whether the bucket automatically includes the status.",
@@ -265,9 +269,9 @@
   "gaps": {
     "status-definitions": {
       "kind": "semantic",
-      "title": "What Ready to Remediate and Remediated mean, and which buckets exist by default",
+      "title": "Which status buckets exist by default",
       "status": "open",
-      "detail": "The Taking Action page names Ready to Remediate and the custom-incident drawer gives Remediated as an example status, but no captured page defines either, and none names the default status buckets that the Closed and Remediated bucket options refer to.",
+      "detail": "The Taking Action page groups its statuses under New, In Progress, Needs Follow-up, Needs Remediation, Remediating and Closed and defines each status, Ready to Remediate and Remediated included, but it does not call the groups buckets, and no captured page names the default status buckets on the Statuses page or says which have the Closed and Remediated bucket options selected.",
       "resolves_with": [
         "source-read",
         "lab-test"
@@ -277,7 +281,7 @@
       "kind": "semantic",
       "title": "How the drawer's example verdicts and statuses relate to the lists",
       "status": "open",
-      "detail": "The drawer's examples (Accepted, Executed, Partial; Remediated) are not in the Taking Action page's lists, and the page words them as e.g. No captured source says which values the Create Incident from Alerts drop-downs offer.",
+      "detail": "The drawer's example verdicts (Accepted, Executed, Partial) and two of its example statuses (Discovered, Confirmed) are not in the Taking Action page's lists, and the page words them as e.g. No captured source says which values the Create Incident from Alerts drop-downs offer.",
       "resolves_with": [
         "lab-test",
         "source-read"

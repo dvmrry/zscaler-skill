@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Configuring IP Address Objects Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/configuring-ip-address-objects-using-api",
+    "node": "1546891",
+    "revision": "3263012",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) IP address object use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and About IP Address Objects."
+    },
+    {
+      "heading": "Getting Details of All IP Address Objects",
+      "level": 1
+    },
+    {
+      "text": "To get a paginated list of all IP address objects for a customer, with optional search and sorting:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/networkGroups?search={search}&page={page}&pagesize={pagesize}&sortBy={sortBy}&sortDir={sortDir}µtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "search: The search string used to support search by features and fields for the API. This field is not required, and the value is a string. The search string values are in the format fieldName operator fieldValue. Only search string values that correspond to the values for valid fields and filters are supported. For example, the string name EQ Test IP address object is supported for the Name filter, using the Equals (EQ) operator, for the filter value set to Test BGP Router.",
+      "depth": 1,
+      "strong": [
+        [
+          338,
+          368
+        ],
+        [
+          390,
+          394
+        ],
+        [
+          413,
+          424
+        ],
+        [
+          463,
+          478
+        ]
+      ]
+    },
+    {
+      "item": "page: Indicates the page. If not provided, the default value is 1. This field is not required, and the value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "pagesize: Indicates the page size. If not provided, the default page size is 20. The max page size is 500. This field is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "sortBy: Indicates the sortBy field name that is used to sort the results. If not provided, the results are sorted by modifiedTime. This field is not required, and the value is a string. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "id",
+      "depth": 2
+    },
+    {
+      "item": "name",
+      "depth": 2
+    },
+    {
+      "item": "creationTime",
+      "depth": 2
+    },
+    {
+      "item": "modifiedTime",
+      "depth": 2
+    },
+    {
+      "item": "sortDir: Specifies the sort direction (i.e., ascending or descending order). This field is not required, and the value is an enum. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "ASC: Sorts in ascending order.",
+      "depth": 2
+    },
+    {
+      "item": "DSC: Sorts in descending order.",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass Microtenant as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/networkGroups?page=1&pagesize=20&sortBy=name&sortDir=ASCµtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"currentCount\": 1, \"list\": [ { \"id\": 217311604503480320, \"name\": \"Internal-Servers\", \"cidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"ipRanges\": [\"192.168.2.1\", \"192.168.2.100\"], \"customerId\": 72059816683503616, \"microtenantId\": 0, \"creationTime\": 1792627200, \"modifiedTime\": 1792627200, \"modifiedBy\": 145260601092866482, \"isDeleted\": 0 } ], \"message\": null, \"totalCount\": 1, \"totalPages\": 1 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting Details of an IP Address Object",
+      "level": 1
+    },
+    {
+      "text": "To get the details of an IP address object by its unique identifier:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/networkGroups/{groupId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "groupId: The unique identifier of the IP address object. To learn more, see Getting Details of All IP Address Objects.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass Microtenant as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/networkGroups/217311604503480320?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"id\": 217311604503480320, \"name\": \"Internal-Servers\", \"cidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"ipRanges\": [\"192.168.2.1\", \"192.168.2.100\"], \"customerId\": 72059816683503616, \"microtenantId\": 0, \"creationTime\": 1792627200, \"modifiedTime\": 1792627200, \"modifiedBy\": 145260601092866482, \"isDeleted\": 0 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Creating an IP Address Object",
+      "level": 1
+    },
+    {
+      "text": "To create an IP address address object for a customer:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/networkGroups?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass Microtenant as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Using the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "name: The name of the IP address object.",
+      "depth": 1
+    },
+    {
+      "item": "cidrs: The valid canonical IPv4 or IPv6 individual IP addresses and IP addresses using Classless Inter-Domain Routing (CIDR) notation. The maximum number of entries is 64 IP addresses. IP addresses using CIDR notation that have host bits set are rejected. This field is not required, and the supported value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "ipRanges: The IPv4 start-end pairs. The list must contain an even number of entries, each start must be lower than its end, and ranges cannot overlap. IPv6 ranges are not supported. The maximum number of entries is 128 and represents 64 ranges. This field is not required, and the supported value is an array strings.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"<IP address object name>\", \"cidrs\": [\"<IPv4 or IPv6 address using CIDR notation>\", \"<IPv4 or IPv6 address>\"], \"ipRanges\": [\"<IPv4 address starting range>\", \"<IPv4 address ending range>\", \"<IPv4 address starting range>\", \"<IPv4 address ending range>\"] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"Internal-Servers\", \"cidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"ipRanges\": [\"192.168.2.1\", \"192.168.2.100\", \"172.16.0.10\", \"172.16.0.50\"] }",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"id\": 217311604503480320, \"name\": \"Internal-Servers\", \"cidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"ipRanges\": [\"192.168.2.1\", \"192.168.2.100\", \"172.16.0.10\", \"172.16.0.50\"], \"customerId\": 72059816683503616, \"microtenantId\": 0, \"creationTime\": 1792627200, \"modifiedTime\": 1792627200, \"modifiedBy\": 145260601092866482, \"isDeleted\": 0 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating an IP Address Object",
+      "level": 1
+    },
+    {
+      "text": "To update an existing IP address object's name, CIDRs, and IP address ranges:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/networkGroups/{groupId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "groupId: The unique identifier of the IP address object. To learn more, see Getting Details of All IP Address Objects.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass Microtenant as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/networkGroups/217311604503480320?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Using the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "name: The name of the IP address object.",
+      "depth": 1
+    },
+    {
+      "item": "cidrs: The valid canonical IPv4 or IPv6 individual IP addresses and IP addresses using Classless Inter-Domain Routing (CIDR) notation. The maximum number of entries is 64 IP addresses. IP addresses using CIDR notation that have host bits set are rejected. This field is not required, and the supported value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "ipRanges: The IPv4 start-end pairs. The list must contain an even number of entries, each start must be lower than its end, and ranges cannot overlap. IPv6 ranges are not supported. The maximum number of entries is 128 and represents 64 ranges. This field is not required, and the supported value is an array strings.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"<IP address object name>\", \"cidrs\": [\"<IPv4 or IPv6 address using CIDR notation>\", \"<IPv4 or IPv6 address>\"], \"ipRanges\": [\"<IPv4 address starting range>\", \"<IPv4 address ending range>\", \"<IPv4 address starting range>\", \"<IPv4 address ending range>\"] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"Internal-Servers\", \"cidrs\": [\"192.168.1.0/24\", \"10.0.0.5\"], \"ipRanges\": [\"192.168.2.1\", \"192.168.2.100\", \"172.16.0.10\", \"172.16.0.50\"] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Deleting an IP Address Object",
+      "level": 1
+    },
+    {
+      "text": "To delete an IP address object:"
+    },
+    {
+      "item": "Send a DELETE request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/np/networkGroups/{groupId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "groupId: The unique identifier of the IP address object. To learn more, see Getting Details of All IP Address Objects.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass Microtenant as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/np/networkGroups/217311604503480320?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "An IP address object that is associated with a VPN access policy rule cannot be deleted."
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

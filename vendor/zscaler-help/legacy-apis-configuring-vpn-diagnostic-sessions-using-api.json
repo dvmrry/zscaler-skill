@@ -1,0 +1,763 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Configuring VPN Diagnostic Sessions Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/configuring-vpn-diagnostic-sessions-using-api",
+    "node": "1546875",
+    "revision": "3263016",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on VPN diagnostic session use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and Configuring VPN Diagnostic Sessions."
+    },
+    {
+      "heading": "Searching VPN Diagnostic Sessions",
+      "level": 1
+    },
+    {
+      "text": "To get paginated sessions matching a time range and search criteria:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/search/startTime/{startTime}/endTime/{endTime}/pageNum/{pageNum}/pageSize/{pageSize}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "startTime: The start time in Unix epoch seconds that the session is created. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "endTime: The end time in Unix epoch seconds that the session is created. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "pageNum: The page number. This field is required, and the supported value is an integer.",
+      "depth": 1
+    },
+    {
+      "item": "pageSize: Specifies the page size. If not provided, the default page size is 20. The maximum page size is 500.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npCommandProbeSession/search/startTime/1792540800/endTime/1792627200/pageNum/1/pageSize/20?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "filterBy: The search filters. This field is not required, and the value is an array.",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].filterName: The filter names. This field is not required, and the value is a string. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "npConnectorName_id: Corresponds to the Network Connectors filter. The filterBy[].value for this field is the unique identifier of the Network Connector.",
+      "depth": 2,
+      "strong": [
+        [
+          39,
+          57
+        ]
+      ]
+    },
+    {
+      "item": "npConnectorGroupName_id: Corresponds to the Network Connector Groups filter. The filterBy[].value for this field is the unique identifier of the Network Connector group.",
+      "depth": 2,
+      "strong": [
+        [
+          44,
+          68
+        ]
+      ]
+    },
+    {
+      "item": "npGatewayName_id: Corresponds to the VPN Service Edges filter. The filterBy[].value for this field is the unique identifier of the VPN Service Edge.",
+      "depth": 2,
+      "strong": [
+        [
+          37,
+          54
+        ]
+      ]
+    },
+    {
+      "item": "status: Corresponds to the Status filter. The filterBy[].value for this field is the status of the VPN diagnostic session.",
+      "depth": 2,
+      "strong": [
+        [
+          27,
+          33
+        ]
+      ]
+    },
+    {
+      "item": "name: Corresponds to the Sessions filter. The filterBy[].value for this field is the name of the VPN diagnostic session.",
+      "depth": 2,
+      "strong": [
+        [
+          25,
+          33
+        ]
+      ]
+    },
+    {
+      "item": "To learn more, see About VPN Support Information.",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].operator: The operator of the filter. This field is not required, and the value is a string. The supported value is EQ (i.e., Equals).",
+      "depth": 1
+    },
+    {
+      "item": "filterby[].value: A single search value. This field is not required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "filterby[].values: The search values. This field is not required, and the value is an array.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"filterBy\": [ {\"filterName\": \"<string>\", \"operator\": \"<string>\", \"value\": \"<string>\"} ] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"filterBy\": [ {\"filterName\": \"status\", \"operator\": \"EQ\", \"value\": \"COMPLETED\"} ] }",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"currentCount\": 1, \"list\": [{\"name\": \"TestSession_ABC\", \"sessionUuid\": \"a1b2c3d4\", \"status\": \"COMPLETED\"}], \"message\": null, \"totalCount\": 1, \"totalPages\": 1 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting VPN Diagnostic Session Details",
+      "level": 1
+    },
+    {
+      "text": "To get a session, its entities, and command details:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/{sessionUuid}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionUuid: The unique identifier of the session.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npCommandProbeSession/a1b2c3d4?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"sessionUuid\": \"a1b2c3d4\", \"actions\": [\"ICMP_PING\"], \"targets\": [\"10.10.10.10\"], \"npConnectorTargets\": [], \"duration\": 60, \"notes\": \"Packet capture for incident INC-42\", \"commandProbeEntityViews\": [ { \"entityId\": 145260601092866514, \"entityName\": \"np-connector-01\", \"entityType\": \"NP_ASSISTANT\", \"startTime\": 1792627200, \"endTime\": 1792627260, \"status\": \"COMPLETED\", \"commandProbeViewList\": [ {\"commandUuid\": \"c9f8e7d6\", \"action\": \"ICMP_PING\", \"target\": \"10.10.10.10\", \"npConnectorTarget\": \"\", \"status\": \"COMPLETED\", \"startTime\": 1792627200, \"endTime\": 1792627230, \"content\": \"Command completed\", \"downloadLinks\": []} ] } ] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting VPN Diagnostic Session Entity Details",
+      "level": 1
+    },
+    {
+      "text": "To get session entity details and session records:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/{sessionUuid}/entity/{entityId}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionUuid: The unique identifier of the session.",
+      "depth": 1
+    },
+    {
+      "item": "entityId: The unqiue identifier of the Network Connector, Network Connector group, or VPN Service Edge.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npCommandProbeSession/a1b2c3d4/entity/145260601092866514?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"entityId\": 145260601092866514, \"entityName\": \"np-connector-01\", \"entityType\": \"NP_ASSISTANT\", \"startTime\": 1792627200, \"endTime\": 1792627260, \"status\": \"COMPLETED\", \"commandProbeViewList\": [ {\"commandUuid\": \"c9f8e7d6\", \"action\": \"ICMP_PING\", \"target\": \"10.10.10.10\", \"npConnectorTarget\": \"\", \"status\": \"COMPLETED\", \"startTime\": 1792627200, \"endTime\": 1792627230, \"content\": \"Command completed\", \"downloadLinks\": []} ] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Downloading the VPN Diagnostic Session Output",
+      "level": 1
+    },
+    {
+      "text": "To download the text output for a VPN diagnostic command, session, system, or entity object:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/output/{objectString}/download?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "objectString: The encoded object identifier for the command, session, system, or entity output. This field is required, and the value is a string. The following objectString values are accepted:",
+      "depth": 1
+    },
+    {
+      "item": "command:<uuid>",
+      "depth": 2
+    },
+    {
+      "item": "entity:<sessionUuid>:<entityId>",
+      "depth": 2
+    },
+    {
+      "item": "session:<sessionUuid>",
+      "depth": 2
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "View an example response",
+      "depth": 0
+    },
+    {
+      "item": "Content-Type: application/json Content-Disposition: attachment; filename=<name>.json",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200, and downloads a text output file. The content of the body includes the stored and concatenated JSON output of each command. For file-upload actions (e.g., PCAP or GET_LOGS), the body is the S3 object instead. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Running a New VPN Diagnostic Session",
+      "level": 1
+    },
+    {
+      "text": "To run a new VPN diagnostic session for selected entities, actions, and targets:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "filterBy: The search filters defining the session. The session actions and at least one entity filter must be included. This field is not required, and the value is an array.",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].commaSepValues: The filter values represented as a comma-separated string. This field is not required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].filterName: The filter names. This field is not required, and the value is a string. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "actions: The command for the VPN diagnostic session.",
+      "depth": 2
+    },
+    {
+      "item": "View the supported actions.",
+      "depth": 3
+    },
+    {
+      "item": "CLEAR_BGP: The command to reset all Border Gateway Protocol (BGP) sessions, or a specific peer BGP session, forcing a BGP reconnection.",
+      "depth": 4
+    },
+    {
+      "item": "CONFIG_VALIDATE: The command to trigger the BGP config validation of the selected config mode (Generated or Override) and provide the validation output.",
+      "depth": 4
+    },
+    {
+      "item": "CONFIG_STATUS: The command to trigger the BGP config validation and provide the config status of BGP for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "CONFIG_STATUS_DETAILS: The command to trigger the BGP config validation based on current config mode and provide the detailed validation output.",
+      "depth": 4
+    },
+    {
+      "item": "CRYPTO_PING: The crypto ping command verifies connectivity between your VPN Service Edge and one or more Network Connector. This command is exclusive and cannot be run with other commands. This command can only be run from a VPN Service Edge.",
+      "depth": 4
+    },
+    {
+      "item": "DNSLOOKUP_A_RECORD: The DNS lookup command to resolve the A record. Ports are not specified in DNS lookup commands.",
+      "depth": 4
+    },
+    {
+      "item": "DNSLOOKUP_AAAA_RECORD: The DNS lookup command to resolve the AAAA record. Ports are not specified in DNS lookup commands.",
+      "depth": 4
+    },
+    {
+      "item": "DNSLOOKUP_SRV_RECORD: The DNS lookup command to resolve the SRV record. Ports are not specified in DNS lookup commands.",
+      "depth": 4
+    },
+    {
+      "item": "FAILED_CONFIG: The command to display the last generated BGP configuration that failed to apply to the BGP service.",
+      "depth": 4
+    },
+    {
+      "item": "GENERATED_CONFIG: The command to display the last generated configuration of the BGP service.",
+      "depth": 4
+    },
+    {
+      "item": "GET_LOGS: The command to fetch the logs of the BGP service.",
+      "depth": 4
+    },
+    {
+      "item": "ICMP_PING: The Internet Control Message Protocol (ICMP) ping command to test reachability of a host on an Internet Protocol (IP) network.",
+      "depth": 4
+    },
+    {
+      "item": "IP_ROUTE: The command to display all the routes or routes for a target network seen by the BGP service for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "IP_INTERFACES: The command to display all the interfaces or a specific target interface, seen by the BGP service for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "IP_BGP: The command to display all routes, or routes for a specific target network, learned through the BGP service.",
+      "depth": 4
+    },
+    {
+      "item": "IP_BGP_NEIGHBORES: The command to display all BGP neighbors, or a specific target neighbor, configured on the device. It provides information about the status, connection details, and prefixes exchanged with the neighbor.",
+      "depth": 4
+    },
+    {
+      "item": "IP_BGP_SUMMARY: The command to display a summary of BGP sessions, including connection state, uptime, and prefixes advertised, for monitoring BGP peers.",
+      "depth": 4
+    },
+    {
+      "item": "JOURNAL_CTL: The command to fetch service logs or full system logs for an App Connector, Private Service Edge, or Private Cloud Controller to help troubleshoot and diagnose issues.",
+      "depth": 4
+    },
+    {
+      "item": "PCAP: The PCAP (Packet Capture or TCP Dump) command to capture network traffic. This allows you to troubleshoot connectivity between an App Connector and Public Service Edge for Private Access (ZPA), or between an App Connector and applications.",
+      "depth": 4
+    },
+    {
+      "item": "RELOAD_BGP: The command to reload the BGP configuration for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "RESTART_BGP: The command to restart the BGP for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "RESTART_PROCESS: The command to restart the VPN Service Edge or Network Connector process. Canceling a restart command that is in a Processing state is not supported. Restart commands cannot be run at the same time as a DNS lookup command or another restart command.",
+      "depth": 4
+    },
+    {
+      "item": "RESTART_SYSTEM: The command to restart the VPN Service Edge or Network Connector. Canceling a restart command that is in a Processing state is not supported. Restart commands cannot be run at the same time as a DNS lookup command or another restart command.",
+      "depth": 4
+    },
+    {
+      "item": "RUNNING_CONFIG: The command to display the currently running BGP configuration for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "START_BGP: The command to start the BGP for the selected VPN Service Edge or Network Connector.",
+      "depth": 4
+    },
+    {
+      "item": "STATUS_BGP: The command to fetch the service status of the BGP for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "STOP_BGP: The command to stop the BGP for the VPN (for Legacy Apps) feature.",
+      "depth": 4
+    },
+    {
+      "item": "TCP_PING: The Transmission Control Protocol (TCP) ping command to test reachability to a port, or range of ports, for a list of hostnames or IP addresses.",
+      "depth": 4
+    },
+    {
+      "item": "To learn more, see Configuring VPN Diagnostic Sessions.",
+      "depth": 3
+    },
+    {
+      "item": "config_mode: Pass generated for the filterBy[].values search values to generate the commands. Pass override for the filterBy[].values search values to override the commands. This field is supported only for the CONFIG_VALIDATE action.",
+      "depth": 2
+    },
+    {
+      "item": "duration: The duration for running the command.",
+      "depth": 2
+    },
+    {
+      "item": "force_reload: Pass 1 (i.e., enabled) for the filterBy[].values search values if you want the VPN diagnostic session to be activated during the selected time range. Pass 0 (i.e., disabled) for the filterBy[].values search values if you want the VPN session to be inactive. The value 0 is passed by default. This field is supported only for the RELOAD_BGP action.",
+      "depth": 2
+    },
+    {
+      "item": "Interface: The network interface name to limit the PCAP command to capture packets on a particular interface (e.g., eth0, eth1, eno). This field is supported only for the PCAP action.",
+      "depth": 2
+    },
+    {
+      "item": "log_type: Select whether to return service logs or full system logs. This field is supported for only the JOURNAL_CTL action.",
+      "depth": 2
+    },
+    {
+      "item": "max_log_lines: The maximum number of lines to return. This setting has a default of 1,000, a maximum value of 100,000, and is supported only for the JOURNAL_CTL action.",
+      "depth": 2
+    },
+    {
+      "item": "npConnectorName_id: The unique identifier of the Network Connector.",
+      "depth": 2
+    },
+    {
+      "item": "npConnectorGroupName_id: The unique identifier of the Network Connector group.",
+      "depth": 2
+    },
+    {
+      "item": "npConnectorTargets: The unique identifier of the Network Connectors. Mulitple IDs must be separated by commas (e.g., filterBy[].filterName: \"<network connector ID>\", \"<network connector ID>\"). This field is only supported for the CRYPTO_PING action and can only be run from a VPN Service Edge. Values wrapped in brackets (e.g., [123]) and positive integers are supported. Each target produces one session under the VPN Service Edge.",
+      "depth": 2
+    },
+    {
+      "item": "npGatewayName_id: The unique identifier of the VPN Service Edge.",
+      "depth": 2
+    },
+    {
+      "item": "number: The number of command lines you want to set for the VPN diagnostic session. This field is supported only for the GET_LOGS action.",
+      "depth": 2
+    },
+    {
+      "item": "session_name: The name of the VPN diagnostic session.",
+      "depth": 2
+    },
+    {
+      "item": "since: The custom starting time in epoch seconds for the time range. This field is supported only for the JOURNAL_CTL or GET_LOGS actions. For JOURNAL_CTL, the maximum date and time is 4 hours from the current date and time.",
+      "depth": 2
+    },
+    {
+      "item": "targets: The destination FQDN or IP address of the VPN diagnostic session.",
+      "depth": 2
+    },
+    {
+      "item": "until: The custom ending time in epoch seconds for the time range. This field is supported only for the JOURNAL_CTL or GET_LOGS actions. For JOURNAL_CTL, the maximum date and time is 4 hours from the current date and time.",
+      "depth": 2
+    },
+    {
+      "item": "To learn more, see About VPN Support Information.",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].operator: The operator of the filter. This field is not required, and the value is a string. The supported value is EQ (i.e., Equals).",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].value: A single search value. This field is not required, and the value is a string.",
+      "depth": 1
+    },
+    {
+      "item": "filterBy[].values: The search values. This field is not required, and the value is an array.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"filterBy\": [ {\"filterName\": \"<string>\", \"operator\": \"EQ\", \"value\": \"<string or array of strings>\"}, {\"filterName\": \"<string>\", \"operator\": \"EQ\", \"value\": \"<string or array of strings>\"}, {\"filterName\": \"<string>\", \"operator\": \"EQ\", \"value\": \"<string or array of strings>\"}, {\"filterName\": \"<string>\", \"operator\": \"EQ\", \"value\": \"<string or array of strings>\"} ] }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"filterBy\": [ {\"filterName\": \"npConnectorName_id\", \"operator\": \"EQ\", \"value\": \"145260601092866514\"}, {\"filterName\": \"actions\", \"operator\": \"EQ\", \"value\": \"ICMP_PING\"}, {\"filterName\": \"targets\", \"operator\": \"EQ\", \"value\": \"10.10.10.10\"}, {\"filterName\": \"session_name\", \"operator\": \"EQ\", \"value\": \"TestSession_ABC\"} ] }",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"name\": \"TestSession_ABC\", \"sessionUuid\": \"a1b2c3d4\", \"creationTime\": 1792627200, \"startTime\": 1792627200, \"status\": \"PENDING\", \"modifiedTime\": 1792627200, \"modifiedBy\": \"admin@example.com\" }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating the Notes for a VPN Diagnostic Session",
+      "level": 1
+    },
+    {
+      "text": "To update the notes associated with a VPN diagnostic session:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/{sessionUuid}/notes?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionUuid: The unique identifier of the session.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npCommandProbeSession/a1b2c3d4/notes?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the text you want to update for the notes field:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"notes\": \"<string>\" }",
+      "depth": 0
+    },
+    {
+      "item": "View the example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"notes\": \"Packet capture for incident INC-42\" }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Canceling a VPN Diagnostic Session",
+      "level": 1
+    },
+    {
+      "text": "To request the cancelation of a session that has not yet reached its final state:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/{sessionUuid}/cancel?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionUuid: The unique identifier of the session.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npCommandProbeSession/a1b2c3d4/cancel?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to specify the following parameters about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages. The status of the session changes to CANCEL_REQUEST, and then changes later to CANCELLED."
+    },
+    {
+      "heading": "Deleting a VPN Diagnostic Session",
+      "level": 1
+    },
+    {
+      "text": "To delete the VPN diagnostic session and its associated records:"
+    },
+    {
+      "item": "Send a DELETE request to the following endpoint: /mgmtconfig/v1/admin/customers/{customerId}/npCommandProbeSession/{sessionUuid}?microtenantId={microtenantId}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "sessionUuid: The unique identifier of the session.",
+      "depth": 1
+    },
+    {
+      "item": "microtenantId: The unique identifier of the Microtenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant. To learn more, see Configuring Microtenants Using API.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /mgmtconfig/v1/admin/customers/72059816683503616/npCommandProbeSession/a1b2c3d4?microtenantId=0.",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 204. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

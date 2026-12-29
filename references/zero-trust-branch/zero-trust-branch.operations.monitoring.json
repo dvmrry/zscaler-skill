@@ -43,7 +43,7 @@
     },
     {
       "label": "SNMP.",
-      "text": "{{snmp-mibs}} {{snmp-versions}} {{snmpv3-site-profile}} {{snmpv3-security-level-view}} {{snmp-trap-ports}} {{snmp-private-access}} The release notes limit which appliances can be monitored that way {{divergence:snmp-private-access-active-only}}. The supported algorithm values are not enumerated {{gap:snmp-values}}. Interface limits seen from the appliance are in [[zero-trust-branch.operations.debug-console]]."
+      "text": "{{snmp-mibs}} {{snmp-versions}} {{snmpv3-site-profile}} {{snmpv3-security-level-view}} Whether and how SNMP traps are configured, and on which ports, is not stated {{gap:snmp-trap-ports}}. {{snmp-private-access}} The release notes limit which appliances can be monitored that way {{divergence:snmp-private-access-active-only}}. The supported algorithm values are not enumerated {{gap:snmp-values}}. Interface limits seen from the appliance are in [[zero-trust-branch.operations.debug-console]]."
     },
     {
       "label": "Interface health.",
@@ -192,20 +192,6 @@
         }
       ]
     },
-    "snmp-trap-ports": {
-      "statement": "SNMP traps go to the receiving server's UDP port, typically 162, while port 161 is used for queries from SNMP managers, and both ports must be enabled on the firewall.",
-      "tier": "A",
-      "evidence": [
-        {
-          "source": "zscaler-help",
-          "path": "ztb-managing-snmp-configurations.json",
-          "quotes": [
-            "Receiving server port: Enter the UDP port where the SNMP manager is listening for SNMP traps.",
-            "Typically, port 162 is used. Port 161 is used for queries from SNMP managers. Both ports must be enabled on the firewall."
-          ]
-        }
-      ]
-    },
     "interface-health-monitor": {
       "statement": "Interface health monitoring sends continuous probes to a predefined target to monitor interface link liveliness, configured per interface with a probe target (IP address or FQDN), a probe interval in seconds and a retry count.",
       "tier": "A",
@@ -253,14 +239,14 @@
       ]
     },
     "snmpv3-site-profile": {
-      "statement": "A site uses an SNMPv3 profile selected on the site details page under Settings > SNMPv3.",
+      "statement": "A site uses an SNMPv3 profile selected on the General tab under Settings on the site details page.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-managing-snmp-configurations.json",
           "quotes": [
-            "On the site details page, click the Settings tab, then click SNMPv3 in the left-side navigation. Then select the SNMPv3 profile you want to use from the drop-down menu and click Save."
+            "On the site details page, click the Settings left-hand navigation tab. In the General top navigation tab, select the SNMPv3 profile you want to use from the drop-down menu and click Save."
           ]
         }
       ]
@@ -295,6 +281,16 @@
     }
   },
   "gaps": {
+    "snmp-trap-ports": {
+      "kind": "semantic",
+      "title": "Whether an SNMPv3 profile sends SNMP traps, and which ports traps and queries need",
+      "status": "open",
+      "detail": "Until December 2026 the Managing SNMP Configurations page described a Trap tab in the SNMP profile and said: \"Receiving server port: Enter the UDP port where the SNMP manager is listening for SNMP traps. Typically, port 162 is used. Port 161 is used for queries from SNMP managers. Both ports must be enabled on the firewall.\" The page no longer says it (checked 2026-12-29), and no other captured page does. The Debug Console article still checks SNMP walk packets with a capture on UDP port 161.",
+      "resolves_with": [
+        "support-ticket",
+        "lab-test"
+      ]
+    },
     "insights-default-graphs": {
       "kind": "semantic",
       "title": "Which graphs the Insights dashboard shows by default",

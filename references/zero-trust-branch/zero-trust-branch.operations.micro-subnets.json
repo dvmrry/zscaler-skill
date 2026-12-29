@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "zero-trust-branch.operations.micro-subnets",
-  "title": "How Zero Trust Branch Airgap+ micro-subnets work: address layout, DHCP server requirement, VLAN fields and CSV import",
+  "title": "How Zero Trust Branch micro-subnets (formerly Airgap+) work: address layout, DHCP server requirement, VLAN fields and CSV import",
   "aliases": [
     "ztb micro-subnets",
     "ztb airgap+ range start",
@@ -36,7 +36,7 @@
   ],
   "claims": {
     "airgap-plus-purdue": {
-      "statement": "Some Purdue Level 2 and below endpoints require direct L2 connectivity, and Zero Trust Branch identifies and whitelists such endpoints in a special group called Airgap+ and continuously monitors them.",
+      "statement": "Some Purdue Level 2 and below endpoints require direct L2 connectivity, and Zero Trust Branch identifies and whitelists such endpoints in a special group called Micro-subnets and continuously monitors them.",
       "tier": "A",
       "evidence": [
         {
@@ -44,7 +44,7 @@
           "path": "ztb-understanding-micro-subnets.json",
           "quotes": [
             "Some Purdue Level 2 and below endpoints require direct L2 connectivity (e.g., PLC controller to PLC controller).",
-            "Zero Trust Branch identifies and whitelists such endpoints in a special group called Airgap+, and continuously monitors those endpoints."
+            "Zero Trust Branch identifies and whitelists such endpoints in a special group called Micro-subnets, and continuously monitors those endpoints."
           ]
         }
       ]
@@ -65,15 +65,15 @@
       ]
     },
     "dhcp-server-only": {
-      "statement": "Airgap+ is supported only in DHCP server mode, and uses the Zero Trust Branch DHCP server because the micro-subnet allocation must be known to the server.",
+      "statement": "Micro-subnets are supported only in DHCP server mode, and use the Zero Trust Branch DHCP server because the micro-subnet allocation must be known to the server.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-understanding-micro-subnets.json",
           "quotes": [
-            "Airgap+ is supported only in DHCP server mode.",
-            "Airgap+ uses the Zero Trust Branch DHCP server, as the micro-subnet allocation must be known to the server."
+            "Micro-subnets are supported only in DHCP server mode.",
+            "Zero Trust Branch DHCP Server: This uses the Zero Trust Branch DHCP server, as the micro-subnet allocation must be known to the server."
           ]
         }
       ]
@@ -93,59 +93,60 @@
       ]
     },
     "vlan-airgap-plus-fields": {
-      "statement": "Enabling Airgap+ on a VLAN takes a Netmask, an Airgap+ Range Start (the network address of the first micro-subnet) and an Airgap+ Range End (the broadcast address of the last micro-subnet).",
+      "statement": "Enabling Use Micro-subnets on a VLAN takes a Micro-subnet Prefix and a Micro-subnets Range, whose first IP address is the micro-subnet's network address and whose last IP address is its broadcast address.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-creating-micro-subnets.json",
           "quotes": [
-            "Netmask: Select the subnet mask that must be used to determine the network scope for the asset in Airgap+ mode.",
-            "Airgap+ Range Start: Enter the network address of the first micro-subnet.",
-            "Airgap+ Range End: Enter the broadcast address of the last micro-subnet."
+            "Use Micro-subnets: Enable and enter the following details in the fields that appear:",
+            "Micro-subnet Prefix: Select the prefix used by the micro-subnet.",
+            "Micro-subnets Range: Enter the starting and ending IP addresses for the micro-subnet. The first IP address is the micro-subnet's network address, and the last IP address is the micro-subnet's broadcast address."
           ]
         }
       ]
     },
     "range-overlap": {
-      "statement": "The Airgap range cannot overlap with Airgap+; in the page's example 10.90.10.8 to 10.90.10.23 defines the /29 micro-subnets, and 10.90.10.x/24 endpoints outside the Airgap+ range are assigned /32 addresses.",
+      "statement": "The DHCP Range cannot overlap with the Micro-subnets Range; in the page's example 10.90.10.8 to 10.90.10.23 defines the /29 micro-subnets, and 10.90.10.x/24 endpoints outside the Micro-subnets Range are assigned /32 addresses.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-creating-micro-subnets.json",
           "quotes": [
-            "the Airgap range cannot overlap with Airgap+. For example, 10.90.10.8 to 10.90.10.23 defines the range for /29 micro-subnets. 10.90.10.x/24 endpoints outside Airgap+ range are assigned with /32 IP addresses."
+            "the DHCP Range cannot overlap with the Micro-subnets Range. For example, 10.90.10.8 to 10.90.10.23 defines the range for /29 micro-subnets. 10.90.10.x/24 endpoints outside the Micro-subnets Range are assigned with /32 IP addresses."
           ]
         }
       ]
     },
     "suitability": {
-      "statement": "Airgap+ suits deployments where some endpoints cannot get a /32 mask and the device IP address is flexible enough to fit the available micro-subnets; if the IP address is not flexible, Airgap-Lite is used by changing the protection at the asset level; the page's own asset-edit steps instead select Network from a Segmentation Granularity drop-down menu.",
+      "statement": "The Micro-subnet solution suits deployments where some endpoints cannot get a /32 mask, and device IP addresses used in micro-subnets must be statically configured to match the micro-subnets' address space; if the device IP address is not flexible, the Network solution is used by selecting Network as the Segmentation Granularity at the asset level.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-creating-micro-subnets.json",
           "quotes": [
+            "The Micro-subnet solution is suited for deployments where:",
             "Some endpoints cannot get a /32 mask.",
-            "The device IP address is flexible, because it must fit into the microsegments available for endpoints defined by the Airgap+ configuration.",
-            "If the device IP address is not flexible, use Airgap-Lite by changing the security protection at the asset level.",
-            "Select Network from the Segmentation Granularity drop-down menu."
+            "Device IP addresses used in micro-subnets must be statically configured to match the micro-subnets' address space and thus must fit into the microsegments available for endpoints defined by the Micro-subnet solution configuration.",
+            "If the device IP address is not flexible, use the Network solution by changing the security protection at the asset level.",
+            "From the Segmentation Granularity drop-down menu, select Network."
           ]
         }
       ]
     },
     "csv-import-ips": {
-      "statement": "In the page's example, the IP addresses of the Airgap+ endpoints vlan10-dev3 and vlan10-dev4 are used from the CSV file, while for vlan10-dev1 and vlan10-dev2, which are not part of the micro-subnet, the IP address field is empty and the /32 IP address is assigned by the DHCP server.",
+      "statement": "In the page's example, the IP addresses of the micro-subnet endpoints vlan10-dev3 and vlan10-dev4 are used from the CSV file, while for vlan10-dev1 and vlan10-dev2, which are not part of the micro-subnet, the Micro-subnets Range field is empty and the /32 IP address is assigned by the DHCP server.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-creating-micro-subnets.json",
           "quotes": [
-            "the IP addresses for the Airgap+ endpoints (vlan10-dev3 and vlan10-dev4) are used from the CSV file",
-            "For the endpoints that are not part of the micro-subnet (vlan10-dev1 and vlan10-dev2), the IP address field is empty and the /32 IP address is assigned by the DHCP server."
+            "the IP addresses for the micro-subnet endpoints (vlan10-dev3 and vlan10-dev4) are used from the CSV file",
+            "For the endpoints that are not part of the micro-subnet (vlan10-dev1 and vlan10-dev2), the Micro-subnets Range field is empty and the /32 IP address is assigned by the DHCP server."
           ]
         }
       ]

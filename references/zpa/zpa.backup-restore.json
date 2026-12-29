@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "zpa.backup-restore",
-  "title": "ZPA Backup and Restore: what a backup covers, the 10-backup limit, the golden backup, expiry, schedules and the PRA-tenant exclusion",
+  "title": "ZPA Backup and Restore: what a backup covers, the 10-backup limit, the golden backup, expiry, schedules and the tenants it does not support",
   "aliases": [
     "zpa backup",
     "zpa restore",
@@ -47,7 +47,7 @@
     },
     {
       "label": "Creating and managing backups.",
-      "text": "{{page-columns}} {{scheduled-backups}} {{manual-and-edit-fields}} {{delete-removes-activities}} The backup status values are open {{gap:status-values}}."
+      "text": "{{page-columns}} {{scheduled-backups}} {{manual-and-edit-fields}} {{delete-removes-activities}} The full set of backup status values is open {{gap:status-values}}."
     },
     {
       "text": "What a restore overwrites, its reports and its inconsistencies are in [[zpa.backup-restore.restore-semantics]]; the ZIA counterpart is [[zia.backup-restore]] (the ZIA limit is in its restore-points subject)."
@@ -55,7 +55,7 @@
   ],
   "checks": [
     {
-      "do": "Whether the tenant has Privileged Remote Access, since create, restore, edit and schedule are then unsupported.",
+      "do": "Whether the tenant has Privileged Remote Access, AppProtection or Zscaler-managed certificates, since the article names them as features with which create, restore, edit and schedule are unsupported.",
       "uses": [
         "pra-tenants-unsupported"
       ]
@@ -86,7 +86,7 @@
   ],
   "claims": {
     "what-it-is": {
-      "statement": "Private Access Backup and Restore, a feature in limited availability, creates backups of application segments, policies and configuration settings and restores them; a backup represents the date and time it was created, and backups are automated using schedules or created manually on demand in the Admin Console.",
+      "statement": "Private Access Backup and Restore, a feature in limited availability, creates backups of application segments, policies and configuration settings and restores them; a backup represents the date and time it was created, and backups are automated using schedules or created manually in the Admin Console.",
       "tier": "A",
       "evidence": [
         {
@@ -94,29 +94,29 @@
           "path": "zpa-about-backup-and-restore.json",
           "quotes": [
             "This feature and its procedures are in limited availability. To learn more, contact Zscaler Support.",
-            "You can create a backup of application segments, policies, and configuration settings, and restore them using a backup.",
+            "You can create a backup of application segments, policies, and configuration settings.",
             "A backup represents the date and time when a backup was created and allows you to restore application segments, policies, and configurations saved at that time.",
-            "Backups can be automated using schedules or created manually on demand in the Zscaler Admin Console."
+            "Backups can be automated using schedules or created manually in the Zscaler Admin Console."
           ]
         }
       ]
     },
     "pra-tenants-unsupported": {
-      "statement": "The ability to create, restore, edit or schedule a backup is not supported if the tenant has Privileged Remote Access; the actions appear grayed out on the page and Zscaler Support must be contacted to disable PRA for the tenant.",
+      "statement": "The ability to create, restore, edit or schedule a backup is not supported if the tenant has Privileged Remote Access (PRA), AppProtection, and Zscaler-managed certificates; the actions appear grayed out on the page and Zscaler Support must be contacted to disable these features for the tenant.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-about-backup-and-restore.json",
           "quotes": [
-            "The ability to create, restore, edit, or schedule a backup is not supported if your tenant has Privileged Remote Access (PRA).",
-            "These actions appear grayed-out on this page. Contact Zscaler Support to disable PRA for your tenant."
+            "The ability to create, restore, edit, or schedule a backup is not supported if your tenant has Privileged Remote Access (PRA), AppProtection, and Zscaler-managed certificates.",
+            "These actions appear grayed out on this page. Contact Zscaler Support to disable these features for your tenant."
           ]
         }
       ]
     },
     "coverage-application-management": {
-      "statement": "The service backs up application segments, Browser Access, Client Hostname Validation, DNS Search Domains, segment groups, servers and server groups.",
+      "statement": "The application management items the service backs up are application segments, Browser Access, client hostname validation, DNS search domains, segment groups, servers and server groups.",
       "tier": "A",
       "evidence": [
         {
@@ -125,8 +125,8 @@
           "quotes": [
             "The service backs up the following policies and configuration settings:",
             "Application segments",
-            "Client Hostname Validation",
-            "DNS Search Domains",
+            "Client hostname validation",
+            "DNS search domains",
             "Segment groups",
             "- Servers",
             "Server groups"
@@ -151,10 +151,9 @@
           "path": "zpa-about-backup-and-restore.json",
           "quotes": [
             "The following features are unavailable for the backup and restore service:",
-            "AppProtection",
-            "Deception-enabled applications, segment groups, servers, server groups, and access policies.",
+            "Deception-enabled applications, segment groups, servers, server groups, and access policies",
             "Extranet application support",
-            "Internet & SaaS-referenced server groups. Any server groups referenced in Internet & SaaS are unavailable.",
+            "Internet & SaaS (ZIA) referenced server groups. Any server groups referenced in Internet & SaaS are unavailable.",
             "Zscaler-managed certificates and DNS. Browser Access applications, user portals, and PRA portals using these features are unavailable."
           ]
         },
@@ -162,6 +161,7 @@
           "source": "zscaler-help",
           "path": "zpa-about-backup-and-restore.json",
           "quotes": [
+            "AppProtection",
             "Privileged Remote Access (PRA)"
           ],
           "after": "The following features are unavailable for the backup and restore service:"
@@ -208,7 +208,7 @@
           "path": "zpa-about-backup-and-restore.json",
           "quotes": [
             "which is the last known good backup of policies and configuration settings. There can be only one golden backup at any given point in time.",
-            "If a golden backup has a failed status, then it should not be marked as a golden backup.",
+            "If a golden backup has a Failed status, then it should not be marked as a golden backup.",
             "then select a new backup with a completed status as a golden backup."
           ]
         },
@@ -237,25 +237,25 @@
       ]
     },
     "page-columns": {
-      "statement": "The backup page lists each backup's Created By (the admin that created it), Creation Date, Expiration Date, and Status, which refreshes automatically every minute; clicking the backup name opens its Backup Details drawer, where the restore activities applied to it and its restore reports can be viewed, and a Flag icon marks a golden backup.",
+      "statement": "The backup page lists each backup's Created By (the admin that created it), Creation Date, Expiration Date, and Status, which refreshes every minute; clicking the backup name opens its Backup Details drawer, where the restore activities applied to it and its restore reports can be viewed, and a Flag icon marks a golden backup.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-about-backup-and-restore.json",
           "quotes": [
-            "Click the backup name to open the Backup Details drawer and view a list of restore activities applied to the selected backup by the admin, and view the restore reports for each individual backup.",
+            "Click the backup name to open the Backup Details drawer and view a list of restore activities applied to the backup by the admin, and view the restore reports for each individual backup.",
             "Created By: The admin that created the backup.",
             "Creation Date: The date and time that the backup was created.",
             "Expiration Date: The expiration date for the backup.",
-            "Status: The status of the backup. Statuses refresh automatically every minute.",
+            "Status: The status of the backup (e.g., Completed, Failure). Statuses refresh every minute.",
             "A backup with the Flag icon () next to it represents a golden backup"
           ]
         }
       ]
     },
     "scheduled-backups": {
-      "statement": "The automatic backup scheduler is disabled by default. A schedule takes a Backup Prefix Name, a Frequency of Daily, Weekly or Monthly (Monthly by default) with a Date for Monthly or a Day of the week for Weekly, a Backup Creation Time and a Time Zone. The creation time in a scheduled backup's name might differ from the creation date on the page because of the user's selected time zone.",
+      "statement": "The automatic backup scheduler is disabled by default. A schedule takes a Backup Prefix Name, a Frequency of Daily, Weekly or Monthly (Monthly by default) with a day of the month for Monthly or a day of the week for Weekly, a Backup Creation Time and a Time Zone. The creation time in a scheduled backup's name might differ from the creation date on the page because of the user's selected time zone.",
       "tier": "A",
       "evidence": [
         {
@@ -264,12 +264,12 @@
           "quotes": [
             "Schedule a Backup: Enable to configure the automatic backup scheduler. This is disabled by default.",
             "Backup Prefix Name: Enter a name for the automatically created backup.",
-            "Frequency: Select a frequency from the drop-down menu for when the scheduled backup is created (Daily, Weekly, Monthly). By default, this is set to Monthly.",
-            "Date: Select the date on which you want the backup to be created. This field appears when the Frequency is selected as Monthly.",
-            "Day: Select the day of the week when you want the backup to be created. This field appears when the Frequency is selected as Weekly.",
+            "Frequency: Select a frequency for when the scheduled backup is created: - Daily: Select to create a daily backup.",
+            "Weekly: Select to create a weekly backup. Select a day of the week that you want the backup to be created from the drop-down menu that appears.",
+            "Monthly: Select to create a monthly backup. This is the default setting. Select the day of the month that you want the backup to be created on the calendar that appears.",
             "Backup Creation Time: Select the time at which you want the backup to be created.",
-            "Time Zone: Select the time zone in which the scheduled backup configuration should be valid.",
-            "The creation time in the backup name for the scheduled backup configuration might differ from the creation date shown on the Backup and Restore page due to the selected time zone of the user."
+            "Time Zone: Select the time zone in which the scheduled backup should occur.",
+            "The creation time in the backup name for the scheduled backup might differ from the creation date shown on the Backup and Restore page due to the selected time zone of the user."
           ]
         }
       ]
@@ -282,7 +282,7 @@
           "source": "zscaler-help",
           "path": "zpa-adding-backups-manually.json",
           "quotes": [
-            "Name: Enter a name to identify the backup.",
+            "Name: Enter a name for the backup.",
             "Golden Backup: Enable this option if you want to set the backup as the golden backup.",
             "Description: (Optional) Enter additional notes or information."
           ]
@@ -327,7 +327,7 @@
               "Access policy",
               "Client forwarding policy",
               "Timeout policy",
-              "Portal Links"
+              "Portal links"
             ]
           },
           "says": "The list introduced as features unavailable for the backup and restore service continues with Browser Access certificates, access policy, client forwarding policy, timeout policy and portal links."
@@ -347,11 +347,11 @@
             "source": "zscaler-help",
             "path": "zpa-restoring-policies-and-configurations-backup.json",
             "quotes": [
-              "An inconsistency occurs for an access policy in the following scenarios when a backup is applied: The application or segment group are no longer present.",
-              "An inconsistency occurs for a client forwarding policy in the following scenarios when a backup is applied:",
-              "An inconsistency occurs for a timeout policy in the following scenarios when a backup is applied:",
-              "An inconsistency occurs for a certificate in the following scenarios when a backup is applied:",
-              "An inconsistency occurs for user portals in the following scenarios when a backup is applied:"
+              "An inconsistency occurs for an access policy in the following scenarios when the restore is applied: The application or segment group are no longer present.",
+              "An inconsistency occurs for a client forwarding policy in the following scenarios when the restore is applied:",
+              "An inconsistency occurs for a timeout policy in the following scenarios when the restore is applied:",
+              "An inconsistency occurs for a certificate in the following scenarios when the restore is applied:",
+              "An inconsistency occurs for user portals in the following scenarios when the restore is applied:"
             ]
           },
           "says": "The restoring article documents restore inconsistencies for access policies, client forwarding policies, timeout policies, certificates and user portals."
@@ -379,7 +379,7 @@
             "source": "zscaler-help",
             "path": "zpa-about-backup-and-restore.json",
             "quotes": [
-              "Deception-enabled applications, segment groups, servers, server groups, and access policies."
+              "Deception-enabled applications, segment groups, servers, server groups, and access policies"
             ]
           },
           "says": "Deception-enabled applications, segment groups, servers, server groups and access policies are unavailable."
@@ -405,7 +405,7 @@
             "source": "zscaler-help",
             "path": "zpa-about-backup-and-restore.json",
             "quotes": [
-              "If a golden backup has a failed status, Zscaler recommends that you delete the backup and then select a new backup with a completed status as a golden backup."
+              "If a golden backup has a Failed status, then it should not be marked as a golden backup. Zscaler recommends that you delete the backup and then select a new backup with a completed status as a golden backup."
             ]
           },
           "says": "For a golden backup with a failed status Zscaler recommends deleting the backup and selecting a new completed backup as golden."
@@ -429,7 +429,7 @@
       "kind": "semantic",
       "title": "The backup Status values and name and description limits",
       "status": "open",
-      "detail": "The page says statuses refresh every minute and the golden-backup text mentions failed and completed statuses, but the status values are not listed. No name or description length limit is stated for a backup (ZIA states one in its ranges and limitations). The ZPA OpenAPI document has no backup or restore path and no Terraform resource was found.",
+      "detail": "The page says statuses refresh every minute and gives Completed and Failure as examples, while the golden-backup text says Failed; the full set of status values is not listed. No name or description length limit is stated for a backup (ZIA states one in its ranges and limitations). The ZPA OpenAPI document has no backup or restore path and no Terraform resource was found.",
       "resolves_with": [
         "source-read",
         "lab-test"

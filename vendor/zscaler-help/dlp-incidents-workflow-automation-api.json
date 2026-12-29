@@ -5,12 +5,12 @@
   "source": {
     "url": "https://help.zscaler.com/legacy-apis/dlp-incidents-workflow-automation-api",
     "node": "1451946",
-    "revision": "3265007",
-    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/DLP%20Incidents%20%2817%29.json?VersionId=rEwEKakKbNI7vfoqrVhSrsxhsL7XdhOK",
-    "updated": "2026-12-11",
+    "revision": "3267124",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/DLP%20Incidents%20%2818%29_1.json?VersionId=Z_ZxMNqQRXDkZCpelrXRYORiuJBoFo7V",
+    "updated": "2026-12-22",
     "updated_basis": "file-last-modified"
   },
-  "captured_at": "2026-12-15",
+  "captured_at": "2026-12-23",
   "spec": {
     "openapi": "3.0.1",
     "info": {
@@ -1268,20 +1268,54 @@
             },
             "enginesEmailAttachment": {
               "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesEngine"
+              "properties": {
+                "{attachmentFileName}": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesEngine"
+                  }
                 }
+              },
+              "example": {
+                "report.pdf": [
+                  {
+                    "name": "Offensive Language",
+                    "rule": "(((Adult Content) > 0))"
+                  }
+                ],
+                "contract.docx": [
+                  {
+                    "name": "Credit Cards",
+                    "rule": "(((Credit Cards) > 0))"
+                  }
+                ]
               }
             },
             "dictionariesEmailAttachment": {
               "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesDictionary"
+              "properties": {
+                "{attachmentFileName}": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ZSDLPIncidentMatchingPoliciesDictionary"
+                  }
                 }
+              },
+              "example": {
+                "report.pdf": [
+                  {
+                    "name": "Adult Content",
+                    "matchCount": 2,
+                    "nameMatchCount": "Adult Content[2]"
+                  }
+                ],
+                "contract.docx": [
+                  {
+                    "name": "Credit Cards",
+                    "matchCount": 1,
+                    "nameMatchCount": "Credit Cards[1]"
+                  }
+                ]
               }
             },
             "enginesPropertiesLocation": {

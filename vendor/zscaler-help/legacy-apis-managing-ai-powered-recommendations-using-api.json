@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Managing AI-Powered Recommendations Using API",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/managing-ai-powered-recommendations-using-api",
+    "node": "1546820",
+    "revision": "3263002",
+    "updated": "2026-12-02",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "blocks": [
+    {
+      "text": "This article provides information on Zscaler Private Access (ZPA) AI-powered recommendations use cases using APIs. All APIs are rate limited. To learn more, see Understanding Rate Limiting and About AI-Powered Recommendations for Application Segments."
+    },
+    {
+      "heading": "Getting the Recommendation Details for an AI-Powered Recommendation Pipeline Trigger",
+      "level": 1
+    },
+    {
+      "text": "To get the recommendation details for an AI-powered recommendation pipeline trigger:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /intpolmasterconfig/customers/{customerId}/trigger.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /intpolmasterconfig/customers/72059816683503616/trigger.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"customerId\": 72059816683503616, \"startTime\": 1735689600000, \"previousFireTime\": 1736899200000, \"nextFireTime\": 1738108800000, \"repeatIntervalInDays\": 14, \"timesTriggered\": 1, \"repeatCount\": -1, \"status\": \"INPROGRESS\", \"isEnabled\": false, \"totalRecommendations\": 10, \"acceptedRecommendations\": 3, \"remainingRecommendations\": 7 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting Attack Surface Reduction (ASR) Details",
+      "level": 1
+    },
+    {
+      "text": "To get the summarized AI-powered recommendation counts grouped by ASR score range for a customer:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /analyticsconfig/v1/customers/{customerId}/appRecommendation/attackSurfaceReduction.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /analyticsconfig/v1/customers/72059816683503616/appRecommendation/attackSurfaceReduction.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"totalAppRecommendations\": 125, \"0-75\": 80, \"75-100\": 45 }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting Aggregated User Groups",
+      "level": 1
+    },
+    {
+      "text": "To get the aggregated counts of the top 5 user groups, optionally filtered by ASR score:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /analyticsconfig/v1/customers/{customerId}/appRecommendation/aggregateUserGroups?asr_gt={asr_gt}&asr_lt={asr_lt}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "asr_gt: Returns results with an ASR score greater than this value. If no value is entered, then the default value is 0.",
+      "depth": 1
+    },
+    {
+      "item": "asr_lt: Returns results with an ASR score less than this value. If no value is entered, the default value is 100.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /analyticsconfig/v1/customers/72059816683503616/appRecommendation/aggregateUserGroups?asr_gt=0&asr_lt=100.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"topUserGroups\": [ { \"GroupName\": \"Engineering\", \"Count\": 42 }, { \"GroupName\": \"Finance\", \"Count\": 27 } ] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting Top Users",
+      "level": 1
+    },
+    {
+      "text": "To get the aggregated count of the top 5 observed users, optionally filtered by ASR score:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: GET /analyticsconfig/v1/customers/{customerId}/appRecommendation/topObservedUsers?asr_gt={asr_gt}&asr_lt={asr_lt}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "asr_gt: Returns results with an ASR score greater than this value. If no value is entered, then the default value is 0.",
+      "depth": 1
+    },
+    {
+      "item": "asr_lt: Returns results with an ASR score less than this value. If no value is entered, the default value is 100.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /analyticsconfig/v1/customers/72059816683503616/appRecommendation/topObservedUsers?asr_gt=0&asr_lt=100.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"topUserGroups\": [ { \"GroupName\": \"user1@example.com\", \"Count\": 31 }, { \"GroupName\": \"user2@example.com\", \"Count\": 18 } ] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting Aggregated Application Types",
+      "level": 1
+    },
+    {
+      "text": "To get the aggregated counts of the top 5 application types, optionally filtered by ASR score:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /analyticsconfig/v1/customers/{customerId}/appRecommendation/aggregateAppTypes?asr_gt={asr_gt}&asr_lt={asr_lt}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "asr_gt: Returns results with an ASR score greater than this value. If no value is entered, then the default value is 0.",
+      "depth": 1
+    },
+    {
+      "item": "asr_lt: Returns results with an ASR score less than this value. If no value is entered, the default value is 100.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /analyticsconfig/v1/customers/72059816683503616/appRecommendation/aggregateAppTypes?asr_gt=0&asr_lt=100.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"topApplicationTypes\": [ { \"ApplicationType\": \"WEB\", \"Count\": 48 }, { \"ApplicationType\": \"CLIENT_SERVER\", \"Count\": 29 } ] }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Checking Whether a Group Is Synced",
+      "level": 1
+    },
+    {
+      "text": "To check whether a user grouping attribute or optional subgrouping attribute is synchronized for a customer:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /analyticsconfig/v1/customers/{customerId}/appRecommendation/groupingType/{groupingType}/synced?subGroupingType={subGroupingType}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "groupingType: The user grouping type to check for synchronization. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "SCIM_ATTRIBUTE",
+      "depth": 2
+    },
+    {
+      "item": "SAML_ATTRIBUTE",
+      "depth": 2
+    },
+    {
+      "item": "SCIM_GROUP",
+      "depth": 2
+    },
+    {
+      "item": "subGroupingType: The optional user subgrouping type to check for synchronization. If SCIM_ATTRIBUTE is selected for the groupingType, then the supported values are TITLE, DEPARTMENT, COSTCENTER, DIVISION, and ORGANIZATION. If SAML_ATTRIBUTE is selected for the groupingType, then the supported values are SAML_DEPARTMENT and SAML_GROUP.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /analyticsconfig/v1/customers/72059816683503616/appRecommendation/groupingType/SCIM_ATTRIBUTE/synced?subGroupingType=DEPARTMENT.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "true",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting AI-Powered Recommendations",
+      "level": 1
+    },
+    {
+      "text": "To get AI-powered recommendations for a customer using filter, sort, and pagination criteria:"
+    },
+    {
+      "item": "Send a POST request to the following endpoint: /analyticsconfig/v2/customers/{customerId}/appRecommendation/search.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /analyticsconfig/v2/customers/72059816683503616/appRecommendation/search.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Provide the following JSON payload and include the following details:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "definedAppSegments: The defined application segment changes submitted in the request. The value is an object.",
+      "depth": 1
+    },
+    {
+      "item": "definedAppSegments.appSegmentsAdded: The defined application segment identifiers submitted for addition. The value is an array of integers.",
+      "depth": 1
+    },
+    {
+      "item": "definedAppSegments.appSegmentsRemoved: The defined application segment identifiers submitted for removal. The value is an array of integers.",
+      "depth": 1
+    },
+    {
+      "item": "ignoredDomains: The domain changes submitted in the request. The value is an object.",
+      "depth": 1
+    },
+    {
+      "item": "ignoredDomains.addedItems: The domains submitted for addition. The value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "ignoredDomains.removedItems: The domains submitted for removal. The value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"definedAppSegments\": { \"appSegmentsAdded\": [ <application segment ID to be added>, <application segment ID to be added> ], \"appSegmentsRemoved\": [ <application segment ID to be removed> ] }, \"ignoredDomains\": { \"addedItems\": [ \"<domain name>\", \"<domain name>\" ], \"removedItems\": [ \"<domain name to be removed>\" ] } }",
+      "depth": 0
+    },
+    {
+      "item": "View an example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"definedAppSegments\": { \"appSegmentsAdded\": [ 145260601092866514, 145260601092866515 ], \"appSegmentsRemoved\": [ 145260601092866500 ] }, \"ignoredDomains\": { \"addedItems\": [ \"internal.example.com\", \"*.legacy.example.com\" ], \"removedItems\": [ \"old.example.com\" ] } }",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"definedAppSegments\": { \"appSegmentsAdded\": [ 145260601092866514, 145260601092866515 ], \"appSegmentsRemoved\": [ 145260601092866500 ] }, \"ignoredDomains\": { \"addedItems\": [ \"internal.example.com\", \"*.legacy.example.com\" ], \"removedItems\": [ \"old.example.com\" ] } }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Updating the Preferred User Grouping Type",
+      "level": 1
+    },
+    {
+      "text": "To update the preferred grouping type and optional subgrouping type used for a customer's AI-powered recommendation:"
+    },
+    {
+      "item": "Send a PUT request to the following endpoint: /analyticsconfig/v2/customers/{customerId}/appRecommendation/preferred/groupingType/{groupingType}?subGroupingType={subGroupingType}.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the following in the request endpoint:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "customerId: The ZPA tenant ID of the customer.",
+      "depth": 1
+    },
+    {
+      "item": "groupingType: The preferred user grouping type. The supported values are:",
+      "depth": 1
+    },
+    {
+      "item": "SCIM_ATTRIBUTE",
+      "depth": 2
+    },
+    {
+      "item": "SAML_ATTRIBUTE",
+      "depth": 2
+    },
+    {
+      "item": "SCIM_GROUP",
+      "depth": 2
+    },
+    {
+      "item": "subGroupingType: The preferred subgrouping type. If SCIM_ATTRIBUTE is selected for the groupingType, then the supported values are TITLE, DEPARTMENT, COSTCENTER, DIVISION, and ORGANIZATION. If SAML_ATTRIBUTE for the groupingType, then the supported values are SAML_DEPARTMENT and SAML_GROUP.",
+      "depth": 1
+    },
+    {
+      "item": "For example: /analyticsconfig/v2/customers/72059816683503616/appRecommendation/preferred/groupingType/SCIM_ATTRIBUTE?subGroupingType=DEPARTMENT.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"id\": \"SCIM_ATTRIBUTE\", \"synced\": true }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Adding Application Segments to the Ignore List",
+      "level": 1
+    },
+    {
+      "text": "To add or remove defined application segments and domains in a customer's AI-powered recommendation ignore list:"
+    },
+    {
+      "item": "Send a PATCH request to the following endpoint: /analyticsconfig/v1/customers/{customerId}/ignoreList.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /analyticsconfig/v1/customers/72059816683503616/ignoreList.",
+      "depth": 0
+    },
+    {
+      "item": "Include the request headers to provide information about the request context:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Content-Type: application/json",
+      "depth": 1
+    },
+    {
+      "item": "Authorization: Bearer <access_token>",
+      "depth": 1
+    },
+    {
+      "item": "Use the following JSON payload and provide the following:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "definedAppSegments: The defined application segments to add or remove from the ignore list. This field is not required, and the value is an object.",
+      "depth": 1
+    },
+    {
+      "item": "definedAppSegments.appSegmentsAdded: The unique identifiers of the defined application segments to add to the ignore list. Any duplicate identifiers are ignored. This field is not required, and the value is an array of integers.",
+      "depth": 1
+    },
+    {
+      "item": "definedAppSegments.appSegmentsRemoved: The unique identifiers of the defined application segments to remove from the ignore list. This field is not required, and the value is an array of integers.",
+      "depth": 1
+    },
+    {
+      "item": "ignoredDomains: The domains to add or remove from the ignore list. This field is not required, and the value is an object.",
+      "depth": 1
+    },
+    {
+      "item": "ignoredDomains.addedItems: The domains to add to the ignore list. The domains are normalized to lowercase, and any duplicate entries are ignored. This field is not required, and the value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "ignoredDomains.removedItems: The domains to remove from the ignore list. This field is not required, and the value is an array of strings.",
+      "depth": 1
+    },
+    {
+      "item": "View the JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"definedAppSegments\": { \"appSegmentsAdded\": [ <application segment ID>, <application segment ID> ], \"appSegmentsRemoved\": [ <application segment ID> ] }, \"ignoredDomains\": { \"addedItems\": [ \"<domain>\", \"<domain>\" ], \"removedItems\": [ \"<domain>\" ] } }",
+      "depth": 0
+    },
+    {
+      "item": "View an example JSON payload.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"definedAppSegments\": { \"appSegmentsAdded\": [ 145260601092866514, 145260601092866515 ], \"appSegmentsRemoved\": [ 145260601092866500 ] }, \"ignoredDomains\": { \"addedItems\": [ \"internal.example.com\", \"*.legacy.example.com\" ], \"removedItems\": [ \"old.example.com\" ] } }",
+      "depth": 0
+    },
+    {
+      "item": "View the sample response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"definedAppSegments\": { \"appSegmentsAdded\": [ 145260601092866514, 145260601092866515 ], \"appSegmentsRemoved\": [ 145260601092866500 ] }, \"ignoredDomains\": { \"addedItems\": [ \"internal.example.com\", \"*.legacy.example.com\" ], \"removedItems\": [ \"old.example.com\" ] } }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 201. To learn more, see API Response Codes and Error Messages."
+    },
+    {
+      "heading": "Getting the Preferred User Grouping Type",
+      "level": 1
+    },
+    {
+      "text": "To get the preferred grouping and subgrouping types used for a customer's AI-powered recommendation:"
+    },
+    {
+      "item": "Send a GET request to the following endpoint: /analyticsconfig/v2/customers/{customerId}/appRecommendation/preferred/groupingType.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Provide the customerId, the ZPA tenant ID of the customer, in the request endpoint.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "For example: /analyticsconfig/v2/customers/72059816683503616/appRecommendation/preferred/groupingType.",
+      "depth": 0
+    },
+    {
+      "item": "View an example response.",
+      "depth": 0
+    },
+    {
+      "item": "{ \"groupingType\": \"SCIM_ATTRIBUTE\", \"subGroupingType\": \"DEPARTMENT\" }",
+      "depth": 0
+    },
+    {
+      "text": "A successful response returns code 200. To learn more, see API Response Codes and Error Messages."
+    }
+  ]
+}

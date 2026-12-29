@@ -52,14 +52,14 @@
   ],
   "checks": [
     {
-      "do": "Whether the recommendation was accepted with every resource selected, since unselected resources become ignored.",
+      "do": "Whether the recommendation was accepted for the resource, since accepting applies the tags only to the selected resources, or is on the ignored list.",
       "uses": [
         "ml-recommendations",
         "ml-ignored-list"
       ]
     },
     {
-      "do": "Whether ML tag recommendations are enabled for the organization (Zscaler Support toggles it) and when the next check runs.",
+      "do": "When ML tag recommendations were last refreshed and when the next run is scheduled.",
       "uses": [
         "ml-schedule"
       ]
@@ -100,44 +100,54 @@
       ]
     },
     "ml-recommendations": {
-      "statement": "The ML Tag Recommendations page shows which Application Catalog applications were detected running on managed resources; a recommendation can be reviewed and accepted, edited, ignored or deleted, and resources left unselected when accepting are treated as ignored.",
+      "statement": "The ML Tag Recommendations page shows the application tags that machine learning recommends for resources (servers, whose observed traffic matches an application in the Application Catalog, and the clients that connect to those servers), with each application's total Pending, Accepted and Ignored recommendations. A recommendation can be accepted for selected resources, which applies the tags to them, or ignored, and an accepted one can later be unassigned from a resource.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "about-ml-tag-recommendations-page.json",
           "quotes": [
-            "The machine learning (ML) Tag Recommendations page shows which applications from the Applications Catalog have been detected running on managed resources in the environment.",
-            "Review a recommendation to view its complete information and accept, edit, or ignore it. Any resources that are not selected while accepting the recommendation are considered ignored.",
-            "Delete a recommendation."
+            "Microsegmentation uses machine learning (ML) to analyze your network traffic and recommend application tags that you can apply to resources in your environment. You can review these recommendations on the ML Tag Recommendations page in the Zscaler Admin Console.",
+            "Identifies the resources whose observed traffic (i.e., ports, protocols, and processes) matches an application in the Application Catalog. These are the servers.",
+            "Identifies the resources connected to those servers on the ports that match the application.",
+            "Recommends each of those resources as a client of that application.",
+            "View the total Pending, Accepted, and Ignored recommendations for the application."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "microsegmentation-reviewing-ml-tag-recommendations.json",
+          "quotes": [
+            "In the confirmation window, click Confirm to accept the recommendation, applying the ML tags to the selected resources.",
+            "you can either accept the recommendations to apply the tags to resources, or you can ignore them and provide feedback to improve future recommendations.",
+            "After accepting a recommendation, you can later unassign it from a resource."
           ]
         }
       ]
     },
     "ml-ignored-list": {
-      "statement": "Previously ignored recommendations are reviewed from a separate ignored list.",
+      "statement": "An ignored tag recommendation is added to the list of ignored recommendations, and when accepting a recommendation an application can be selected from the previously ignored recommendations as well as from the pending ones.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
-          "path": "about-ml-tag-recommendations-page.json",
+          "path": "microsegmentation-reviewing-ml-tag-recommendations.json",
           "quotes": [
-            "If the user wants to review the previously ignored recommendations, they must check that list.",
-            "Show or hide the ignored list of ML tag recommendations."
+            "The tag recommendation is added to the list of ignored recommendations.",
+            "You can select an application from either the list of Pending recommendations or previously Ignored recommendations."
           ]
         }
       ]
     },
     "ml-schedule": {
-      "statement": "The page shows when a recommendations check last ran and when the next is scheduled, and Zscaler Support enables or disables ML tag recommendations for an organization.",
+      "statement": "The ML Tag Recommendations page shows when recommendations were last refreshed and when the next run is scheduled; they are refreshed every 7 days, except that accepted and ignored recommendations are not refreshed.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
-          "path": "about-ml-tag-recommendations-page.json",
+          "path": "microsegmentation-reviewing-ml-tag-recommendations.json",
           "quotes": [
-            "View the last time a recommendations check was run, and when the next check is scheduled.",
-            "View instructions to have Zscaler Support enable or disable ML tag recommendations for your organization."
+            "The ML Tag Recommendations page shows the date when recommendations were last refreshed and the date when the next run is scheduled. Recommendations are refreshed every 7 days. Accepted and ignored recommendations are not refreshed."
           ]
         }
       ]
@@ -248,7 +258,7 @@
       ]
     },
     "portal-no-contract": {
-      "statement": "The portal's write actions (accepting, editing, ignoring or deleting recommendations; adding, editing and deleting namespaces, tags and AppZones) have no published programmatic operation: the captured pages describe only the UI, and the Python SDK and MCP clients implement reads only.",
+      "statement": "The portal's write actions (accepting, ignoring or unassigning tag recommendations; adding, editing and deleting namespaces, tags and AppZones) have no published programmatic operation: the captured pages describe only the UI, and the Python SDK and MCP clients implement reads only.",
       "tier": "B",
       "derived_from": [
         "ml-recommendations",
@@ -256,7 +266,7 @@
         "app-zones",
         "zms.api:clients-read-only"
       ],
-      "conditions": "Rests on reading the five captured portal pages, which describe UI actions with no API operation, enum or payload, and on zms.api:clients-read-only."
+      "conditions": "Rests on reading the captured portal pages (application catalog, ML tag recommendations and reviewing them, tags, and the AppZones pages), which describe UI actions with no API operation, enum or payload, and on zms.api:clients-read-only."
     }
   }
 }

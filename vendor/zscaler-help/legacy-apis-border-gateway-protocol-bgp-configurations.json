@@ -1,0 +1,1297 @@
+{
+  "schema_version": 1,
+  "kind": "help-api-spec",
+  "title": "Border Gateway Protocol (BGP) Configurations",
+  "source": {
+    "url": "https://help.zscaler.com/legacy-apis/border-gateway-protocol-bgp-configurations",
+    "node": "1547398",
+    "revision": "3263039",
+    "file_url": "https://help.zscaler.com/sites/default/files/api-docs/Border%20Gateway%20Protocol%20%28BGP%29%20Configurations_1.json?VersionId=IevvXz8YYqDYaD1ckLiQY61QyBqmF4SB",
+    "updated": "2026-12-01",
+    "updated_basis": "file-last-modified"
+  },
+  "captured_at": "2026-12-17",
+  "spec": {
+    "openapi": "3.0.0",
+    "info": {
+      "title": "Zscaler Private Access API Portal",
+      "description": "To access detailed ZPA API documentation, including references and use cases, refer to the [Zscaler Help Portal](/zpa/about-zpa-api).",
+      "version": "1.0"
+    },
+    "extensions": {
+      "x-original-swagger-version": "2.0"
+    },
+    "tags": [
+      {
+        "name": "Border Gateway Protocol (BGP) Configurations"
+      }
+    ],
+    "paths": {
+      "/mgmtconfig/v1/admin/customers/{customerId}/bgpConfig/{instanceType}/default": {
+        "get": {
+          "tags": [
+            "Border Gateway Protocol (BGP) Configurations"
+          ],
+          "description": "Gets the default Border Gateway Protocol (BGP) configuration for the specified instance type.",
+          "operationId": "getDefaultBGPConfig",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "instanceType",
+              "in": "path",
+              "description": "The type of entity for the BGP configuration. The supported values are <code>GATEWAY</code> (i.e., VPN Service Edge) and <code>NP_CONNECTOR</code> (i.e., Network Connector).",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successfully retrieved the default configuration.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/NpBgpDefaultConfig"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid value for 'instanceType' path variable.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to access this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "put": {
+          "tags": [
+            "Border Gateway Protocol (BGP) Configurations"
+          ],
+          "description": "Updates the default BGP configuration for a given instance type.",
+          "operationId": "updateDefaultConfig",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "instanceType",
+              "in": "path",
+              "description": "The type of entity for the BGP configuration. The supported values are <code>GATEWAY</code> (i.e., VPN Service Edge) and <code>NP_CONNECTOR</code> (i.e., Network Connector).",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpBgpDefaultConfigDTO"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "204": {
+              "description": "Default configuration updated successfully."
+            },
+            "400": {
+              "description": "Invalid value for 'instanceType' or invalid request body.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to update this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/mgmtconfig/v1/admin/customers/{customerId}/bgp/externalRouters": {
+        "get": {
+          "tags": [
+            "Border Gateway Protocol (BGP) Configurations"
+          ],
+          "description": "Gets a paginated list of BGP external routers for a specific customer, with optional search and sorting.",
+          "operationId": "getExternalRouters",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "search",
+              "in": "query",
+              "description": "The search string used to support search by features and fields for the API.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "page",
+              "in": "query",
+              "description": "Specifies the page number.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "example": "1"
+            },
+            {
+              "name": "pagesize",
+              "in": "query",
+              "description": "Specifies the page size. If not provided, the default page size is 20. The max page size is 500.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "example": "20"
+            },
+            {
+              "name": "sortBy",
+              "in": "query",
+              "description": "Indicates the parameter to sort by.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortDir",
+              "in": "query",
+              "description": "Specifies the sort direction (i.e., ascending or descending order).",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successfully retrieved the list of external routers.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/PageListExternalRouterView"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to access this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": [
+            "Border Gateway Protocol (BGP) Configurations"
+          ],
+          "description": "Adds a new external BGP router for a specified customer.",
+          "operationId": "createCustomerBgpRouter",
+          "parameters": [
+            {
+              "name": "customerId",
+              "description": "The ZPA tenant ID of the customer.",
+              "in": "path",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalRouterDTO"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "201": {
+              "description": "External router created successfully."
+            },
+            "400": {
+              "description": "Invalid request body provided.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to create this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict - A router with the same name or IP address already exists.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/mgmtconfig/v1/admin/customers/{customerId}/bgp/externalRouter/{routerId}": {
+        "put": {
+          "tags": [
+            "Border Gateway Protocol (BGP) Configurations"
+          ],
+          "description": "Updates the external BGP router for the specified ID.",
+          "operationId": "updateCustomerBgpRouter",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "routerId",
+              "in": "path",
+              "required": true,
+              "description": "The unique identifier of the external BGP router.",
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalRouterDTO"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "204": {
+              "description": "External router updated successfully."
+            },
+            "400": {
+              "description": "Invalid request body provided.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to update this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Router not found for the given ID.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "delete": {
+          "tags": [
+            "Border Gateway Protocol (BGP) Configurations"
+          ],
+          "description": "Deletes the external BGP router for the specific ID.",
+          "operationId": "deleteCustomerBgpRouter",
+          "parameters": [
+            {
+              "name": "customerId",
+              "in": "path",
+              "description": "The ZPA tenant ID of the customer.",
+              "required": true,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "routerId",
+              "in": "path",
+              "required": true,
+              "description": "The unique identifier of the external BGP router.",
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            {
+              "name": "microtenantId",
+              "in": "query",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "required": false,
+              "explode": false,
+              "schema": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "External router deleted successfully."
+            },
+            "400": {
+              "description": "Invalid routerId or cannot delete the router as it is currently associated with a Connector Group.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Forbidden - The user does not have permission to delete this resource.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Router not found for the given ID.",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "Method Not Allowed",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "Conflict",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SubnetOverlapAPIError"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ZPathAPIError"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported Media Type",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "500": {
+              "description": "Internal Server Error",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Service Unavailable",
+              "content": {
+                "*/*": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ZPathAPIError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "NpBgpDefaultConfig": {
+          "properties": {
+            "asn": {
+              "type": "integer",
+              "description": "The unique identifier of the Autonomous System Number (ASN) of the BPG configuration.",
+              "format": "int64"
+            },
+            "bfdDetectMultiplier": {
+              "type": "integer",
+              "description": "The detect multiplier of the BGP configuration.",
+              "format": "int32"
+            },
+            "bfdRxInterval": {
+              "type": "integer",
+              "description": "The RX interval of the BGP configuration in milliseconds.",
+              "format": "int32"
+            },
+            "bfdTxInterval": {
+              "type": "integer",
+              "description": "The TX interval of the BGP configuration in milliseconds.",
+              "format": "int32"
+            },
+            "bgpHoldTimeInterval": {
+              "type": "integer",
+              "description": "The hold timer interval of the BGP configuration in seconds. The value must be at least three times the keep alive interval.",
+              "format": "int32"
+            },
+            "bgpKeepAliveInterval": {
+              "type": "integer",
+              "description": "The keep alive interval of the BGP configuration.",
+              "format": "int32"
+            },
+            "creationTime": {
+              "type": "integer",
+              "description": "The time the BGP configuration is created.",
+              "format": "int32"
+            },
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the BGP configuration.",
+              "format": "int64"
+            },
+            "instanceType": {
+              "type": "string",
+              "description": "The type of entity for the BGP configuration. The supported values are <code>GATEWAY</code> (i.e., VPN Service Edge) and <code>NP_CONNECTOR</code> (i.e., Network Connector)."
+            },
+            "modifiedBy": {
+              "type": "integer",
+              "description": "The tenant who modified the BGP configuration.",
+              "format": "int64"
+            },
+            "modifiedTime": {
+              "type": "integer",
+              "description": "The time the BGP configuration is modified.",
+              "format": "int32"
+            },
+            "microtenantId": {
+              "type": "integer",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "format": "int64"
+            },
+            "useBfdTimers": {
+              "type": "boolean",
+              "description": "Enables or disables Bidirectional Forwarding Detection (BFD) timers."
+            }
+          }
+        },
+        "ZPathAPIError": {
+          "properties": {
+            "reason": {
+              "type": "string",
+              "description": "The reason for the cause of the error status code. To learn more, see <a href=\"/zpa/api-response-codes-and-error-messages\" target= _blank>API Response Codes and Error Messages</a>."
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier of the error status code."
+            },
+            "params": {
+              "type": "array",
+              "description": "The parameters that were sent in the request body.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "hostname": {
+              "type": "string",
+              "description": "The client server address or domain name."
+            }
+          }
+        },
+        "NpBgpDefaultConfigDTO": {
+          "required": [
+            "asn",
+            "useBfdTimers"
+          ],
+          "properties": {
+            "asn": {
+              "type": "integer",
+              "description": "The default Autonomous System Number (ASN) for BGP sessions.",
+              "format": "int64",
+              "example": "65000"
+            },
+            "bfdDetectMultiplier": {
+              "type": "integer",
+              "description": "The detect multiplier of the BGP configuration.",
+              "format": "int32",
+              "example": "3"
+            },
+            "bfdRxInterval": {
+              "type": "integer",
+              "description": "The RX interval of the BGP configuration in milliseconds.",
+              "format": "int32",
+              "example": "300"
+            },
+            "bfdTxInterval": {
+              "type": "integer",
+              "description": "The TX interval of the BGP configuration in milliseconds.",
+              "format": "int32",
+              "example": "300"
+            },
+            "bgpHoldTimeInterval": {
+              "type": "integer",
+              "description": "The hold timer interval of the BGP configuration in seconds. The value must be at least three times the keep alive interval.",
+              "format": "int32",
+              "example": "15"
+            },
+            "bgpKeepAliveInterval": {
+              "type": "integer",
+              "description": "The keep alive interval of the BGP configuration in seconds. The value must be less than the HoldTime interval.",
+              "format": "int32",
+              "example": "5"
+            },
+            "microtenantId": {
+              "type": "integer",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "format": "int64",
+              "example": "-1073741824"
+            },
+            "useBfdTimers": {
+              "type": "boolean",
+              "description": "Enables or disables Bidirectional Forwarding Detection (BFD) timers."
+            }
+          }
+        },
+        "PageListExternalRouterView": {
+          "properties": {
+            "currentCount": {
+              "type": "integer",
+              "description": "The current count of external BGP routers.",
+              "format": "int64"
+            },
+            "list": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ExternalRouterView"
+              }
+            },
+            "message": {
+              "type": "string",
+              "description": "The message of the external BGP router."
+            },
+            "totalCount": {
+              "type": "integer",
+              "description": "The total count of external BGP routers.",
+              "format": "int64"
+            },
+            "totalPages": {
+              "type": "integer",
+              "description": "The total pages of external BGP routers.",
+              "format": "int32"
+            }
+          }
+        },
+        "ExternalRouterDTO": {
+          "required": [
+            "asn",
+            "customerId",
+            "name",
+            "routerIpAddress"
+          ],
+          "properties": {
+            "asn": {
+              "type": "integer",
+              "description": "The Autonomous System Number (ASN) of the external router.",
+              "format": "int64",
+              "example": "65001"
+            },
+            "creationTime": {
+              "type": "integer",
+              "description": "The time the external router is created.",
+              "format": "int32"
+            },
+            "customerId": {
+              "type": "integer",
+              "description": "The ZPA tenant ID of the customer.",
+              "format": "int64"
+            },
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the external router.",
+              "format": "int64"
+            },
+            "isDeleted": {
+              "type": "integer",
+              "description": "A read-only metadata attribute that indicates the soft-deletion status of a configuration resource.",
+              "format": "int32"
+            },
+            "md5Hash": {
+              "type": "string",
+              "description": "The MD5 hash used for BGP session authentication (if applicable).",
+              "example": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
+            },
+            "modifiedBy": {
+              "type": "integer",
+              "description": "The tenant who modified the external router.",
+              "format": "int64"
+            },
+            "modifiedTime": {
+              "type": "integer",
+              "description": "The time the external router is modified.",
+              "format": "int32"
+            },
+            "name": {
+              "type": "string",
+              "description": "The name of the external BGP router.",
+              "example": "ExternalRouter-1"
+            },
+            "routerIpAddress": {
+              "type": "string",
+              "description": "The IP address of the external BGP router.",
+              "format": "ipv4",
+              "example": "192.168.1.1"
+            }
+          }
+        },
+        "ExternalRouterView": {
+          "required": [
+            "asn",
+            "customerId",
+            "name",
+            "routerIpAddress"
+          ],
+          "properties": {
+            "asn": {
+              "type": "integer",
+              "description": "The Autonomous System Number (ASN) of the external BGP router.",
+              "format": "int64",
+              "example": "65001"
+            },
+            "bgpHoldTimeInterval": {
+              "type": "integer",
+              "description": "The hold timer interval of the external BGP router.",
+              "format": "int32"
+            },
+            "bgpKeepAliveInterval": {
+              "type": "integer",
+              "description": "The keep alive interval of the external BGP router.",
+              "format": "int32"
+            },
+            "bgpMultiHopEnabled": {
+              "type": "boolean",
+              "description": "Indicates if external BGP router has multiple hops enabled."
+            },
+            "creationTime": {
+              "type": "integer",
+              "description": "The time the external BGP router is created.",
+              "format": "int32"
+            },
+            "customerId": {
+              "type": "integer",
+              "description": "The ZPA tenant ID of the customer.",
+              "format": "int64"
+            },
+            "id": {
+              "type": "integer",
+              "description": "The unique identifier of the external BGP router.",
+              "format": "int64"
+            },
+            "isDeleted": {
+              "type": "integer",
+              "description": "Indicates if the external BGP router is deleted or not (0). Any integer greater than 0 denotes that the Zscaler virtual IP address range is deleted.",
+              "format": "int32"
+            },
+            "md5Hash": {
+              "type": "string",
+              "description": "The MD5 hash used for BGP session authentication (if applicable).",
+              "example": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
+            },
+            "modifiedBy": {
+              "type": "integer",
+              "description": "The unique identifier of the tenant who modified the external BGP router.",
+              "format": "int64"
+            },
+            "modifiedTime": {
+              "type": "integer",
+              "description": "The time the external BGP router is modified.",
+              "format": "int32"
+            },
+            "name": {
+              "type": "string",
+              "description": "The name of the external BGP router.",
+              "example": "ExternalRouter-1"
+            },
+            "routerIpAddress": {
+              "type": "string",
+              "description": "IP address of the external BGP router.",
+              "format": "ipv4",
+              "example": "192.168.1.1"
+            },
+            "microtenantId": {
+              "type": "integer",
+              "description": "The unique identifier of the Microtenant for the ZPA tenant. If you are within a Microtenant, you must pass the microtenantId field when making an API call to retrieve data from that Microtenant. The microtenantId can be obtained from the API Keys page, or can be obtained programmatically using the ZPA API. Access to certain operations is limited when you are within a Microtenant. If you are within the Default Microtenant, pass microtenantId as 0 when making requests to retrieve data from the Default Microtenant. If the microtenantId is not passed in the request when creating or updating a resource, then the resource is created or updated in the Default Microtenant.",
+              "format": "int64",
+              "example": "-1073741824"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -221,25 +221,34 @@ def inline_toggles(html_text: str) -> str:
     """Put each expandable block back under the link that toggles it, as the help site's script does.
 
     The article payload keeps expandable content in `<div class="subc">` blocks after the main text;
-    each starts with `<a class="ck-anchor" id="X">` and is opened by a link `href="#X"`. Commented-out markup
-    never renders, so it is dropped first: a block or link inside a comment is not one.
+    each starts with `<a class="ck-anchor" id="X">` and is opened by a link to `#X`, whatever other attributes
+    the link has and wherever they stand. A block may hold the link that opens another, in either order; one whose
+    link is nowhere left in the text stays at the end, so no content is lost. Commented-out markup never renders, so
+    it is dropped first: a block or link inside a comment is not one.
     """
     html_text = re.sub(r"<!--.*?-->", "", html_text, flags=re.S)
+    link = lambda anchor: r'<a\s(?:[^>]*\s)?href="#' + re.escape(anchor) + r'"[^>]*>.*?</a>'  # noqa: E731
     blocks: dict[str, str] = {}
     keep: list[str] = []
     last = 0
     for i, j in _blocks(html_text, "subc"):
         block = html_text[i:j]
         m = re.search(r'<a class="ck-anchor" id="([^"]+)"', block)
-        if m and re.search(r'href="#' + re.escape(m.group(1)) + r'"', html_text[:i] + html_text[j:]):
+        if m and re.search(link(m.group(1)), html_text[:i] + html_text[j:], flags=re.S):
             blocks[m.group(1)] = block
             keep.append(html_text[last:i])
             last = j
     keep.append(html_text[last:])
     out = "".join(keep)
-    for anchor, block in blocks.items():
-        out = re.sub(r'(<a href="#' + re.escape(anchor) + r'"[^>]*>.*?</a>)', lambda m, block=block: m.group(1) + block, out, count=1, flags=re.S)
-    return out
+    placed = True
+    while blocks and placed:
+        placed = False
+        for anchor, block in list(blocks.items()):
+            out, n = re.subn(link(anchor), lambda m, block=block: m.group(0) + block, out, count=1, flags=re.S)
+            if n:
+                placed = True
+                del blocks[anchor]
+    return out + "".join(blocks.values())
 
 
 def _strong(text: str) -> tuple[str, list[list[int]]]:

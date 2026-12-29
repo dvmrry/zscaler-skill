@@ -277,21 +277,24 @@
       ]
     },
     "exchange-zwa-authorization": {
-      "statement": "For an Exchange tenant in the Outbound Email Security mode with Workflow Automation, after the SaaS application is authorized the Tenant ID is populated in the Admin Console, and an Exchange admin role must be assigned (Exchange Administrator) to the Zscaler SaaS Connector ID in the Azure portal to grant assignments and access.",
+      "statement": "For an Exchange tenant in the Outbound Email Security mode with Workflow Automation, Workflow Automation accesses Exchange with full admin credentials or limited credentials. With full admin credentials, after the SaaS application is authorized the Tenant ID is populated in the Admin Console, and an Exchange admin role must be assigned (Exchange Administrator) to the Zscaler SaaS Connector ID in the Azure portal to grant assignments and access. With limited credentials, only the Get and Release permissions for the Quarantine feature in Exchange must be configured.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zia-adding-email-tenants.json",
           "quotes": [
-            "After successfully authorizing the SaaS Application, the Tenant ID should be populated in the Zscaler Admin Console.",
+            "specify the credentials Workflow Automation uses to access Exchange: - Use full admin credentials - To specify full Exchange admin permissions for quarantine release in Workflow Automation:",
+            "After successfully authorizing the SaaS Application, the Tenant ID should now be populated in the Zscaler Admin Console.",
             "You must assign an Exchange admin role to be able to grant assignments and access.",
             "On the All Roles page, use the search bar to search for Exchange Administrator.",
-            "In the Azure portal, on the Select a member page, paste the Zscaler SaaS Connector ID into the search box."
+            "In the Azure portal, on the Select a member page, paste the Zscaler SaaS Connector ID into the search box.",
+            "Use limited credentials - To specify limited permissions for Workflow Automation, you must configure only the Get and Release permissions for the Quarantine feature in Exchange."
           ],
           "after": "Select this option to have the Exchange server route outbound emails sent to external domains to the Zscaler smart host via SMTP."
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-29 (checked 2026-12-29): previously the page gave only the Exchange Administrator role assignment, with no limited-credentials option."
     },
     "seg-flow": {
       "statement": "A SEG tenant must be onboarded in the Admin Console before the SEG is configured, and the basic configuration process and workflow is the same across SEG products. The email server routes outbound email to the SEG, the SEG routes it to the smart host, the smart host adds a verdict header (for example X-Zscaler-Block or X-Zscaler-Quarantine) and sends it back to the SEG as the configured next hop, and the SEG applies its policy based on the header.",
