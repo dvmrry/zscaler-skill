@@ -86,7 +86,7 @@
       ]
     },
     {
-      "do": "Whether remote users are expected to reach the group: Publicly Accessible must be on and the Private Service Edge must be reachable on a public IP.",
+      "do": "Whether remote users are expected to reach the group: Accessible Outside of Trusted Networks (Publicly Accessible on the Configuring Private Service Edges page) must be on and the Private Service Edge must be reachable on a public IP.",
       "uses": [
         "publicly-accessible",
         "is-public-field",
@@ -143,18 +143,27 @@
       ]
     },
     "publicly-accessible": {
-      "statement": "The Publicly Accessible setting makes a Private Service Edge group that has trusted-network mapping also available to all users outside those networks; the Private Service Edge must be reachable over a public IP address for remote users to connect.",
+      "statement": "The About Private Service Edge Groups page describes Accessible Outside of Trusted Networks as whether the group accepts connections from users outside the Zscaler Client Connector trusted networks configured for the organization; the Configuring Private Service Edges page has a Publicly Accessible field, which chooses if a group with specific trusted networks mapping is also available publicly for all users outside those networks. Both say it is important that the Private Service Edge is reachable over a public IP address if remote users need to connect to it.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "about-private-service-edge-groups.json",
           "quotes": [
-            "Publicly Accessible: Indicates that the Private Service Edge group with specific trusted networks mapping is also available publicly for all users outside of these trusted networks.",
+            "Accessible Outside of Trusted Networks: Whether the Private Service Edge group accepts connections from users outside of the Zscaler Client Connector trusted networks configured for your organization.",
+            "It is important to ensure that the Private Service Edge is reachable over a public IP address if you need remote users to be able to connect to it."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "zpa-configuring-service-edges.json",
+          "quotes": [
+            "Publicly Accessible: Choose if the Private Service Edge group with specific trusted networks mapping is also available publicly for all users outside of these trusted networks.",
             "It is important to ensure the Private Service Edge is reachable over a public IP address if you need remote users to be able to connect to it."
           ]
         }
       ],
+      "conditions": "Read as one setting under two labels: no captured page says so, but the About Private Service Edge Groups page listed the same column as Publicly Accessible until December 2026, and the Editing and Configuring pages give the same text about disabling it without a trusted network under the two labels.",
       "binds": [
         "zpa/service-edge-groups#isPublic"
       ]
@@ -203,15 +212,15 @@
       "binds": [
         "zpa/service-edge-groups#isPublic"
       ],
-      "conditions": "Tier lowered from A: no quoted source ties is_public to the console's Publicly Accessible setting; the link rests on matching names and the OpenAPI description of isPublic as whether the group is public."
+      "conditions": "Tier lowered from A: no quoted source ties is_public to the console's Accessible Outside of Trusted Networks (Publicly Accessible) setting; the link rests on matching names and the OpenAPI description of isPublic as whether the group is public."
     },
     "outside-users-excluded": {
-      "statement": "A group that has trusted networks mapped but not Publicly Accessible is not offered to users outside those trusted networks.",
+      "statement": "A group that has trusted networks mapped but Accessible Outside of Trusted Networks (Publicly Accessible) disabled is not offered to users outside those trusted networks.",
       "tier": "B",
       "derived_from": [
         "publicly-accessible"
       ],
-      "conditions": "Inferred from the console wording that the setting makes a group with specific trusted networks mapping \"also\" available outside the trusted networks; no source states the off-state routing directly. Scope narrowed to groups with a trusted-network mapping: for a group with no trusted network, the Configuring Private Service Edges page says the Private Service Edge's IP address is returned to on-premises and roaming users closest to it (disabled-without-trusted-network), which the earlier unscoped wording contradicted. The clause \"so those users are served by other Service Edges\" was dropped earlier as unsupported."
+      "conditions": "Inferred from the help wording that the setting is whether the group accepts connections from users outside the trusted networks, or makes a group with specific trusted networks mapping \"also\" available outside them; no source states the off-state routing directly. Scope narrowed to groups with a trusted-network mapping: for a group with no trusted network, the Configuring Private Service Edges page says the Private Service Edge's IP address is returned to on-premises and roaming users closest to it (disabled-without-trusted-network), which the earlier unscoped wording contradicted. The clause \"so those users are served by other Service Edges\" was dropped earlier as unsupported."
     },
     "grace-distance": {
       "statement": "Grace distance (console: Public Service Edge Proximity Override) allows a Private Service Edge group within a specified distance of the user to be prioritized over a closer Public Service Edge for Private Access.",
@@ -279,7 +288,7 @@
       ]
     },
     "disabled-without-trusted-network": {
-      "statement": "When Publicly Accessible is disabled on a group without a trusted network, the Private Service Edge's IP address is returned to the client for both on-premises and roaming users located closest to the Private Service Edge, so it should be reachable over a public IP address to mitigate connectivity issues for remote users.",
+      "statement": "When Accessible Outside of Trusted Networks (Publicly Accessible on the Configuring Private Service Edges page) is disabled on a group without a trusted network, the Private Service Edge's IP address is returned to the client for both on-premises and roaming users located closest to the Private Service Edge, so it should be reachable over a public IP address to mitigate connectivity issues for remote users.",
       "tier": "A",
       "evidence": [
         {
@@ -294,7 +303,7 @@
           "source": "zscaler-help",
           "path": "zpa-editing-service-edge-groups.json",
           "quotes": [
-            "When you disable Publicly Accessible without a trusted network, the IP address of the Private Service Edge is returned to the client for both on-premises and roaming users that are located closest to the Private Service Edge."
+            "When you disable Accessible Outside of Trusted Networks without a trusted network, the IP address of the Private Service Edge is returned to the client for both on-premises and roaming users that are located closest to the Private Service Edge."
           ]
         }
       ]

@@ -36,7 +36,7 @@
     },
     {
       "label": "Routing.",
-      "text": "{{site-static-routes}} {{bgp-peer-fields}} {{bgp-route-filtering}}"
+      "text": "{{site-static-routes}} The other fields of a static route, its next hop and its metric are not in the captured pages {{gap:site-static-route-fields}}. {{bgp-peer-fields}} {{bgp-route-filtering}}"
     },
     {
       "label": "App Connectors.",
@@ -206,21 +206,24 @@
       ]
     },
     "site-static-routes": {
-      "statement": "A static route has a name, Share Over RT toggle (advertise to other sites and the hub over site-to-site routed tunnels), Network/Mask in CIDR, Nexthop Type (IP or Interface) and a metric that sets priority among routes for the same destination; in HA, interfaces of both gateways can be selected for path redundancy.",
+      "statement": "A site's static routes are added on its Routing tab under Static Routes, and enabling Share Over RT on a new or existing static route advertises the target subnet over the routed tunnel to the hub and across the SD-WAN fabric.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
-          "path": "ztb-managing-sites.json",
+          "path": "ztb-configuring-zero-trust-branch-site-site-connectivity-over-routed-tunnels.json",
+          "after": "To enable sharing over RTs for a static route:",
           "quotes": [
-            "Name: Enter a name for the static route.",
-            "Share Over RT: Enable this toggle to advertise the route to other sites and the hub over site-to-site routed tunnels.",
-            "Network/Mask: Enter the destination network and subnet mask in CIDR format.",
-            "Nexthop Type: Select the nexthop type:",
-            "IP: Directs traffic to a specific IP address.",
-            "Interface: Directs traffic to specific gateway interfaces.",
-            "Enter a metric value to determine routing priority if multiple routes exist for the same destination.",
-            "For HA configurations, users can select interfaces for both gateways to ensure path redundancy."
+            "In the Site Name column, click the name of the site you want to configure.",
+            "Click the Routing tab, then click Static Routes.",
+            "Click Add route for the site."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ztb-release-upgrade-summary-2025.json",
+          "quotes": [
+            "When you enable Share Over RT on a new or existing static route, the target subnet is advertised over the routed tunnel to the hub and across the SD-WAN fabric."
           ]
         }
       ]
@@ -384,6 +387,15 @@
     }
   },
   "gaps": {
+    "site-static-route-fields": {
+      "kind": "semantic",
+      "title": "Which fields a site static route takes, and how its next hop types and metric work",
+      "status": "open",
+      "detail": "Until December 2026 the Managing Sites page said: \"Network/Mask: Enter the destination network and subnet mask in CIDR format.\", \"Nexthop Type: Select the nexthop type:\" with IP and Interface, \"For HA configurations, users can select interfaces for both gateways to ensure path redundancy.\" and \"Metrics: Enter a metric value to determine routing priority if multiple routes exist for the same destination.\" The page no longer has the section (checked 2026-12-29): Zscaler moved it to a separate article, Configuring Static Routes for a Site (zero-trust-branch/configuring-static-routes-site), which is not captured yet, and no other captured page states these fields.",
+      "resolves_with": [
+        "source-read"
+      ]
+    },
     "count-limits": {
       "kind": "semantic",
       "title": "Maximum sites per template and object or policy counts",

@@ -3,7 +3,7 @@ Also called: disable microtenant; delete microtenant; microtenant admin id passw
 
 A Microtenant is created enabled or disabled, mapped to users, and deleted with side effects.
 
-**Creating.** In the Add Microtenant drawer the Status is disabled by default. [zpa.microtenants.lifecycle:status-default-disabled] The Python SDK docstring says otherwise [divergence:zpa.microtenants.lifecycle:enabled-default]. The Admin ID and Password are available only when adding a Microtenant and cannot be accessed in the Zscaler Admin Console after the window is closed. [zpa.microtenants.lifecycle:admin-credentials-shown-once]
+**Creating.** In the Add Microtenant drawer the Status is disabled by default. [zpa.microtenants.lifecycle:status-default-disabled] The Python SDK docstring says otherwise [divergence:zpa.microtenants.lifecycle:enabled-default]. The Admin ID and Password are available only when adding a Microtenant and cannot be accessed in the Zscaler Admin Console after the drawer is closed. [zpa.microtenants.lifecycle:admin-credentials-shown-once]
 
 **Disabling.** Disabling a Microtenant terminates its active sessions, reassigns users mapped to it to the Default Microtenant, and makes users on Private Service Edges reauthenticate. [zpa.microtenants.lifecycle:disable-effects]
 

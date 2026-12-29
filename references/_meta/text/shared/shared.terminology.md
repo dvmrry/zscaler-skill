@@ -52,7 +52,7 @@ Several older names and abbreviations in circulation have no captured source yet
 
 | Term | Defined in |
 | --- | --- |
-| Internet & SaaS (ZIA), Private Access (ZPA) | [Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Public Service Edge for Internet Access (ZIA)" and "Private Access (ZPA)".](kb:shared.terminology.product-names:service-names) |
+| Internet & SaaS (ZIA), Private Access (ZPA) | [Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Internet Access (ZIA) Public Service Edge" and "Private Access (ZPA)".](kb:shared.terminology.product-names:service-names) |
 | Zscaler Client Connector | [The NSS web log lists the Client Connector forwarding method value as "Zscaler Client Connector (Zscaler App)", with Zscaler App in parentheses.](kb:shared.terminology.product-names:zscaler-app) |
 | Zero Trust Browser | [Zero Trust Browser was formerly Zscaler Isolation; the NSS web log's field descriptions call it "Zero Trust Browser (formerly Isolation)".](kb:shared.terminology.product-names:zero-trust-browser); Turbo Mode and isolation profiles in [How Cloud Browser isolates a page: remote browser, traffic flow, containers and the idle timeout](kb:zbi.cloud-browser); Smart Browser Isolation in [What sends traffic to Cloud Browser: Internet & SaaS rules, Smart Isolation and the Private Access isolation policy](kb:zbi.policy) |
 | Cloud App Control | [ZIA Cloud App Control](kb:zia.cloud-app-control) |

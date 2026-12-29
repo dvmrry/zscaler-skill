@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
   "id": "zero-trust-branch.operations.segmentation",
-  "title": "How Zero Trust Branch segments devices: Airgap, Airgap-Lite and Airgap+ protection, /32 incompatibilities, assets, tags, the NAC MAC list and the Ransomware Kill Switch",
+  "title": "How Zero Trust Branch segments devices: Device, Network and Micro-subnet protection (formerly Airgap, Airgap-Lite and Airgap+), /32 incompatibilities, assets, tags, the NAC MAC list and the Ransomware Kill Switch",
   "aliases": [
     "ztb airgap",
     "ztb airgap-lite",
     "ztb airgap plus",
+    "ztb segmentation granularity",
     "ztb /32 incompatible devices",
     "ztb ransomware kill switch",
     "ztb asset quarantine",
@@ -35,11 +36,11 @@
       "text": "{{protection-solutions}} {{protection-airgap-use}} {{protection-alternatives-no-32}} {{protection-tradeoffs}} The wider operations area is in [[zero-trust-branch.operations]]."
     },
     {
-      "label": "Airgap-Lite.",
+      "label": "Network (formerly Airgap-Lite).",
       "text": "{{airgap-lite-device}} {{airgap-lite-vlan}} {{airgap-lite-vlan-renew}} {{airgap-lite-indicator}}"
     },
     {
-      "label": "Airgap+.",
+      "label": "Micro-subnet (formerly Airgap+).",
       "text": "{{airgap-plus-requirements}} The micro-subnet layout is in [[zero-trust-branch.operations.micro-subnets]]."
     },
     {
@@ -57,28 +58,60 @@
   ],
   "claims": {
     "protection-solutions": {
-      "statement": "Zero Trust Branch offers three protection solutions: Airgap assigns a /32 network mask to endpoints, Airgap-Lite uses the same subnet mask the DHCP server provides, and Airgap+ implements micro-subnets with subnet masks between /27 and /30.",
+      "statement": "Zero Trust Branch offers three protection solutions: Device assigns a /32 network mask to endpoints, Network uses the same subnet mask the DHCP server provides, and Micro-subnet implements micro-subnets with subnet masks between /27 and /30. The 2026 release summary records the renamed values: Airgap to Device Segmentation, Airgap-Lite to Network Segmentation and Airgap+ to Microsubnet Segmentation.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-understanding-protection-solutions.json",
           "quotes": [
-            "Zero Trust Branch offers several solutions tailored to meet the unique security and isolation requirements of highly sensitive or regulated organizations. The three solutions, Airgap, Airgap-Lite, and Airgap+",
-            "Behavior: Assigns a /32 network mask to endpoints, giving each device its own unique IP address",
-            "Behavior: Uses the same subnet mask as the one the DHCP server provides",
+            "Zero Trust Branch offers several solutions tailored to meet the unique security and isolation requirements of highly sensitive or regulated organizations. The three solutions, Device, Network, and Micro-subnet"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Device",
+          "quotes": [
+            "Behavior: Assigns a /32 network mask to endpoints, giving each device its own unique IP address"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Network",
+          "quotes": [
+            "Behavior: Uses the same subnet mask as the one the DHCP server provides"
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Micro-subnet",
+          "quotes": [
             "Behavior: Implements micro-subnets by supporting subnet masks between /27 and /30."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ztb-release-upgrade-summary-2026.json",
+          "quotes": [
+            "Protection Type is renamed to Segmentation Type, and values updated:",
+            "Airgap-Lite is renamed to Network Segmentation.",
+            "Airgap is renamed to Device Segmentation.",
+            "Airgap+ is renamed to Microsubnet Segmentation."
           ]
         }
       ]
     },
     "airgap-plus-requirements": {
-      "statement": "Airgap+ requires the appliance to operate in server mode for the associated VLAN(s) and is available starting with Airgap OS 7.7.6.",
+      "statement": "Micro-subnet requires the appliance to operate in server mode for the associated VLAN(s) and is available starting with Airgap OS 7.7.6.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Micro-subnet",
           "quotes": [
             "The Zero Trust Branch appliance must operate in server mode for the associated VLAN(s).",
             "Available starting with Airgap OS 7.7.6."
@@ -87,14 +120,14 @@
       ]
     },
     "airgap-lite-indicator": {
-      "statement": "A device running in Airgap-Lite mode shows no check mark in its Airgapped column.",
+      "statement": "The Segmentation column of an asset indicates that the device is running in Network mode.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-configuring-network-mode-assets.json",
           "quotes": [
-            "Confirm that the Airgapped column for the device does not show a check mark. The absence of a check mark indicates that the device is running in Airgap-Lite mode."
+            "Confirm that the Segmentation column indicates that the device is running in Network mode."
           ]
         }
       ]
@@ -140,7 +173,7 @@
       ]
     },
     "asset-edit": {
-      "statement": "Several devices can be edited at once with changes applying to all of them, and the Protection menu offers Airgap, Airgap-Lite and Airgap+.",
+      "statement": "Several devices can be edited at once with changes applying to all of them, and the Segmentation Granularity menu offers Device, Network and Micro-subnet.",
       "tier": "A",
       "evidence": [
         {
@@ -148,7 +181,7 @@
           "path": "ztb-managing-your-assets.json",
           "quotes": [
             "If you are editing multiple devices, your changes affect all devices.",
-            "The Protection drop-down menu allows you to select among three different solutions: Airgap, Airgap-Lite, and Airgap+."
+            "The Segmentation Granularity drop-down menu allows you to select among three different solutions: Device, Network, and Micro-subnet."
           ]
         }
       ]
@@ -286,12 +319,13 @@
       ]
     },
     "protection-airgap-use": {
-      "statement": "Airgap is ideal for environments that require complete isolation between endpoints with all traffic routed through the appliance, and some systems might not support /32 masks because of hardware or software limitations.",
+      "statement": "Device is ideal for environments that require complete isolation between endpoints with all traffic routed through the appliance, and some systems might not support /32 masks because of hardware or software limitations.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Device",
           "quotes": [
             "Ideal for environments that require complete isolation between endpoints, ensuring all traffic routes through the Zero Trust Branch appliance for inspection and enforcement.",
             "Some systems might not support /32 masks due to hardware or software limitations."
@@ -300,43 +334,51 @@
       ]
     },
     "protection-alternatives-no-32": {
-      "statement": "Where the /32 subnet mask is not supported, admins can choose Airgap+ or Airgap-Lite (if full isolation is not a strict requirement).",
+      "statement": "Where the /32 subnet mask is not supported, admins can choose Micro-subnet or Network (if full isolation is not a strict requirement).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-understanding-protection-solutions.json",
           "quotes": [
-            "In such environments where the /32 subnet mask is not supported, the admins can choose Airgap+ or Airgap-Lite (if full isolation is not a strict requirement) mode."
+            "In such environments where the /32 subnet mask is not supported, the admins can choose Micro-subnet or Network (if full isolation is not a strict requirement) mode."
           ]
         }
       ]
     },
     "protection-tradeoffs": {
-      "statement": "The listed trade-offs are that Airgap-Lite reduces isolation as compared to Airgap and that Airgap+ adds configuration and maintenance complexity as multiple subnets are managed.",
+      "statement": "The listed trade-offs are that Network reduces isolation as compared to Device and that Micro-subnet adds configuration and maintenance complexity as multiple subnets are managed.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Network",
           "quotes": [
-            "Trade-Off: Reduces isolation as compared to Airgap.",
+            "Trade-Off: Reduces isolation as compared to Device."
+          ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "ztb-understanding-protection-solutions.json",
+          "after": "- Micro-subnet",
+          "quotes": [
             "Trade-Off: Adds configuration and maintenance complexity as multiple subnets are managed."
           ]
         }
       ]
     },
     "airgap-lite-device": {
-      "statement": "Device-level Airgap-Lite is set in the Security section of the asset's Properties tab, with the Protection field set to Airgap-Lite, and then the device releases and renews its DHCP lease; the micro-subnets page says to select Network from the Segmentation Granularity drop-down menu.",
+      "statement": "Device-level Network mode is set in the Security section of the asset's Properties tab, with the Segmentation Granularity field set to Network, and then the device releases and renews its DHCP lease.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-configuring-network-mode-assets.json",
           "quotes": [
-            "The device level configuration allows you to enable Airgap-Lite mode for each device independently.",
+            "The device level configuration allows you to enable Network mode for each device independently.",
             "go to the Security section on the Properties tab.",
-            "Locate the Protection field and select Airgap-Lite from the drop-down menu.",
+            "Locate the Segmentation Granularity field and select Network from the drop-down menu.",
             "In the device terminal, run the following command for the DHCP lease release:",
             "In the device terminal, run the following command to request a new IP address from the DHCP server:"
           ]
@@ -345,21 +387,21 @@
           "source": "zscaler-help",
           "path": "ztb-creating-micro-subnets.json",
           "quotes": [
-            "Select Network from the Segmentation Granularity drop-down menu."
+            "From the Segmentation Granularity drop-down menu, select Network."
           ]
         }
       ]
     },
     "airgap-lite-vlan": {
-      "statement": "VLAN-level Airgap-Lite enables the mode for multiple devices simultaneously and is set in the Network section of the Edit Airgap VLAN drawer by selecting ON (Airgap-Lite) for DHCP Service.",
+      "statement": "VLAN-level Network mode enables the mode for multiple devices simultaneously and is set in the Network section of the Edit VLAN drawer by enabling Use DHCP, selecting Network in the Segmentation section and entering a DHCP range.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "ztb-configuring-network-mode-assets.json",
           "quotes": [
-            "The VLAN level configuration allows you to enable Airgap-Lite mode for multiple devices simultaneously.",
-            "In the Edit Airgap VLAN drawer, go to the Network section, and select ON (Airgap-Lite) from the DHCP Service drop-down menu."
+            "The VLAN level configuration allows you to enable Network mode for multiple devices simultaneously.",
+            "In the Edit VLAN drawer, go to the Network section, enable Use DHCP, select Network in the Segmentation section, and enter a DHCP range."
           ]
         }
       ]

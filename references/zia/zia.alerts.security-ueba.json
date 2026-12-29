@@ -118,7 +118,7 @@
       ]
     },
     "summary-filters": {
-      "statement": "In the Alert Summary, Alert ID is the alert ID created by the service, Client IP is the IP address of the client for which the alert is triggered, Client Ext. IP is the internet gateway location IP address, Alert Rule Name is the alert name added during creation of the rule and Department is the department impacted by a particular threat or part of a preconfigured alert. Advanced filters offer Equals, Ends with, Starts with, Contains and the negations Does not equal, Does not start with, Does not end with and Does not contain. The page says the table can be sorted to prioritize incidents based on most impacted users, most blocked transactions or most frequently seen activity, while its Sort By control sorts by the most impacted systems (the default), last known attempt, most allowed transactions or longest duration; the table downloads as a CSV file.",
+      "statement": "On the Ongoing Alerts page, the Alert Summary can be filtered by Event Type, User, Alert ID, Indexed By, Client IP, Client Exp. IP, Alert Rule Name, Location or Department; Alert ID is the alert ID created by the service. The page says the table can be sorted to prioritize incidents based on most impacted users, most blocked transactions or most frequently seen activity, while its Sort By control sorts by the systems impacted (the default), last known attempt, most allowed transactions or longest duration; the table exports as a CSV file. In the page's list of impacted systems, Client IP is the IP address of the client and Client Exp. IP is the external IP address of the client.",
       "tier": "A",
       "evidence": [
         {
@@ -126,28 +126,20 @@
           "path": "zia-about-ongoing-alerts.json",
           "quotes": [
             "Alert ID: The alert ID created by the service.",
-            "Client IP: The IP address of the client for which the alert is triggered.",
-            "Client Ext. IP: The internet gateway location IP address.",
-            "Alert Rule Name: The alert name added during creation of the rule.",
-            "Department: The department which was impacted by a particular threat or which was a part of a preconfigured alert.",
-            "You can add advanced filters to tailor certain fields to your specific searches.",
-            "- Equals",
-            "- Ends with",
-            "- Starts with",
-            "- Contains",
-            "- Does not equal",
-            "- Does not start with",
-            "- Does not end with",
-            "- Does not contain",
+            "Client IP: The IP address of the client.",
+            "Client Exp. IP: The external IP address of the client.",
+            "View a complete list of the total impacted systems.",
+            "Filter the alert summary by Event Type, User, Alert ID, Indexed By, Client IP, Client Exp. IP, Alert Rule Name, Location, or Department.",
             "You can choose to sort the table to prioritize incidents based on most impacted users, most blocked transactions, or most frequently seen activity.",
-            "Sort By: Sort the summary table based on the most impacted systems, last known attempt, most allowed transactions or longest duration. By default, the table is listed for the most impacted systems.",
-            "Click to download a CSV file of the alert summary."
+            "Sort By: Sort the summary table based on the systems impacted, last known attempt, most allowed transactions or longest duration. By default, the table is listed for the systems impacted.",
+            "Export the CSV file of the alert summary."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-29 (checked 2026-12-29): previously Client IP was the IP address of the client for which the alert is triggered, Client Ext. IP the internet gateway location IP address and Alert Rule Name the alert name added during creation of the rule, and advanced filters offered Equals, Ends with, Starts with, Contains and their negations."
     },
     "indexed-by-and-location": {
-      "statement": "Indexed By is the unique identifier value by which alerts are indexed for aggregating systems impacted as part of the same incident; all alerts attempt to be indexed by the available threat name or other unique identifiers such as Hostname, Server Destination IP or MD5 hash. Location is the internet gateway location from which the alert originated, and a transaction that did not originate from a location defined in the alert rule is recorded as coming from a remote user.",
+      "statement": "Indexed By is the unique identifier value by which alerts are indexed for aggregating systems impacted as part of the same incident; all alerts attempt to be indexed by the available threat name or other unique identifiers such as hostname, server destination IP or MD5 hash. In the legacy API's alert rule object, `locations` is the internet gateway location from which the alert originated, with a transaction that did not originate from a location defined in the alert rule recorded as coming from a remote user, and `departments` is the department impacted by a particular threat or part of a preconfigured alert.",
       "tier": "A",
       "evidence": [
         {
@@ -155,12 +147,27 @@
           "path": "zia-about-ongoing-alerts.json",
           "quotes": [
             "Indexed By: The unique identifier value by which the alerts are indexed that are used for aggregating systems impacted as part of the same incident.",
-            "All alerts attempt to be indexed by the available threat name or other unique identifiers such as Hostname, Server Destination IP, or MD5 hash.",
-            "Location: The internet gateway location from which the alert originated.",
-            "If the transaction did not originate from a location that was defined in the alert rule, then it is recorded as coming from a remote user."
+            "All alerts attempt to be indexed by the available threat name or other unique identifiers such as hostname, server destination IP, or MD5 hash."
           ]
+        },
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-security-ueba-alerts.json",
+          "pointer": "/spec/definitions/AlertRuleResponse/properties/locations",
+          "expect": {
+            "description": "The internet gateway location from which the alert originated. If the transaction did not originate from a location that was defined in the alert rule, then it is recorded as coming from a remote user."
+          }
+        },
+        {
+          "source": "zscaler-help",
+          "path": "legacy-api-security-ueba-alerts.json",
+          "pointer": "/spec/definitions/AlertRuleResponse/properties/departments",
+          "expect": {
+            "description": "The department which was impacted by a particular threat or which was a part of a preconfigured alert"
+          }
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-29 (checked 2026-12-29): previously the Ongoing Alerts page itself described Location and Department in these words; it now names them as filters and describes them in other words in the Impacted Systems list."
     },
     "history": {
       "statement": "The Alert History page displays all alerts whose evaluation status is ended, up to 14 days from the time the status was changed to Ended. The summary table can be customized to show the security alerts or UEBA alerts by selecting Security or UEBA in the Customize View drop-down menu.",
@@ -178,24 +185,27 @@
       ]
     },
     "security-details": {
-      "statement": "A security alert's details show Alert Overview (alert rule name, alert ID, whether the alert applies to the organization or a department, the event type and the type of policy action), Alert Details (first and last attempt, allowed versus total transactions, evaluation status and duration), File Information (file type and sandbox information) and First Destination (destination IP, hostname, URL category, application type, category and risk score), with View All Logs for the Insight Logs of the alert. Impacted Systems shows a breakdown by department and location, with IP addresses, event timestamps and a count of allowed over total transactions, and authenticated users can view additional device, OS and traffic forwarding method metadata.",
+      "statement": "On the Alert History page, which lists ended alerts, a security alert's details show Alert Overview (alert rule name, alert ID, the event type and the type of policy action), Alert Details (first and last attempt, allowed versus total transactions, evaluation status and duration), File Information (file name, file type, file size and sandbox information), First Destination (destination IP, hostname, URL category, application type, category and risk score) and Threat Summary (the description of the threat), with View All Logs for the Insight Logs of the alert. Impacted Systems shows a breakdown by department and location, with IP addresses, event timestamps and a count of allowed over total transactions, and authenticated users can view additional device, OS and traffic forwarding method metadata.",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zia-about-alert-history.json",
           "quotes": [
-            "Alert Overview: View the information on the alert rule name, the alert ID, where the alert applies to the organization or a department, the event type, and the type of policy action for the selected alert.",
+            "The Alert History page displays the list of all the alerts with their evaluation status as ended.",
+            "Alert Overview: View the information on the alert rule name, the alert ID, the event type, and the type of policy action for the selected alert.",
             "Alert Details: View the details of the first and last attempt, the number of allowed versus total transactions, the evaluation status, and the duration of the alert.",
-            "File Information: View the file type and sandbox information for the alert.",
+            "File Information: View the file name, file type, file size, and sandbox information for the alert.",
             "First Destination: View the details of the destination IP, the hostname, URL category, the application type, category, and the risk score.",
+            "Threat Summary: View the description of the threat.",
             "View All Logs: Click to view the list of all Insight Logs for the alert.",
             "The Impacted Systems displays a breakdown of the number of systems impacted by department and location.",
             "You can also view additional information related to the IP addresses, timestamps of events, and a count of allowed over total transactions.",
             "Authenticated users can view additional metadata related to their device, OS, and traffic forwarding methods."
           ]
         }
-      ]
+      ],
+      "conditions": "Changed on the help page by 2026-12-29 (checked 2026-12-29): previously Alert Overview also showed whether the alert applies to the organization or a department, File Information showed the file type and sandbox information, and there was no Threat Summary."
     },
     "ueba-details": {
       "statement": "A UEBA alert's Alert Overview shows the alert rule name, alert ID, identified user, type of policy action, event type, associated tenant, start and end time, the timestamp of when the alert was generated, the user risk score and API logs (the SaaS Security Activities Report). Description shows a graph of the sensitive files downloaded by a user, Create Exception adds the user to the alert exception list, and the details can be downloaded as a PDF.",

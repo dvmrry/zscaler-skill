@@ -49,7 +49,7 @@
     },
     {
       "label": "The File Transfer System.",
-      "text": "{{fts-portals-policy}} {{fts-storage-limits}} {{fts-files-per-portal}} {{fts-files-at-once}} What the per-portal cap counts is open {{gap:fts-file-count-meaning}}. Whether the storage limit is per user, portal or tenant, and how long files are kept, is open {{gap:fts-storage-scope}}."
+      "text": "{{fts-portals-policy}} {{fts-storage-limits}} The Files page still gives one size for every upload {{divergence:max-upload-size}}. {{fts-files-per-portal}} {{fts-files-at-once}} What the per-portal cap counts is open {{gap:fts-file-count-meaning}}. Whether the storage limit is per user, portal or tenant, and how long files are kept, is open {{gap:fts-storage-scope}}."
     },
     {
       "label": "My Files.",
@@ -75,12 +75,13 @@
       ]
     },
     {
-      "do": "Whether a blocked upload hit the 10-files-at-one-time limit, the 10-files-per-portal cap, or the storage limit.",
+      "do": "Whether a blocked upload hit the 10-files-at-one-time limit, the 10-files-per-portal cap, the maximum upload size, or the storage limit.",
       "uses": [
         "fts-files-per-portal",
         "fts-files-at-once",
         "fts-file-count-meaning",
-        "fts-storage-limits"
+        "fts-storage-limits",
+        "max-upload-size"
       ]
     },
     {
@@ -217,7 +218,7 @@
       ]
     },
     "fts-storage-limits": {
-      "statement": "My Files shows the storage used and the storage limit; up to 10 GB can be stored in My Files, and a file can be up to 1 GB.",
+      "statement": "My Files shows the storage used and the storage limit; up to 10 GB can be stored in My Files. The maximum upload size depends on the license: 50 MB with the Sandbox License; 20 MB for deep scan files and 100 MB for uninspected files with the PRA Standard License; 400 MB for deep scan files and 1 GB for uninspected files with the PRA Advance License. If the My Files feature for PRA is disabled, it is 50 MB.",
       "tier": "A",
       "evidence": [
         {
@@ -231,7 +232,10 @@
           "source": "zscaler-help",
           "path": "zpa-about-privileged-remote-access-pra-file-transfer-system.json",
           "quotes": [
-            "Size: The size of the file. You can upload a file with a maximum limit of up to 1 GB."
+            "With the Sandbox License, you can upload up to 50 MB.",
+            "With the PRA Standard License, you can upload up to 20 MB for deep scan files and 100 MB for uninspected files.",
+            "With the PRA Advance License, you can upload up to 400 MB for deep scan files and 1 GB for uninspected files.",
+            "If the My Files feature for PRA is disabled, the maximum upload size is 50 MB."
           ],
           "after": "# About the My Files Page"
         },
@@ -294,14 +298,14 @@
       "conditions": "The page does not say whether letters and digits are meant to be included in the character list."
     },
     "fts-status": {
-      "statement": "A My Files entry's Status, for the ZIA Integration inspection process, is Uploading, Pending (pending inspection), Uninspected (not inspected, and added to the Uninspected Files page), Success (inspected with no malicious content or malware found), Error (an error during the upload) or Malicious (found malicious during inspection).",
+      "statement": "A My Files entry's Status, for the Internet & SaaS (ZIA) integration inspection process, is Uploading, Pending (pending inspection), Uninspected (not inspected, and added to the Uninspected Files page), Success (inspected with no malicious content or malware found), Error (an error during the upload) or Malicious (found malicious during inspection).",
       "tier": "A",
       "evidence": [
         {
           "source": "zscaler-help",
           "path": "zpa-about-privileged-remote-access-pra-file-transfer-system.json",
           "quotes": [
-            "Status: Displays one of the following inspection status types for the ZIA Integration inspection process:",
+            "Status: Displays one of the following status types for the Internet & SaaS (ZIA) integration inspection process:",
             "Uploading: The file is uploading.",
             "Pending: The file is pending inspection.",
             "Uninspected: The file was not inspected. The uninspected file is added to the Uninspected Files page.",
@@ -347,6 +351,34 @@
           ]
         }
       ]
+    }
+  },
+  "divergences": {
+    "max-upload-size": {
+      "summary": "Two PRA File Transfer System pages give the maximum upload size differently: by license, or 1 GB",
+      "positions": [
+        {
+          "says": "The About page gives the maximum by license and file kind; with the PRA Standard License it is 20 MB for deep scan files and 100 MB for uninspected files.",
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "zpa-about-privileged-remote-access-pra-file-transfer-system.json",
+            "quotes": [
+              "With the PRA Standard License, you can upload up to 20 MB for deep scan files and 100 MB for uninspected files."
+            ]
+          }
+        },
+        {
+          "says": "The Files page (Data Explorer) says the maximum file size is 1 GB and names no license.",
+          "evidence": {
+            "source": "zscaler-help",
+            "path": "zpa-accessing-privileged-remote-access-files.json",
+            "quotes": [
+              "Size: The size of the file. The maximum file size you can upload is 1 GB."
+            ]
+          }
+        }
+      ],
+      "impact": "An upload under 1 GB can still be over the limit the About page gives for the tenant's license."
     }
   },
   "gaps": {

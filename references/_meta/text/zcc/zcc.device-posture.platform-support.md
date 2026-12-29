@@ -9,7 +9,7 @@ The vendor states platform support per posture type; these claims collect it per
 
 **Linux.** Linux supports Certificate Trust, Client Certificate, Full Disk Encryption (from 1.4), Process Check (from 1.3), Detect Microsoft Defender (from 1.4) and OS Version (from 1.4); File Path, Firewall, Domain Joined, Zscaler Client Connector Version and the other EDR and antivirus checks are not offered for Linux. [zcc.device-posture.platform-support:linux-types]
 
-**Android.** Android supports Certificate Trust, Full Disk Encryption, OS Version (from 3.7), Ownership Variable and Unauthorized Modification; Client Certificate support for Android ends with Client Connector 5.0. [zcc.device-posture.platform-support:android-types]
+**Android.** Android supports Certificate Trust, Full Disk Encryption, OS Version (from 3.7), Ownership Variable and Unauthorized Modification; Client Certificate support for Android is ending by February 28, 2027. [zcc.device-posture.platform-support:android-types]
 
 **iOS.** iOS supports Certificate Trust, Ownership Variable and Unauthorized Modification; neither OS Version nor Zscaler Client Connector Version is offered for iOS. [zcc.device-posture.platform-support:ios-types]
 

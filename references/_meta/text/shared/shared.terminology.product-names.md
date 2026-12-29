@@ -3,7 +3,7 @@ Also called: internet & saas; internet and saas; private access; zscaler app; z-
 
 Names that a captured source shows directly. Others are listed in [Zscaler terminology: where each term is defined](kb:shared.terminology) with their status.
 
-**The two services.** Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Public Service Edge for Internet Access (ZIA)" and "Private Access (ZPA)". [shared.terminology.product-names:service-names]
+**The two services.** Help pages name ZIA both Internet & SaaS and Internet Access, and ZPA Private Access: for example "Public Service Edges for Internet & SaaS (ZIA)", "Internet Access (ZIA) Public Service Edge" and "Private Access (ZPA)". [shared.terminology.product-names:service-names]
 
 **Data centers.** Help pages now call a data center a service location: a Zscaler data center ("Zscaler service location (DC)") and also a customer's own on-premises one. The pages keep the old name in their addresses, such as about-data-center-exclusion-based-traffic-forwarding-method and about-on-premises-data-centers. Claims here may use either name. [shared.terminology.product-names:service-location]
 
