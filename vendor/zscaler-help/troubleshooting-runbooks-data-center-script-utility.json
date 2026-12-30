@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Service Location Script Utility",
+  "source": {
+    "url": "https://help.zscaler.com/troubleshooting-runbooks/data-center-script-utility",
+    "node": "1546696",
+    "revision": "3267762",
+    "updated": "2026-12-29",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-30",
+  "blocks": [
+    {
+      "text": "The Service Location Script Utility is an interactive troubleshooting utility that you run from Zscaler jump hosts to quickly capture various logs, diagnostics, and information required for troubleshooting. It is commonly used to find traffic-processing nodes, pull SME Web/FW/AV debugs, collect SIPA evidence, inspect GRE/IPSec state, and fetch policy/URL insights across Internet & SaaS clouds. It streamlines common support workflows like finding the SME, capturing targeted logs, and gathering cluster-wide diagnostics for escalations."
+    },
+    {
+      "item": "Runs on Zscaler jump boxes, Rocky Linux jump hosts (the wrapper is at /usr/local/zscaler/bin/dc and available in PATH), and a legacy path exists for older hosts.",
+      "depth": 0
+    },
+    {
+      "item": "Menu-driven with options that cover URL policy lookups, node discovery, tunnel diagnostics, debugs, and one‑click collections.",
+      "depth": 0
+    },
+    {
+      "item": "Continues to work with recent changes restricting direct SME access.",
+      "depth": 0
+    },
+    {
+      "heading": "Access and Prerequisites",
+      "level": 1
+    },
+    {
+      "text": "SSH to a jump host (e.g., sjc4/fra4/was1) with Okta, YubiKey, and ZVAM RBAC. Then run the script (/usr/local/zscaler/bin/dc)."
+    },
+    {
+      "heading": "Quick Start",
+      "level": 2
+    },
+    {
+      "item": "Run the script:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "dc (Rocky Linux path) or /usr/local/zscaler/bin/dc",
+      "depth": 0
+    },
+    {
+      "item": "Select the cloud and allow the script to configure ssh-agent when prompted.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Choose the option you intend to run. As of March 2026, the following are the available options:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "Core Menu Options (High-Level)",
+      "level": 2
+    },
+    {
+      "text": "Policy/URL and inventory:"
+    },
+    {
+      "item": "1: URLs in a Cloud-App or categories for a URL (included per‑URL and list operations).",
+      "depth": 0
+    },
+    {
+      "item": "15/16: Print URL/CloudApp policy of an org; All about URL categories.",
+      "depth": 0
+    },
+    {
+      "item": "3: Print licenses and subscriptions for a given orgid.",
+      "depth": 0
+    },
+    {
+      "item": "4: Search for VZEN; 8: Info by node type; 14: List nodes in subcloud.",
+      "depth": 0
+    },
+    {
+      "item": "6: ZAB info; 7: NSS info; 19: CASB org info.",
+      "depth": 0
+    },
+    {
+      "text": "Node discovery and tunnels:"
+    },
+    {
+      "item": "10: Findsme: Locate the SME/SVPN/ZVPN processing traffic; supports GRE, PAC/ZCC 1.0, ZVPN (IPSec), SVPN/ZCC 2.0.",
+      "depth": 0
+    },
+    {
+      "item": "11: Find who is master for a given LB IP.",
+      "depth": 0
+    },
+    {
+      "item": "12: Find GRE endpoints: Map GRE terminations and related nodes.",
+      "depth": 0
+    },
+    {
+      "item": "17: VPN SAs & Info: Pull IKEv1/v2 logs and Security Associations; per node or cluster-by-date.",
+      "depth": 0
+    },
+    {
+      "item": "22: Find the ten closest service locations based on IP/coordinates.",
+      "depth": 0
+    },
+    {
+      "item": "23: Collect GRE diagnostics for a given customer gateway IP; runs across cluster and consolidates counters into a single file.",
+      "depth": 0
+    },
+    {
+      "text": "Debugs and collections:"
+    },
+    {
+      "item": "20: World of debugs: Single-node SME Web/FW/AV, combo modes, and cluster (MTS) debugs; AV file verdict/OCR utilities; places outputs in your home dir.",
+      "depth": 0
+    },
+    {
+      "item": "21: One-click log collection: SIPA and Other focused smmgr command bundles per SME or entire service location, auto‑organized for escalations.",
+      "depth": 0
+    },
+    {
+      "text": "Utilities:"
+    },
+    {
+      "text": "2: Search instances with service IP; 5: Check if an IP is firewalled by Zscaler; 13: Review org SSL bypass list; 18: Run a command across nodes in region/service location."
+    },
+    {
+      "heading": "How to Use (Common Workflows)",
+      "level": 2
+    },
+    {
+      "text": "The following sections describe some common workflows."
+    },
+    {
+      "heading": "Find the Traffic-Processing SME (All Forwarding Methods)",
+      "level": 3
+    },
+    {
+      "text": "Run Option 10: Findsme. Select the forwarding type and provide inputs:"
+    },
+    {
+      "item": "GRE: client_ip (GRE internal), serverip (GRE internal), gateway IP (customer public), VIP/FQDN (GRE VIP).",
+      "depth": 0
+    },
+    {
+      "item": "PAC/ZCC 1.0: client external IP, proxy hostname VIP from CENR/config.",
+      "depth": 0
+    },
+    {
+      "item": "ZVPN (IPSec): gateway IP + ZVPN VIP/FQDN; use Option 17 for SAs/logs.",
+      "depth": 0
+    },
+    {
+      "item": "SVPN/ZCC 2.0: gateway IP + SVPN-GRE VIP; include client internal IP when visible (Z-Tunnel 2.0).",
+      "depth": 0
+    },
+    {
+      "text": "Capture SME debug logs (Web/FW/AV):"
+    },
+    {
+      "item": "Identify the SME (Findsme or Cloud Console Traffic Processing Node), then run Option 20: World of debugs. Choose Web/FW/AV or an MTS cluster debug. Logs are saved in your jump-host home directory.",
+      "depth": 0
+    },
+    {
+      "item": "Start only when the user can replicate; keep durations small; avoid simultaneous Web+FW during peak hours to limit SME CPU load.",
+      "depth": 0
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "text": "Collect SIPA evidence in one step: Run Option 21: One-click log collection, select SIPA, and choose per‑SME or across the service location. Outputs are auto‑sorted by node/instance for engineering."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "GRE and IPSec tunnel triage:"
+    },
+    {
+      "item": "GRE: Use Findsme (10) and Find GRE Endpoints (12) to locate the SME; verify keepalives and counters, or run Option 23 to consolidate GRE stats for the customer gateway across a cluster.",
+      "depth": 0
+    },
+    {
+      "item": "IPSec: Use Findsme to ZVPN to identify the ZVPN node, then Option 17: VPN SAs & Info to pull IKEv1/v2 SAs and logs (current node or cluster-by-date).",
+      "depth": 0
+    },
+    {
+      "text": "Bulk URL category lookup (at scale):"
+    },
+    {
+      "text": "Option path: 1 to URLs/Cloud-App then the list lookup sub‑option; provide a .txt file of URLs and the script writes the output file into your home directory. Use a persistent terminal (e.g., screen) for long lists."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Tips, Cautions, and Alternatives",
+      "level": 3
+    },
+    {
+      "item": "Identify the correct SME first; many workflows depend on targeting the correct node.",
+      "depth": 0
+    },
+    {
+      "item": "Keep debug windows tight and start when the user is ready to reproduce; large/long debugs can strain nodes and generate noisy logs.",
+      "depth": 0
+    },
+    {
+      "item": "Prefer client internal IP for filters when visible to SMEs (GRE/IPSec/Tunnel 2.0). Otherwise, use public IP; avoid server‑IP filters for Web debugs.",
+      "depth": 0
+    }
+  ]
+}

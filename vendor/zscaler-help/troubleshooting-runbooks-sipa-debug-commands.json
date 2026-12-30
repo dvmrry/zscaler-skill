@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "SIPA Debug Commands",
+  "source": {
+    "url": "https://help.zscaler.com/troubleshooting-runbooks/sipa-debug-commands",
+    "node": "1546695",
+    "revision": "3267761",
+    "updated": "2026-12-29",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-30",
+  "blocks": [
+    {
+      "text": "The following article details the debug commands for use when integrating SIPA and Internet & SaaS (ZIA) and Private Access (ZPA)."
+    },
+    {
+      "text": "In the commands used, edit the SME hostname to the SME that the user is using."
+    },
+    {
+      "text": "Important points and fields to remember before starting the upgrade using service location script:"
+    },
+    {
+      "item": "You can set Debug size as high as possible: 3000 to 4000 KB.",
+      "depth": 0
+    },
+    {
+      "item": "Duration of the debug, set to max: 480 seconds.",
+      "depth": 0
+    },
+    {
+      "text": "How to Identify the SME and Log in to that SME from Jump Server for Zscaler Tunnel (Z-Tunnel) 1.0",
+      "strong": [
+        [
+          0,
+          97
+        ]
+      ]
+    },
+    {
+      "text": "For a Z-Tunnel 1.0 use case, go to ip.zscaler.com to identify which SME user traffic is travelling."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "For Z-Tunnel 2.0, use CloudView to find an SME."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "The SME identified from ip.zscaler.com is zs3-maa2-5g5-sme.",
+      "strong": [
+        [
+          42,
+          58
+        ]
+      ]
+    },
+    {
+      "text": "Log in to your jump server (j4.zscaler.com) using your Yubikey, and then log in to SME using the following command:"
+    },
+    {
+      "text": "sudo /z/bin/zvam -s <SME-FQDN>"
+    },
+    {
+      "text": "Enter the SSH passphrase to log in to the SME for a 30-minute session:"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "Most Common SME Commands",
+      "strong": [
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "text": "cid is the Internet & SaaS Company ID so fetch the customer ID and run the commands using cid of the customer tenant."
+    },
+    {
+      "text": "After you are logged in to SME, check the instances to see if the path of the binary files is different. The following command gives you the path (adjust your commands accordingly):"
+    },
+    {
+      "text": "cat /sc/.instances"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "To check the Private Access broker connected to SME, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -s show=znf_device_info"
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -s show=znf_device_info //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) Performing 'znf_device_info' 'show' ... Type Broker Hostname SNI CNAME ENROLL_STATE 1 ip_anchor ia2br.prod.zpath.net 216193510699714120.ia.prod.zpath.net 216193510699714120.znf.private.zscaler.com ready Done. It took '886' miliseconds Profiler stats: tot calls=2, tot/min/max/avg cpu time=6/3/3/3 microseconds"
+    },
+    {
+      "text": "To see what Private Access broker is the SME connected to, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys cid=47077660 -s show=znf_broker_info"
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys cid=47077660 -s show=znf_broker_info //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) Changing 'Company ID' value from 0 to 47077660 ... done. Performing 'znf_broker_info' 'show' ... Index FQDN CID TENANT ID ZPA_TUN_ID(m) IP(m) CONN# STATE APP_RCVD SIPA_APP_RCVD APP_IN_OFW APP_DYN APP_DYN_BYPASS FROM_JSON 1 broker-maa2-2a.bom5.prod.zpath.net 47077660 0x40018d6c0000000 y4G1gcMlVksW1tkIeRMf 165.225.126.238 2 READY 4 4 4 0 0 No"
+    },
+    {
+      "text": "---- MGR STATE HIST ---- Idx State Event Time 5 CURRENT APP_DWLD_COMPLETE 3AUG2023:11:36:27 4 PENDING_APP REDIR_SUCCEED 3AUG2023:11:36:27 3 CANDIDATE REDIR_START 3AUG2023:11:36:27 2 REDIR_IN_PROG REDIR_START 3AUG2023:11:36:27 1 CURRENT APP_DWLD_COMPLETE 3AUG2023:11:36:27 0 PENDING_APP READY 3AUG2023:11:36:25"
+    },
+    {
+      "text": "Done. It took '1305' miliseconds Profiler stats: tot calls=2, tot/min/max/avg cpu time=6/2/4/3 microseconds"
+    },
+    {
+      "text": "To see the SIPA domains and their ephemeral IP assignment, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"appseg show more :cid 47077660\""
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"appseg show more :cid 47077660\" //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) cid: 47077660/112 apps loading: DONE apps: 4 set on 3AUG2023:11:36:27. Last check on 3AUG2023:12:15:21 Master broker: TCP 136.226.245.16:25010 -> 165.225.126.238:443 READY # Slot ID Apps # Name 0 4 0x40018d6c0000147 4 SIPA-Ad tcp:80,443,8080 0 4 0x40018d6c0000147 0 ipchicken.com 0.0.0.1 real_ip 104.26.9.109 0 4 0x40018d6c0000147 1 uidai.gov.in 100.127.1.63 real_ip 103.58.114.101 0 4 0x40018d6c0000147 2 www.binance.com 100.127.10.254 real_ip 52.84.150.48 0 4 0x40018d6c0000147 3 www.ip2location.com 0.0.0.1 real_ip 34.224.172.222 Profiler stats: tot calls=1, tot/min/max/avg cpu time=49/49/49/49 microseconds"
+    },
+    {
+      "text": "To see what apps are discovered by SME, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -s cid=47077660 -ys show=zpac_app_info"
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -s cid=47077660 -ys show=zpac_app_info //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) Changing 'Company ID' value from 0 to 47077660 ... done. Performing 'zpac_app_info' 'show' ... Index APP SEG_ID FQDN STATE Flags IPs Real IP Parent 1 0xb967a47e000 40018d6c0000147 ipchicken.com ready ofw:cfg: 1 104.26.9.109 0x0 2 0xb9622690000 40018d6c0000147 uidai.gov.in ready ofw:cfg: 1 103.57.226.101 0x0 3 0xb9603dea000 40018d6c0000147 www.binance.com ready ofw:cfg: 1 52.84.150.36 0x0 4 0xb982ad36000 40018d6c0000147 www.ip2location.com ready ofw:cfg: 1 34.224.172.222 0x0 5 0xb95d0e74000 40018d6c0000147 web.abbylab.local init ofw:cfg: 0 - 0x0 Done. It took '1364' miliseconds Profiler stats: tot calls=2, tot/min/max/avg cpu time=10/5/5/5 microseconds"
+    },
+    {
+      "text": "To see the SIPA Private Access Gateway Forwarding action on SME run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"gw show more :cid 47077660\""
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"gw show more :cid 47077660\" //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) # Slot ID FwdType Name Params 0 5 2244854 zpa Gateway-2-ZPA tenant 0x40018d6c0000000 srvgrp 0x40018d6c000002a 1 n/a 1317754 dns2zpa ZPA IP Pool for cnt 1 [100.127.0.0,100.127.255.255] 2 1 1932324 edns_ec Default ECS Obj fl 0x1 plen 24 Profiler stats: tot calls=1, tot/min/max/avg cpu time=284/284/284/284 microseconds"
+    },
+    {
+      "text": "To see the SIPA Forwarding Control Policy rule configured on Internet & SaaS, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"policy :cid 47077660 :type rdr\""
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"policy :cid 47077660 :type rdr\" //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) Enabled SKUs for cid 47077660/112: OFW DPI Full_logging DNS_ADV IPS RW Auto-learning PSGs: http https dns ftp pptp rtsp RDR policies: 0 8 SIPA-only-app-se zpaas: SIPA-Ad act: zpa:Gateway-2-ZPA 30 1 ZPA Pool For Str to: 100.127.0.0-100.127.255.255 act: drop:n/a 31 4 Client Connector act: direct:n/a Profiler stats: tot calls=1, tot/min/max/avg cpu time=6191/6191/6191/6191 microseconds"
+    },
+    {
+      "text": "To see the Private Access Ephemeral IP Pool ranges used to force non-web traffic to Internet & SaaS, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"policy :cid 47077660 :type dns :fmt raw\""
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys ofw=\"policy :cid 47077660 :type dns :fmt raw\" //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) Enabled SKUs for cid 47077660/112: OFW DPI Full_logging DNS_ADV IPS RW Auto-learning PSGs: http https dns ftp pptp rtsp DNS policies: 0 5 ZPA Resolver for act: REDIR_ZPA gwid=1317754 2 4 Office 365 One C ipc: 105 rspcat: 105 act: ALLOW 29 1 Default Firewall act: ALLOW 30 2 Unknown DNS Traf act: ALLOW 31 3 Zscaler Bypass T act: ALLOW Profiler stats: tot calls=1, tot/min/max/avg cpu time=5760/5760/5760/5760 microseconds"
+    },
+    {
+      "text": "Notice the gwID in the command above, you can use that or directly use your customer ID to see the IP pool ranges for your Internet & SaaS tenant on the SME using following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys show=dnsm_pool | grep -i '47077660'"
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys show=dnsm_pool | grep -i '47077660' //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/)"
+    },
+    {
+      "text": "Performing 'dnsm_pool' 'show' ... Index Bucket Cid Pool_Id Version IncNum Flags NRanges (IP_Ranges/Used/Alloc_bytes) 82 14238 47077660 1317754 112 0 0x00000000 1 (100.127.0.0-100.127.255.255/0/0)"
+    },
+    {
+      "text": "To see which SME is acting as MTS server, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys mts=apps"
+    },
+    {
+      "text": "You are mainly concerned with the appname dns_cache which is the job of the MTS server."
+    },
+    {
+      "text": "[support@zs3-maa2-3e ~]$ ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys mts=apps //+SHARED MEMORY KEY 17 (/sc/a/zs3-maa2-3e5-sme/) Performing 'apps' 'mts' ... Index AppID AppName Flags State ClusterID #Sq_Msg #Sq_App_Cache ClusterP Connections 1 1 bwctl 0x00000001 BACKUP 18807 0 0 0xb9101de1380 136.226.244.238(S) 2 2 ratelimit 0x00000001 BACKUP 18807 0 0 0xb9101de1380 136.226.244.238(S) 3 3 mipusr_sync 0x00000001 BACKUP 18807 0 0 0xb9101de1380 136.226.244.238(S) 4 4 trace_sync 0x00000001 BACKUP 18807 0 0 0xb9101de1380 136.226.244.238(S) 5 5 dns_cache 0x00000001 BACKUP 20075 0 4215 0xb9101df86c0 136.226.252.238(S) 6 6 mitm_sig_sync 0x00000001 BACKUP 18807 0 0 0xb9101de1380 136.226.244.238(S) Done. It took '1405' miliseconds Profiler stats: tot calls=1, tot/min/max/avg cpu time=266/266/266/266 microseconds"
+    },
+    {
+      "text": "SME Web and Firewall Debugs with IP based filters of a log size of 500 MB:"
+    },
+    {
+      "text": "In these debugs client Public IP and Private Access broker IP are used as filters to trace the client to SME side connection as well as SME to Private Access broker-side connection."
+    },
+    {
+      "text": "Run the following command to start debugs:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys fwdebug_cip=223.178.213.112 -ys fwdebug_flags=0xffffffff -ys debugfilterip=223.178.213.112 -ys debugfilterip=165.225.126.142 -ys debugflags=0xffffffff -ys debugfilename=/var/tmp/sipa_zpa_tac.log -ys debuglogsize=500M -ys debug=start"
+    },
+    {
+      "text": "Reproduce the issue and then to stop the debugs, run the following command:"
+    },
+    {
+      "text": "ZSINSTANCE=/sc/a/zs3-maa2-3e5-sme /sc/a/zs3-maa2-3e5-sme/bin/smmgr -ys fwdebug_cip=223.178.213.112 -ys fwdebug_flags=0xffffffff -ys debugfilterip=223.178.213.112 -ys debugfilterip=165.225.126.142 -ys debugflags=0xffffffff -ys debugfilename=/var/tmp/sipa_zpa_tac.log -ys debuglogsize=500M -ys debug=stop"
+    },
+    {
+      "text": "After the debug file is collected, save the filename with you that gets saved on SME shell. For example, /var/tmp/sipa_zpa_tac.log."
+    },
+    {
+      "text": "Now exit the SME shell using exit command and then return to the jump server shell where you must run the following command to export the log file:"
+    },
+    {
+      "text": "scp -r -i .ssh/rbacv3/id_rsa-cert.pub.support support@zsc-fra4-8h1-sme:/var/tmp/sipa_zpa_tac.log."
+    },
+    {
+      "text": "In the command above, replace the SME FQDN with your FQDN on which debugs were collected and in the end make sure to keep a space between log filename and period (.)."
+    },
+    {
+      "text": "You can run the service location Script as well to fetch all SIPA related command outputs, copy the service location script from following location on the Jump server to your home directory:"
+    },
+    {
+      "text": "cp -v /z/bin/shared/support/scripts/prajith/dc ~/"
+    },
+    {
+      "text": "Then run the command ./dc to execute the script which is an interactive script."
+    },
+    {
+      "text": "In the list of outputs, you can select Option 21 for log collection:"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "The details.txt file that is generated lists all of the command outputs related to the SIPA config. Using this same script, you can use option 20, World of debugs, to take Web+FW debugs directly as well."
+    },
+    {
+      "text": "The following is a sample log analysis of a SIPA transaction of a working scenario:"
+    },
+    {
+      "text": "SIPA Debug (Working) for a application for SSH on custom port TCP 29222."
+    },
+    {
+      "text": "This is a Web+FW Debug taken using service location script."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "+++++++++++++ 24209363: sm_dns_parser c=b93ec9eaec4 DNS request from client len 59 count: Question 1 Answer 0 AuthRR 0 AdditionalRR 0 24209363: sm_dns_parser c=b93ec9eaec4 Query name is sipa-ubuntu.southindia.cloudapp.azure.com 24209363: zfw_zpa_dns_lookup_handler d=b93ec9eb834/b93ec9eaec4 action=nat rxage=10460270481 pk=0 by=0 \"sipa-ubuntu.southindia.cloudapp.azure.com\" rc=7 fake ip=100.127.233.110 real ip=0.0.0.0 err=\"n/a\" 24209364: zfw_packet_in ***Receive: SSLVPNtun=54.179.19.34: TCP L=100.127.233.110:29222 R=172.32.6.209 :49916 24209365: _smnet_accept_connection C=b9584591100/0 so=0xb94185ba40c so_state=0x50102 172.32.6.209:49916->100.127.233.110:29222 remote_real=54.179.19.34 remote_cltip=172.32.6.209 flags=81200000c02 lfl=0 (=11002) 24209365: _zfw_policy_lookup_zpaas ZPA app seg index, dstip = 0000000000000001 100.127.233.110 24209365: _zfw_policy_lookup_zpaas ZPA app seg index, pport = 0000000000000001 6:29222 24209365: _zfw_policy_lookup_zpaas ZPA app seg index, TOTAL = 0000000000000001 24209365: _zfw_policy_lookup_zpaas Policy check,= ffffffff 00000000 00000000 ffffffff ffffffff ZPAass: SIPA-Ad(0/4) 24209365: _policy_lookup_res Policy check, FIRST/DNAT/IPS/RDR=23/32/30/0 Action=ALLOW log=Aggr DNAT=\"none\" IPS=BLOCK_DROP RDR=\"zpa:Gateway-2-ZPA\" zpar=PXY_FWED nwa=<app-tree empty>:0 apsvc=asvc_non:0 24209365: smzpac_open_connection ?=b9433b24900/b9584591100 replace ccb VMT (service level) with ZPAC mtunnel VMT 100.127.233.110:29222 24209365: smzpa_broker_get_new_mtunnel S=b9433b24900/b9584591100 getting new mtunnel from broker conn [1] state: [READY] 24209365: smzpa_match_client_app remote ip 100.127.233.110:29222 proto:tcp is matched by app sipa-ubuntu.southindia.cloudapp.azure.com slot_id=ccb:4/zpac:4 24209365: smzpa_broker_get_new_mtunnel S=b9433b24900/b9584591100 app 0xb93f5e63800 matched for fqdn sipa-ubuntu.southindia.cloudapp.azure.com:29222 icmp enabled 0 inspected 0 24209365: smzpa_send_mtunnel_request S=b9433b24900/b9584591100 mtunnel_request:{ 24209365: smzpa_send_mtunnel_request S=b9433b24900/b9584591100 tag_id: 1037282122 app_name:sipa-ubuntu.southindia.cloudapp.azure.com ip_protocol:6 location id:0 p_location id 0 user id:124809783 sip:172.32.6.209 dip:100.127.233.110 sport:49916 dport:29222 24209365: smzpa_send_mtunnel_request S=b9433b24900/b9584591100 o_identity_name: jon@sabhishek.zscalerthree.net 24209365: smssl_push_data S=b940fe3a200/0 ssltxhold sz=415 f=2100404/0 fl6=0 lfl=0 window=33182 \\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x97{ \"zpn_mtunnel_request\": { \"tag_id\": 1037282122,\"app_name\": \"sipa-ubuntu.southindia.cloudapp.azure.com\",\"app_type\": \"name\",\"server_port\": 29222,\"ip_protocol\": 6,\"double_encrypt\": 0,\"server_group_gid\": [ 288257686775005226 ], \"o_location_id\": 0,\"o_user_id\": 124809783,\"o_identity_name\":\"jon@sabhishek.zscalerthree.net\",\"o_sip\": \"172.32.6.209\",\"o_dip\": \"100.127.233.110\",\"o_sport\": 49916,\"o_dport\": 29222 } } 24209374: smzpa_mtun_ready_cb S=b9433b24900/b9584591100 mtunnel tag 1037282122 max available window size 536870912 24209374: smzpa_mtun_ready_cb S=b9433b24900/b9584591100 server side mtunnel [10.25.0.16:54206 - 20.235.180.185:29222] ready 24209374: smtcpbdg_new_conn S=b9433b24900/b9584591100 24209374: zfw_proxy_server_conn_is_linked C=b9584591100/b9433b24900 <=ccb, c=b93ec9e7f94 server side connection: 10.25.0.16:54206->20.235.180.185:29222 ZPA: 167.103.63.17:32374->136.226.237.249:443 24211855: smzpa_send_mtunnel_end_with_reason S=b940fe3a200/0 sending mtunnel end for tag_id 1037282122 24211855: smzpa_print_control_msg [ZPAC_CTRL] SENT: { \"zpn_mtunnel_end\": { \"tag_id\": 1037282122,\"zia_inspection_res\": 999,\"drop_data\": 0 } } . 24211855: _smzpa_mtun_vmt_free S=b9433b24900/0 free wra vmt 0xb94d09be4a0 24211855: smzpa_broker_client_closed S=b9433b24900/0 client (tag 1037282122) is closed 24211855: _broker_conn_client_del remove cli_ctx 0xb978da70520 tag 1037282122 to broker_conn 0xb945f484000 ++++++++++++ Another instance of tracing a connection in SME debug (Web+FW) for SSH application on hostname - wireguard.northeurope.cloudapp.azure.com ++++++++++++++++++++++ 7396397: sm_dns_parser c=ab495a10f14 DNS request from client len 58 count: Question 1 Answer 0 AuthRR 0 AdditionalRR 0 7396397: sm_dns_parser c=ab495a10f14 Query name is wireguard.northeurope.cloudapp.azure.com 7396397: _zfw_dns_metadata_cb DNS request/0 policy check, domain: effffffe wireguard.northeurope.cloudapp.azure.com cat WEB_HOST/(46) domain strid 3088961 Query type A, recursive 7396397: _zfw_is_to_rdr_to_zpa wireguard.northeurope.cloudapp.azure.com belongs to 40018d6c0000147:wireguard.northeurope.cloudapp.azure.com app seg. Exact match, could match wildcard 7396397: _zfw_dns_metadata_cb c=ab495a10f14 matches a ZPA app 0c000000 - \"wireguard.northeurope.cloudapp.azure.com\" retransmit=0/0 7396397: _zfw_dns_metadata_cb DNS request/0 policy check, appdoma: f3ffffff wireguard.northeurope.cloudapp.azure.com 7396397: _zfw_dns_metadata_cb Policy check, FIRST = 26 Action = REDIR_ZPA(4) slot 5 zpar=DNS_RULE_MATC 7396397: zfw_dns_action_handler c=ab495a10f14/ab495a1953c action=nat rxage=0 pk=1 by=86 DNS requ action REDIR_ZPA metadata flags 0 7396403: zfw_packet_in ***Receive: SSLVPNtun=74.225.9.240: TCP L=100.127.151.118:22 R=10.25.0.9 :49733 +++++++++ 7396403: _zfw_policy_lookup_zpaas ZPA app seg index, dstip = 0000000000000001 100.127.151.118 7396403: _zfw_policy_lookup_zpaas ZPA app seg index, pport = 0000000000000001 6:22 7396403: _zfw_policy_lookup_zpaas ZPA app seg index, TOTAL = 0000000000000001 7396403: _zfw_policy_lookup_zpaas Policy check,= ffffffff ffffffff ffffffff ffffffff ZPAass: SIPA-Ad(0/4) 7396403: _policy_lookup_res Policy check, FIRST/DNAT/IPS/RDR/PCAP=26/32/30/0/0 Action=ALLOW log=Aggr DNAT=\"none\" IPS=BLOCK_DROP RDR=\"zpa:Gateway-2-ZPA\" zpar=INIT nwa=<app-tree empty>:0 apsvc=asvc_non:0 pcap=0/0/0 7396403: zfw_packet_in ***Result : SSLVPNtun=74.225.9.240: TCP L=100.127.151.118:22 R=10.25.0.9 :49733: Got action ALLOW +++++++++ 7396407: _smnet_accept_connection C=ab5215921e0/0 so=0xab5c07ee994 so_state=0x50102 10.25.0.9:49733->100.127.151.118:22 remote_real=74.225.9.240 remote_cltip=10.25.0.9 flags=81200000c02 lfl=0 (=14517) 7396407: smtcpbdg_new_conn C=ab5215921e0/0 7396407: sm_proxy_apply_web_fw_policy C=ab5215921e0/0 R=10.25.0.9:49733 L=100.127.151.118:22 H=100.127.151.118:22 cc_flags=81200400402/8000000000000000/2000000002000000/0/80000/0/0 lfl=0 urli=0 fltr=65535/final nwa=<app-tree empty> apsvc=asvc_non cat_app/modid=0/0 7396407: _policy_lookup_res Policy check, FIRST/DNAT/IPS/RDR/PCAP=26/32/30/0/0 Action=ALLOW log=Aggr DNAT=\"none\" IPS=BLOCK_DROP RDR=\"zpa:Gateway-2-ZPA\" zpar=PXY_FWED nwa=<app-tree empty>:0 apsvc=asvc_non:0 pcap=0/0/0 7396407: zfw_proxy_policy_lookup c=ab52921cbe4 action=passup rxage=0 pk=2/1 by=92/52 action=ALLOW fltr_rr=26 dnat=none rdr_rr=0(zpa:0xab5c52d9420) zpar=PXY_FWED ++++++++++++ 7396407: smzpac_open_connection ?=ab40c031620/ab5215921e0 replace ccb VMT (service level) with ZPAC mtunnel VMT 100.127.151.118:22 7396407: smzpa_broker_get_new_mtunnel S=ab40c031620/ab5215921e0 getting new mtunnel from broker conn [1] state: [READY] 7396407: smzpa_match_client_app remote ip 100.127.151.118:22 proto:tcp is matched by app wireguard.northeurope.cloudapp.azure.com slot_id=ccb:4/zpac:4 7396407: smzpa_broker_get_new_mtunnel S=ab40c031620/ab5215921e0 app 0xab709fe6000 matched for fqdn wireguard.northeurope.cloudapp.azure.com:22 icmp enabled 0 inspected 0 7396407: smzpa_broker_get_new_mtunnel S=ab568d23420/0 mtunnel request tag 829641753 app type name app name wireguard.northeurope.cloudapp.azure.com ipproro tcp srv_group id 40018d6c000002a is_mtr_prob 0 7396407: smzpa_send_mtunnel_request S=ab40c031620/ab5215921e0 mtunnel_request:{ 7396407: smzpa_send_mtunnel_request S=ab40c031620/ab5215921e0 tag_id: 829641753 app_name:wireguard.northeurope.cloudapp.azure.com ip_protocol:6 location id:0 p_location id 0 user id:124809783 sip:10.25.0.9 dip:100.127.151.118 sport:49733 dport:22 7396407: smzpa_send_mtunnel_request S=ab40c031620/ab5215921e0 o_identity_name: jon@sabhishek.zscalerthree.net 7396407: smssl_push_data S=ab568d23420/0 ssltxhold sz=404 f=2100404/0 fl6=0 lfl=0 window=33183 \\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x8c{ \"zpn_mtunnel_request\": { \"tag_id\": 829641753,\"app_name\": \"wireguard.northeurope.cloudapp.azure.com\",\"app_type\": \"name\",\"server_port\": 22,\"ip_protocol\": 6,\"double_encrypt\": 0,\"server_group_gid\": [ 288257686775005226 ], \"o_location_id\": 0,\"o_user_id\": 124809783,\"o_identity_name\":\"jon@sabhishek.zscalerthree.net\",\"o_sip\": \"10.25.0.9\",\"o_dip\": \"100.127.151.118\",\"o_sport\": 49733,\"o_dport\": 22 } } 7396407: smzpa_print_control_msg [ZPAC_CTRL] SENT: { \"zpn_mtunnel_request\": { \"tag_id\": 829641753,\"app_name\": \"wireguard.northeurope.cloudapp.azure.com\",\"app_type\": \"name\",\"server_port\": 22,\"ip_protocol\": 6,\"double_encrypt\": 0,\"server_group_gid\": [ 288257686775005226 ], \"o_location_id\": 0,\"o_user_id\": 124809783,\"o_identity_name\":\"jon@sabhishek.zscalerthree.net\",\"o_sip\": \"10.25.0.9\",\"o_dip\": \"100.127.151.118\",\"o_sport\": 49733,\"o_dport\": 22 } } . 7396487: zfw_proxy_server_conn_is_linked C=ab5215921e0/ab40c031620 <=ccb, c=ab52921cbe4 server side connection: 10.25.0.7:60086->40.67.227.229:22 ZPA: 165.225.124.226:42599->136.226.251.254:443 +++++++ Graceful shutdown of connection +++++++++ 7397787: smzpac_log_client_closed_zpar C=ab5215921e0/ab40c031620 zpar=ZPAC_CLT_CONN_CLOSED 7397787: _smnet_close_conn_real C=ab5215921e0/ab40c031620 so=0xab5c07ee994 (=14597) r=20153 7397787: _zsfw_seno_ipout c=ab52921cbe4 action=passup rxage=0 pk=14/15 by=2760/2353: ipout: terminated 7397787: smzpa_send_mtunnel_end_with_reason S=ab568d23420/0 sending mtunnel end for tag_id 829641753 7397787: smzpa_print_control_msg [ZPAC_CTRL] SENT: { \"zpn_mtunnel_end\": { \"tag_id\": 829641753,\"zia_inspection_res\": 999,\"drop_data\": 0 } } . 7397787: _smzpa_mtun_vmt_free S=ab40c031620/0 free wra vmt 0xab626513000 7397787: smzpa_broker_client_closed S=ab40c031620/0 client (tag 829641753) is closed ++++++++++++++++++++++++++++++"
+    },
+    {
+      "text": "To see if CA disconnections/SME restarts were there during the issue time on the box:"
+    },
+    {
+      "text": "bin/smstat -ys idir=log/statslog -s stime=29Jul2024:19:00:00 -s etime=29Jul2024:20:00:00 -g smautheng -g cur_connected_ca_ip -d diff export TZ=Asia/Kolkata"
+    }
+  ]
+}
