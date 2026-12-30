@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "id": "cloud-connector.terraform.zero-trust-gateways",
+  "title": "Zero Trust Gateways in Terraform: the wait after create, its fixed 30-minute limit, and the timeouts block removed in ZTC provider 0.3.3",
+  "aliases": [
+    "ztc_zero_trust_gateway",
+    "ztc_zero_trust_gateway timeouts",
+    "unsupported block type timeouts ztc",
+    "blocks of type timeouts are not expected here",
+    "ztc provider 0.3.3 breaking change",
+    "zero trust gateway create timeout",
+    "zero trust gateway terraform tainted"
+  ],
+  "related": [
+    {
+      "rel": "see-also",
+      "to": "cloud-connector.overview.zero-trust-gateways"
+    },
+    {
+      "rel": "see-also",
+      "to": "cloud-connector.aws-ztg"
+    },
+    {
+      "rel": "see-also",
+      "to": "cloud-connector.gcp-ztg.creation"
+    }
+  ],
+  "prose": [
+    {
+      "text": "This subject holds how long a `ztc_zero_trust_gateway` create waits, and the `timeouts` block that ZTC provider 0.3.3 removed from it. The resource's arguments are generated: run `node scripts/kb.mjs surface ztc_zero_trust_gateway`. What the gateways are is in [[cloud-connector.overview.zero-trust-gateways]]."
+    },
+    {
+      "label": "The upgrade to 0.3.3.",
+      "text": "{{timeouts-block-before}} {{timeouts-block-removed}} {{rule-resources-keep-timeouts}} Whether state written with a `timeouts` value needs anything more is not stated {{gap:state-after-removal}}."
+    },
+    {
+      "label": "The create wait.",
+      "text": "{{create-waits-until-ready}} {{fixed-create-limit}} {{observed-ready-time}} {{limit-reached-taints}} {{old-error-advice}}"
+    }
+  ],
+  "checks": [
+    {
+      "do": "Which ZTC provider version the configuration runs with, before treating a `timeouts` block on `ztc_zero_trust_gateway` as valid.",
+      "uses": [
+        "timeouts-block-before",
+        "timeouts-block-removed"
+      ]
+    },
+    {
+      "do": "When moving to 0.3.3, delete the `timeouts` block from every `ztc_zero_trust_gateway`, including those inside modules, and leave the blocks on the rule resources.",
+      "uses": [
+        "timeouts-block-removed",
+        "rule-resources-keep-timeouts"
+      ]
+    },
+    {
+      "do": "After deleting the block, run a plan and confirm the gateway shows no change because of it.",
+      "uses": [
+        "timeouts-block-removed",
+        "state-after-removal"
+      ]
+    },
+    {
+      "do": "When a create fails because the gateway wasn't ready in time, read the gateway's health status before the next apply, since that apply replaces the tainted gateway.",
+      "uses": [
+        "limit-reached-taints",
+        "fixed-create-limit"
+      ]
+    }
+  ],
+  "claims": {
+    "timeouts-block-before": {
+      "statement": "At provider v0.3.1 and v0.3.2, `ztc_zero_trust_gateway` accepted a `timeouts` block whose `create` value set how long to wait for the gateway to be created and become ready, 30 minutes by default.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "docs/resources/ztc_zero_trust_gateway.md",
+          "at": [
+            "v0.3.1",
+            "v0.3.2"
+          ],
+          "quotes": [
+            "The `timeouts` block lets you set how long to wait for the following operation:",
+            "- `create` - (Default `30m`) How long to wait for the gateway to be created and become ready."
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_zero_trust_gateway.go",
+          "at": [
+            "v0.3.1",
+            "v0.3.2"
+          ],
+          "quotes": [
+            "Create: schema.DefaultTimeout(30 * time.Minute),"
+          ]
+        }
+      ]
+    },
+    "timeouts-block-removed": {
+      "statement": "Provider 0.3.3 removes the `timeouts` block from `ztc_zero_trust_gateway`. A configuration that sets `timeouts { create = ... }` on it fails with an unsupported block error after the upgrade; the fix is to delete the block.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "CHANGELOG.md",
+          "after": "## 0.3.3 (December 14, 2026)",
+          "quotes": [
+            "`ztc_zero_trust_gateway`: the `timeouts` block is removed.",
+            "Configurations that set `timeouts { create = ... }` on `ztc_zero_trust_gateway` fail with an unsupported block error after upgrading; delete the block to fix them."
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_zero_trust_gateway.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "The // resource declares no Timeouts, so users get no timeouts block."
+          ]
+        }
+      ]
+    },
+    "rule-resources-keep-timeouts": {
+      "statement": "At v0.3.3 `ztc_traffic_forwarding_rule`, `ztc_traffic_forwarding_dns_rule` and `ztc_traffic_forwarding_log_rule` still declare create and update timeouts, 60 minutes each by default.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "ztc/provider.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "\"ztc_traffic_forwarding_rule\": resourceTrafficForwardingRule(),",
+            "\"ztc_traffic_forwarding_dns_rule\": resourceTrafficForwardingDNSRule(),",
+            "\"ztc_traffic_forwarding_log_rule\": resourceTrafficForwardingLogRule(),"
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_traffic_forwarding_rule.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "Timeouts: &schema.ResourceTimeout{ Create: schema.DefaultTimeout(60 * time.Minute), Update: schema.DefaultTimeout(60 * time.Minute), },"
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_traffic_forwarding_dns_rule.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "Timeouts: &schema.ResourceTimeout{ Create: schema.DefaultTimeout(60 * time.Minute), Update: schema.DefaultTimeout(60 * time.Minute), },"
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_traffic_log_forwarding_rule.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "Timeouts: &schema.ResourceTimeout{ Create: schema.DefaultTimeout(60 * time.Minute), Update: schema.DefaultTimeout(60 * time.Minute), },"
+          ]
+        }
+      ]
+    },
+    "create-waits-until-ready": {
+      "statement": "From provider 0.3.1, creating a `ztc_zero_trust_gateway` waits until its health status is `HEALTHY` and its connection details are assigned: `endpoint_service_name` on AWS, `intercept_deployment_group` on GCP.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "CHANGELOG.md",
+          "after": "## 0.3.1 (December 7, 2026)",
+          "quotes": [
+            "`ztc_zero_trust_gateway` now waits until the gateway is provisioned: its health status is `HEALTHY` and its connection details are assigned (`endpoint_service_name` on AWS, `intercept_deployment_group` on GCP)."
+          ]
+        }
+      ]
+    },
+    "fixed-create-limit": {
+      "statement": "From 0.3.3 a create always has a fixed limit of 30 minutes, which covers activating pending changes, creating the gateway and waiting for it to become ready. The provider's code comments call it fixed on purpose, not a user-facing `timeouts` block.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "CHANGELOG.md",
+          "after": "## 0.3.3 (December 14, 2026)",
+          "quotes": [
+            "A create now always has a fixed limit of 30 minutes, which covers activating pending changes, creating the gateway and waiting for it to become ready."
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_zero_trust_gateway.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "It's fixed on purpose, not a user-facing // timeouts block (see CreateWithoutTimeout in resourceZeroTrustGateway). ztGatewayCreateTimeout = 30 * time.Minute"
+          ]
+        }
+      ]
+    },
+    "observed-ready-time": {
+      "statement": "The 0.3.3 changelog says that in testing a gateway took about 6 to 8 minutes to become ready.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "CHANGELOG.md",
+          "after": "## 0.3.3 (December 14, 2026)",
+          "quotes": [
+            "In testing, a gateway took about 6 to 8 minutes to become ready."
+          ]
+        }
+      ]
+    },
+    "limit-reached-taints": {
+      "statement": "From 0.3.3, if the gateway was created but isn't ready within 30 minutes of the start of the create, the apply fails and the gateway is marked as tainted, so the next apply replaces it.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "docs/resources/ztc_zero_trust_gateway.md",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "If the gateway isn't ready within 30 minutes of the start of the create, the apply fails and the gateway is marked as tainted, so the next apply replaces it."
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_zero_trust_gateway.go",
+          "at": [
+            "v0.3.3",
+            "HEAD"
+          ],
+          "quotes": [
+            "zero trust gateway %d was created but wasn't ready within %s (%s). It is marked as tainted, so the next apply replaces it"
+          ]
+        }
+      ]
+    },
+    "old-error-advice": {
+      "statement": "At v0.3.1 and v0.3.2 the error for a create that ran out of time said to increase `timeouts.create`, which 0.3.3 no longer accepts.",
+      "tier": "A",
+      "evidence": [
+        {
+          "source": "tf-ztc",
+          "path": "ztc/resource_ztc_zero_trust_gateway.go",
+          "at": [
+            "v0.3.1",
+            "v0.3.2"
+          ],
+          "quotes": [
+            "wasn't ready before the create timeout ran out (%s). Increase timeouts.create if it needs more time to provision"
+          ]
+        },
+        {
+          "source": "tf-ztc",
+          "path": "CHANGELOG.md",
+          "after": "## 0.3.3 (December 14, 2026)",
+          "quotes": [
+            "`ztc_zero_trust_gateway`: the `timeouts` block is removed."
+          ]
+        }
+      ]
+    }
+  },
+  "gaps": {
+    "state-after-removal": {
+      "kind": "semantic",
+      "status": "open",
+      "title": "Whether Terraform state written with a `timeouts` value needs an edit after the upgrade to ZTC provider 0.3.3",
+      "blocks": "Saying for certain that deleting the block from the configuration is the whole fix for a gateway already in state.",
+      "resolves_with": [
+        "lab-test",
+        "source-read"
+      ],
+      "detail": "The changelog's only instruction is to delete the block; no captured source mentions existing state. The Terraform plugin SDK the provider requires (terraform-plugin-sdk/v2 v2.41.1, public but not a registered source here) drops state attributes that are no longer in the schema when it upgrades state, which suggests no edit is needed. Resolves by registering that SDK as a source, or by upgrading a gateway created at 0.3.1 or 0.3.2 with the block set."
+    }
+  }
+}

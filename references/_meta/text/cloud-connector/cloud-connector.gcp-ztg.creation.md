@@ -20,4 +20,5 @@ Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/cloud-connector/cloud-connector.gcp-ztg.md (GCP Zero Trust Gateway: managed service boundary and restrictions)
 
 Configured via and see also (open one only if the answer needs it):
+- see-also references/_meta/text/cloud-connector/cloud-connector.terraform.zero-trust-gateways.md (Zero Trust Gateways in Terraform: the wait after create, its fixed 30-minute limit, and the timeouts block removed in ZTC provider 0.3.3)
 - see-also references/_meta/text/cloud-connector/cloud-connector.gcp-ztg.operations.md (Operating a GCP Zero Trust Gateway: health states, configuration rejection, traffic tests)

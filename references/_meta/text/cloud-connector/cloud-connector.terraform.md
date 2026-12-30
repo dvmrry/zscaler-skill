@@ -9,7 +9,7 @@ This walks the subjects that describe what the ZTC provider (Zscaler's name for 
 
 **Rules.** Forward methods, ZPA segment IDs, workload groups and DNS rule constraints are in [ZTC traffic forwarding and DNS rules in Terraform: forward methods, ZPA segment IDs, workload groups, WAN selection and labels](kb:cloud-connector.terraform.forwarding-rules); rule order in [How the ZTC (Cloud Connector) Terraform provider applies rule order](kb:cloud-connector.terraform.rule-order); predefined rules in [Whether the ZTC Terraform provider protects predefined traffic rules](kb:cloud-connector.terraform.rule-protection); reference cleanup on delete in [How the ZTC Terraform provider detaches references before deleting objects](kb:cloud-connector.terraform.delete-detach).
 
-**Gateways.** Forwarding and DNS gateways are in [ZTC forwarding and DNS gateways in Terraform and the Go SDK: subclouds, manual proxies, and the two DNS gateway resources](kb:cloud-connector.terraform.gateways).
+**Gateways.** Forwarding and DNS gateways are in [ZTC forwarding and DNS gateways in Terraform and the Go SDK: subclouds, manual proxies, and the two DNS gateway resources](kb:cloud-connector.terraform.gateways); Zero Trust Gateways, and the `timeouts` block that provider 0.3.3 removed from them, in [Zero Trust Gateways in Terraform: the wait after create, its fixed 30-minute limit, and the timeouts block removed in ZTC provider 0.3.3](kb:cloud-connector.terraform.zero-trust-gateways).
 
 **Coverage and documentation.** What has no resource and how to import is in [What the ZTC Terraform provider covers, and how existing objects are imported](kb:cloud-connector.terraform.coverage); documentation errors and the location template checks in [Where the ZTC provider documentation is wrong or incomplete, and the location template checks it does not mention](kb:cloud-connector.terraform.doc-errata).
 
@@ -29,6 +29,7 @@ Linked (open a file only if the answer needs it):
 - links-to references/_meta/text/cloud-connector/cloud-connector.terraform.provider-config.md (ZTC Terraform provider configuration: OneAPI or legacy credentials, environment variables, defaults and government clouds)
 - links-to references/_meta/text/cloud-connector/cloud-connector.terraform.rule-order.md (How the ZTC (Cloud Connector) Terraform provider applies rule order)
 - links-to references/_meta/text/cloud-connector/cloud-connector.terraform.rule-protection.md (Whether the ZTC Terraform provider protects predefined traffic rules)
+- links-to references/_meta/text/cloud-connector/cloud-connector.terraform.zero-trust-gateways.md (Zero Trust Gateways in Terraform: the wait after create, its fixed 30-minute limit, and the timeouts block removed in ZTC provider 0.3.3)
 - links-to references/_meta/text/shared/shared.sdk-go.list-pagination.md (How the Go SDK pages through ZPA, ZCC and ZTC lists, and when it stops early)
 - links-to references/_meta/text/shared/shared.sdk-go.zero-value-writes.md (Why Terraform cannot clear some fields: omitted zero values and empty objects in SDK writes)
 - links-to references/_meta/text/shared/shared.terraform.credential-handling.md (How the Zscaler Terraform providers store, log, and send secrets)
