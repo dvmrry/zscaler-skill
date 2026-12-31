@@ -1,0 +1,564 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Using Rundeck to Run a ZQL Query for SIPA Issues",
+  "source": {
+    "url": "https://help.zscaler.com/troubleshooting-runbooks/using-rundeck-run-zql-query-sipa-issues",
+    "node": "1546699",
+    "revision": "3267767",
+    "updated": "2026-12-30",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-31",
+  "blocks": [
+    {
+      "text": "Using the ZQL query tool is very important and useful when troubleshooting SIPA issues. It helps you understand what is happening with traffic. There are a lot of combinations of syntax you can use for a ZQL, detailed at in these sections:"
+    },
+    {
+      "item": "Common ZQL Queries",
+      "depth": 0
+    },
+    {
+      "item": "Common Rundeck Queries",
+      "depth": 0
+    },
+    {
+      "text": "To access this tool:"
+    },
+    {
+      "item": "Log in at the following link using your Zscaler credentials: https://query.ent.zscaleranalytics.net:4443/user/login.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Go to Jobs > ZQL Query.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          6,
+          10
+        ],
+        [
+          13,
+          22
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Select the correct time zone and edit the StartTime and EndTime using the same syntax as in the example. For example, if the timestamp is 02/12/24 at 01:00 AM, it will be 02Dec2024:01:00:00.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          42,
+          51
+        ],
+        [
+          56,
+          63
+        ]
+      ]
+    },
+    {
+      "item": "Select the correct customer cloud.",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "For the Query, use the following examples to get a useful query for SIPA issues. Change the highlighted information.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          8,
+          13
+        ]
+      ]
+    },
+    {
+      "item": "For weblog traffic, select: time,smeid2name(smeid),userid,trafficredirectmethod,ztunnelversion,fwdtype,policy,ruleslot,rulelabel,cltsslfailreason,cltsslfailcount,ssl_alert_sender,hostname,request,reqsize,response,respsize,proxyip,clientip,clt_sport,serverip,locationid,userlocationid,fwd_gwname,fwd_gwip,zpa_appsegname,rdrrulename,zpa_reason,clt_transtime where url like \\\"login.microsoftonline.com\\\" and companyid=1234567",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "For Firewall log traffic, select time,id2name(userid),csip,csport,cdip,cdport,ssip,ssport,sdip,sdport,dnatfqdn,cdfqdn,zpa_reason,rdrrulename,fwd_gwname,zpa_appsegname,smeid where companyid=1234567",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "Scroll down to query type and select either fw_query or web_query based on the traffic.",
+      "depth": 0,
+      "number": 6,
+      "strong": [
+        [
+          15,
+          25
+        ],
+        [
+          44,
+          52
+        ],
+        [
+          56,
+          65
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "After setting all of these options, run the query job at the top right corner.",
+      "depth": 0,
+      "number": 7
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "If the query is successful, you receive an email with a link to download the CSV file.",
+      "depth": 0,
+      "number": 8
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "Common ZQL Queries",
+      "level": 1
+    },
+    {
+      "text": "The following are common ZQL queries."
+    },
+    {
+      "text": "Display the URL category and the hostname for the organization:"
+    },
+    {
+      "text": "from weblog select time, urlcategory, hostname where companyid=12345"
+    },
+    {
+      "text": "Display the Username along with Filtering on URL category Misc:"
+    },
+    {
+      "text": "from weblog select time, id2name(userid), urlcategory, hostname where urlcategory=MISCELLANEOUS_OR_UNKNOWN"
+    },
+    {
+      "text": "Top 50 uncategorized hostnames and their transaction count for a company:"
+    },
+    {
+      "text": "from weblog select hostname, count(1) as transaction where urlcategory=MISCELLANEOUS_OR_UNKNOWN group by hostname order by transaction desc limit 50"
+    },
+    {
+      "text": "Count of all transactions and locations for a specific host:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions, id2name(locationid) where hostname like \"google\" group by locationid"
+    },
+    {
+      "text": "URL Filtering policy hits:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions, urlfilterruleid, urlfilterrulelabel where companyid=<org-id> group by urlfilterrulelabel"
+    },
+    {
+      "text": "Report on specific URL:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions, id2name(userid), url where url like \\\"www.google.com\\\" and companyid=1111 group by userid"
+    },
+    {
+      "text": "List all the domains of a specific URL Category for a customer:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions, hostname where urlcategory=ONLINE_CHAT and companyid=12345 group by hostname"
+    },
+    {
+      "text": "List of users who accessed a specific URL for an Org:"
+    },
+    {
+      "text": "from weblog select time, id2name (userid), locationid where url like \\\"google.com\\\" and companyid=12345 group by id2name (userid)"
+    },
+    {
+      "text": "User Count for an Org:"
+    },
+    {
+      "text": "from weblog select count(distinct userid) as number_of_users"
+    },
+    {
+      "text": "User count per location for an Org:"
+    },
+    {
+      "text": "from weblog select id2name(locationid), count(distinct userid) as number_of_users group by locationid"
+    },
+    {
+      "text": "User Count on Regional Surcharge (RS) service locations:"
+    },
+    {
+      "text": "from weblog select count(distinct userid) as number_of_users, dcname where ((dcname=\\\"TSN1\\\" OR dcname=\\\"BJS1\\\" OR dcname=\\\"BJS3\\\" OR dcname=\\\"SHA1\\\" OR dcname=\\\"SHA2\\\" OR dcname=\\\"JNB2\\\" OR dcname=\\\"JNB3\\\" OR dcname=\\\"LOS2\\\" OR dcname=\\\"CapeTown1\\\" OR dcname=\\\"SAO2\\\" OR dcname=\\\"SAO4\\\" OR dcname=\\\"AKL1\\\" OR dcname=\\\"AKL2\\\" OR dcname=\\\"MEL2\\\" OR dcname=\\\"SEL1\\\" OR dcname=\\\"SYD3\\\") and companyid=11111) group by dcname"
+    },
+    {
+      "text": "List of users and their geographical location for an Org:"
+    },
+    {
+      "text": "from weblog select id2name(userid), proxyip as clt_ext_IP, ip2city(proxyip) as City, ip2countryname(proxyip) as Country where companyid=11111 group by proxyip, userid"
+    },
+    {
+      "text": "Top Client and Server IPs on a service location for an Org:"
+    },
+    {
+      "text": "from weblog select serverip, clientip, count(1) as transaction where dcname=\\\"SAO4\\\" and companyid=11111 group by serverip, clientip order by transaction desc"
+    },
+    {
+      "text": "Top Client IPs based on data bytes in specific locations for an Org:"
+    },
+    {
+      "text": "from weblog select clientip, sum(respsize+reqsize) as bytes where locationid in (22222, 3333333, 4444444, 555555) and companyid=11111 group by clientip"
+    },
+    {
+      "text": "Excluding an IP Subnet from the report:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions, clientip,url,id2name(locationid) where clientip!=10.0.0.0:255.0.0.0 and locationid=108963373 and companyid=11111 group by clientip"
+    },
+    {
+      "text": "Top Domains accessed from customer Public Service Edge/Virtual Service Edge:"
+    },
+    {
+      "text": "from weblog select hostname as TopHosts, SUM(respsize+reqsize) as bytes where smeid in (4616,4614) and companyid=11111 group by hostname"
+    },
+    {
+      "text": "List of users accessing through customer Public Service Edge/Virtual Service Edge:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions, id2name(userid) as username where smeid in (4616,4614) and companyid=1111 group by userid"
+    },
+    {
+      "text": "Report on IPSLA queries for a tunnel source:"
+    },
+    {
+      "text": "from weblog select time, proxyip as Source_IP,hostname,smeid,request,response,companyid where url like \\\"gateway.zscaler.net/vpntest\\\" and companyid=11111"
+    },
+    {
+      "text": "List of domains SSL Bypassed using SSL Global Bypass for an org:"
+    },
+    {
+      "text": "from weblog select hostname, externalspr, count(1) as trans, urlcategoryname where externalspr=ZS_BEST_PRACTICES_BYP and companyid=11111 group by hostname"
+    },
+    {
+      "text": "List of domains SSL Bypassed based on policy:"
+    },
+    {
+      "text": "from weblog select hostname, externalspr, count(1) as trans, urlcategoryname where externalspr=SSL_POL_BYP and companyid=11111 group by hostname"
+    },
+    {
+      "text": "Policy action report for SSL/TLS Policy Reason:"
+    },
+    {
+      "text": "from weblog select count(1) as TOTAL where companyid=11111 group by externalspr"
+    },
+    {
+      "text": "Report on SSL Decrypted traffic:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions where (protocolname=HTTPS and companyid=11111) group by policy"
+    },
+    {
+      "text": "Report on SSH-Tunneling Traffic:"
+    },
+    {
+      "text": "from weblog select time, policy, serverip, clientip, proxyip, hostname, url, userid, locationid, malwareclass, urlclassname, threatname, protocolname, avscaninfo, bascaninfo, contenttype, useragent, application, appclass where weblog.application=TUNNEL_SSH and companyid=11111"
+    },
+    {
+      "text": "Report based on User agent:"
+    },
+    {
+      "text": "from weblog select clientip, useragent where useragent=\\\"MSIE_7_X\\\" or useragent=\\\"MSIE_6_X\\\" or useragent=\\\"MSIE_8_X\\\" group by clientip"
+    },
+    {
+      "text": "Top User agents for mobile traffic for an Org:"
+    },
+    {
+      "text": "from weblog select useragent, count(1) as transaction where mobile_device > 0 and companyid=1111 group by useragent"
+    },
+    {
+      "text": "Hourly DLP policy block counts for specific domain:"
+    },
+    {
+      "text": "from weblog select hostname, count(hostname) where companyid = 1111 and dlp_flags !=0 and dlpidentifier !=0 and hostname like \\\"augloop.svc.cloud.microsoft\\\" and policy in (DLP_DENIED, DLP_DENIED_ARCHIVED, DLP_DENIED_ARCHIVE_FAILED) group by hostname, interval(time,3600) hour_boundary"
+    },
+    {
+      "heading": "Common Rundeck Queries",
+      "level": 1
+    },
+    {
+      "text": "Rundeck allows us to utilize SQL queries (Z-Analytics ZQL language) to query Internet & SaaS database for granular information from below:"
+    },
+    {
+      "item": "Web logs",
+      "depth": 0
+    },
+    {
+      "item": "Firewall logs",
+      "depth": 0
+    },
+    {
+      "item": "Tunnel logs",
+      "depth": 0
+    },
+    {
+      "item": "SMStat counters",
+      "depth": 0
+    },
+    {
+      "text": "Rundeck enables us to search for customer transactions (web, FW, tunnel, DNS, etc). You must select the correct table under the QueryType field.",
+      "strong": [
+        [
+          128,
+          137
+        ]
+      ]
+    },
+    {
+      "text": "To understand what can be queried within a query type, use the command show tables."
+    },
+    {
+      "item": "Web_query. Web Logs. This table or query type should cover almost 90% of all Internet & SaaS use cases. This equals to Web Insights.",
+      "depth": 0
+    },
+    {
+      "item": "Fw_query. Firewall Logs. Use when you need data related to anything firewall or DNS. Under Fw_Query, there are two tables.",
+      "depth": 0
+    },
+    {
+      "item": "Sessionlog. Queries should start with from sessionlog",
+      "depth": 1
+    },
+    {
+      "item": "DnsLogs. Queries should start with from dnslog",
+      "depth": 1
+    },
+    {
+      "item": "Tunnel_query. Everything related to tunnel logs (not the traffic they process).",
+      "depth": 0
+    },
+    {
+      "heading": "How to Use Rundeck",
+      "level": 2
+    },
+    {
+      "text": "To start a ZQL query:"
+    },
+    {
+      "item": "Log in with Okta credentials to Rundeck.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Use the user shortname (e.g., sbawa)",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "After log in, click ZQL Query",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          20,
+          29
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "Examples Reports",
+      "level": 2
+    },
+    {
+      "text": "The following are example reports. To use these, replace companyid with your org ID."
+    },
+    {
+      "heading": "SSL Reports",
+      "level": 3
+    },
+    {
+      "text": "All SSL Inspected URLs for a given time period."
+    },
+    {
+      "text": "from weblog select count(1) as trans, sum(respsize+reqsize) as bytes, urlcategoryname where protocolname=HTTPS and companyid=4567890 group by hostname"
+    },
+    {
+      "text": "To get uninspected URLs, change HTTPS to SSL."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Policy Action for SSL Bypassed Traffic",
+      "level": 4
+    },
+    {
+      "text": "from weblog select hostname, externalspr, count(1) as trans, urlcategoryname where externalspr=SSL_POL_BYP and companyid=30913705 group by hostname Example Report"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "List of Domains SSL Bypassed Using SSL Global Bypass for an Org",
+      "level": 4
+    },
+    {
+      "text": "from weblog select hostname, count(1) as trans, urlcategoryname where externalspr=ZS_BEST_PRACTICES_BYP and companyid=30913705 group by hostname Example Report"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Cloud App",
+      "level": 3
+    },
+    {
+      "text": "from weblog select count(1) as trans where companyid=5989332 group by appclass"
+    },
+    {
+      "text": "To get bytes instead of trans, use sum(respsize+reqsize) as bytes in the place of count(1) as trans."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Traffic Grouped by ClientIP",
+      "level": 3
+    },
+    {
+      "text": "From weblog select sum(reqsize+respsize) as bytes,clientip,locationid where companyid=5989332 group by clientip"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "USERS Who Visited a Specific URL",
+      "level": 3
+    },
+    {
+      "text": "from weblog select id2name(userid) as username, count(1) as transactions where hostname like \\\"zscaler.com\\\" and companyid=5989332 group by userid"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Phishing Blocked",
+      "level": 3
+    },
+    {
+      "text": "from weblog select count(1) as trans where urlcategoryname=\\\"PHISHING\\\" and companyid=58393444 group by hostname"
+    },
+    {
+      "heading": "Top Threat Names for Phishing Blocks.",
+      "level": 3
+    },
+    {
+      "text": "The URL Category is a ENUM field. Use this same query to find out threat names for botnet callback, malicious files, etc. Refer to the following and replace it accordingly."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "from weblog select threatname, count(time) as transaction where urlcategory = PHISHING AND companyid = 41424600 group by threatname order by transaction desc"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Unique User Count",
+      "level": 3
+    },
+    {
+      "text": "from weblog select userid, id2name(userid) as username, sum(1) as transactions where userid != locationid and companyid=5989332 group by userid"
+    },
+    {
+      "heading": "File Type Count per App",
+      "level": 3
+    },
+    {
+      "text": "Set Query Type as cstat_query."
+    },
+    {
+      "text": "from filetype select sum(transactions) as total_transactions, sum(respsize+reqsize) as bytes where companyid=58393444 group by app"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Upload Data by File Type and Hostname",
+      "level": 3
+    },
+    {
+      "text": "from weblog select count(1) as transactions, sum(respsize+reqsize) as bytes, where request=post and filetype!=None where companyid=30913705 group by hostname, filetype"
+    },
+    {
+      "text": "The following is a newer version of the same:"
+    },
+    {
+      "text": "from weblog select count(1) as transactions where companyid = 30426500 and upload_filetype !=0 group by hostname, upload_filetype order by transactions desc limit 100000"
+    },
+    {
+      "text": "Another use case is wanting to know the top hostnames where DWG (AUTOCAD) files are uploaded. Reference the upload_filetype table shown in the following image."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "For example, a DWG file is referenced as SM_APPLICATION_ACAD_DWG. For this example, you can tweak the file to look like the following."
+    },
+    {
+      "text": "from weblog select count(1) as transactions where companyid = 30426500 and upload_filetype = SM_APPLICATION_ACAD_DWG group by hostname, upload_filetype order by transactions desc limit 100000 Output"
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "If you are looking for PDF files uploaded, you can reference the table and change the value CAD to PDF."
+    },
+    {
+      "heading": "Traffic Forwarding Mechanism",
+      "level": 3
+    },
+    {
+      "text": "from weblog select time, clientip, proxyip, id2name(locationid), trafficredirectmethod where companyid=30913705 group by locationid"
+    },
+    {
+      "heading": "Geographical Location of users for an Org",
+      "level": 3
+    },
+    {
+      "text": "from weblog select userid, proxyip as clt_ext_IP, ip2city(proxyip) as City, ip2countryname(proxyip) as Country where companyid=41424600 group by proxyip, userid"
+    },
+    {
+      "heading": "Top 50 uncategorized hostnames",
+      "level": 3
+    },
+    {
+      "text": "from weblog select hostname, count(1) as transaction where urlcategory=MISCELLANEOUS_OR_UNKNOWN where companyid=41424600 group by hostname order by transaction desc limit 50"
+    }
+  ]
+}
