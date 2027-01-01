@@ -1,0 +1,1279 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "How to Identify the SME for Data Collection",
+  "source": {
+    "url": "https://help.zscaler.com/troubleshooting-runbooks/how-identify-person-data-collection",
+    "node": "1546697",
+    "revision": "3267765",
+    "updated": "2026-12-30",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-31",
+  "blocks": [
+    {
+      "text": "This article describes how to track the correct person to assist with data collection."
+    },
+    {
+      "heading": "How to Identify the SME for Data Collection?",
+      "level": 1
+    },
+    {
+      "text": "To find the SME to perform the data capture on Zscaler using the following Traffic Forwarding (TF) Method."
+    },
+    {
+      "item": "TF Method=Explicit/PAC",
+      "depth": 0
+    },
+    {
+      "item": "TF Method=GRE Tunnel",
+      "depth": 0
+    },
+    {
+      "item": "TF Method=IPSec Tunnel",
+      "depth": 0
+    },
+    {
+      "item": "TF Method=ZCC - Z-Tunnel 1.0/TWLP",
+      "depth": 0
+    },
+    {
+      "item": "TF Method=ZCC - Z-Tunnel 2.0",
+      "depth": 0
+    },
+    {
+      "heading": "TF Method=Explicit/PAC",
+      "level": 2
+    },
+    {
+      "text": "Based on ip.zscaler.com, the SME listed in Zscaler for this proxy is the default traffic processing node (unless there is specific PAC redirection for certain destination)."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "Another option to identify the traffic processing SME. Go to CloudView > Support Resources > Cloud Console > Intel > Zscaler Traffic Processing Node and enter the required information.",
+      "strong": [
+        [
+          61,
+          70
+        ],
+        [
+          73,
+          90
+        ],
+        [
+          93,
+          106
+        ],
+        [
+          109,
+          114
+        ],
+        [
+          117,
+          148
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "If necessary, check the PAC file and PAC over GRE."
+    },
+    {
+      "heading": "PAC File and PAC over GRE",
+      "level": 3
+    },
+    {
+      "text": "The following section describes checking the PAC file and the PAC over GRE traffic."
+    },
+    {
+      "heading": "Find the SME",
+      "level": 4
+    },
+    {
+      "text": "PAC file is an explicit proxy, so all web traffic should landing on the same SME. Even in the case of PAC over GRE, it is an explicit proxy, and you can follow same steps."
+    },
+    {
+      "text": "Only web traffic (ports 80/443) follows the PAC file, so if there is a PAC over GRE tunnel scenario, the non-web traffic might get proxied to Zscaler via default route over the GRE tunnel. In such case, you can use the Find SME script to identify the SME."
+    },
+    {
+      "heading": "Method 1: Browse to ip.zscaler.com and Note SME in Use (Recommended)",
+      "level": 5
+    },
+    {
+      "text": "If customer has a PAC file sending traffic to multiple service locations, or ip.zscaler.com is inaccessible, then use Method 2."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Method 2: ZQL Query to Find the SME Node Where Traffic is Traversing",
+      "level": 5
+    },
+    {
+      "item": "Log in to ZQL at https://zanalytics.corp.zscaler.com/project/zanalytics/jobs.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Select ZQL Query",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "text": "As a sample query, from the weblog"
+    },
+    {
+      "item": "Select id2name(userid) as USER.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          7,
+          22
+        ],
+        [
+          26,
+          30
+        ]
+      ]
+    },
+    {
+      "item": "Select time as TIME.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          7,
+          11
+        ],
+        [
+          15,
+          20
+        ]
+      ]
+    },
+    {
+      "item": "Select clientip as CLIENT_IP.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          7,
+          15
+        ],
+        [
+          19,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Select serverip as SERVER_IP.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          7,
+          15
+        ],
+        [
+          19,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Select clt_transtime as CLIENT_TS_TIME.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          7,
+          20
+        ],
+        [
+          24,
+          38
+        ]
+      ]
+    },
+    {
+      "item": "Select srv_transtime as SERVER_TS_TIME.",
+      "depth": 0,
+      "number": 6,
+      "strong": [
+        [
+          7,
+          20
+        ],
+        [
+          24,
+          38
+        ]
+      ]
+    },
+    {
+      "item": "Select smeid as SMEID.",
+      "depth": 0,
+      "number": 7,
+      "strong": [
+        [
+          7,
+          12
+        ],
+        [
+          16,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "Select policy as POLICY_REASON.",
+      "depth": 0,
+      "number": 8,
+      "strong": [
+        [
+          7,
+          13
+        ],
+        [
+          17,
+          30
+        ]
+      ]
+    },
+    {
+      "item": "Select request as REQUEST.",
+      "depth": 0,
+      "number": 9,
+      "strong": [
+        [
+          7,
+          14
+        ],
+        [
+          18,
+          25
+        ]
+      ]
+    },
+    {
+      "item": "Select response as RESPONSE.",
+      "depth": 0,
+      "number": 10,
+      "strong": [
+        [
+          7,
+          15
+        ],
+        [
+          19,
+          27
+        ]
+      ]
+    },
+    {
+      "item": "Select reqsize as REQUEST_SIZE.",
+      "depth": 0,
+      "number": 11,
+      "strong": [
+        [
+          7,
+          14
+        ],
+        [
+          18,
+          30
+        ]
+      ]
+    },
+    {
+      "item": "Select respsize as RESP_SIZE.",
+      "depth": 0,
+      "number": 12,
+      "strong": [
+        [
+          7,
+          15
+        ],
+        [
+          19,
+          28
+        ]
+      ]
+    },
+    {
+      "item": "Select url as URL, where companyid=1234567, clientip=XX.XX.XX.XX, and a URL like \\\"test.com\\\".",
+      "depth": 0,
+      "number": 13,
+      "strong": [
+        [
+          7,
+          10
+        ],
+        [
+          25,
+          42
+        ],
+        [
+          44,
+          64
+        ]
+      ]
+    },
+    {
+      "heading": "Packet Capture",
+      "level": 4
+    },
+    {
+      "text": "The following section describes how to obtain a packet capture."
+    },
+    {
+      "heading": "Method 1: Run the Command",
+      "level": 5
+    },
+    {
+      "text": "Values needed for the packet capture:"
+    },
+    {
+      "item": "<SME> = SME Node Name",
+      "depth": 0
+    },
+    {
+      "item": "*<ClientIP> = User’s Public Egress IP",
+      "depth": 0
+    },
+    {
+      "item": "*<ServerIP> = Destination Web Server if called using IP",
+      "depth": 0
+    },
+    {
+      "text": "Only use * = when needed."
+    },
+    {
+      "text": "If unsure, then run the command ls /sc/a or ls /sc/b and see where your node is listed."
+    },
+    {
+      "text": "The SME folder is in either /sc/a or sc/b depending on the node name. If the node is even (e.g., zsn-sjc4-2g2-sme), then the SME is in the b directory:"
+    },
+    {
+      "text": "/sc/b/zsn-sjc4-2g2-sme"
+    },
+    {
+      "heading": "Packet Capture Command Syntax",
+      "level": 6
+    },
+    {
+      "item": "sudo /ops/bin/zdump.sh /sc/b/<sme>/ -s0 -vv -w /var/tmp/Capture.pcap host domain.com",
+      "depth": 0
+    },
+    {
+      "item": "host <ServerIP>",
+      "depth": 0
+    },
+    {
+      "item": "host <ClientIP>",
+      "depth": 0
+    },
+    {
+      "heading": "Actual Sample Commands",
+      "level": 6
+    },
+    {
+      "text": "With the following command, you can see everything to and from the user’s Public Egress IP:"
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh /sc/b/zsn-sjc4-2g2-sme/ -s0 -vv -w /var/tmp/Capture.pcap host 141.126.72.121"
+    },
+    {
+      "text": "With the following command, you can see the transaction between the SME and www.purple.com:"
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh /sc/b/zsn-sjc4-2g2-sme/ -s0 -vv -w /var/tmp/Capture.pcap host www.purple.com"
+    },
+    {
+      "heading": "TF Method=GRE Tunnel",
+      "level": 2
+    },
+    {
+      "text": "If you can't find certain information, use the available information to apply a filter on the Web insight page to find out the Server IP.",
+      "strong": [
+        [
+          94,
+          105
+        ],
+        [
+          127,
+          136
+        ]
+      ]
+    },
+    {
+      "text": "You can retrieve Client External IP from the Gateway IP Address in the http://ip.zscaler.com output.",
+      "strong": [
+        [
+          17,
+          35
+        ],
+        [
+          45,
+          63
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "To find the service location VIP, in the Zscaler Admin Console go to Infrastructure > Location Management > Static IPs & GRE Tunnel and filter with Client External IP.",
+      "strong": [
+        [
+          69,
+          83
+        ],
+        [
+          86,
+          105
+        ],
+        [
+          108,
+          131
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "For PAC over GRE or ZCC Z-Tunnel 1.0/2.0 over GRE, use the ip.zscaler.com to identify the traffic processing SME."
+    },
+    {
+      "text": "For GRE only scenario, use the following steps to identify the traffic processing SME."
+    },
+    {
+      "text": "From CloudView > Support Resources > Cloud Console > Intel > Zscaler Traffic Processing Node and enter the required information provided by customer.",
+      "strong": [
+        [
+          5,
+          14
+        ],
+        [
+          17,
+          34
+        ],
+        [
+          37,
+          50
+        ],
+        [
+          53,
+          58
+        ],
+        [
+          61,
+          92
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "You can check GRE tunnel packet capture with transparent proxy using the next section."
+    },
+    {
+      "heading": "GRE Tunnel Packet Capture: Transparent Proxy",
+      "level": 3
+    },
+    {
+      "text": "For a transparent proxy, where there is no Zscaler Client Connector or PAC file, the traffic from a client is sprayed across the SME nodes (i.e., you cannot rely on ip.zscaler.com to determine the SME)."
+    },
+    {
+      "text": "If it is feasible for the user to set a proxy on the browser. This is recommended to pin all traffic to a single SME, and you can capture it directly on the SME. For example, set the browser proxy to the service location VIP (as listed in config.zscaler.com), then go to ip.zscaler.com to find the SME."
+    },
+    {
+      "text": "If that's not possible, then use the following steps to find the SME for GRE traffic."
+    },
+    {
+      "heading": "Find the SME",
+      "level": 4
+    },
+    {
+      "text": "Use the following methods to find the SME."
+    },
+    {
+      "heading": "Method 1: Use the Findsme Option in CloudView",
+      "level": 5
+    },
+    {
+      "text": "This is applicable in transparent tunnel scenarios such as GRE/IPSec or Z-Tunnel 2.0 traffic landing on SVPN."
+    },
+    {
+      "item": "Go to https://cloudview.corp.zscaler.com/ then click Support resources > Cloud Console > Intel and select Zscaler traffic processing node from the drop-down menu.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          53,
+          70
+        ],
+        [
+          73,
+          86
+        ],
+        [
+          89,
+          94
+        ],
+        [
+          106,
+          137
+        ]
+      ]
+    },
+    {
+      "item": "Enter the following parameters:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Cluster Type: For GRE select GRE, for Z-Tunnel 2.0 select SVPN.",
+      "depth": 1,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          12
+        ],
+        [
+          29,
+          32
+        ],
+        [
+          58,
+          62
+        ]
+      ]
+    },
+    {
+      "item": "VIP: The Zscaler service location GRE VIP for the tunnel.",
+      "depth": 1,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "item": "Customer IP: The client external IP in web insight logs.",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Internal IP: The client internal IP in web insight logs.",
+      "depth": 1,
+      "number": 4,
+      "strong": [
+        [
+          1,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Destination IP: The server IP in web insight logs.",
+      "depth": 1,
+      "number": 5,
+      "strong": [
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    {
+      "item": "Click submit and if there is live traffic, the report should display the SME where the traffic should be landing.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "heading": "Method 2: Use Custom Script",
+      "level": 5
+    },
+    {
+      "text": "Use the following script"
+    },
+    {
+      "item": "cd /z/bin/shared/support/scripts/prajith/",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "./dc",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Select the cloud the customer is on.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Select Option 10 (FindSME).",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          7,
+          26
+        ]
+      ]
+    },
+    {
+      "item": "Select Option 1 (GRE).",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          7,
+          21
+        ]
+      ]
+    },
+    {
+      "item": "Input the following:",
+      "depth": 0,
+      "number": 6
+    },
+    {
+      "item": "CLIENT IP: Enter the client IP as seen by Zscaler (look at the Client IP field in web logs).",
+      "depth": 1,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          9
+        ],
+        [
+          63,
+          72
+        ]
+      ]
+    },
+    {
+      "item": "SERVER IP: The Server IP to which the client connects. If using PAC and GRE, then use the PAC Proxy IP. Otherwise, use the Server IP of the destination website/server.",
+      "depth": 1,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "LB IP: The GRE VIP IP of the Zscaler service location (check the GRE tunnel VIP in the GRE tunnel configuration under the location management).",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "item": "GATEWAY IP: Customer Public IP (GRE Tunnel Source IP).",
+      "depth": 1,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "heading": "Method 3: Use ZQL Query to find SME node where traffic is traversing",
+      "level": 5
+    },
+    {
+      "item": "Log in to ZQL at https://zanalytics.corp.zscaler.com/project/zanalytics/jobs.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Select ZQL Query",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Sample Query: from the Weblog select id2name(userid) as USER, time as TIME, clientip as CLIENT_IP, serverip as SERVER_IP, clt_transtime as CLIENT_TS_TIME, srv_transtime as SERVER_TS_TIME, smeid as SMEID, policy as POLICY_REASON, request as REQUEST, response as RESPONSE, reqsize as REQUEST_SIZE, respsize as RESP_SIZE, url as URL where companyid=1234567, clientip=XX.XX.XX.XX, and use URL like \\test.com\\.",
+      "depth": 0
+    },
+    {
+      "item": "After the query is complete, you will receive an email with the GDrive link to view the report.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Example: https://zanalytics.corp.zscaler.com/project/zanalytics/execution/show/4531322",
+      "depth": 0
+    },
+    {
+      "item": "Copy the smeid and find the corresponding SME node name via CloudView at https://cloudview.corp.zscaler.com/support/nodes.html.",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "heading": "Run the Packet Capture",
+      "level": 6
+    },
+    {
+      "text": "After you identify the SME for the communication, you must get the capture. You can SSH to the SME and then run the command."
+    },
+    {
+      "text": "Filter on the public source IP of the user, or the host of the destination server to include both wings. Zscaler recommends first running an nslookup on the SME for the domain to include the resolved IPs in the packet capture."
+    },
+    {
+      "text": "Packet Capture command Syntax:"
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh /sc/b/<sme>/ -s0 -vv -w /var/tmp/Capture.pcap host domain.com or host <ServerIP> or host <ClientIP>"
+    },
+    {
+      "text": "You are prompted to enter the sudo password, then the capture should start."
+    },
+    {
+      "heading": "Actual Sample Commands:",
+      "level": 6
+    },
+    {
+      "text": "For example, to capture both wings of traffic from customer public IP 4.79.22.122 or host purple.com:"
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh /zsc-was1-5g3-sme/ -w /home/support/pcaptest1.pcap -s0 -vv -n host 4.79.22.122 or host purple.com"
+    },
+    {
+      "text": "To stop the capture, enter ctrl+c."
+    },
+    {
+      "text": "You can also filter on the Client Private IP, which is recommended as filtering on the public source IP will capture a huge amount of traffic. You first must convert the Client Internal IP into hexidecimal format. Use any of the Conversion Tool sites (e.g., https://codebeautify.org/ip-to-hex-converter or https://onlinehextools.com/convert-ip-to-hex)."
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh /zsc-was1-5g3-sme/ -w /home/support/pcaptun1.pcap -s0 -vv -n ip[36:4]=0x0a3be9d9 or ip[40:4]=0x0a3be9d9 or host purple.com"
+    },
+    {
+      "text": "To fetch the file, go back to jumpbox and run the following scp command. This fetches the file from the SME and saves it in your home directory. You can then download the file to your PC using any SCP tool such as WinSCP."
+    },
+    {
+      "text": "scp zsc-was1-5g3-sme:/home/support/pcaptest1.pcap"
+    },
+    {
+      "text": "Enter the passphrase for the key /home/onasr/.ssh/id_rsa."
+    },
+    {
+      "heading": "TF Method=IPSec Tunnel",
+      "level": 2
+    },
+    {
+      "text": "If customer is not sure on certain information, you can use the following steps:"
+    },
+    {
+      "item": "Cluster Type is ZVPN.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          12
+        ],
+        [
+          16,
+          20
+        ]
+      ]
+    },
+    {
+      "item": "Customer IP and Client IP: Find out from http://ip.zscaler.com.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          11
+        ],
+        [
+          16,
+          25
+        ]
+      ]
+    },
+    {
+      "item": "Server IP: Generate some traffic towards the impacted destination or ping it. Check details from Web insight.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "item": "Retrieve the Client External IP from Gateway IP Address in the http://ip.zscaler.com output.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          13,
+          31
+        ],
+        [
+          37,
+          55
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "For Service Location VIP, you can find out from Tunnel insight.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          4,
+          24
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "For PAC over IPSec or ZCC Z-Tunnel 1.0/2.0 over IPSec, use the http://ip.zscaler.com to identify the traffic processing SME.",
+      "depth": 0,
+      "number": 6,
+      "strong": [
+        [
+          4,
+          18
+        ],
+        [
+          22,
+          53
+        ]
+      ]
+    },
+    {
+      "item": "For IPSec only, go to CloudView > Support Resources > Cloud Console > Intel > Zscaler Traffic Processing Node and enter the required information provided by customer.",
+      "depth": 0,
+      "number": 7,
+      "strong": [
+        [
+          22,
+          31
+        ],
+        [
+          34,
+          51
+        ],
+        [
+          54,
+          67
+        ],
+        [
+          70,
+          75
+        ],
+        [
+          78,
+          109
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "TF Method=ZCC - ZTunnel 1.0 / TWLP",
+      "level": 2
+    },
+    {
+      "text": "Z-Tunnel 1.0 is similar to the Explicit and PAC method."
+    },
+    {
+      "text": "Based on the http://ip.zscaler.com, the SME listed in Zscaler for this proxy is the default traffic processing node (unless there is specific PAC redirection for a certain destination).",
+      "strong": [
+        [
+          54,
+          76
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "If required, check PAC File and PAC over GRE."
+    },
+    {
+      "heading": "TF Method=Zscaler Client Connector to Z-Tunnel 2.0",
+      "level": 2
+    },
+    {
+      "text": "If the use is not sure about certain information, use the following steps:"
+    },
+    {
+      "item": "Find the following information from http://ip.zscaler.com and the Zscaler Client Connector Tray:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "SVPN VIP",
+      "depth": 1
+    },
+    {
+      "item": "Customer IP",
+      "depth": 1
+    },
+    {
+      "item": "Client IP",
+      "depth": 1
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Server IP: Generate some traffic towards impacted destination or ping. Check details from Web Insight.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Retrieve the Client External IP from the Gateway IP Address in the http://ip.zscaler.com output.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          41,
+          59
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Tunnel/User ID: Perform a lookup by going to CloudView > Support Resources > Cloud Console > Intel > Zscaler CA Query.",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          45,
+          54
+        ],
+        [
+          57,
+          74
+        ],
+        [
+          77,
+          90
+        ],
+        [
+          93,
+          98
+        ],
+        [
+          101,
+          117
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Go to CloudView > Support Resources > Cloud Console > Intel > Zscaler Traffic Processing Node and enter the required information provided by user to find out the SVPN and SME nodes.",
+      "depth": 0,
+      "number": 5,
+      "strong": [
+        [
+          6,
+          15
+        ],
+        [
+          18,
+          35
+        ],
+        [
+          38,
+          51
+        ],
+        [
+          54,
+          59
+        ],
+        [
+          62,
+          93
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "Z-Tunnel 2.0 Packet Capture",
+      "level": 3
+    },
+    {
+      "text": "The following sections describe retrieving a Z-Tunnel 2.0 packet capture."
+    },
+    {
+      "heading": "Find the SME Using CloudView Intel Report",
+      "level": 4
+    },
+    {
+      "item": "Go to https://cloudview.corp.zscaler.com/, then select Support resources > Cloud Console > Intel and select Zscaler traffic processing node from the drop-down menu",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          55,
+          72
+        ],
+        [
+          75,
+          88
+        ],
+        [
+          91,
+          96
+        ],
+        [
+          108,
+          139
+        ]
+      ]
+    },
+    {
+      "item": "Obtain the SVPN IP from the user's Zscaler Client Connector.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Ask the user to generate some traffic to the URL in question.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Run the Report. If traffic is generated, the report shows you the SME node.",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "Find the SME Using Service Location Script",
+      "level": 4
+    },
+    {
+      "text": "Before starting the script, you must obtain the following: SVPN IP, Public Source IP, Client Private IP, and Server IP. To get the SVPN VIP."
+    },
+    {
+      "item": "Check the Zscaler Client Connector and take a screenshot. This shows the SVPN VIP and verifies the user is running T2, and shows the service location in use and the user’s Public Egress IP.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Other items to collect:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Client Internal IP",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Destination Server hostname and IP",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "Find the SVPN node processing the user traffic: Use the service location script from Jump Server:",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Log in to Jump Server",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Run the service location script:",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "/z/bin/shared/support/scripts/prajith/dc",
+      "depth": 1
+    },
+    {
+      "item": "Choose cloud:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Choose option 10 for Findsme.",
+      "depth": 0,
+      "number": 5
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Choose option 5 for SVPN.",
+      "depth": 0,
+      "number": 6
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "When prompted, enter the customer Gateway IP from ip.zscaler.com and the VIP, which is the T2 Server IP shown in Zscaler Client Connector.",
+      "depth": 0,
+      "number": 7
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "After the VIP is entered, you are asked if you want to provide the client internal IP. Choose Y.",
+      "depth": 0,
+      "number": 8
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "Enter the client internal IP and the Server IP, not FQDN as it will fail (see the example). You can obtain the server IP from web insights. Note that the server IP might be dynamic, if that is the case then you might need to run the script simultaneously for each server IP.",
+      "depth": 0,
+      "number": 9
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "The SVPN Node handling the traffic is displayed.",
+      "depth": 0,
+      "number": 10
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "item": "The SME Node is also displayed lower in the output.",
+      "depth": 0,
+      "number": 11
+    },
+    {
+      "item": "See image.",
+      "depth": 0
+    },
+    {
+      "heading": "Find SME Using ZQL Query",
+      "level": 4
+    },
+    {
+      "text": "This tool allows you to run SQL queries to fetch reporting logs from the Nanolog servers. It requires you know the Public Egress IP and Destination URL being accessed."
+    },
+    {
+      "item": "Log in to ZQL: https://zanalytics.corp.zscaler.com/project/zanalytics/jobs.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Select ZQL Query. The following is a sample query.",
+      "depth": 0,
+      "number": 2,
+      "strong": [
+        [
+          7,
+          16
+        ]
+      ]
+    },
+    {
+      "item": "Select id2name(userid) as USER, time as TIME, clientip as CLIENT_IP, serverip as SERVER_IP, clt_transtime as CLIENT_TS_TIME, srv_transtime as SERVER_TS_TIME, smeid as SMEID, policy as POLICY_REASON, request as REQUEST, response as RESPONSE, reqsize as REQUEST_SIZE, respsize as RESP_SIZE, url as URL, where companyid=1234567, clientip=XX.XX.XX.XX, and a URL like \\test.com\\.",
+      "depth": 0
+    },
+    {
+      "text": "Make sure to select the correct cloud from the drop-down menu. After the report is complete, you'll receive an email with the GDrive link to view the report."
+    },
+    {
+      "heading": "Running the Packet Captures",
+      "level": 5
+    },
+    {
+      "text": "Use the following command for packet capture on the SVPN node:"
+    },
+    {
+      "text": "You must convert the Client Internal IP into Hex. Use a conversion tool such as https://codebeautify.org/ip-to-hex-converter."
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh <SVPN Node> -vv -s0 -w /var/tmp/capture_svpn.pcap --smnet_intf ztun --smnet_intf nic ip[68:4]=<IP in Hex> or ip[64:4]=<IP in Hex>"
+    },
+    {
+      "text": "Use the following command for packet capture on the SME node:"
+    },
+    {
+      "text": "sudo /ops/bin/zdump.sh /sc/<SME>/ -s0 -vv -w /var/tmp/capture_sme.pcap host cnn.com or host 104.18.28.202"
+    },
+    {
+      "text": "SVPN captures are ideally required when you need to isolate a problem between the SVPN and SME instances. This could include a performance issue related to packet loss/fragmentation/jitter on this segment (e.g., SVPN to MTGRE-to SMLB ro SME), or when trying to manually locate which SME processes the decrypted traffic. For capturing communication between the SME and the destination server, you must capture on the SME node."
+    }
+  ]
+}

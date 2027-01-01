@@ -1,0 +1,1092 @@
+{
+  "schema_version": 1,
+  "kind": "help-article",
+  "title": "Zscaler SIPA Performance Support Troubleshooting Runbook",
+  "source": {
+    "url": "https://help.zscaler.com/troubleshooting-runbooks/about-zscaler-sipa-performance-support-troubleshooting-runbook",
+    "node": "1542243",
+    "revision": "3267757",
+    "updated": "2026-12-29",
+    "updated_basis": "pdf-last-modified"
+  },
+  "captured_at": "2026-12-30",
+  "blocks": [
+    {
+      "text": "The Source IP Anchoring (SIPA) Performance Support Troubleshooting Runbook provides a structured approach for diagnosing and resolving SIPA issues across Internet & SaaS (ZIA) and Private Access (ZPA). It is intended for support engineers to use during day‑to‑day troubleshooting to accelerate resolution, reduce guesswork, and ensure consistent handling of SIPA‑related cases. The runbook outlines common and recurring problems, environment‑specific guidance (Forwarding Control, App Segments, DNS ephemeral IP pools), escalation protocols, useful tooling (Internet & SaaS Analytics, Private Access Diagnostics, CloudView, Rundeck/ZQL, SME commands), and verification steps."
+    },
+    {
+      "text": "The SIPA traffic path at a high level is:"
+    },
+    {
+      "text": "User to Public Service Edge for Internet & SaaS to Public Service Edge for Private Access to Private Access App Connector to Destination. Internet & SaaS must have the SIPA application segment information sourced from Private Access and downloaded to SMEs."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "heading": "Initial Response Information",
+      "level": 1
+    },
+    {
+      "text": "Make sure you have the following information available to effectively diagnose and address the issue:"
+    },
+    {
+      "item": "Was the application access working fine before the issue appeared?",
+      "depth": 0
+    },
+    {
+      "item": "Is the issue is seen with all SIPA Applications or specific SIPA Applications?",
+      "depth": 0
+    },
+    {
+      "item": "Provide the following information:",
+      "depth": 0
+    },
+    {
+      "item": "Domain or IP of the affected application.",
+      "depth": 1
+    },
+    {
+      "item": "Username affected.",
+      "depth": 1
+    },
+    {
+      "item": "Zscaler Client Connector logs with PCAPs while reproducing the issue.",
+      "depth": 1
+    },
+    {
+      "item": "Screenshot of the information from ip.zscaler.com.",
+      "depth": 1
+    },
+    {
+      "item": "If possible, a list of the services and redirection domains the main traffic needs to work.",
+      "depth": 1
+    },
+    {
+      "item": "Traffic forwarding method.",
+      "depth": 1
+    },
+    {
+      "text": "In the event that you cannot determine the root cause from the information in this runbook, Zscaler might need to schedule a troubleshooting session with access to the impacted SIPA application. During this session, Zscaler might need to collect logs for data analysis. Ensure Zscaler has access to the App Connectors to collect packet captures if required."
+    },
+    {
+      "heading": "Prerequisites and Configuration Summary",
+      "level": 1
+    },
+    {
+      "text": "DNS requirements (non‑web traffic):"
+    },
+    {
+      "item": "Intercept DNS and respond with an ephemeral IP shared across nodes.",
+      "depth": 0
+    },
+    {
+      "item": "Define IP pools in Internet & SaaS; appended to orgID to avoid conflicts.",
+      "depth": 0
+    },
+    {
+      "item": "Ensure forwarding method sends DNS traffic to Zscaler.",
+      "depth": 0
+    },
+    {
+      "text": "Default SIPA pools and cautions:"
+    },
+    {
+      "item": "Default pools: 10.255.255.0/24 (locations) and 100.127.0.0/16 (road warriors)",
+      "depth": 0
+    },
+    {
+      "item": "Do not use RFC1918 pools for location users if those IPs won’t traverse the tunnel (e.g., 10.0.0.0/8 would be locally routed)",
+      "depth": 0
+    },
+    {
+      "text": "The Internet & SaaS Forwarding Control method must be Private Access for SIPA traffic."
+    },
+    {
+      "text": "The Internet & SaaS gateway must point to appropriate Server Group and App Segments synced from Private Access."
+    },
+    {
+      "text": "The Private Access Application Segment configuration must enable SIPA for relevant App Segments."
+    },
+    {
+      "text": "For IP address-based applications, select the Only Forward Allowed Applications rule action for Source IP Anchoring application segments.",
+      "strong": [
+        [
+          46,
+          79
+        ]
+      ]
+    },
+    {
+      "text": "For domain-based applications, configure the following rules:"
+    },
+    {
+      "item": "Rule 1: Select the Bypass Private Access rule action for Source IP Anchoring Segment Groups and add all client types, except Internet & SaaS Service Edge client type.",
+      "depth": 0
+    },
+    {
+      "item": "Rule 2: Select the Forward to Private Access rule action for Source IP Anchoring Segment Groups and add only the Internet & SaaS Service Edge client type.",
+      "depth": 0
+    },
+    {
+      "heading": "Triage Flow",
+      "level": 1
+    },
+    {
+      "text": "Confirm traffic reaches Internet & SaaS. If not, treat it as a general connectivity issue (not SIPA)."
+    },
+    {
+      "text": "If traffic reaches Internet & SaaS, verify the Forwarding Method is Private Access, and Forwarding Rule matches. Then, confirm that the Application Segment and Gateway name in Internet & SaaS Analytics is correct.",
+      "strong": [
+        [
+          47,
+          64
+        ]
+      ]
+    },
+    {
+      "text": "If logs show SIPA forwarding, but Private Access has no records, engage the Internet & SaaS team first. Otherwise, proceed to Private Access diagnostics."
+    },
+    {
+      "text": "Is Internet & SaaS Troubleshooting or Private Access Troubleshooting Needed?"
+    },
+    {
+      "text": "The following sections describe how to approach either Internet & SaaS or Private Access troubleshooting."
+    },
+    {
+      "heading": "Generic Zscaler Client Connector Log Analysis",
+      "level": 2
+    },
+    {
+      "text": "Proceed with capturing Zscaler Client Connector logs. To learn more about exporting Zscaler Client Connector logs, see How to Collect Zscaler Client Connector Logs."
+    },
+    {
+      "text": "Determine the Client Forwarding Policy action for SIPA App Segment:"
+    },
+    {
+      "item": "If the action is Bypass Private Access, SIPA App Segments are downloaded to Private Access. Check ZSATunnel logs with the domain or zpn_client_app as keyword. You should see the application download.",
+      "depth": 0,
+      "number": 1,
+      "strong": [
+        [
+          17,
+          38
+        ]
+      ]
+    },
+    {
+      "item": "2024-12-04 12:00:50.706861(+0100)[13180:16832] INF ZPN: Control Message Response Data: {\"zpn_client_app\":{\"app_domain\":\"www.ipchicken.com\",\"deleted\":0,\"bypass\":1,\"icmp_access_type\":\"NONE\",\"bypass_on_reauth\":0,\"double_encrypt\":0,\"bypass_type\":\"ALWAYS\"}}",
+      "depth": 0
+    },
+    {
+      "item": "Verify that the SIPA domain resolved to the ephemeral IP address.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "2024-12-04 13:13:01.384234(+0100)[13180:16952] INF resolveDnsWithIpv4Priority: Host: www.ipchicken.com Preferred ip:100.127.108.161 IP List:100.127.108.161 ) 2024-12-04 13:19:43.892391(+0100)[13180:14164] DBG ID=1796899141, DNS: QRY=A(1), Name=www.ipchicken.com 2024-12-04 13:19:43.893388(+0100)[13180:22832] DBG isTunnel2Domain: : 1 2024-12-04 13:19:43.893388(+0100)[13180:14164] DBG DNS: Domain: www.ipchicken.com is always bypass domain. 2024-12-04 13:19:43.893388(+0100)[13180:22832] INF ===> ID=254381343, DNS: Domain: is Tunnel2.0 2024-12-04 13:19:43.893388(+0100)[13180:14164] DBG ID=1796899141, DNS: Bypassing with additional record! The size: 37 2024-12-04 13:19:43.894386(+0100)[13180:14164] DBG ID=1796899141, DNS: The dnsvxcache not hit for dnsCacheTTL : 0",
+      "depth": 0
+    },
+    {
+      "item": "If the action is Only Forward Allowed applications, then you won't see the SIPA App Segment downloaded to Zscaler Client Connector.",
+      "depth": 0,
+      "number": 3,
+      "strong": [
+        [
+          17,
+          50
+        ]
+      ]
+    },
+    {
+      "item": "2024-12-04 13:13:01.384234(+0100)[13180:16952] INF resolveDnsWithIpv4Priority: Host: www.ipchicken.com Preferred ip:100.127.108.161 IP List:100.127.108.161 )",
+      "depth": 0
+    },
+    {
+      "item": "You can still verify that the SIPA domain resolved to the ephemeral IP address.",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "2024-12-04 13:19:43.892391(+0100)[13180:14164] DBG ID=1796899141, DNS: QRY=A(1), Name=www.ipchicken.com 2024-12-04 13:19:43.893388(+0100)[13180:22832] DBG isTunnel2Domain: : 1 2024-12-04 13:19:43.893388(+0100)[13180:14164] DBG DNS: Domain: www.ipchicken.com is always bypass domain. 2024-12-04 13:19:43.893388(+0100)[13180:22832] INF ===> ID=254381343, DNS: Domain: is Tunnel2.0 2024-12-04 13:19:43.893388(+0100)[13180:14164] DBG ID=1796899141, DNS: Bypassing with additional record! The size: 37 2024-12-04 13:19:43.894386(+0100)[13180:14164] DBG ID=1796899141, DNS: The dnsvxcache not hit for dnsCacheTTL : 0",
+      "depth": 0
+    },
+    {
+      "heading": "Troubleshooting",
+      "level": 2
+    },
+    {
+      "text": "The following sections discuss troubleshooting SIPA issues."
+    },
+    {
+      "item": "Initial troubleshooting checks:",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Check for any misconfiguration. To learn more, see Configuring Internet & SaaS for SIPA.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Confirm if the traffic is arriving at Internet & SaaS. If the traffic is not arriving at Internet & SaaS, it is not a SIPA issue and should be viewed and tracked down as a normal connectivity issue. You need to understand why the traffic is not arriving at Internet & SaaS.",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "Check the Internet & SaaS Analytics logs. Make sure you select all rows. Downloading the logs to a .csv file can make the review easier. Verify the logs correctly show the SIPA information. To learn more, see Important Information to Check for SIPA Traffic in Internet & SaaS Analytics and Private Access Diagnostics. If something is missing, it could be because of the following:",
+      "depth": 1,
+      "number": 3
+    },
+    {
+      "item": "The gateway does not have the correct server group and application segments. This causes Internet & SaaS to not match the traffic with the Private Access gateway and won't send it to Private Access.",
+      "depth": 2
+    },
+    {
+      "item": "Forwarding profile does not match. Check the forwarding profile and confirm that the user accessing the application matches all the criteria in the Internet & SaaS Forwarding Profile. Also, make sure that the application segment is selected under Destination, as explained in Configuring Internet & SaaS for SIPA.",
+      "depth": 2,
+      "strong": [
+        [
+          247,
+          258
+        ]
+      ]
+    },
+    {
+      "item": "If the gateway and the forwarding profile are configured correctly, but the traffic is still not marked as Private Access, it could be an indication that the application segment in Private Access is not configured properly (of the information wasn't downloaded correctly).",
+      "depth": 2
+    },
+    {
+      "item": "Access one of the jump servers, access the URL based on the output of ip.zscaler.com, and run the following commands to check if the user is properly downloading the applications. You must see the application listed:",
+      "depth": 1,
+      "number": 4
+    },
+    {
+      "item": "Check App Seg Downloaded on the user collapse source:",
+      "depth": 2,
+      "number": 1
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance> /sc/a/sme-instance/bin/smmgr -ys ofw=\"appseg show more :cid <CompanyID>\"",
+      "depth": 2
+    },
+    {
+      "item": "Dump all the App Segments created from Private Access config collapse source:",
+      "depth": 2,
+      "number": 2
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance> /sc/a/sme-instance/bin/smmgr -s cid=<CompanyID> -ys show=zpac_app_info",
+      "depth": 2
+    },
+    {
+      "item": "Example:",
+      "depth": 2
+    },
+    {
+      "item": "# ./bin/smmgr -s cid=65654 -ys show=zpac_app_info //+SHARED MEMORY KEY 17 (/sc/norma2/sme/) Changing 'Company ID' value from 0 to 65654 ... done. Performing 'zpac_app_info' 'show' ... Index APP SEG_ID FQDN STATE Flags IPs Parent 1 0xb91053fa580 30405c8800000bc .zscaler.com init ofw:cfg: 0 0x0 2 0xb91053fa2c0 30405c8800000b4 .cnn.com init ofw:cfg: 0 0x0 3 0xb91053fa000 30405c8800000b4 .cnn1.com init ofw:cfg: 0 0x0 4 0xb91053f9d40 30405c8800000b4 .foxnews.com init ofw:cfg: 0 0x0 5 0xb91053f9a80 30405c8800000ff .cnn.com init ofw:cfg: 0 0x0 6 0xb91053f97c0 30405c8800000ff .cnn1.com init ofw:cfg: 0 0x0 7 0xb91053f9500 30405c8800000ff .foxnews.com init ofw:cfg: 0 0x0 8 0xb91053f9240 30405c8800000ff .mozilla.com init ofw:cfg: 0 0x0 9 0xb91053f8f80 30405c880000043 ts01-b.cloudsink.net init ofw:cfg: 0 0x0 10 0xb91053f8cc0 30405c880000043 web.norma.com ready ofw:cfg: 1 0x0 11 0xb91053f8a00 30405c880000043 web.test.com init ofw:cfg: 0 0x0 12 0xb91053f8740 30405c880000043 web.test1.com init ofw:cfg: 0 0x0 13 0xb91053f8480 30405c880000043 web.test10.com init ofw:cfg: 0 0x0 Meaning: APP: memory address of the struct smzpa_client_app SEG_ID: application segment ID STATE: internal state 0 : init 1 : pending_validation 2 : pending_mts 3: MTS failed to assign ephemeral ip 4: ready Flags: flag1: flag2:flag3 flag1: ofw: application segment installed in FW flag2: cfg/dyn: cfg :configured by Private Access dyn: dynamically created application segment (valid domain created by dns request matched by a configured wildcard domain) flag3: byp: bypass application segment(invalid domain created by dns request matched by a configured wildcard domain) Parent: If the application is created due to matched by a wildcard domain, this field will be the memory address of the wildcard application segment.",
+      "depth": 2
+    },
+    {
+      "item": "If you see the application downloaded correctly, it is time to involve the Private Access team. If the application is not there, engage the SIPA BL team.",
+      "depth": 2,
+      "number": 3
+    },
+    {
+      "item": "If everything was checked, the Private Access team confirmed the application segment is configured correctly, they performed their checks on Private Access and everything is good, you must collect a ZQL query for the timestamp provided. To learn more, see Using the Rundeck to Run a Useful ZQL Query for SIPA Issues.",
+      "depth": 2,
+      "number": 4
+    },
+    {
+      "item": "After you have the ZQL query, collect the Firewall and Web debug while reproducing the issue using CloudView. To learn more, see Using CloudView to Collect Useful Firewall and Web Debugs.",
+      "depth": 2,
+      "number": 5
+    },
+    {
+      "item": "After you have the ZQL query, the Firewall and Web debugs from CloudView, the output from the step #5, and the Internet & SaaS Web and Firewall Insight logs for that specific traffic reviewed, proceed to escalate the case to a SIPA specialist resource.",
+      "depth": 2,
+      "number": 6
+    },
+    {
+      "text": "If you are dealing with an HTTP or HTTPS application issue over SIPA, collect a HAR file while reproducing the issue (if it is not already in the case)."
+    },
+    {
+      "item": "Internet & SaaS data collection:",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "Analyze the web logs. Verify all the following fields are selected in the Web Insights:",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "Policy Action: Allow the policy action.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Forwarding Method: All the traffic for SIPA must have the forwarding method as Private Access, this is indicating that the correct forwarding rule was applied to the traffic and it was sent to Private Access.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    {
+      "item": "Forwarding Rule: If the traffic is matching with the correct application segment, it matches with the correct forwarding rule.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Application Segment: If the application segment for SIPA was configured correctly in Private Access, the traffic must match with it and it must be in the Internet & SaaS Analytics.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Gateway Name: You must see the Gateway configured for the SIPA applications.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          12
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Analyze Firewall Logs. Verify all the fields are selected. In the Firewall-Insights:",
+      "depth": 1,
+      "number": 2
+    },
+    {
+      "item": "Rule Name and Action: Make sure the traffic matches the correct firewall rule and it is allowed.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          9
+        ],
+        [
+          14,
+          20
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Forwarding Method: All the traffic for SIPA must have the forwarding method as Private Access, this indicates that the correct forwarding rule was applied to the traffic, and it was sent to Private Access.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    {
+      "item": "Forwarding Rule: If the traffic is matching with the correct application segment, it matches with the correct forwarding rule.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          15
+        ]
+      ]
+    },
+    {
+      "item": "Application Segment: If the application segment for SIPA was configured correctly in Private Access, the traffic must match with it and be in the Internet & SaaS Analytics.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          19
+        ]
+      ]
+    },
+    {
+      "item": "Gateway Name: You must see the Gateway configured for the SIPA applications.",
+      "depth": 2,
+      "strong": [
+        [
+          0,
+          12
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Analyze DNS Insights. In DNS Insights, you might see DNS transaction time out as server didn't respond if the DNS is failing for this SIPA domain on Private Access AC. You will also see public IP returned instead of ephemeral IP. Also, check column Request Rule Name to make sure the DNS requests are going to the correct Private Access Resolver.",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          249,
+          266
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "item": "Validate SIPA config download on SME. Identify the SME instance processing the user. To learn more, see How to Identify the SME for Data Collection. Run the following commands, replacing cid with your customer's org ID.",
+      "depth": 1,
+      "number": 4
+    },
+    {
+      "item": "Check if the SIPA App Segments are reflecting on SME.",
+      "depth": 2,
+      "number": 1
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>bin/smmgr -ys ofw=\"appseg show more :cid <org ig>\"",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Check if Private Access Gateways are reflecting on SME.",
+      "depth": 2,
+      "number": 2
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>bin/smmgr -ys ofw=\"gw show more :cid <Org ID>\"",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Check if forwarding policies are reflecting on SME.",
+      "depth": 2,
+      "number": 3
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>/bin/smmgr -ys ofw=\"policy :cid <Org ID> :type rdr\"",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Check if the DNS Control Policies are reflecting on SME. Make sure the SIPA prerequisite Private Access resolver rules are present.",
+      "depth": 2,
+      "number": 4
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>/bin/smmgr -ys ofw=\"policy :cid <Org ID> :type dns\"",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Validate the Private Access IP Pools configured.",
+      "depth": 2,
+      "number": 5
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>bin/smmgr -ys show=dnsm_pool | grep <org id>",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Check if SME is connected to MTS Master and the dns_cache app is reflecting the traffic. Note, MTS is used to sync DNS cache for SIPA across all the instances in a service location.",
+      "depth": 2,
+      "number": 6
+    },
+    {
+      "item": "ZSINSTANCE=/sc/b/zs3-bom6-1e4-sme /sc/b/zs3-bom6-1e4-sme/bin/smmgr -ys mts=apps",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "SME commands to check broker connection. Identify the SME instance processing the user. To learn more, see How to Identify the SME for Data Collection.",
+      "depth": 1,
+      "number": 5
+    },
+    {
+      "item": "Check if a broker is connected to SME for Private Access connections.",
+      "depth": 2,
+      "number": 1
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>/bin/smmgr -ys cid=<org id> -s show=znf_broker_info",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Run a FW sessions dump. You should see an outb connection to the broker.",
+      "depth": 2,
+      "number": 2
+    },
+    {
+      "item": "ZSINSTANCE=<instance> <instance>/bin/smmgr -s ofw=\"session show host :who <org id>\"",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Debug for SIPA issues. Identify the user instance processing the user. To learn more, see How to Identify the SME for Data Collection. You can either run the first command for full FW debugs, or use the second command to print all DNS and Private Access traffic for the filtered IP.",
+      "depth": 1,
+      "number": 6
+    },
+    {
+      "item": "Full Web and Firewall debugs for filtered IP.",
+      "depth": 2
+    },
+    {
+      "item": "ZSINSTANCE=<Instance> <Instance>bin/smmgr -ys fwdebug_cip=<customer IP> -ys fwdebug_flags=0xffffff -ys debugfilterip=<Customer IP> -ys debugflags=0xffffffff -ys debugfilename=/var/tmp/SIPA.log -ys debuglogsize=800M -ys debug=start",
+      "depth": 2
+    },
+    {
+      "item": "Full Web Debugs and Firewall Debugs only for DNS and Private Access traffic.",
+      "depth": 2
+    },
+    {
+      "item": "ZSINSTANCE=<Instance> <Instance>bin/smmgr -ys fwdebug_cip=<customer IP> -ys fwdebug_flags=0x1841800 -ys debugfilterip=<Customer IP> -ys debugflags=0xffffffff -ys debugfilename=/var/tmp/SIPA.log -ys debuglogsize=800M -ys debug=start",
+      "depth": 2
+    },
+    {
+      "item": "For debugging that must be collected from the user, see SIPA Debug Commands.",
+      "depth": 2
+    },
+    {
+      "item": "For debugging collected via CloudView, see Using CloudView to Collect Useful Firewall and Web Debugs.",
+      "depth": 2
+    },
+    {
+      "item": "Check if the debugs have entries for a SIPA-matched domain and the following keywords in Firewall: zfw_is_to_rdr_to_zpa , _zfw_policy_lookup_zpaas.",
+      "depth": 2
+    },
+    {
+      "item": "For collecting rundeck logs, see Using Rundeck to Run a ZQL Query for SIPA Issues.",
+      "depth": 2
+    },
+    {
+      "item": "To flush SIPA connections on a Internet & SaaS Service Edge (for troubleshooting or reset): Run the service location Script by selecting Option 21 – One click log collection and Option 8 – Flush SME-Broker connection in READY state. To learn more, see Service Location Script Utility",
+      "depth": 2
+    },
+    {
+      "item": "Example: After a negative constellation, if Internet & SaaS connections on the user still poins to an excluded broker, use this method to flush and re‑establish the SIPA connections.",
+      "depth": 2
+    },
+    {
+      "item": "See image.",
+      "depth": 2
+    },
+    {
+      "item": "Troubleshooting for Private Access Team",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Perform a health check of the configuration using the information in this confluence, make sure to double check the Forwarding policy configuration as usually the customers does not have this configured as per Zscaler's recommendations.",
+      "depth": 1,
+      "number": 1
+    },
+    {
+      "item": "If the customer is testing but the logs are not arriving at all to Private Access, get assistance from the Internet & SaaS team as the first hop for SIPA is Internet & SaaS.",
+      "depth": 2,
+      "number": 1
+    },
+    {
+      "item": "If Internet & SaaS team is indicating that they are sending the logs to Private Access, there are two ways to go:",
+      "depth": 2,
+      "number": 2
+    },
+    {
+      "item": "Check if the logs get to Private Access. If Internet & SaaS team sees the logs marked as Private Access but aren't visible on Private Access, it could be an indication of an internal issue between the broker and the SME, at this point escalate the case to debug further after performing a health check and make sure everything is configured properly.",
+      "depth": 3
+    },
+    {
+      "item": "If the logs are arriving correctly. At this point you can treat the case as a normal Private Access case, check for any errors on Private Access diagnostics and troubleshoot it. Check for the internal status code and make sure all the traffic is always successful.",
+      "depth": 3
+    },
+    {
+      "item": "Private Access does not perform any inspection of SIPA traffic. After the traffic arrives at Private Access, it is forwarded to the App Connectors, if the customer is reporting issues such as part of pages not loading correctly it might be an indication of an issue with the inspection which is done at the Internet & SaaS level.",
+      "depth": 2
+    },
+    {
+      "item": "If you are dealing with an HTTP/HTTPS application issue over SIPA, collect a HAR file while reproducing the issue (if it is not already in the case).",
+      "depth": 2
+    },
+    {
+      "item": "Private Access data collection. If everything displays correctly in Internet & SaaS and all the traffic is being sent to Private Access, it is time to move to the Private Access side and check the logs. Go to Data Explorer > Private Access > Private Diagnostics. The following displays in the diagnostics:",
+      "depth": 0,
+      "number": 4,
+      "strong": [
+        [
+          209,
+          222
+        ],
+        [
+          225,
+          239
+        ],
+        [
+          242,
+          261
+        ]
+      ]
+    },
+    {
+      "item": "Status, Status Code, and Internal Status Code: This indicates if the connection was successful or had issues.",
+      "depth": 1,
+      "number": 1,
+      "strong": [
+        [
+          0,
+          6
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          25,
+          45
+        ]
+      ]
+    },
+    {
+      "item": "Access Policy Name and Action: This shows if there is an issue with the access policy. Sometimes the user forgets to add the new application segment for SIPA into an access policy. The block shows up here.",
+      "depth": 1,
+      "number": 2,
+      "strong": [
+        [
+          0,
+          18
+        ],
+        [
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "item": "Client Type: All the SIPA traffic arrives at Zscaler as Service Edge for Internet & SaaS, which indicates that the traffic is going correctly from Internet & SaaS to Private Access and the configuration is healthy.",
+      "depth": 1,
+      "number": 3,
+      "strong": [
+        [
+          0,
+          11
+        ]
+      ]
+    },
+    {
+      "item": "Application Information: This indicates the application domain, IP, and port.",
+      "depth": 1,
+      "number": 4,
+      "strong": [
+        [
+          0,
+          23
+        ]
+      ]
+    },
+    {
+      "item": "See image.",
+      "depth": 1
+    },
+    {
+      "text": "Is the Impacted Application on Web (HTTP or HTTPS) or Non-Web?"
+    },
+    {
+      "text": "The following sections provide troubleshooting based on application web location status."
+    },
+    {
+      "heading": "HTTP or HTTPS",
+      "level": 2
+    },
+    {
+      "text": "For HTTP or HTTPS requests, Zscaler Service Edge identifies the destination FQDN by analyzing the Host header (HTTP) or SNI value (HTTPS), and evaluates if it is a Private Access App Segment with SIPA enabled. In this case, there is no dependency on DNS to identify the destination. This behavior is straightforward and the steps in the previous scope of this runbook apply."
+    },
+    {
+      "heading": "Non-HTTP or -HTTPS",
+      "level": 2
+    },
+    {
+      "text": "Unlike HTTP or HTTPS , non-web requests do not have any readable FQDN. This creates a dependency on DNS for Service Edge to identify the destination FQDN and check if it is a SIPA application. Service Edge intercepts a DNS Query and when the destination FQDN is a SIPA enabled application, it returns an ephemeral IP address. The default range 10.255.255.0/24, 100.127.0.0/16)."
+    },
+    {
+      "text": "For non-HTTP and HTTPS traffic, make sure the DNS lookup returns an ephemeral IP. If not, check under Internet Access > Policy > DNS Control to verify if the the SIPA mandatory DNS policies are enabled or not.",
+      "strong": [
+        [
+          102,
+          117
+        ],
+        [
+          120,
+          126
+        ],
+        [
+          129,
+          140
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "The ephemeral IP range for the Private Access resolver is configurable under Zero Trust Cloud > IP & FQDN > IP Pool.",
+      "strong": [
+        [
+          77,
+          93
+        ],
+        [
+          96,
+          105
+        ],
+        [
+          108,
+          115
+        ]
+      ]
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "You should configure the IP pool so that the resolved IP is routable to Internet & SaaS. For example, if a customer configures 10.0.0.0/8, which is an internal IP, it most likely is routed locally instead of via tunneling (GRE or IPSec) it to the Zscaler service."
+    },
+    {
+      "text": "See image."
+    },
+    {
+      "text": "For Z-Tunnel 2.0, add the domain explicitly to Infrastructure > Client Connector > App Profile and DNS Settings and test if that works.",
+      "strong": [
+        [
+          47,
+          61
+        ],
+        [
+          64,
+          80
+        ],
+        [
+          83,
+          111
+        ]
+      ]
+    },
+    {
+      "text": "For Z-Tunnel 1.0, the DNS requests are not filtered by Zscaler Client Connector, causing the application to resolve to a public IP address. You must go to Internet Access > Setting > Advanced Settings and select Enable Firewall for ZT1.0 and Road Warriors for HTTP HTTPS to work with SIPA in Z-Tunnel 1.0.",
+      "strong": [
+        [
+          155,
+          170
+        ],
+        [
+          173,
+          180
+        ],
+        [
+          183,
+          200
+        ],
+        [
+          212,
+          255
+        ]
+      ]
+    },
+    {
+      "text": "Common Issue Patterns and Fixes"
+    },
+    {
+      "text": "The following sections describe common issues and how to address them."
+    },
+    {
+      "item": "SIPA not working. This is usually a user to broker connectivity issue. Validate the user device information and broker information. Re-enroll the user as needed. For a temporary workaround, fall back to the secondary service location while investigating.",
+      "depth": 0,
+      "number": 1
+    },
+    {
+      "item": "Traffic not marked Private Access in Internet & SaaS. Check the gateway’s server group and application segments. Ensure the forwarding profile criteria matches the user, and confirm the destination selection is the SIPA App Segment.",
+      "depth": 0,
+      "number": 2
+    },
+    {
+      "item": "App segment not present on user. Use the appseg command to show the zpac_app_info. If correctly configured in Private Access, but still missing on the user, engage the SIPA BL/Engineering team to reload apps and resolve them.",
+      "depth": 0,
+      "number": 3
+    },
+    {
+      "item": "Wildcard Domain Behavior Anomalies. Inspect zpac_app_info flags:",
+      "depth": 0,
+      "number": 4
+    },
+    {
+      "item": "cfg/dyn: dynamically created from wildcard match",
+      "depth": 1
+    },
+    {
+      "item": "byp: bypass app segment for invalid domains",
+      "depth": 1
+    },
+    {
+      "item": "Parent: memory address of wildcard parent segment If wildcard domains fail, verify Private Access segment wildcard configuration and ensure Internet & SaaS forwarding includes the matched segments.",
+      "depth": 1
+    },
+    {
+      "item": "Ephemeral IP and DNS resolution inconsistent. Verify dnsm_pool and DNS policies. Ensure pools are valid for the user’s path (avoid RFC1918 pools that won’t traverse to Internet & SaaS). Check MTS dns_cache app and mappings.",
+      "depth": 0,
+      "number": 5
+    },
+    {
+      "item": "Broker not connected. znf_broker_info shows no entries, or is not connected. SIPA cannot function. Fix broker connectivity/auth, and confirm the device enrollment <cid> is correct.",
+      "depth": 0,
+      "number": 6
+    },
+    {
+      "item": "Private Access diagnostics block or policy mismatch. Ensure SIPA App Segment is included in Access Policies and actions allow traffic.",
+      "depth": 0,
+      "number": 7
+    },
+    {
+      "item": "Client Forwarding bypass conflict (Zscaler Client Connector). Using a two‑policy approach with a bypass for Zscaler Client Connector creates lightweight IP bypasses that break SIPA for IP‑based destinations. Prefer configurations that avoid unintended global/VPN bypasses impacting SIPA.",
+      "depth": 0,
+      "number": 8
+    },
+    {
+      "heading": "Data Collection Checklist",
+      "level": 1
+    },
+    {
+      "text": "The following is a data collection checklist:"
+    },
+    {
+      "item": "Internet & SaaS Web/Firewall Insights covering SIPA fields (Policy, Forwarding Method/Rule, Segment, Gateway).",
+      "depth": 0
+    },
+    {
+      "item": "Private Access Diagnostics (Status/Status codes, Access Policy, Client Type Internet & SaaS Service Edge, App info).",
+      "depth": 0
+    },
+    {
+      "item": "SME outputs: dnsm_pool, DNS policies, gateway, RDR policies, appseg, zpac_app_info, device/broker info, MTS apps/mappings.",
+      "depth": 0
+    },
+    {
+      "item": "ZQL via Rundeck; CloudView debugs; HAR (HTTP/HTTPS).",
+      "depth": 0
+    },
+    {
+      "heading": "Internet & SaaS User Commands Cheat Sheet",
+      "level": 1
+    },
+    {
+      "text": "The following provides a cheat sheet for user commands."
+    },
+    {
+      "item": "Check DNS Control policies on SME.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys ofw=\"policy :cid <org_id> :type dns\"",
+      "depth": 0
+    },
+    {
+      "item": "Show DNS IP Pools on SME.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys show=dnsm_pool",
+      "depth": 0
+    },
+    {
+      "item": "Validate Private Access Gateway configuration on SME.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys ofw=\"gw show more :cid <org_id>\"",
+      "depth": 0
+    },
+    {
+      "item": "Check Forwarding (RDR) policies for SIPA.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys ofw=\"policy :cid <org_id> :type rdr\"",
+      "depth": 0
+    },
+    {
+      "item": "List App Segments loaded on SME.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys ofw=\"appseg show more :cid <org_id>\"",
+      "depth": 0
+    },
+    {
+      "item": "Dump detailed SIPA App info and flags.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s cid=<org_id> -ys show=zpac_app_info",
+      "depth": 0
+    },
+    {
+      "item": "Check SME enrollment state.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys cid=<org_id> -s show=znf_device_info",
+      "depth": 0
+    },
+    {
+      "item": "Check broker connection state.",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys cid=<org_id> -s show=znf_broker_info",
+      "depth": 0
+    },
+    {
+      "item": "Check MTS apps on SME (dns_cache presence).",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys mts=apps",
+      "depth": 0
+    },
+    {
+      "item": "DNS cache/mapping visibility.",
+      "depth": 0
+    },
+    {
+      "item": "# Show DNS mappings ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s show=dnsm_map # Show DNS pools ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s show=dnsm_pool # Show pending DNS resolutions ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s show=dnsm_pending_req",
+      "depth": 0
+    },
+    {
+      "item": "Broker/AppSeg historical status (advanced).",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys ofw=\"appseg hist :cid <org_id>\"",
+      "depth": 0
+    },
+    {
+      "item": "Broker connection stats (M-Tunnels).",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -ys ofw=\"appseg zpac more <org_id>\"",
+      "depth": 0
+    },
+    {
+      "item": "Session dump filter example (correlate DNS→Private Access flow).",
+      "depth": 0
+    },
+    {
+      "item": "ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s ofw=\"session show host :who <org_id>\"",
+      "depth": 0
+    },
+    {
+      "item": "Debug flags (use cautiously).",
+      "depth": 0
+    },
+    {
+      "item": "# Full flags (avoid in peak) ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s debugflags=0xffffffff -s fwdebug_flags=0xffffff # Targeted IP/DNS+Private Access filters ZSINSTANCE=/sc/a/<sme-instance>/ /sc/a/<sme-instance>/bin/smmgr -s debugflags=0xffffffff -ys fwdebug_flags=0x1841800 -s debugfilterip=<client_ip> -ys debuglogsize=900M -ys debugfilename=/var/tmp/sipa.debug -ys debug=start",
+      "depth": 0
+    },
+    {
+      "heading": "Escalation Data Checklist",
+      "level": 1
+    },
+    {
+      "text": "The following is a checklist for escalation data:"
+    },
+    {
+      "item": "Confirm Forwarding Method: Private Access in Internet & SaaS logs, and validate Forwarding Rule and App Segment.",
+      "depth": 0
+    },
+    {
+      "item": "Verify SME app download and flags: collect ZQL, CloudView debugs, and HAR (if applicable).",
+      "depth": 0
+    },
+    {
+      "item": "Provide Private Access diagnostics snapshots and summarize internal status code trends.",
+      "depth": 0
+    },
+    {
+      "heading": "Customer Messaging Notes",
+      "level": 1
+    },
+    {
+      "text": "The following are notes for customer messages to Zscaler."
+    },
+    {
+      "item": "Use precise terminology, and avoid generalizations such as capacity issue.",
+      "depth": 0
+    },
+    {
+      "item": "Do not attribute issues to the Zscaler service location unless confirmed by OPS/ET.",
+      "depth": 0
+    },
+    {
+      "item": "Share only information in the incident ticket, and avoid internal debug details.",
+      "depth": 0
+    },
+    {
+      "item": "Involve TSM for strategic conversations, and avoid sharing internal dashboards with customers.",
+      "depth": 0
+    },
+    {
+      "item": "After incidents, suggest formal RCA for cause details.",
+      "depth": 0
+    }
+  ]
+}
